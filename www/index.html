@@ -20,4 +20,95 @@
       position: sticky; top: 0; z-index: 10;
       background: rgba(15, 23, 42, 0.92); backdrop-filter: blur(8px);
       border-bottom: 1px solid #1e293b;
-      padding: 14px 1
+      padding: 14px 18px; display: flex; justify-content: space-between; align-items: center;
+    }
+    .stats { display: flex; gap: 12px; font-weight: 700; font-size: 15px; }
+    .badge { background: var(--card); padding: 6px 12px; border-radius: 999px; display: flex; align-items: center; gap: 6px; }
+    .path {
+      max-width: 420px; margin: 28px auto; padding: 0 20px;
+      display: flex; flex-direction: column; align-items: center; gap: 28px;
+    }
+    .node-wrap { display: flex; flex-direction: column; align-items: center; width: 100%; }
+    .node-wrap:nth-child(even) { transform: translateX(34px); }
+    .node-wrap:nth-child(odd) { transform: translateX(-34px); }
+    .node {
+      width: 82px; height: 82px; border-radius: 50%;
+      background: var(--accent); border: none; border-bottom: 6px solid var(--accent-dark);
+      color: #fff; font-size: 32px; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      text-decoration: none; transition: transform 0.1s;
+    }
+    .node:active { transform: translateY(4px); border-bottom-width: 2px; }
+    .node-label { margin-top: 8px; font-size: 13px; font-weight: 600; text-align: center; max-width: 230px; line-height: 1.35; }
+    .node-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+    .backup-bar {
+      max-width: 420px; margin: 36px auto 0; padding: 0 20px;
+      display: flex; gap: 10px; justify-content: center;
+    }
+    .btn-sec {
+      background: var(--card); color: var(--muted); border: 1px solid #334155;
+      padding: 8px 14px; border-radius: 10px; font-size: 12px; cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div style="font-weight:800; font-size:18px;">Ders</div>
+    <div class="stats">
+      <div class="badge">🔥 <span id="streak">1</span></div>
+      <div class="badge">⚡ <span id="xp">0</span> XP</div>
+    </div>
+  </header>
+
+  <main class="path" id="map"></main>
+
+  <div class="backup-bar">
+    <button class="btn-sec" onclick="exportProgress()">İlerlemeyi Kopyala</button>
+    <button class="btn-sec" onclick="importProgress()">İlerleme Yükle</button>
+  </div>
+
+  <script src="shared-progress.js"></script>
+  <script src="modules-list.js"></script>
+  <script>
+    const MODULES = window.AUTO_MODULES || [];
+    const state = DersProgress.load();
+    document.getElementById("xp").textContent = state.xp;
+    document.getElementById("streak").textContent = state.streak;
+
+    const mapEl = document.getElementById("map");
+    MODULES.forEach((m) => {
+      const done = state.completedModules.includes(m.id);
+      const wrap = document.createElement("div");
+      wrap.className = "node-wrap";
+
+      const link = document.createElement("a");
+      link.className = "node";
+      link.href = "modules/" + encodeURIComponent(m.file);
+      link.textContent = done ? "✅" : m.icon;
+
+      const label = document.createElement("div");
+      label.className = "node-label";
+      label.textContent = m.title;
+
+      const sub = document.createElement("div");
+      sub.className = "node-sub";
+      sub.textContent = m.sub;
+
+      wrap.append(link, label, sub);
+      mapEl.appendChild(wrap);
+    });
+
+    function exportProgress() {
+      navigator.clipboard.writeText(DersProgress.exportData());
+      alert("İlerleme kodu panoya kopyalandı!");
+    }
+    function importProgress() {
+      const data = prompt("Yedeklediğin ilerleme kodunu yapıştır:");
+      if (data) {
+        try { DersProgress.importData(data); location.reload(); }
+        catch { alert("Geçersiz kod."); }
+      }
+    }
+  </script>
+</body>
+</html>
