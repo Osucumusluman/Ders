@@ -1,0 +1,2007 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OMEGA Akademi — Modül 14: Pekiştirmeli Öğrenme (RL) &amp; İleri Zaman Serileri (İTÜ YZVM 402 • MIT 6.8200)</title>
+<style>
+  :root {
+    --bg: #060b0f;
+    --bg2: #0b141c;
+    --card: #101d28;
+    --elev: #172a3a;
+    --border: #213c52;
+    --border-hi: #315a7a;
+    --text: #e2e8f0;
+    --muted: #94a3b8;
+    --lime: #84cc16;
+    --lime-hi: #a3e635;
+    --emerald: #10b981;
+    --cyan: #06b6d4;
+    --cyan-hi: #22d3ee;
+    --amber: #f59e0b;
+    --rose: #f43f5e;
+    --violet: #a855f7;
+    --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    --font-mono: 'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Consolas, monospace;
+    --font-math: 'Cambria Math', 'STIX Two Math', Georgia, 'Times New Roman', serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    min-height: 100%;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-sans);
+    line-height: 1.62;
+    overflow-x: hidden;
+  }
+  body {
+    background-image:
+      radial-gradient(circle at 12% 7%, rgba(132,204,22,0.13) 0%, transparent 40%),
+      radial-gradient(circle at 88% 12%, rgba(6,182,212,0.13) 0%, transparent 38%),
+      radial-gradient(circle at 50% 94%, rgba(245,158,11,0.08) 0%, transparent 40%);
+  }
+
+  ::-webkit-scrollbar { width: 7px; height: 7px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: #1e384d; border-radius: 99px; }
+  ::-webkit-scrollbar-thumb:hover { background: #2f5675; }
+
+  /* Crisp Offline RL & Time Series Math Engine */
+  .m { font-family: var(--font-math); font-style: italic; color: #f8fafc; font-size: 1.05em; }
+  .m .op { font-style: normal; font-family: var(--font-math); }
+  .m .bf { font-style: normal; font-weight: 700; font-family: var(--font-math); }
+  .m sub, .m sup { font-size: 0.72em; line-height: 0; position: relative; vertical-align: baseline; font-style: normal; }
+  .m sup { top: -0.48em; }
+  .m sub { bottom: -0.24em; }
+  .m .sqrt { display: inline-flex; align-items: baseline; margin: 0 2px; }
+  .m .sqrt-rad { font-style: normal; font-size: 1.12em; line-height: 1; margin-right: 1px; }
+  .m .sqrt-in { border-top: 1.4px solid #cbd5e1; padding: 0 3px; line-height: 1.25; }
+  .m .overbar { border-top: 1.3px solid #f8fafc; padding-top: 1px; display: inline-block; line-height: 1.05; }
+  .mono { font-family: var(--font-mono); }
+
+  .frac {
+    display: inline-flex; flex-direction: column; align-items: center;
+    vertical-align: middle; margin: 0 3px; font-size: 0.92em; line-height: 1.15;
+    font-family: var(--font-math); font-style: italic;
+  }
+  .frac > span:first-child { border-bottom: 1.4px solid #cbd5e1; padding: 0 4px 1px; }
+  .frac > span:last-child { padding: 1px 4px 0; }
+
+  .vec {
+    display: inline-flex; flex-direction: column; align-items: center;
+    vertical-align: middle; padding: 2px 6px; margin: 0 3px;
+    border-left: 1.8px solid #94a3b8; border-right: 1.8px solid #94a3b8;
+    border-radius: 5px; font-family: var(--font-math); font-size: 0.92em; line-height: 1.25;
+    color: #f8fafc; background: rgba(11, 20, 28, 0.55);
+  }
+  .mat {
+    display: inline-grid; gap: 2px 10px; align-items: center; justify-items: center;
+    vertical-align: middle; padding: 4px 8px; margin: 2px 4px;
+    border-left: 2px solid #94a3b8; border-right: 2px solid #94a3b8;
+    border-radius: 6px; font-family: var(--font-math); font-size: 0.93em; line-height: 1.25;
+    color: #f8fafc; background: rgba(11, 20, 28, 0.55);
+  }
+
+  /* Top HUD */
+  .topbar {
+    position: sticky; top: 0; z-index: 40;
+    background: rgba(6, 11, 15, 0.93); backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+  }
+  .topbar-inner {
+    max-width: 1360px; margin: 0 auto; padding: 10px 18px;
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+  }
+  .brand { display: flex; align-items: center; gap: 11px; }
+  .logo {
+    width: 38px; height: 38px; border-radius: 11px; display: grid; place-items: center;
+    font-weight: 900; font-size: 19px; color: #051408;
+    background: linear-gradient(135deg, var(--lime-hi), var(--emerald), var(--cyan-hi));
+    box-shadow: 0 4px 18px rgba(132,204,22,0.38);
+  }
+  .hud-group { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .pill {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 5px 10px; border-radius: 9px; font-size: 12px; font-weight: 600;
+    background: var(--card); border: 1px solid var(--border);
+  }
+
+  /* Buttons */
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    padding: 8px 14px; border-radius: 10px; border: 1px solid var(--border-hi);
+    background: var(--elev); color: var(--text); font-size: 12.5px; font-weight: 600;
+    cursor: pointer; transition: all 0.16s ease; font-family: inherit;
+  }
+  .btn:hover:not(:disabled) { border-color: var(--lime-hi); background: #1e384e; transform: translateY(-1px); }
+  .btn:disabled { opacity: 0.42; cursor: not-allowed; }
+  .btn-sm { padding: 5px 10px; font-size: 11.5px; border-radius: 8px; }
+  .btn-lime { background: linear-gradient(135deg, #a3e635, #65a30d); border-color: transparent; color: #061703; font-weight: 700; }
+  .btn-cyan { background: linear-gradient(135deg, #22d3ee, #0891b2); border-color: transparent; color: #03151e; font-weight: 700; }
+  .btn-emerald { background: linear-gradient(135deg, #34d399, #059669); border-color: transparent; color: #021a11; font-weight: 700; }
+  .btn-amber { background: linear-gradient(135deg, #fbbf24, #d97706); border-color: transparent; color: #190f02; font-weight: 700; }
+  .btn-violet { background: linear-gradient(135deg, #c084fc, #7e22ce); border-color: transparent; color: #fff; font-weight: 700; }
+  .btn-rose { background: rgba(244,63,94,0.14); border-color: rgba(244,63,94,0.45); color: #fda4af; }
+
+  /* Workspace & Tabs */
+  .container { max-width: 1360px; margin: 0 auto; padding: 18px; }
+  .nav-tabs {
+    display: flex; flex-wrap: wrap; gap: 7px;
+    margin-bottom: 18px; padding-bottom: 12px; border-bottom: 1px solid var(--border);
+  }
+  .nav-tab {
+    padding: 9px 15px; border-radius: 11px; border: 1px solid var(--border);
+    background: var(--card); color: var(--muted); font-size: 13px; font-weight: 600;
+    cursor: pointer; transition: all 0.15s;
+  }
+  .nav-tab:hover { color: #fff; border-color: var(--border-hi); }
+  .nav-tab.active {
+    background: linear-gradient(135deg, rgba(132,204,22,0.24), rgba(6,182,212,0.18));
+    border-color: var(--lime-hi); color: #fff; box-shadow: 0 4px 16px rgba(132,204,22,0.18);
+  }
+
+  /* Cards & Grids */
+  .card {
+    background: rgba(16, 29, 40, 0.93); border: 1px solid var(--border);
+    border-radius: 16px; padding: 20px;
+  }
+  .card-sub {
+    background: var(--bg2); border: 1px solid var(--border);
+    border-radius: 12px; padding: 15px;
+  }
+  .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+
+  /* Textbook Layout */
+  .book-layout { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 18px; align-items: start; }
+  .toc-panel { position: sticky; top: 74px; max-height: calc(100vh - 96px); overflow-y: auto; padding: 14px; }
+  .toc-unit {
+    font-size: 11px; font-weight: 800; color: var(--lime-hi); text-transform: uppercase;
+    letter-spacing: 0.04em; margin: 12px 0 5px; padding: 0 6px;
+  }
+  .toc-unit:first-of-type { margin-top: 4px; }
+  .toc-btn {
+    width: 100%; text-align: left; display: flex; align-items: center; justify-content: space-between; gap: 6px;
+    padding: 6px 9px; border-radius: 8px; border: 1px solid transparent;
+    background: transparent; color: var(--muted); font-size: 12px; cursor: pointer;
+    margin-bottom: 2px; transition: all 0.14s; font-family: inherit;
+  }
+  .toc-btn:hover { background: var(--elev); color: var(--text); }
+  .toc-btn.active {
+    background: rgba(132,204,22,0.20); border-color: rgba(163,230,53,0.55);
+    color: #fff; font-weight: 600;
+  }
+
+  /* Pedagogical Callout Boxes */
+  .sec-label {
+    font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em;
+    margin-bottom: 6px; display: flex; align-items: center; gap: 6px;
+  }
+  .box-def {
+    background: #060d13; border: 1px solid rgba(132,204,22,0.36); border-left: 4px solid var(--lime-hi);
+    border-radius: 12px; padding: 15px 17px; margin: 14px 0;
+  }
+  .box-proof {
+    background: rgba(6,182,212,0.08); border: 1px solid rgba(6,182,212,0.34); border-left: 4px solid var(--cyan-hi);
+    border-radius: 12px; padding: 15px 17px; margin: 14px 0;
+  }
+  .box-ex {
+    background: rgba(168,85,247,0.08); border: 1px solid rgba(168,85,247,0.32); border-left: 4px solid var(--violet);
+    border-radius: 12px; padding: 15px 17px; margin: 14px 0;
+  }
+  .box-trap {
+    background: rgba(245,158,11,0.08); border: 1px solid rgba(245,158,11,0.38); border-left: 4px solid var(--amber);
+    border-radius: 12px; padding: 15px 17px; margin: 14px 0;
+  }
+  .svg-frame {
+    background: #050a0f; border: 1px solid var(--border); border-radius: 14px;
+    padding: 14px; margin: 14px 0; text-align: center;
+  }
+  .svg-frame figcaption { font-size: 11.5px; color: var(--muted); margin-top: 8px; }
+
+  /* Badges */
+  .badge {
+    display: inline-flex; align-items: center; padding: 2px 9px;
+    border-radius: 99px; font-size: 11px; font-weight: 700;
+  }
+  .b-lime { background: rgba(132,204,22,0.18); color: #bef264; border: 1px solid rgba(163,230,53,0.45); }
+  .b-cyan { background: rgba(6,182,212,0.18); color: #67e8f9; border: 1px solid rgba(34,211,238,0.42); }
+  .b-emerald { background: rgba(16,185,129,0.16); color: #6ee7b7; border: 1px solid rgba(52,211,153,0.40); }
+  .b-amber { background: rgba(245,158,11,0.18); color: #fcd34d; border: 1px solid rgba(245,158,11,0.40); }
+  .b-rose { background: rgba(244,63,94,0.18); color: #fda4af; border: 1px solid rgba(244,63,94,0.42); }
+  .b-violet { background: rgba(168,85,247,0.18); color: #e9d5ff; border: 1px solid rgba(168,85,247,0.40); }
+
+  /* Quiz Options */
+  .opt-btn {
+    width: 100%; text-align: left; padding: 13px 15px; border-radius: 11px;
+    border: 1px solid var(--border-hi); background: var(--bg2); color: var(--text);
+    font-size: 14px; cursor: pointer; transition: all 0.15s;
+    display: flex; align-items: center; gap: 10px; font-family: inherit;
+  }
+  .opt-btn:hover:not(:disabled) { border-color: var(--lime-hi); background: var(--elev); }
+  .opt-btn.correct { border-color: var(--emerald); background: rgba(16,185,129,0.18); color: #d1fae5; font-weight: 700; }
+  .opt-btn.wrong { border-color: var(--rose); background: rgba(244,63,94,0.18); color: #ffe4e6; }
+
+  /* Canvas & Controls */
+  .lab-canvas {
+    width: 100%; height: 350px; background: #04080d; border: 1px solid var(--border-hi);
+    border-radius: 14px; display: block; touch-action: none;
+  }
+  .slider-row { margin-bottom: 11px; font-size: 12.5px; }
+  .slider-row label { display: flex; justify-content: space-between; color: var(--muted); margin-bottom: 3px; }
+  .slider-row b { color: #fff; font-family: var(--font-mono); }
+  input[type="range"] { width: 100%; accent-color: var(--lime-hi); cursor: pointer; }
+  input[type="number"], input[type="text"], textarea, select {
+    background: var(--bg); border: 1px solid var(--border-hi); color: #fff;
+    border-radius: 8px; padding: 6px 9px; font-family: var(--font-mono); font-size: 13px; outline: none;
+  }
+  input:focus, textarea:focus, select:focus { border-color: var(--lime-hi); }
+
+  /* Modal & Toast */
+  .modal-bg {
+    position: fixed; inset: 0; z-index: 60; background: rgba(3,7,11,0.82); backdrop-filter: blur(6px);
+    display: none; align-items: center; justify-content: center; padding: 16px;
+  }
+  .modal-bg.open { display: flex; }
+  .modal-box {
+    width: 100%; max-width: 820px; max-height: 88vh; overflow-y: auto;
+    background: var(--card); border: 1px solid var(--border-hi); border-radius: 16px; padding: 22px;
+  }
+  .toast {
+    position: fixed; bottom: 20px; right: 20px; z-index: 90;
+    background: #0b1821; border: 1px solid var(--lime-hi); color: #fff;
+    padding: 11px 16px; border-radius: 12px; font-size: 13px; font-weight: 600;
+    box-shadow: 0 12px 30px rgba(0,0,0,0.55); transform: translateY(100px); opacity: 0;
+    transition: all 0.25s; pointer-events: none;
+  }
+  .toast.show { transform: translateY(0); opacity: 1; }
+
+  @media (max-width: 980px) {
+    .book-layout { grid-template-columns: 1fr; }
+    .toc-panel { position: static; max-height: 230px; }
+    .grid-2, .grid-3 { grid-template-columns: 1fr; }
+  }
+  @media print {
+    body { background: #fff !important; color: #000 !important; }
+    .topbar, .nav-tabs, .no-print { display: none !important; }
+    .card, .card-sub, .box-def, .box-trap, .box-ex, .box-proof {
+      background: #fff !important; color: #000 !important;
+      border-color: #999 !important; box-shadow: none !important;
+    }
+    .m, .vec, .mat { color: #000 !important; border-color: #000 !important; background: transparent !important; }
+    .m .sqrt-in, .frac > span:first-child, .m .overbar { border-color: #000 !important; }
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <div class="logo">π*</div>
+      <div>
+        <div style="font-weight:800;font-size:15px;color:#fff;letter-spacing:-0.01em;">
+          OMEGA Akademi <span style="color:var(--lime-hi);">• Modül 14: Pekiştirmeli Öğrenme (RL) &amp; İleri Zaman Serileri</span>
+        </div>
+        <div style="font-size:11px;color:var(--muted);">Sıfırdan İTÜ YZVM 402/403 &amp; MIT 6.8200 / Sutton &amp; Barto Seviyesine • %100 Çevrimdışı</div>
+      </div>
+    </div>
+    <div class="hud-group">
+      <button class="btn btn-sm btn-lime" onclick="openModuleModal()">📦 YZVM Yol Haritası</button>
+      <div class="pill"><span style="color:var(--amber);">⚡</span><span class="mono" id="hudXP">0 XP</span><span style="color:var(--muted);">|</span><span id="hudLvl" style="color:var(--lime-hi);">Lv. 1</span></div>
+      <div class="pill" title="Doğru Serisi">🔥 <span class="mono" id="hudStreak" style="color:var(--amber);">0</span></div>
+      <div class="pill"><span style="color:var(--muted);">Çözülen:</span> <span class="mono" id="hudSolved">0</span> (<span class="mono" id="hudAcc" style="color:var(--cyan-hi);">0%</span>)</div>
+      <button class="btn btn-sm btn-rose" id="resetBtn" onclick="confirmReset()">Sıfırla</button>
+    </div>
+  </div>
+</header>
+
+<main class="container">
+  <nav class="nav-tabs">
+    <button class="nav-tab active" data-tab="book" onclick="switchTab('book')">📖 1. Ders Kitabı (7 Ünite • 28 Sayfa)</button>
+    <button class="nav-tab" data-tab="labs" onclick="switchTab('labs')">🎮 2. Canlı RL &amp; Zaman Serisi Labları (5 Simülasyon)</button>
+    <button class="nav-tab" data-tab="quiz" onclick="switchTab('quiz')">🎯 3. Sıralı Soru Bankası (Kolay → Zor)</button>
+    <button class="nav-tab" data-tab="classic" onclick="switchTab('classic')">✍️ 4. Klasik Vize/Final Arşivi (14 Soru)</button>
+    <button class="nav-tab" data-tab="cheat" onclick="switchTab('cheat')">📄 5. A4 RL, ARIMA, Kalman &amp; Mamba Özeti</button>
+  </nav>
+
+  <section id="workspace"></section>
+</main>
+
+<!-- MODULE MANAGER & YZVM ROADMAP MODAL -->
+<div id="moduleModal" class="modal-bg" onclick="if(event.target===this) closeModuleModal()">
+  <div class="modal-box">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;padding-bottom:10px;border-bottom:1px solid var(--border);">
+      <h2 style="font-size:18px;font-weight:800;color:#fff;">📦 OMEGA Akademi — YZVM Uzmanlık Yol Haritası</h2>
+      <button class="btn btn-sm" onclick="closeModuleModal()">✕ Kapat</button>
+    </div>
+    <p style="font-size:13.5px;color:var(--muted);margin-bottom:14px;">
+      Modül 1–13 tamamlandı! Şimdi <strong>Modül 14: Pekiştirmeli Öğrenme (RL) &amp; İleri Zaman Serileri</strong> ile MDP/Bellman/PPO/AlphaZero'dan ARIMA/Kalman/S4/Mamba'ya kadar tam hakimiyet kuruyoruz.
+    </p>
+    <div class="grid-2" style="margin-bottom:16px;">
+      <div class="card-sub" style="border-color:var(--emerald);">
+        <span class="badge b-emerald" style="margin-bottom:6px;">✓ MODÜL 1–13 TAMAMLANDI</span>
+        <div style="font-weight:700;color:#fff;">Matematik, Fizik, ML/DL, ANN, CV, NLP &amp; GenAI/GNN</div>
+        <div style="font-size:12px;color:var(--muted);">364 Sayfa • 65 Lab • 182 Klasik Soru</div>
+      </div>
+      <div class="card-sub" style="border-color:var(--lime-hi);">
+        <span class="badge b-lime" style="margin-bottom:6px;">● AKTİF MODÜL 14</span>
+        <div style="font-weight:700;color:#fff;">Pekiştirmeli Öğrenme (RL) &amp; İleri Zaman Serileri</div>
+        <div style="font-size:12px;color:var(--muted);">MDP, Q-Learning, DQN, PPO, MCTS, ARIMA, GARCH, Kalman, S4 &amp; Mamba</div>
+      </div>
+      <div class="card-sub" style="grid-column: 1 / -1;">
+        <span class="badge b-amber" style="margin-bottom:6px;">MODÜL 15 (BÜYÜK FİNAL)</span>
+        <div style="font-weight:700;color:#fff;">Python/Algoritmalar, Veri Mühendisliği &amp; MLOps Sistemleri</div>
+        <div style="font-size:12px;color:var(--muted);">İleri Python/DSA, SQL/NoSQL &amp; Veri Modelleme, Spark/Kafka Streaming, Docker/CI-CD, Quantization/vLLM &amp; Data Drift İzleme</div>
+      </div>
+    </div>
+    <div class="card-sub">
+      <div class="sec-label" style="color:var(--lime-hi);">İlerleme Yedekleme &amp; JSON Modül İçe Aktar</div>
+      <textarea id="jsonImportArea" rows="3" style="width:100%;margin-bottom:10px;" placeholder='{"title":"Yeni Ders Modülü","units":[]}'></textarea>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="btn btn-lime btn-sm" onclick="importModuleJSON()">Modülü Doğrula &amp; Kaydet</button>
+        <button class="btn btn-sm" onclick="exportCurrentSummary()">Modül 14 İlerlemesini Kopyala</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script>
+// ============================================================================
+// 1. OFFLINE RL & TIME SERIES MATH ENGINE (ZERO RAW LATEX LEAKS)
+// ============================================================================
+const TEX_SYMS = {
+  '\\alpha':'α','\\beta':'β','\\gamma':'γ','\\delta':'δ','\\epsilon':'ε','\\varepsilon':'ε',
+  '\\zeta':'ζ','\\eta':'η','\\theta':'θ','\\iota':'ι','\\kappa':'κ','\\lambda':'λ',
+  '\\mu':'μ','\\nu':'ν','\\xi':'ξ','\\pi':'π','\\rho':'ρ','\\sigma':'σ',
+  '\\tau':'τ','\\upsilon':'υ','\\phi':'φ','\\varphi':'φ','\\chi':'χ','\\psi':'ψ','\\omega':'ω',
+  '\\Gamma':'Γ','\\Delta':'Δ','\\Theta':'Θ','\\Lambda':'Λ','\\Xi':'Ξ','\\Pi':'Π',
+  '\\Sigma':'Σ','\\Phi':'Φ','\\Psi':'Ψ','\\Omega':'Ω','\\ell':'ℓ',
+  '\\odot':'⊙','\\otimes':'⊗','\\oplus':'⊕','\\sim':' ~ ','\\propto':' ∝ ','\\perp':' ⊥ ',
+  '\\gg':' ≫ ','\\ll':' ≪ ','\\iff':' ⇔ ','\\implies':' ⇒ ','\\to':' → ','\\rightarrow':' → ',
+  '\\leftarrow':' ← ','\\leftrightarrow':' ↔ ','\\mapsto':' ↦ ',
+  '\\le':' ≤ ','\\leq':' ≤ ','\\ge':' ≥ ','\\geq':' ≥ ','\\neq':' ≠ ','\\approx':' ≈ ','\\equiv':' ≡ ',
+  '\\pm':' ± ','\\mp':' ∓ ','\\infty':'∞','\\partial':'∂','\\nabla':'∇',
+  '\\in':' ∈ ','\\notin':' ∉ ','\\subset':' ⊂ ','\\subseteq':' ⊆ ','\\cup':' ∪ ','\\cap':' ∩ ',
+  '\\forall':'∀','\\exists':'∃','\\cdot':'·','\\times':'×','\\dots':'…','\\cdots':'⋯','\\ldots':'…','\\mid':' ∣ ',
+  '\\circ':' ∘ ','\\left':'','\\right':'','\\big':'','\\Big':'','\\lfloor':'⌊','\\rfloor':'⌋',
+  '\\sum':'∑','\\prod':'∏','\\int':'∫',
+  '\\quad':'&emsp;','\\qquad':'&emsp;&emsp;',
+  '\\argmin':'<span class="op">arg min</span>','\\argmax':'<span class="op">arg max</span>',
+  '\\clip':'<span class="op">clip</span>','\\Var':'<span class="op">Var</span>',
+  '\\Cov':'<span class="op">Cov</span>','\\ACF':'<span class="op">ACF</span>',
+  '\\PACF':'<span class="op">PACF</span>','\\MASE':'<span class="op">MASE</span>',
+  '\\cos':'<span class="op">cos</span>','\\sin':'<span class="op">sin</span>','\\tanh':'<span class="op">tanh</span>',
+  '\\log':'<span class="op">log</span>','\\ln':'<span class="op">ln</span>','\\exp':'<span class="op">exp</span>',
+  '\\lim':'<span class="op">lim</span>','\\max':'<span class="op">max</span>','\\min':'<span class="op">min</span>',
+  '\\sup':'<span class="op">sup</span>','\\inf':'<span class="op">inf</span>',
+  '\\det':'<span class="op">det</span>','\\tr':'<span class="op">tr</span>'
+};
+const BB_MAP = { R:'ℝ', C:'ℂ', Z:'ℤ', N:'ℕ', E:'𝔼', P:'ℙ' };
+const CAL_MAP = { L:'ℒ', N:'𝒩', O:'𝒪', D:'𝒟', H:'ℋ', S:'𝒮', A:'𝒜', T:'𝒯', B:'ℬ', M:'ℳ' };
+
+function readBraceGroup(str, openIdx) {
+  if (str[openIdx] !== '{') return null;
+  let depth = 0;
+  for (let i = openIdx; i < str.length; i++) {
+    if (str[i] === '{') depth++;
+    else if (str[i] === '}') {
+      depth--;
+      if (depth === 0) return { content: str.slice(openIdx + 1, i), end: i + 1 };
+    }
+  }
+  return null;
+}
+function replaceTex1(str, cmd, renderFn) {
+  let out = str, idx;
+  while ((idx = out.indexOf(cmd + '{')) !== -1) {
+    const g = readBraceGroup(out, idx + cmd.length);
+    if (!g) break;
+    out = out.slice(0, idx) + renderFn(g.content) + out.slice(g.end);
+  }
+  return out;
+}
+function replaceTex2(str, cmd, renderFn) {
+  let out = str, idx;
+  while ((idx = out.indexOf(cmd + '{')) !== -1) {
+    const g1 = readBraceGroup(out, idx + cmd.length);
+    if (!g1) break;
+    let next = g1.end;
+    while (out[next] === ' ') next++;
+    const g2 = readBraceGroup(out, next);
+    if (!g2) break;
+    out = out.slice(0, idx) + renderFn(g1.content, g2.content) + out.slice(g2.end);
+  }
+  return out;
+}
+function replaceScriptGroup(str, sym, tag) {
+  let out = str, idx;
+  while ((idx = out.indexOf(sym + '{')) !== -1) {
+    const g = readBraceGroup(out, idx + 1);
+    if (!g) break;
+    out = out.slice(0, idx) + `<${tag}>${renderMathTex(g.content)}</${tag}>` + out.slice(g.end);
+  }
+  return out;
+}
+function renderMathTex(raw) {
+  let s = String(raw == null ? '' : raw);
+  s = s.replace(/\\\{/g, '&#123;').replace(/\\\}/g, '&#125;').replace(/\\\|/g, '‖').replace(/\\_/g, '&#95;');
+  s = replaceTex2(s, '\\frac', (a, b) => `<span class="frac"><span>${renderMathTex(a)}</span><span>${renderMathTex(b)}</span></span>`);
+  s = replaceTex1(s, '\\sqrt', a => `<span class="sqrt"><span class="sqrt-rad">√</span><span class="sqrt-in">${renderMathTex(a)}</span></span>`);
+  s = replaceTex1(s, '\\overline', a => `<span class="overbar">${renderMathTex(a)}</span>`);
+  s = replaceTex1(s, '\\bar', a => `<span class="overbar">${renderMathTex(a)}</span>`);
+  s = replaceTex1(s, '\\hat', a => `${renderMathTex(a)}&#770;`);
+  s = replaceTex1(s, '\\tilde', a => `${renderMathTex(a)}&#771;`);
+  s = replaceTex1(s, '\\text', a => `<span class="op">${a}</span>`);
+  s = replaceTex1(s, '\\mathrm', a => `<span class="op">${a}</span>`);
+  s = replaceTex1(s, '\\mathbf', a => `<span class="bf">${renderMathTex(a)}</span>`);
+  s = replaceTex1(s, '\\boldsymbol', a => `<span class="bf">${renderMathTex(a)}</span>`);
+  s = replaceTex1(s, '\\mathbb', a => `<span class="op">${BB_MAP[a.trim()] || a}</span>`);
+  s = replaceTex1(s, '\\mathcal', a => `<span class="op">${CAL_MAP[a.trim()] || a}</span>`);
+  s = replaceTex1(s, '\\underbrace', a => `(${renderMathTex(a)})`);
+  s = replaceScriptGroup(s, '^', 'sup');
+  s = replaceScriptGroup(s, '_', 'sub');
+  s = s.replace(/\\[a-zA-Z]+/g, m => (Object.prototype.hasOwnProperty.call(TEX_SYMS, m) ? TEX_SYMS[m] : m.slice(1)));
+  s = s.replace(/\\,/g, '&thinsp;').replace(/\\;/g, '&nbsp;').replace(/\\ /g, '&nbsp;').replace(/\\!/g, '');
+  s = s.replace(/\|\|/g, '‖');
+  s = s.replace(/\^([A-Za-z0-9α-ωΑ-Ω∞±\*+'])/g, '<sup>$1</sup>');
+  s = s.replace(/_([A-Za-z0-9α-ωΑ-Ω])/g, '<sub>$1</sub>');
+  return s;
+}
+const M = s => `<span class="m">${renderMathTex(s)}</span>`;
+const VEC = arr => `<span class="vec">${arr.map(x => `<span>${renderMathTex(x)}</span>`).join('')}</span>`;
+const MAT = rows => `<span class="mat" style="grid-template-columns:repeat(${rows[0].length},auto)">${rows.flat().map(x => `<span>${renderMathTex(x)}</span>`).join('')}</span>`;
+
+// ============================================================================
+// 2. STATE, STORAGE & UTILITIES
+// ============================================================================
+const STORE_KEY = 'omega_rl_timeseries_module14_v1';
+let state = loadState();
+let activeTab = 'book';
+let currentPage = 0; // 0..27
+let activeLab = 'gridworld';
+let resetArmed = false;
+
+let quiz = {
+  active: false, mode: 'unit', unitIdx: 0, questions: [], idx: 0,
+  correct: 0, answered: false, chosen: -1, showHint: false, finished: false,
+  timerSec: 0, timerId: null
+};
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORE_KEY);
+    if (raw) return JSON.parse(raw);
+  } catch (e) {}
+  return { xp: 0, streak: 0, solved: 0, correct: 0, readPages: {}, microDone: {}, missed: [] };
+}
+function saveState() {
+  try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (e) {}
+}
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(window._tId);
+  window._tId = setTimeout(() => t.classList.remove('show'), 2500);
+}
+function updateHUD() {
+  const lvl = Math.floor(state.xp / 250) + 1;
+  const acc = state.solved > 0 ? Math.round((state.correct / state.solved) * 100) : 0;
+  document.getElementById('hudXP').textContent = state.xp + ' XP';
+  document.getElementById('hudLvl').textContent = 'Lv. ' + lvl;
+  document.getElementById('hudStreak').textContent = state.streak;
+  document.getElementById('hudSolved').textContent = state.solved;
+  document.getElementById('hudAcc').textContent = acc + '%';
+}
+function confirmReset() {
+  const btn = document.getElementById('resetBtn');
+  if (!resetArmed) {
+    resetArmed = true;
+    btn.textContent = 'Emin misin? (Tıkla)';
+    setTimeout(() => { resetArmed = false; btn.textContent = 'Sıfırla'; }, 3500);
+    return;
+  }
+  resetArmed = false;
+  btn.textContent = 'Sıfırla';
+  stopTimer();
+  state = { xp: 0, streak: 0, solved: 0, correct: 0, readPages: {}, microDone: {}, missed: [] };
+  saveState(); updateHUD(); renderWorkspace();
+  showToast('Modül 14 ilerlemesi sıfırlandı.');
+}
+function stopTimer() { if (quiz.timerId) { clearInterval(quiz.timerId); quiz.timerId = null; } }
+const rInt = (a, b) => Math.floor(Math.random() * (b - a + 1)) + a;
+const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+const shuffle = arr => {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+};
+
+// ============================================================================
+// 3. INLINE SVG DIAGRAMS FOR RL & TIME SERIES
+// ============================================================================
+function getSVG(kind) {
+  const wrap = (inner, cap) => `<figure class="svg-frame"><svg viewBox="0 0 420 175" style="width:100%;max-width:460px;height:auto;">${inner}</svg><figcaption>${cap}</figcaption></figure>`;
+  switch (kind) {
+    case 'mdp_loop':
+      return wrap(`
+        <rect x="28" y="54" width="112" height="58" rx="12" fill="rgba(132,204,22,0.18)" stroke="#a3e635" stroke-width="2.2"/>
+        <text x="58" y="80" fill="#bef264" font-size="13" font-weight="bold">Ajan (π)</text>
+        <text x="45" y="99" fill="#94a3b8" font-size="10.5">Politika / Q(s,a)</text>
+        <rect x="280" y="54" width="112" height="58" rx="12" fill="rgba(6,182,212,0.18)" stroke="#22d3ee" stroke-width="2.2"/>
+        <text x="298" y="80" fill="#67e8f9" font-size="13" font-weight="bold">Ortam (MDP)</text>
+        <text x="294" y="99" fill="#94a3b8" font-size="10.5">P(s' | s, a), R</text>
+        <path d="M 140 66 Q 210 20 280 66" fill="none" stroke="#a3e635" stroke-width="2.4"/>
+        <polygon points="280,66 268,58 273,70" fill="#a3e635"/>
+        <text x="176" y="34" fill="#bef264" font-size="12" font-weight="bold">Eylem aₜ</text>
+        <path d="M 280 100 Q 210 146 140 100" fill="none" stroke="#fbbf24" stroke-width="2.4"/>
+        <polygon points="140,100 152,108 147,96" fill="#fbbf24"/>
+        <text x="148" y="142" fill="#fcd34d" font-size="11.5" font-weight="bold">Yeni Durum sₜ₊₁ &amp; Ödül rₜ</text>
+        <text x="108" y="166" fill="#94a3b8" font-size="11" font-family="Georgia">Amaç: max 𝔼[ ∑ γᵗ rₜ ]  (Bellman Optimalitesi)</text>
+      `, 'Şekil 1: Markov Karar Süreci (MDP) döngüsü — Ajan politika π ile eylem seçer, ortam sₜ₊₁ ve rₜ döndürür.');
+    case 'bandit_ucb':
+      return wrap(`
+        <line x1="35" y1="142" x2="385" y2="142" stroke="#475569" stroke-width="1.5"/>
+        <line x1="35" y1="20" x2="35" y2="142" stroke="#475569" stroke-width="1.5"/>
+        <rect x="75" y="76" width="42" height="66" fill="rgba(34,211,238,0.28)" stroke="#22d3ee" stroke-width="2"/>
+        <line x1="96" y1="54" x2="96" y2="76" stroke="#fbbf24" stroke-width="2.4"/>
+        <line x1="86" y1="54" x2="106" y2="54" stroke="#fbbf24" stroke-width="2.4"/>
+        <rect x="175" y="64" width="42" height="78" fill="rgba(132,204,22,0.30)" stroke="#a3e635" stroke-width="2"/>
+        <line x1="196" y1="56" x2="196" y2="64" stroke="#fbbf24" stroke-width="2.4"/>
+        <line x1="186" y1="56" x2="206" y2="56" stroke="#fbbf24" stroke-width="2.4"/>
+        <rect x="275" y="96" width="42" height="46" fill="rgba(168,85,247,0.28)" stroke="#c084fc" stroke-width="2"/>
+        <line x1="296" y1="30" x2="296" y2="96" stroke="#f43f5e" stroke-width="2.6"/>
+        <line x1="286" y1="30" x2="306" y2="30" stroke="#f43f5e" stroke-width="2.6"/>
+        <text x="74" y="158" fill="#67e8f9" font-size="11">Kol 1 (n=20)</text>
+        <text x="174" y="158" fill="#bef264" font-size="11">Kol 2 (n=50)</text>
+        <text x="274" y="158" fill="#e9d5ff" font-size="11">Kol 3 (n=2!)</text>
+        <text x="230" y="24" fill="#fda4af" font-size="11" font-weight="bold">UCB Bonusu √(2ln t / N)</text>
+      `, 'Şekil 2: UCB1 (Belirsizlik Karşısında İyimserlik) — az denenen Kol 3 geniş güven bandı sayesinde keşfedilir.');
+    case 'ppo_clip':
+      return wrap(`
+        <line x1="40" y1="145" x2="380" y2="145" stroke="#475569" stroke-width="1.5"/>
+        <line x1="210" y1="18" x2="210" y2="155" stroke="#475569" stroke-width="1.4" stroke-dasharray="4,3"/>
+        <line x1="150" y1="25" x2="150" y2="145" stroke="#f43f5e" stroke-dasharray="3,3"/>
+        <line x1="270" y1="25" x2="270" y2="145" stroke="#10b981" stroke-dasharray="3,3"/>
+        <polyline points="60,132 270,48 365,48" fill="none" stroke="#a3e635" stroke-width="3"/>
+        <line x1="270" y1="48" x2="365" y2="12" stroke="#64748b" stroke-width="1.6" stroke-dasharray="4,3"/>
+        <text x="134" y="162" fill="#fda4af" font-size="11">1−ε</text>
+        <text x="206" y="162" fill="#fff" font-size="11">1</text>
+        <text x="258" y="162" fill="#6ee7b7" font-size="11">1+ε</text>
+        <text x="280" y="38" fill="#bef264" font-size="11" font-weight="bold">Kırpıldı (Düz Plato!)</text>
+        <text x="52" y="42" fill="#67e8f9" font-size="11.5" font-family="Georgia">Aₜ &gt; 0 için PPO Amaç (rₜ = π_θ / π_old)</text>
+      `, 'Şekil 3: PPO Kırpma (Clipping) — oran rₜ, 1+ε sınırını aştığında amaç düzleşir ve aşırı politika sıçraması engellenir.');
+    case 'mcts_tree':
+      return wrap(`
+        <circle cx="210" cy="28" r="16" fill="rgba(132,204,22,0.26)" stroke="#a3e635" stroke-width="2.2"/><text x="205" y="32" fill="#fff" font-size="11">s₀</text>
+        <line x1="196" y1="38" x2="120" y2="82" stroke="#a3e635" stroke-width="2.4"/>
+        <line x1="224" y1="38" x2="300" y2="82" stroke="#475569" stroke-width="1.8"/>
+        <circle cx="120" cy="88" r="15" fill="rgba(34,211,238,0.22)" stroke="#22d3ee" stroke-width="2"/><text x="114" y="92" fill="#fff" font-size="10.5">s₁</text>
+        <circle cx="300" cy="88" r="15" fill="#0b141c" stroke="#64748b" stroke-width="1.8"/><text x="294" y="92" fill="#94a3b8" font-size="10.5">s₂</text>
+        <line x1="112" y1="102" x2="75" y2="140" stroke="#22d3ee" stroke-width="2.2"/>
+        <line x1="128" y1="102" x2="165" y2="140" stroke="#475569" stroke-width="1.6"/>
+        <circle cx="75" cy="146" r="13" fill="rgba(245,158,11,0.25)" stroke="#fbbf24" stroke-width="2"/><text x="70" y="150" fill="#fcd34d" font-size="10">v</text>
+        <circle cx="165" cy="146" r="13" fill="#0b141c" stroke="#64748b"/>
+        <path d="M 60 138 Q 35 80 188 26" fill="none" stroke="#f43f5e" stroke-width="2" stroke-dasharray="4,3"/>
+        <text x="12" y="88" fill="#fda4af" font-size="10.5" font-weight="bold">4. Backprop</text>
+        <text x="215" y="130" fill="#bef264" font-size="11">1. Seçim (PUCT) → 2. Genişlet</text>
+        <text x="215" y="148" fill="#67e8f9" font-size="11">3. Değer Ağı V_θ(s) → 4. Geri Yay</text>
+      `, 'Şekil 4: AlphaZero MCTS 4 Adımı — Sinir ağı (p, v) rehberliğinde seçim, genişletme, değerlendirme ve geri yayılım.');
+    case 'arima_acf':
+      return wrap(`
+        <line x1="25" y1="84" x2="195" y2="84" stroke="#475569" stroke-width="1.4"/>
+        <path d="M 28 84 L 44 48 L 60 98 L 76 58 L 92 108 L 108 66 L 124 96 L 140 52 L 156 102 L 172 68 L 190 88" fill="none" stroke="#22d3ee" stroke-width="2.2"/>
+        <text x="48" y="26" fill="#67e8f9" font-size="11.5" font-weight="bold">Durağan Seri yₜ</text>
+        <line x1="230" y1="138" x2="400" y2="138" stroke="#475569" stroke-width="1.4"/>
+        <rect x="242" y="34" width="16" height="104" fill="#a3e635"/>
+        <rect x="272" y="64" width="16" height="74" fill="#a3e635"/>
+        <rect x="302" y="88" width="16" height="50" fill="#a3e635"/>
+        <rect x="332" y="106" width="16" height="32" fill="#22d3ee"/>
+        <rect x="362" y="118" width="16" height="20" fill="#22d3ee"/>
+        <line x1="230" y1="114" x2="400" y2="114" stroke="#f43f5e" stroke-dasharray="4,3"/>
+        <text x="256" y="26" fill="#bef264" font-size="11.5" font-weight="bold">AR(1) ACF: ρₖ = φᵏ</text>
+        <text x="248" y="158" fill="#94a3b8" font-size="10.5">Gecikme (Lag k = 0, 1, 2, 3, 4)</text>
+      `, 'Şekil 5: Durağan AR(1) zaman serisi ve üstel sönümlenen Otokorelasyon Fonksiyonu (ACF).');
+    case 'kalman_mamba':
+      return wrap(`
+        <rect x="22" y="36" width="106" height="54" rx="10" fill="rgba(132,204,22,0.18)" stroke="#a3e635" stroke-width="2"/>
+        <text x="36" y="60" fill="#bef264" font-size="11.5" font-weight="bold">Durum hₜ₋₁</text>
+        <text x="36" y="78" fill="#cbd5e1" font-size="10.5">Ā(Δₜ) = e^(ΔₜA)</text>
+        <circle cx="195" cy="63" r="18" fill="#0b141c" stroke="#22d3ee" stroke-width="2.2"/><text x="190" y="68" fill="#67e8f9" font-size="16">+</text>
+        <rect x="262" y="36" width="128" height="54" rx="10" fill="rgba(6,182,212,0.18)" stroke="#22d3ee" stroke-width="2"/>
+        <text x="278" y="60" fill="#67e8f9" font-size="11.5" font-weight="bold">Yeni Durum hₜ</text>
+        <text x="276" y="78" fill="#fbbf24" font-size="10.5">Çıktı yₜ = Cₜ hₜ</text>
+        <rect x="148" y="114" width="96" height="34" rx="8" fill="rgba(245,158,11,0.18)" stroke="#fbbf24"/>
+        <text x="160" y="135" fill="#fcd34d" font-size="11" font-weight="bold">Girdi B̄(Δₜ) xₜ</text>
+        <line x1="128" y1="63" x2="177" y2="63" stroke="#a3e635" stroke-width="2.2"/>
+        <line x1="195" y1="114" x2="195" y2="81" stroke="#fbbf24" stroke-width="2.2"/>
+        <line x1="213" y1="63" x2="262" y2="63" stroke="#22d3ee" stroke-width="2.2"/>
+        <text x="56" y="166" fill="#94a3b8" font-size="11">Kalman / S4 / Mamba: Lineer 𝒪(N) zaman, sabit 𝒪(1) bellek!</text>
+      `, 'Şekil 6: Durum-Uzayı (SSM / Kalman / Mamba) yinelemesi — girdiye bağlı Δₜ kapısıyla seçici uzun bellek.');
+    default:
+      return '';
+  }
+}
+
+// ============================================================================
+// 4. TEXTBOOK DATA: 7 UNITS x 4 PAGES = 28 ORIGINAL PAGES
+// ============================================================================
+const UNITS = [
+  'Ünite 1: MDP, Bellman & Dinamik Programlama',
+  'Ünite 2: Bandits, Monte Carlo, SARSA & Q-Learning',
+  'Ünite 3: Derin RL: DQN, Policy Gradient, SAC & PPO',
+  'Ünite 4: Planlama, MCTS/AlphaZero & Offline RL',
+  'Ünite 5: Klasik Zaman Serileri: ACF, ARIMA & GARCH',
+  'Ünite 6: Durum-Uzayı, Kalman Filtresi & HMM',
+  'Ünite 7: Derin Zaman Serileri: PatchTST, S4 & Mamba'
+];
+
+const PAGES = [
+  // UNIT 1 (0..3)
+  {
+    u:0, title:'1. Markov Karar Süreci (MDP), Getiri Gₜ & İndirgeme γ', svg:'mdp_loop',
+    intuition:`Gözetimli öğrenmede veri statiktir ve tahminin geleceği değiştirmez. <strong>Pekiştirmeli Öğrenmede (RL)</strong> ise attığın her adım dünyayı değiştirir ve ödülünü bazen 50 hamle sonra (satrançta mat!) alırsın. Bu ardışık karar evreninin matematiksel adı <strong>MDP</strong>'dir!`,
+    def:`• <strong>MDP 5'lisi:</strong> ${M('(\\mathcal{S}, \\mathcal{A}, P, R, \\gamma)')} — Durumlar ${M('\\mathcal{S}')}, Eylemler ${M('\\mathcal{A}')}, Geçiş ${M('P(s\'\\mid s,a)')}, Ödül ${M('R(s,a)')}, İndirgeme ${M('\\gamma \\in [0, 1)')}.<br>• <strong>Markov Özelliği:</strong> Gelecek yalnızca şimdiki duruma bağlıdır: ${M('\\mathbb{P}(S_{t+1}\\mid S_t, A_t, S_{t-1}, \\dots) = \\mathbb{P}(S_{t+1}\\mid S_t, A_t)')}.<br>• <strong>İndirgenmiş Toplam Getiri (Return):</strong> <strong>${M('G_t = R_{t+1} + \\gamma R_{t+2} + \\gamma^2 R_{t+3} + \\dots = \\sum_{k=0}^{\\infty} \\gamma^k R_{t+k+1} = R_{t+1} + \\gamma G_{t+1}')}</strong>!`,
+    proof:`${M('G_t = R_{t+1} + \\gamma G_{t+1}')} özyinelemesi RL'in tüm gücünü doğurur! Sonsuz ufukta her adımda sabit ${M('R_{\\max}')} ödülü alınsa bile ${M('\\gamma < 1')} için toplam getiri geometrik seriyle sonlu kalır: ${M('|G_t| \\le \\frac{R_{\\max}}{1 - \\gamma}')}!`,
+    example:`${M('\\gamma = 0')} ⇒ Tamamen <strong>miyop</strong> ajan (yalnızca anlık ödüle bakar). ${M('\\gamma = 0.99')} ⇒ <strong>Uzun vadeli</strong> stratejist (etkin ufuk ${M('\\approx \\frac{1}{1-\\gamma} = 100')} adım)!`,
+    trap:`Ödül şekillendirme (Reward Shaping) yaparken dikkat: Hedefe yaklaşmaya keyfi bonus puan verirsen ajan hedefe gitmek yerine bonusun etrafında sonsuz daireler çizebilir (<strong>Reward Hacking</strong>)! Yalnızca <strong>Potansiyel Tabanlı Şekillendirme</strong> (${M('F(s,s\') = \\gamma\\Phi(s\') - \\Phi(s)')}) optimal politikayı korur!`,
+    microQ:`Sabit ${M('r = 2')} ödülü veren sonsuz ufuklu bir MDP'de ${M('\\gamma = 0.8')} ise toplam indirgenmiş getiri ${M('G_0')} kaçtır?`,
+    microOpts:['10  (2 / (1 − 0.8))','2','8','∞'], microAns:0
+  },
+  {
+    u:0, title:'2. Değer Fonksiyonları (V^π, Q^π) & Bellman Beklenti Denklemi', svg:'mdp_loop',
+    intuition:`Bir satranç tahtasının ne kadar "iyi" olduğunu tek bir sayıyla özetleyebilir misin? İşte <strong>Durum Değer Fonksiyonu ${M('V^\\pi(s)')}</strong>: "${M('s')} durumundan başlayıp ${M('\\pi')} stratejisini izlersem uzun vadede ortalama kaç puan toplarım?"`,
+    def:`• <strong>Durum Değeri:</strong> ${M('V^\\pi(s) = \\mathbb{E}_\\pi[G_t \\mid S_t = s]')}.<br>• <strong>Eylem Değeri:</strong> ${M('Q^\\pi(s, a) = \\mathbb{E}_\\pi[G_t \\mid S_t = s, A_t = a]')}.<br>• <strong>İlişki:</strong> ${M('V^\\pi(s) = \\sum_a \\pi(a\\mid s)\\, Q^\\pi(s, a)')}.<br>• <strong>Bellman Beklenti Denklemi (Doğrusal Sistem!):</strong><br><strong>${M('V^\\pi(s) = \\sum_a \\pi(a\\mid s) \\sum_{s\', r} p(s\', r \\mid s, a)\\big[r + \\gamma V^\\pi(s\')\\big]')}</strong>.<br>Matris formu: ${M('\\mathbf{v}^\\pi = \\mathbf{r}^\\pi + \\gamma P^\\pi \\mathbf{v}^\\pi \\implies \\mathbf{v}^\\pi = (I - \\gamma P^\\pi)^{-1} \\mathbf{r}^\\pi')}!`,
+    proof:`${M('P^\\pi')} stokastik matris olduğundan spektral yarıçapı ${M('\\rho(P^\\pi) = 1')}; ${M('\\gamma < 1')} için ${M('\\rho(\\gamma P^\\pi) < 1')} ⇒ <strong>${M('(I - \\gamma P^\\pi)')} her zaman tersinirdir!</strong>`,
+    example:`${M('V^\\pi(s)')} ile ${M('Q^\\pi(s,a)')} farkı çok pratiktir: Ortam dinamiklerini (${M('P')}) bilmiyorsan ${M('V(s)')} tek başına hangi eylemi seçeceğini söylemez; ama <strong>${M('Q(s, a)')}</strong> doğrudan ${M('\\argmax_a Q(s, a)')} ile eylem seçtirir!`,
+    trap:`Bellman Beklenti Denklemi sabit bir ${M('\\pi')} için <strong>doğrusal</strong> bir denklem sistemidir; oysa bir sonraki sayfadaki Bellman Optimalite Denklemi içindeki ${M('\\max')} yüzünden <strong>doğrusal DEĞİLDİR!</strong>`,
+    microQ:`Sonlu bir MDP'de sabit ${M('\\pi')} politikasının değer vektörü ${M('\\mathbf{v}^\\pi')} için kapalı form matris çözümü hangisidir?`,
+    microOpts:['(I − γ P^π)⁻¹ r^π','(I + γ P^π) r^π','(P^π)⁻¹ r^π','γ r^π'], microAns:0
+  },
+  {
+    u:0, title:'3. Bellman Optimalite Denklemi & Banach Büzülme İspatı', svg:'mdp_loop',
+    intuition:`Tüm olası politikalar içinden mümkün olan en yüksek puanı toplayan <strong>Optimal Politika ${M('\\pi^*')}</strong> var mıdır ve nasıl bulunur? Richard Bellman (1957) Optimalite İlkesi'ni ve Modül 5'te gördüğümüz <strong>Banach Sabit Nokta Teoremi</strong>'ni birleştirdi!`,
+    def:`• <strong>Bellman Optimalite Denklemleri:</strong><br><strong>${M('V^*(s) = \\max_a \\sum_{s\', r} p(s\', r \\mid s, a)\\big[r + \\gamma V^*(s\')\\big]')}</strong>,<br><strong>${M('Q^*(s, a) = \\sum_{s\', r} p(s\', r \\mid s, a)\\big[r + \\gamma \\max_{a\'} Q^*(s\', a\')\\big]')}</strong>.<br>• <strong>Bellman Operatörü ${M('\\mathcal{T}^*')}:</strong> ${M('\\gamma')}-büzülme (contraction) dönüşümüdür:<br><strong>${M('||\\mathcal{T}^* U - \\mathcal{T}^* V||_\\infty \\le \\gamma\\, ||U - V||_\\infty')}</strong>!`,
+    proof:`<strong>Büzülme İspatı (3 Satır!):</strong> ${M('|\\max_a f(a) - \\max_a g(a)| \\le \\max_a |f(a) - g(a)|')}! Bu eşitsizlikle ${M('|(\\mathcal{T}^*U)(s) - (\\mathcal{T}^*V)(s)| \\le \\gamma \\max_a \\sum_{s\'} P(s\'|s,a)|U(s\')-V(s\')| \\le \\gamma ||U - V||_\\infty')}! Banach Sabit Nokta Teoremi gereği ${M('\\mathcal{T}^*')} <strong>tek bir ${M('V^*')} sabit noktasına</strong> geometrik hızda (${M('\\gamma^k')}) yakınsar! ✓`,
+    example:`${M('V^*')} veya ${M('Q^*')} bulunduğunda optimal politika deterministik olarak ${M('\\pi^*(s) = \\argmax_a Q^*(s, a)')} seçilir.`,
+    trap:`Her sonlu MDP'de optimal değer fonksiyonu ${M('V^*')} <strong>TEKTİR</strong>; ancak aynı en yüksek puanı veren birden fazla optimal politika ${M('\\pi^*')} olabilir (ör. hedefe eşit uzunlukta iki simetrik yol)!`,
+    microQ:`Bellman Optimalite Operatörü ${M('\\mathcal{T}^*')} hangi norm altında ${M('\\gamma')}-büzülme (contraction) dönüşümüdür ve tek ${M('V^*')} çözümünü garanti eder?`,
+    microOpts:['Maksimum norm (L_∞ normu: ‖·‖_∞)','L₀ sözde-normu','Determinant','İz (Trace)'], microAns:0
+  },
+  {
+    u:0, title:'4. Dinamik Programlama: Politika & Değer İterasyonu', svg:'mdp_loop',
+    intuition:`Ortamın kurallarını (${M('P')} ve ${M('R')}) tamamen biliyorsak (Model-Based), Bellman denklemini iteratif olarak çözüp kesin optimal stratejiyi bulabiliriz!`,
+    def:`• <strong>Değer İterasyonu (Value Iteration):</strong> ${M('V_{k+1} = \\mathcal{T}^* V_k')} (her adımda doğrudan ${M('\\max_a')} uygula; ${M('V_k \\to V^*')}).<br>• <strong>Politika İterasyonu (Policy Iteration):</strong><br>1) <em>Değerlendirme:</em> ${M('V^{\\pi_k}')} hesapla (${M('\\mathcal{O}(|\\mathcal{S}|^3)')} veya iteratif).<br>2) <em>İyileştirme (Greedy):</em> ${M('\\pi_{k+1}(s) = \\argmax_a Q^{\\pi_k}(s, a)')}.<br><strong>Politika İyileştirme Teoremi:</strong> Her adım kesinlikle ${M('V^{\\pi_{k+1}}(s) \\ge V^{\\pi_k}(s)')} garantiler ve sonlu MDP'de sonlu adımda kesin ${M('\\pi^*')} bulur!`,
+    proof:`Neden gerçek dünyada (ör. satrançta ${M('10^{45}')} durum veya Atari pikselleri) klasik Dinamik Programlama çalışmaz? 1) <strong>Boyut Laneti (Curse of Dimensionality)</strong>, 2) Gerçek dünyada ${M('P(s\'|s,a)')} geçiş olasılıkları <strong>bilinmez</strong>!`,
+    example:`Politika İterasyonu genelde yalnızca 5–10 dış adımda tam yakınsar; Değer İterasyonu ise daha çok ama çok daha ucuz adımlar atar.`,
+    trap:`Değer İterasyonu sonlu adımda ${M('V_k')} değerini tam ${M('V^*')} yapmasa bile, onun ürettiği açgözlü politika ${M('\\pi_k')} çok daha erken adımda tam optimal ${M('\\pi^*')} haline gelir!`,
+    microQ:`Politika İterasyonu (Policy Iteration) algoritmasının iki tekrarlı aşaması sırasıyla nelerdir?`,
+    microOpts:['Politika Değerlendirme (Evaluation) ve Açgözlü Politika İyileştirme (Improvement)','Eğitim ve Test','Tokenization ve Softmax','Fark Alma ve İntegral'], microAns:0
+  },
+
+  // UNIT 2 (4..7)
+  {
+    u:1, title:'5. Multi-Armed Bandits: ε-Greedy, UCB1 & Thompson Sampling', svg:'bandit_ucb',
+    intuition:`Tek durumlu en saf RL problemi: Önünde ${M('K')} adet reklam (veya ilaç/slot makinesi) var. Bilinmeyen en iyi kolu bulmak için yeni kolları denemeli (<strong>Keşif / Exploration</strong>), ama iyi bildiğini de sömürmelisin (<strong>Sömürü / Exploitation</strong>)!`,
+    def:`• <strong>Toplam Pişmanlık (Regret):</strong> ${M('L_T = \\sum_{t=1}^T (\\mu^* - \\mu_{A_t})')} (Lai-Robbins alt sınırı: her tutarlı algoritma en az <strong>${M('\\Omega(\\ln T)')}</strong> pişmanlık öder!).<br>• <strong>${M('\\varepsilon')}-Greedy:</strong> Sabit ${M('\\varepsilon')} ile pişmanlık doğrusal (${M('\\mathcal{O}(T)')}) büyür!<br>• <strong>UCB1 (Üst Güven Sınırı — Belirsizliğe İyimserlik):</strong><br><strong>${M('A_t = \\argmax_a \\left[ \\hat{Q}_t(a) + c\\sqrt{\\frac{\\ln t}{N_t(a)}} \\right]')}</strong> (${M('\\mathcal{O}(\\ln T)')} optimal pişmanlık!).<br>• <strong>Thompson Sampling (Bayesyen):</strong> Her kolun posterior Beta dağılımından ${M('\\tilde{\\theta}_a \\sim \\mathrm{Beta}(\\alpha_a, \\beta_a)')} rastgele örnek çekip en büyüğünü seç!`,
+    proof:`UCB1'deki ${M('\\sqrt{2\\ln t / N_t(a)}')} terimi doğrudan Modül 7'de öğrendiğimiz <strong>Hoeffding Eşitsizliği</strong>'nden gelir! Az çekilen kolun ${M('N_t(a)')}'sı küçük olduğundan iyimser bonusu büyür ve otomatik keşfedilir!`,
+    example:`Lab 2'de canlı yarıştır! Sabit ${M('\\varepsilon')}-Greedy'nin pişmanlığı düz çizgi gibi artarken, UCB1 ve Thompson Sampling hızla düzleşip (logaritmik) yarışı kazanır!`,
+    trap:`İnternet devlerinin (Netflix kapak seçimi, A/B testi, reklam açık artırmaları) modern standardı klasik p-değerli A/B testi değil, <strong>Contextual Bandits + Thompson Sampling</strong>'dir!`,
+    microQ:`Multi-Armed Bandit probleminde UCB1 algoritmasının ${M('\\hat{Q}_t(a) + c\\sqrt{\\frac{\\ln t}{N_t(a)}}')} kuralı neden ${M('\\mathcal{O}(\\ln T)')} optimal pişmanlığa ulaşır?`,
+    microOpts:['Az denenen (belirsizliği yüksek) kollara Hoeffding güven bandı bonusu vererek keşfi zamanla akıllıca azalttığı için','Her zaman 1. kolu seçtiği için','Rastgeleliği hiç kapatmadığı için','Geçmiş ödülleri sildiği için'], microAns:0
+  },
+  {
+    u:1, title:'6. Monte Carlo (MC) vs Zamansal Fark (TD(0)) & Bootstrapping', svg:'mdp_loop',
+    intuition:`Artık ortamın geçiş matrisi ${M('P')}'yi bilmiyoruz (<strong>Model-Free RL</strong>)! Yalnızca deneyimleyerek ${M('V^\\pi(s)')} öğrenmeliyiz. İki temel okul vardır: Bölümün sonuna kadar bekle (<strong>MC</strong>) veya 1 adım atıp kendi tahmininden öğren (<strong>TD</strong>)!`,
+    def:`• <strong>Monte Carlo (MC):</strong> Bölüm bitince gerçek toplam getiri ${M('G_t')} ile güncelle:<br>${M('V(S_t) \\leftarrow V(S_t) + \\alpha [\\, G_t - V(S_t) \\,]')} (<strong>Sapmasız / Unbiased</strong> ama <strong>Yüksek Varyans</strong>!).<br>• <strong>Zamansal Fark TD(0) (Bootstrapping):</strong> Yalnızca 1 adım sonra güncelle:<br><strong>${M('V(S_t) \\leftarrow V(S_t) + \\alpha \\big[\\underbrace{R_{t+1} + \\gamma V(S_{t+1}) - V(S_t)}_{\\delta_t \\text{ (TD Hatası)}}\\big]')}</strong> (<strong>Düşük Varyans</strong> ama başlangıçta hafif <strong>Sapmalı / Biased</strong>!).`,
+    proof:`TD öğrenme, beynimizdeki <strong>Dopamin</strong> nöronlarının (Schultz et al., 1997) ödül tahmin hatasını (${M('\\delta_t')}) kodlama biçimiyle şaşırtıcı biçimde birebir örtüşmektedir!`,
+    example:`Sonsuz süren (bölümü hiç bitmeyen / continuing) bir sunucu kontrol görevinde MC hiç güncellenemez; TD(0) ise her milisaniyede çevrimiçi (online) öğrenir!`,
+    trap:`MC yalnızca bölüm sonunda güncellenir ve sonlu bölümler ister; TD(0) ise "tahmini başka bir tahminle güncelleyerek" (Bootstrapping) çok daha hızlı yakınsar!`,
+    microQ:`Monte Carlo (MC) ile Zamansal Fark TD(0) yöntemlerinin Bias-Variance karşılaştırması hangisidir?`,
+    microOpts:['MC: Sapmasız ama Yüksek Varyans; TD(0): Hafif Sapmalı ama Düşük Varyans','MC: Yüksek Bias, 0 Varyans; TD(0): Sapmasız','İkisi de aynıdır','TD(0) sadece bölüm bitince çalışır'], microAns:0
+  },
+  {
+    u:1, title:'7. On-Policy SARSA vs Off-Policy Q-Learning (Cliff Walking)', svg:'mdp_loop',
+    intuition:`RL sınavlarının en ünlü klasik ayrımı: Bir uçurum kenarında yürürken ${M('\\varepsilon')}-greedy ile ara sıra rastgele adım atan bir ajan düşün. <strong>SARSA</strong> uçurumdan uzağa güvenli yoldan giderken, <strong>Q-Learning</strong> uçurumun tam kenarından en kısa yoldan yürür! Neden?!`,
+    def:`• <strong>SARSA (On-Policy — ${M('(S_t, A_t, R_{t+1}, S_{t+1}, A_{t+1})')}):</strong><br>${M('Q(S_t, A_t) \\leftarrow Q(S_t, A_t) + \\alpha [R_{t+1} + \\gamma\\, Q(S_{t+1}, A_{t+1}) - Q(S_t, A_t)]')}<br>(Gerçekte seçilen keşif eylemi ${M('A_{t+1}')}'in değerini kullanır ⇒ keşif riskini hesaba katar!).<br>• <strong>Q-Learning (Off-Policy — Watkins 1989):</strong><br><strong>${M('Q(S_t, A_t) \\leftarrow Q(S_t, A_t) + \\alpha [R_{t+1} + \\gamma \\max_{a\'} Q(S_{t+1}, a\') - Q(S_t, A_t)]')}</strong><br>(Hangi politikayla keşfederse keşfetsin doğrudan optimal ${M('\\max_{a\'} Q^*')} hedefler!).`,
+    proof:`<strong>Maksimizasyon Sapması (Maximization Bias):</strong> Q-Learning'deki ${M('\\max_a Q')} operatörü gürültülü tahminlerin en büyüğünü seçtiği için değerleri sistematik olarak <strong>aşırı yüksek (overestimate)</strong> tahmin eder! Çözümü: <strong>Double Q-Learning</strong> (bir tablo eylemi seçer ${M('a^* = \\argmax Q_1')}, diğer tablo değerini ölçer ${M('Q_2(s\', a^*)')})!`,
+    example:`Lab 1'de canlı izle! 5×5 Gridworld'de Q-Learning ve SARSA'yı 200 bölüm eğitip politika oklarının ve Q ısı haritasının nasıl oluştuğunu gör!`,
+    trap:`Eğitim sırasında ${M('\\varepsilon = 0.1')} açıkken SARSA daha yüksek ortalama bölüm ödülü alır (uçuruma düşmez!), ama testte ${M('\\varepsilon = 0')} kapatıldığında Q-Learning'in öğrendiği yol daha kısadır!`,
+    microQ:`Q-Learning algoritmasının "Off-Policy" (politika-dışı) olarak adlandırılmasının temel sebebi nedir?`,
+    microOpts:['Keşif davranış politikasından (ε-greedy) bağımsız olarak hedef politikayı max_a Q(s\', a) üzerinden güncellemesi','Hiç politika kullanmaması','Sadece çevrimdışı veriyle çalışması','γ = 0 kullanması'], microAns:0
+  },
+  {
+    u:1, title:'8. n-Adım TD, TD(λ) & Uygunluk İzleri (Eligibility Traces)', svg:'mdp_loop',
+    intuition:`1 adım (TD(0)) ile sonsuz adım (MC) arasında bir orta yol yok mu? Var! <strong>n-Adım Getiri</strong> gerçek ${M('n')} ödülü alıp ardından değer tahmini ekler; <strong>TD(${M('\\lambda')})</strong> ise tüm ${M('n = 1, 2, \\dots, \\infty')} getirilerinin geometrik ortalamasını tek seferde birleştirir!`,
+    def:`• <strong>n-Adım Getiri:</strong> ${M('G_{t:t+n} = R_{t+1} + \\gamma R_{t+2} + \\dots + \\gamma^{n-1} R_{t+n} + \\gamma^n V(S_{t+n})')}.<br>• <strong>${M('\\lambda')}-Getiri:</strong> ${M('G_t^\\lambda = (1 - \\lambda)\\sum_{n=1}^{\\infty} \\lambda^{n-1} G_{t:t+n}')} (${M('\\lambda = 0 \\implies \\text{TD(0)}')}, ${M('\\lambda = 1 \\implies \\text{MC}')}!).<br>• <strong>Uygunluk İzi (Eligibility Trace — Geriye Bakış):</strong><br>${M('e_t(s) = \\gamma\\lambda e_{t-1}(s) + \\mathbf{1}(S_t = s)')}, &nbsp; ${M('V(s) \\leftarrow V(s) + \\alpha\\, \\delta_t\\, e_t(s)')}.`,
+    proof:`Uygunluk izi ${M('e_t(s)')}, yakın zamanda ziyaret edilen durumlara bir "kredi hafızası" bırakır; ödül 10 adım sonra geldiğinde tek bir TD hatası ${M('\\delta_t')} tüm önceki suçlu/başarılı durumları anında günceller!`,
+    example:`Aynı ${M('\\lambda')} geometrik ağırlıklandırması, 3. Ünitede PPO'nun kalbi olan <strong>GAE (Generalized Advantage Estimation)</strong> formülü olarak geri dönecek!`,
+    trap:`Pratikte ne ${M('\\lambda = 0')} ne ${M('\\lambda = 1')} en iyisidir; orta değerler (${M('\\lambda \\approx 0.8\\text{–}0.95')}) neredeyse her görevde en hızlı yakınsamayı verir!`,
+    microQ:`TD(${M('\\lambda')}) algoritmasında ${M('\\lambda = 0')} ve ${M('\\lambda = 1')} uç değerleri sırasıyla hangi iki yönteme indirgenir?`,
+    microOpts:['TD(0) ve Monte Carlo (MC)','Q-Learning ve PPO','SARSA ve UCB1','ARIMA ve Kalman'], microAns:0
+  },
+
+  // UNIT 3 (8..11)
+  {
+    u:2, title:'9. Ölümcül Üçlü (Deadly Triad) & DQN (Replay + Target + Double)', svg:'ppo_clip',
+    intuition:`Atari oyunlarında piksel girişi ${M('210\\times 160\\times 3')} olunca Q-tablosu kuramazsın — Q'yu bir derin sinir ağıyla (${M('Q_\\theta(s, a)')}) yakınsamak zorundasın! Ama düz sinir ağıyla Q-Learning denediğinde eğitim <strong>hemen patlar!</strong>`,
+    def:`• <strong>Ölümcül Üçlü (Deadly Triad — Sutton &amp; Barto):</strong> 1) Fonksiyon Yakınsama (Deep NN) + 2) Bootstrapping (TD) + 3) Off-Policy öğrenme birleştiğinde yakınsama garantisi kaybolur!<br>• <strong>DQN (DeepMind, Nature 2015) 2 Büyük Çözümü:</strong><br>1) <strong>Experience Replay Buffer:</strong> Deneyimleri ${M('(s, a, r, s\')')} havuzda tutup rastgele mini-batch çekerek ardışık kareler arasındaki <strong>zamansal korelasyonu kırar</strong>!<br>2) <strong>Target Network (${M('\\theta^-')}):</strong> Kayıptaki hedefi ${M('y = r + \\gamma \\max_{a\'} Q_{\\theta^-}(s\', a\')')} yavaş güncellenen dondurulmuş kopyayla sabitleyerek "kendi kuyruğunu kovalayan hedef" salınımını durdurur!<br>• <strong>Double DQN:</strong> ${M('y = r + \\gamma Q_{\\theta^-}(s\', \\; \\argmax_{a\'} Q_\\theta(s\', a\'))')} (aşırı tahmin sapmasını keser!).`,
+    proof:`<strong>Dueling DQN:</strong> Q ağını iki kola ayırır: ${M('Q(s,a) = V(s) + \\left(A(s,a) - \\frac{1}{|\\mathcal{A}|}\\sum_{a\'} A(s,a\')\\right)')} — eylemin önemsiz olduğu durumlarda ${M('V(s)')}'yi hızla öğrenir!`,
+    example:`Rainbow DQN: Double + Dueling + Prioritized Experience Replay (PER) + n-step + Distributional (C51) + NoisyNets birleşimi!`,
+    trap:`DQN sürekli eylem uzaylarında (ör. robot kolu açısı ${M('a \\in [-180^\\circ, +180^\\circ]')}) doğrudan ÇALIŞMAZ — çünkü her adımda ${M('\\max_a Q(s, a)')} optimizasyonu gerekir! Sürekli eylemler için <strong>Policy Gradient / Actor-Critic / SAC / PPO</strong> gerekir!`,
+    microQ:`DQN (Deep Q-Network) mimarisinde ardışık oyun kareleri arasındaki yüksek zamansal korelasyonu kırarak i.i.d. benzeri eğitim sağlayan mekanizma hangisidir?`,
+    microOpts:['Experience Replay Buffer (Deneyim Tekrar Havuzu)','Softmax Temperature','BatchNorm','L1 Regularization'], microAns:0
+  },
+  {
+    u:2, title:'10. Policy Gradient Teoremi (REINFORCE) & Baseline İspatı', svg:'ppo_clip',
+    intuition:`Değer tablosu/ağı kurup dolaylı yoldan politika çıkarmak yerine doğrudan parametreli bir stokastik politikayı (${M('\\pi_\\theta(a \\mid s)')}) gradyan çıkışıyla (Gradient Ascent) optimize edersek? Sürekli eylemleri de doğal olarak çözeriz!`,
+    def:`<strong>Policy Gradient Teoremi (Sutton et al., 1999):</strong><br><strong>${M('\\nabla_\\theta J(\\theta) = \\mathbb{E}_{\\tau \\sim \\pi_\\theta}\\left[\\sum_{t=0}^T \\nabla_\\theta \\ln \\pi_\\theta(a_t \\mid s_t)\\, (G_t - b(s_t))\\right]')}</strong>!<br>• <strong>Baseline (Taban Çizgisi ${M('b(s_t) \\approx V(s_t)')}):</strong> Gradyan tahminini <strong>kesinlikle sapmasız</strong> bırakarak varyansı devasa düşürür!`,
+    proof:`<strong>Baseline'ın Sapmasızlık İspatı (2 Satır!):</strong><br>${M('\\mathbb{E}_{a\\sim\\pi_\\theta}[\\nabla_\\theta \\ln\\pi_\\theta(a|s)\\, b(s)] = b(s)\\sum_a \\pi_\\theta(a|s)\\frac{\\nabla_\\theta\\pi_\\theta(a|s)}{\\pi_\\theta(a|s)} = b(s)\\nabla_\\theta\\left(\\sum_a \\pi_\\theta(a|s)\\right) = b(s)\\nabla_\\theta(1) = 0')} ✓!`,
+    example:`Ortam dinamikleri ${M('P(s\'|s,a)')} gradyanda <strong>tamamen yok olur</strong>! Yani robot fiziğinin türevini bilmeden bile doğrudan simülatörden/gerçek dünyadan politika öğrenebilirsin!`,
+    trap:`Baseline ${M('b(s_t)')} yalnızca <strong>duruma ${M('s_t')}</strong> bağlı olabilir — eyleme ${M('a_t')} bağlı bir fonksiyon çıkarırsan sapmasızlık ispatı BOZULUR!`,
+    microQ:`REINFORCE (Policy Gradient) formülünde ${M('G_t')} yerine ${M('G_t - b(s_t)')} şeklinde duruma bağlı bir taban çizgisi çıkarmanın gradyan tahminine etkisi nedir?`,
+    microOpts:['Beklenen değeri (sapmasızlığı) değiştirmez ama varyansı büyük ölçüde azaltır','Gradyanı sıfırlar','Sadece pozitif ödüllerde çalışır','Bias ekler'], microAns:0
+  },
+  {
+    u:2, title:'11. Actor-Critic, GAE & Soft Actor-Critic (SAC — MaxEnt RL)', svg:'ppo_clip',
+    intuition:`REINFORCE (MC) çok yüksek varyanslıdır. Değer taban çizgisini ${M('V_\\phi(s)')} ayrı bir <strong>Critic (Eleştirmen)</strong> ağıyla öğrenip TD hatasını kullanırsak <strong>Actor-Critic</strong> doğar!`,
+    def:`• <strong>Actor (Politika ${M('\\pi_\\theta')}):</strong> Eylem seçer; <strong>Critic (${M('V_\\phi')}):</strong> ${M('\\delta_t = r_t + \\gamma V_\\phi(s_{t+1}) - V_\\phi(s_t)')} ile eleştirir!<br>• <strong>GAE (Generalized Advantage Estimation — Schulman 2015):</strong><br><strong>${M('\\hat{A}_t^{\\mathrm{GAE}(\\gamma,\\lambda)} = \\sum_{l=0}^{\\infty} (\\gamma\\lambda)^l\\, \\delta_{t+l}')}</strong> (Bias-Variance sürgüsü!).<br>• <strong>SAC (Soft Actor-Critic — Maksimum Entropi RL):</strong> Ödüle politika entropisi ekler:<br><strong>${M('J(\\pi) = \\sum_t \\mathbb{E}[r(s_t, a_t) + \\alpha\\, \\mathcal{H}(\\pi(\\cdot \\mid s_t))]')}</strong> (sürekli robotik kontrolde off-policy şampiyonu!).`,
+    proof:`SAC'ta entropi bonusu ${M('+\\alpha\\mathcal{H}(\\pi)')}, ajanı aynı ödülü veren tüm farklı yolları aynı anda keşfetmeye zorlayarak yerel çukurlara takılmayı önler ve <strong>Reparametrization Trick</strong> (Modül 13!) + Clipped Double-Q ile ultra kararlı çalışır!`,
+    example:`GAE'de ${M('\\lambda = 0')} tek adım TD avantajı (${M('\\delta_t')}, düşük varyans), ${M('\\lambda = 1')} tam Monte Carlo avantajı (${M('G_t - V(s_t)')}, sapmasız); pratikte <strong>${M('\\lambda = 0.95')}</strong> standarttır!`,
+    trap:`Sürekli kontrol görevlerinde (MuJoCo / Robotik) örneklem verimliliği (az veriyle öğrenme) kritikse <strong>Off-Policy SAC</strong>, paralel ucuz simülatör varsa (Isaac Gym) <strong>On-Policy PPO</strong> seçilir!`,
+    microQ:`Soft Actor-Critic (SAC) algoritmasının klasik amaç fonksiyonuna eklediği ${M('+\\alpha\\,\\mathcal{H}(\\pi(\\cdot\\mid s_t))')} terimi neyi teşvik eder?`,
+    microOpts:['Daha yüksek politika entropisiyle daha güçlü keşif ve gürbüzlük (Maksimum Entropi RL)','Deterministik tek eylem seçimi','Ağırlıkların sıfırlanması','Sadece ayrık eylemler'], microAns:0
+  },
+  {
+    u:2, title:'12. TRPO & PPO (Proximal Policy Optimization)', svg:'ppo_clip',
+    intuition:`Gözetimli öğrenmede kötü bir gradyan adımı atarsan sonraki adımda düzelir. RL'de ise kötü bir büyük adım atarsan <strong>kötü politika → kötü veri → daha kötü politika</strong> ölüm sarmalına girip bir daha asla toparlanamazsın!`,
+    def:`• <strong>TRPO (Trust Region Policy Optimization):</strong> Yeni politikanın eskisinden çok sapmamasını <strong>KL-Diverjans kısıtı</strong> ile zorlar: ${M('D_{KL}(\\pi_{\\text{old}} \\| \\pi_\\theta) \\le \\delta')} (Modül 6: Natural Gradient / Fisher Matrisi — hesaplaması karmaşık!).<br>• <strong>PPO (Schulman et al., 2017 — Endüstri Standardı!):</strong> 2. mertebe Fisher matrisi yerine basit 1. mertebe <strong>kırpılmış (clipped) olasılık oranı ${M('r_t(\\theta) = \\frac{\\pi_\\theta(a_t\\mid s_t)}{\\pi_{\\text{old}}(a_t\\mid s_t)}')}</strong> kullanır:<br><strong>${M('\\mathcal{L}^{\\mathrm{CLIP}}(\\theta) = \\mathbb{E}_t\\Big[\\min\\big(r_t(\\theta)\\hat{A}_t, \\; \\clip(r_t(\\theta), 1-\\epsilon, 1+\\epsilon)\\hat{A}_t\\big)\\Big]')}</strong> (${M('\\epsilon \\approx 0.2')})!`,
+    proof:`Şekil 3'e bak! ${M('\\hat{A}_t > 0')} (iyi eylem) iken ${M('r_t > 1+\\epsilon')} olursa amaç düz platoya oturup gradyanı 0 yapar (aşırı ödüllendirmeyi durdurur!); ama kötüye gidişte (${M('r_t < 1-\\epsilon')}) kırpılmaz ki hatayı hemen düzeltsin!`,
+    example:`PPO, OpenAI Five (Dota 2), robotik yürüme (Boston Dynamics / Isaac) ve LLM hizalama (ChatGPT RLHF) gibi çok farklı alanlarda en güvenilir genel amaçlı RL algoritmasıdır.`,
+    trap:`PPO <strong>On-Policy</strong> bir algoritmadır: Eski verileri tek bir batch üzerinde yalnızca birkaç (3–10) mini-epoch kullanabilirsin; sonra o veriyi çöpe atıp güncel politikayla yeni deneyim toplaman şarttır!`,
+    microQ:`PPO amaç fonksiyonunda olasılık oranı ${M('r_t(\\theta) = 1.5')}, kırpma eşiği ${M('\\epsilon = 0.2')} ve avantaj ${M('\\hat{A}_t = +2.0')} ise kırpılmış amaç terimi ${M('\\min(r_t \\hat{A}_t, \\; \\clip(r_t, 0.8, 1.2)\\hat{A}_t)')} kaçtır?`,
+    microOpts:['2.4  (1.2 × 2.0 — 3.0 yerine kırpıldı!)','3.0','1.6','0.0'], microAns:0
+  },
+
+  // UNIT 4 (12..15)
+  {
+    u:3, title:'13. Model-Based RL: Dyna-Q, Dünya Modelleri (Dreamer) & MuZero', svg:'mcts_tree',
+    intuition:`İnsan bir uçurumdan düşerek değil, zihninde "oraya basarsam düşerim" diye <strong>simülasyon (Dünya Modeli / World Model)</strong> kurarak öğrenir! Model-Based RL, gerçek dünyadan 100 kat daha az veriyle öğrenmek için çevrenin dinamiğini ${M('\\hat{P}(s\'\\mid s,a)')} öğrenir.`,
+    def:`• <strong>Dyna-Q (Sutton):</strong> Gerçek ortamdan 1 adım öğren → Dünya Modelini güncelle → Zihinde (Modelde) ${M('k = 50')} hayali planlama adımı at!<br>• <strong>Dreamer (Hafner et al.):</strong> Piksel uzayı yerine gizli uzayda bir <strong>RSSM (Recurrent State-Space Model)</strong> Dünya Modeli öğrenip tüm Actor-Critic eğitimini <strong>"rüya içinde" (imagination)</strong> yapar!<br>• <strong>MuZero (DeepMind):</strong> Piksel tahmin etmeyi bile bırakır — yalnızca gelecekteki <strong>ödül, değer ve politikayı</strong> doğru tahmin etmeye yeten gizli dinamiği öğrenir (oyunun kurallarını bilmeden Satranç, Go ve Atari'de insanüstü!).`,
+    proof:`Neden piksel tahmin eden Dünya Modelleri zorlanır? Çünkü bir oyunda arka plandaki bulutları piksel piksel tahmin etmek gereksiz kapasite tüketir (Compounding Error); MuZero yalnızca <strong>karar için gerekli</strong> bilgiyi modeller!`,
+    example:`Fiziksel bir robot kolunu gerçek dünyada 10 milyon kez çalıştıramazsın (motor yanar!); Dünya Modeli ile birkaç saatlik gerçek veriden milyonlarca hayali deneme üretilir.`,
+    trap:`<strong>Model Hatası Birikimi (Compounding Model Error):</strong> Öğrenilen Dünya Modelindeki ufak bir hata 50 hayali adım boyunca üstel büyür — bu yüzden hayali ufuk kısa tutulur (MBPO / kısa rollout)!`,
+    microQ:`DeepMind'ın MuZero algoritmasının AlphaZero'dan en büyük farkı nedir?`,
+    microOpts:['Oyunun kurallarını (ortam geçiş modelini P) önceden bilmeden, yalnızca değer/ödül/politika odaklı gizli bir Dünya Modeli öğrenmesi','MCTS kullanmaması','Sadece 1 adımlık arama yapması','Q-tablosu kullanması'], microAns:0
+  },
+  {
+    u:3, title:'14. Monte Carlo Ağaç Araması (MCTS) & AlphaZero (PUCT)', svg:'mcts_tree',
+    intuition:`2016'da AlphaGo dünya şampiyonu Lee Sedol'u yendiğinde insanlık şok oldu! Go tahtasında ${M('10^{170}')} durum vardır (evrendeki atom sayısından fazla!). AlphaZero bunu <strong>Derin Sinir Ağı (Sezgi) + MCTS (Derin Planlama)</strong> evliliğiyle çözdü!`,
+    def:`<strong>MCTS 4 Döngüsü:</strong> 1) <strong>Seçim (Selection)</strong>, 2) <strong>Genişletme (Expansion)</strong>, 3) <strong>Değerlendirme (Evaluation)</strong>, 4) <strong>Geri Yayılım (Backpropagation)</strong>.<br><strong>AlphaZero PUCT Seçim Kuralı:</strong><br><strong>${M('a^* = \\argmax_a \\left[ Q(s, a) + c_{\\text{puct}}\\, P_\\theta(s, a)\\, \\frac{\\sqrt{\\sum_b N(s, b)}}{1 + N(s, a)} \\right]')}</strong><br>(${M('P_\\theta(s,a)')}: Politika ağının öncül sezgisi, ${M('V_\\theta(s)')}: Değer ağının kazanma tahmini!).`,
+    proof:`AlphaZero <strong>Kendi Kendine Oynama (Self-Play)</strong> döngüsü: MCTS ile bulunan güçlendirilmiş politika ${M('\\boldsymbol{\\pi}_{\\text{MCTS}}')}, bir sonraki iterasyonda sinir ağı ${M('P_\\theta')}'nın eğitim hedefi olur (Cross-Entropy + MSE kaybı: ${M('(z - v)^2 - \\boldsymbol{\\pi}^T\\ln\\mathbf{p}')}) — bu bir <strong>Genelleştirilmiş Politika İterasyonu</strong>dur!`,
+    example:`Aynı MCTS + Değer Ağı fikri bugün LLM'lerde zorlu matematik/kod problemlerini çözen <strong>Tree-of-Thoughts &amp; Process Reward Model (PRM)</strong> aramalarının temelidir!`,
+    trap:`Klasik MCTS yaprak düğümde oyunun sonuna kadar rastgele hamleler (Random Rollout) oynardı; AlphaZero rastgele rollout'u tamamen kaldırıp tek bir ileri geçişle <strong>Değer Ağı ${M('V_\\theta(s)')}</strong> kullanarak hızı ve doğruluğu fırlattı!`,
+    microQ:`AlphaZero'nun PUCT ağaç arama formülünde ${M('P_\\theta(s, a)')} (politika ağı öncülü) ne işe yarar?`,
+    microOpts:['Arama ağacını tüm yasal hamlelere eşit dağıtmak yerine sinir ağının sezgisel olarak umut verici bulduğu dallara yönlendirir','Oyunun skorunu sıfırlar','Yalnızca son hamlede çalışır','Discount factor yerine geçer'], microAns:0
+  },
+  {
+    u:3, title:'15. Offline RL (CQL), İmitasyon Öğrenmesi & DAgger', svg:'mdp_loop',
+    intuition:`Bir hastaya veya otonom araca "git deneme-yanılma ile kaza yaparak öğren!" diyemezsin! Elimizde yalnızca uzmanların (doktorlar / şoförler) kaydettiği <strong>statik bir veri seti</strong> varsa nasıl öğreniriz?`,
+    def:`• <strong>Davranış Klonlama (Behavior Cloning — BC):</strong> Uzman eylemlerini gözetimli öğrenmeyle taklit et (${M('\\min -\\ln \\pi_\\theta(a^*\\mid s)')}).<br><strong>Kovaryat Kayması (Compounding Error):</strong> Küçük bir sapma ajanı eğitimde hiç görmediği bir duruma iter → ${M('T')} adımda toplam hata ${M('\\mathcal{O}(\\epsilon T^2)')} patlar! (Çözüm: <strong>DAgger</strong> — etkileşimli uzman etiketi!).<br>• <strong>Offline RL (Batch RL) &amp; Dağılım Kayması:</strong> Standart Q-Learning veride hiç görülmemiş (OOD) eylemlere sahte yüksek Q değeri atayıp çöker! Çözüm: <strong>CQL (Conservative Q-Learning)</strong> — OOD eylemlerin Q değerini aşağı bastıran ceza terimi!`,
+    proof:`<strong>Ters Pekiştirmeli Öğrenme (Inverse RL — IRL):</strong> Uzmanın davranışını doğrudan kopyalamak yerine, uzmanın hangi gizli <strong>ödül fonksiyonunu ${M('R^*(s,a)')}</strong> maksimize etmeye çalıştığını tersine mühendislikle çıkarır!`,
+    example:`Modern robotik manipülasyonda (ACT / Diffusion Policy) çok-modlu insan hareketlerini (engelin sağından VEYA solundan geçmek — ortalama alırsan engele çarparsın!) öğrenmek için BC yerine <strong>Diffusion Policy</strong> kullanılır!`,
+    trap:`Davranış Klonlama (BC) asla veri setindeki uzmandan daha iyi olamaz; oysa <strong>Offline RL (CQL / IQL / Decision Transformer)</strong> farklı yörüngelerin en iyi parçalarını birleştirerek (trajectory stitching) uzmanı geçebilir!`,
+    microQ:`Offline (statik veri) RL'de standart Q-Learning'in başarısız olmasının ve Conservative Q-Learning (CQL)'in ortaya çıkmasının temel sebebi nedir?`,
+    microOpts:['Veri setinde hiç bulunmayan (OOD) eylemlere Q-ağının sahte aşırı yüksek değerler (extrapolation error) ataması','Veri setinin çok hızlı olması','γ = 0.99 olması','Softmax kullanılması'], microAns:0
+  },
+  {
+    u:3, title:'16. Çok Ajanlı RL (MARL), Nash Dengesi & LLM RLVR Köprüsü', svg:'mdp_loop',
+    intuition:`Trafikte, borsada veya takım oyunlarında ortamda tek bir ajan yoktur — diğer ajanlar da aynı anda öğrenip strateji değiştirir! Artık tek ajanın gözünden ortam <strong>durağan değildir (Non-Stationary)</strong>!`,
+    def:`• <strong>Markov Oyunu &amp; Nash Dengesi:</strong> Hiçbir ajanın tek taraflı strateji değiştirerek kendi getirisini artıramadığı profil: ${M('\\forall i, \\; J_i(\\pi_i^*, \\pi_{-i}^*) \\ge J_i(\\pi_i, \\pi_{-i}^*)')}.<br>• <strong>CTDE (Centralized Training, Decentralized Execution):</strong> Eğitimde Critic tüm ajanların durumunu görür (<strong>QMIX / MADDPG / MAPPO</strong>), gerçek sahada ise her ajan yalnızca kendi sensörüyle bağımsız karar verir!<br>• <strong>RL → LLM Akıl Yürütme (RLVR):</strong> Durum = o ana kadarki prompt + düşünce tokenları; Eylem = sıradaki token; Ödül = final kod/matematik doğrulayıcısı (1 veya 0)!`,
+    proof:`Modül 12'de gördüğümüz DPO ve GRPO (DeepSeek-R1), doğrudan bu ünitedeki Policy Gradient + PPO + KL kısıtı matematiğinin 100.000 eylemli (sözlük boyutu!) dev dil modellerine uygulanmasıdır!`,
+    example:`Otonom araç filoları ve drone sürüleri CTDE (MAPPO) ile iletişim kesilse bile eşgüdümlü hareket etmeyi öğrenir.`,
+    trap:`Her ajanı birbirinden habersiz bağımsız eğitmek (Independent Q-Learning) çoğu zaman diğer ajanların değişen davranışları yüzünden yakınsamaz!`,
+    microQ:`Çok Ajanlı RL'de (MARL) eğitim sırasında merkezi bilgi kullanıp canlı sahada her ajanın sadece kendi yerel gözlemiyle karar vermesine ne ad verilir?`,
+    microOpts:['CTDE (Centralized Training, Decentralized Execution)','Off-Policy Replay','Bootstrapping','Teacher Forcing'], microAns:0
+  },
+
+  // UNIT 5 (16..19)
+  {
+    u:4, title:'17. Zaman Serisi Ayrıştırması, Durağanlık & ADF Testi', svg:'arima_acf',
+    intuition:`Şimdi 2. büyük alanımıza geçiyoruz: <strong>İleri Zaman Serileri Analizi!</strong> Borsa, elektrik tüketimi, EKG veya sunucu trafiği sıradan tablo verisi değildir — <strong>zaman sırası ihlal edilemez</strong> ve gözlemler kendi geçmişleriyle yüksek korelasyonludur!`,
+    def:`• <strong>Ayrıştırma:</strong> Toplamsal ${M('y_t = T_t + S_t + R_t')} veya Çarpımsal ${M('y_t = T_t \\cdot S_t \\cdot R_t')} (Trend + Mevsimsellik + Artık).<br>• <strong>Zayıf Durağanlık (Weak Stationarity) 3 Şartı:</strong><br>1) Sabit ortalama: ${M('\\mathbb{E}[y_t] = \\mu')}.<br>2) Sabit sonlu varyans: ${M('\\Var(y_t) = \\sigma^2 < \\infty')}.<br>3) Otokovaryans yalnızca gecikmeye (${M('k')}) bağlıdır: ${M('\\Cov(y_t, y_{t-k}) = \\gamma_k')}.<br>• <strong>Fark Alma (Differencing):</strong> ${M('\\nabla y_t = (1 - B) y_t = y_t - y_{t-1}')} (${M('B')}: Geri Kaydırma / Backshift operatörü!).<br>• <strong>ADF (Augmented Dickey-Fuller) Testi:</strong> ${M('H_0')}: Birim kök var (durağan DEĞİL!). ${M('p < 0.05')} ⇒ Seri durağandır!`,
+    proof:`<strong>Rastgele Yürüyüş (Random Walk: ${M('y_t = y_{t-1} + \\epsilon_t')})</strong> neden durağan değildir? Çünkü ${M('\\Var(y_t) = t\\sigma^2 \\to \\infty')} zamanla sonsuza büyür! Ama 1. farkını alırsan ${M('\\nabla y_t = \\epsilon_t')} anında <strong>durağan Beyaz Gürültü</strong> olur!`,
+    example:`İki bağımsız rastgele yürüyüş serisine düz Lineer Regresyon uygularsan aralarında hiçbir ilişki olmadığı halde ${M('R^2 = 0.90')} çıkabilir (<strong>Sahte Regresyon / Spurious Regression</strong> — durağanlık bu yüzden şarttır!).`,
+    trap:`Zaman serisinde ASLA <strong>rastgele k-Fold Cross-Validation</strong> yapma (gelecekten geçmişe Veri Sızıntısı!). Daima <strong>Zaman Serisi Bölmesi (Expanding / Rolling Window CV)</strong> kullan!`,
+    microQ:`Rastgele Yürüyüş süreci ${M('y_t = y_{t-1} + \\epsilon_t')} (${M('\\epsilon_t \\sim \\text{WN}(0, \\sigma^2)')}) neden durağan değildir ve nasıl durağanlaştırılır?`,
+    microOpts:['Varyansı t·σ² zamanla büyüdüğü için durağan değildir; 1. fark alınarak (y_t − y_{t−1} = ε_t) durağanlaştırılır','Ortalaması sıfırdır, zaten durağandır','Logaritma alınınca 0 olur','Sadece karesi alınır'], microAns:0
+  },
+  {
+    u:4, title:'18. Otokorelasyon (ACF), Kısmi Otokorelasyon (PACF) & Beyaz Gürültü', svg:'arima_acf',
+    intuition:`Bir zaman serisinin geçmişini hangi modelle (AR mi, MA mı?) yakalayacağını röntgen gibi gösteren iki grafik: <strong>ACF</strong> ve <strong>PACF</strong>!`,
+    def:`• <strong>Otokorelasyon (ACF):</strong> ${M('\\rho_k = \\frac{\\Cov(y_t, y_{t-k})}{\\Var(y_t)} = \\frac{\\gamma_k}{\\gamma_0} \\in [-1, 1]')}.<br>• <strong>Kısmi Otokorelasyon (PACF ${M('\\phi_{kk}')}):</strong> Aradaki ${M('y_{t-1}, \\dots, y_{t-k+1}')} etkileri çıkarıldıktan sonra ${M('y_t')} ile ${M('y_{t-k}')} arasındaki <strong>doğrudan</strong> korelasyon!<br>• <strong>Beyaz Gürültü (White Noise):</strong> ${M('\\mathbb{E}[\\epsilon_t]=0, \\; \\Var(\\epsilon_t)=\\sigma^2')}, tüm ${M('k \\neq 0')} için ${M('\\rho_k = 0')} (<strong>Ljung-Box Testi</strong> ile artıkların beyaz gürültü olduğu doğrulanır!).`,
+    proof:`<strong>Box-Jenkins Tanı Tablosu (Vize/Final Altın Kuralı!):</strong><br>• <strong>AR(p):</strong> ACF üstel/sinüzoidal <strong>sönümlenir</strong>, PACF <strong>lag ${M('p')}'den sonra KESKİN 0'a kesilir</strong>!<br>• <strong>MA(q):</strong> ACF <strong>lag ${M('q')}'dan sonra KESKİN 0'a kesilir</strong>, PACF üstel <strong>sönümlenir</strong>!<br>• <strong>ARMA(p, q):</strong> İkisi de kademeli sönümlenir!`,
+    example:`${M('N')} gözlemli bir beyaz gürültü serisinde %95 güven bandı ${M('\\pm \\frac{1.96}{\\sqrt{N}}')} çizgileridir — çubukların bu bandı aşması anlamlı otokorelasyon (öğrenilebilir sinyal!) demektir.`,
+    trap:`Model kurduktan sonra kalan artıkların (${M('e_t = y_t - \\hat{y}_t')}) ACF'sinde hâlâ anlamlı çubuklar varsa, modelin zaman serisindeki tüm bilgiyi henüz ememediği anlamına gelir!`,
+    microQ:`Durağan bir zaman serisinde ACF grafiği üstel olarak sönümleniyor, PACF grafiği ise yalnızca 1. ve 2. gecikmede anlamlı olup 3. gecikmeden itibaren sıfıra kesiliyorsa en uygun model hangisidir?`,
+    microOpts:['AR(2)','MA(2)','MA(1)','Beyaz Gürültü'], microAns:0
+  },
+  {
+    u:4, title:'19. AR(p), MA(q) & ARIMA(p, d, q) (Birim Çember Kök Şartı)', svg:'arima_acf',
+    intuition:`Klasik zaman serilerinin bel kemiği: Kendi geçmiş değerlerinin doğrusal birleşimi (<strong>AR</strong>), geçmiş şok/hataların hareketli ortalaması (<strong>MA</strong>) ve trendi temizleyen fark alma (<strong>I</strong>) birleşince <strong>ARIMA(p, d, q)</strong> doğar!`,
+    def:`• <strong>AR(1):</strong> ${M('y_t = c + \\phi y_{t-1} + \\epsilon_t')} — Durağanlık şartı: <strong>${M('|\\phi| < 1')}</strong> ⇒ ${M('\\mu = \\frac{c}{1-\\phi}')}, ${M('\\Var(y_t) = \\frac{\\sigma^2}{1 - \\phi^2}')}, ${M('\\rho_k = \\phi^k')}!<br>• <strong>MA(1):</strong> ${M('y_t = \\mu + \\epsilon_t + \\theta \\epsilon_{t-1}')} — Her zaman durağandır! Tersinirlik şartı: ${M('|\\theta| < 1')}; ${M('\\rho_1 = \\frac{\\theta}{1+\\theta^2}')}, ${M('\\rho_k = 0')} (${M('k \\ge 2')}).<br>• <strong>Genel ARIMA(p, d, q) (Backshift ${M('B')}):</strong><br><strong>${M('\\Phi_p(B)\\, (1 - B)^d\\, y_t = c + \\Theta_q(B)\\, \\epsilon_t')}</strong>.<br>• <strong>Genel Durağanlık Şartı:</strong> ${M('\\Phi_p(z) = 1 - \\phi_1 z - \\dots - \\phi_p z^p = 0')} polinomunun <strong>tüm kökleri birim çemberin DIŞINDA (${M('|z| > 1')})</strong> olmalıdır!`,
+    proof:`Modül 5 (Kompleks Analiz / Z-Dönüşümü) burada karşımıza çıkıyor! ${M('1 - \\phi z = 0 \\implies z = 1/\\phi')}: Kökün birim çember dışında olması (${M('|1/\\phi| > 1')}) tam olarak ${M('|\\phi| < 1')} demektir!`,
+    example:`Model derecesi ${M('(p, q)')} seçerken aşırı parametreyi cezalandıran bilgi kriterleri kullanılır: <strong>${M('\\mathrm{AIC} = 2k - 2\\ln\\hat{L}')}</strong> veya daha katı olan <strong>${M('\\mathrm{BIC} = k\\ln n - 2\\ln\\hat{L}')}</strong> (düşük = iyi!).`,
+    trap:`AR(2) için ${M('|\\phi_1| < 1')} ve ${M('|\\phi_2| < 1')} tek başına durağanlık için YETMEZ! Tam durağanlık üçgeni: <strong>${M('\\phi_1 + \\phi_2 < 1, \\; \\phi_2 - \\phi_1 < 1, \\; |\\phi_2| < 1')}</strong>! (Lab 3'te canlı test et!).`,
+    microQ:`${M('y_t = 4 + 0.6 y_{t-1} + \\epsilon_t')} (${M('\\sigma^2 = 1.28')}) durağan AR(1) sürecinin uzun vadeli ortalaması ${M('\\mu')} ve varyansı ${M('\\Var(y_t)')} sırasıyla kaçtır?`,
+    microOpts:['μ = 10 ve Var = 2.0','μ = 4 ve Var = 1.28','μ = 6.67 ve Var = 3.2','μ = 10 ve Var = 1.28'], microAns:0
+  },
+  {
+    u:4, title:'20. SARIMA, Volatilite (ARCH/GARCH) & Granger Nedensellik', svg:'arima_acf',
+    intuition:`Finansal borsada fiyatların getirisi neredeyse tahmin edilemez (ortalaması 0'a yakın) ama <strong>oynaklık (volatilite) kümelenir</strong>: Kriz günlerini yine fırtınalı günler, sakin günleri sakin günler izler! Robert Engle buna <strong>ARCH/GARCH</strong> modelini kurup 2003 Nobel Ekonomi Ödülü'nü aldı!`,
+    def:`• <strong>SARIMA(p,d,q)(P,D,Q)ₘ:</strong> Periyodu ${M('m')} (ör. 12 ay, 24 saat) olan mevsimsel fark ${M('(1 - B^m)^D')} ve mevsimsel AR/MA ekler.<br>• <strong>GARCH(1, 1) (Bollerslev 1986 — Finans Kralı!):</strong> ${M('r_t = \\sigma_t z_t')} (${M('z_t \\sim \\mathcal{N}(0,1)')}), zamana bağlı koşullu varyans:<br><strong>${M('\\sigma_t^2 = \\omega + \\alpha\\, r_{t-1}^2 + \\beta\\, \\sigma_{t-1}^2')}</strong> (${M('\\omega > 0, \\; \\alpha, \\beta \\ge 0')}).<br>Durağanlık şartı: <strong>${M('\\alpha + \\beta < 1')}</strong> ⇒ uzun vadeli varyans ${M('\\bar{\\sigma}^2 = \\frac{\\omega}{1 - \\alpha - \\beta}')}!<br>• <strong>Granger Nedensellik:</strong> ${M('X')}'in geçmişi, ${M('Y')}'nin sadece kendi geçmişine göre ${M('Y_t')} tahminini istatistiksel olarak iyileştiriyorsa "${M('X')}, ${M('Y')}'nin Granger nedenidir" (gerçek fiziksel nedensellik değil, <em>öngörüsel öncüllük</em>!).`,
+    proof:`${M('\\mathbb{E}[\\sigma_t^2] = \\omega + \\alpha\\mathbb{E}[\\sigma_{t-1}^2] + \\beta\\mathbb{E}[\\sigma_{t-1}^2]')} eşitliğinden ${M('\\bar{\\sigma}^2(1 - \\alpha - \\beta) = \\omega \\implies \\bar{\\sigma}^2 = \\frac{\\omega}{1 - \\alpha - \\beta}')} 1 satırda çıkar!`,
+    example:`Çok değişkenli sistemlerde (enflasyon + faiz + döviz kuru) tüm serilerin birbirinin geçmişine bağlandığı vektör genellemesi <strong>VAR(p) (Vector Autoregression)</strong>'dır.`,
+    trap:`<strong>Koentegrasyon (Cointegration):</strong> İki hisse senedi tek başına durağan değildir (rastgele yürüyüş), ama lineer kombinasyonları (${M('y_t - \\beta x_t')}) durağansa bunlar uzun vadede birbirine zincirlidir (Pairs Trading / İstatistiksel Arbitraj!).`,
+    microQ:`GARCH(1, 1) volatilite modelinde (${M('\\sigma_t^2 = \\omega + \\alpha r_{t-1}^2 + \\beta \\sigma_{t-1}^2')}) sürecin sonlu bir uzun vadeli varyansa sahip (kovaryans durağan) olmasının şartı nedir?`,
+    microOpts:['α + β < 1','α + β = 1','α · β > 1','ω = 0'], microAns:0
+  },
+
+  // UNIT 6 (20..23)
+  {
+    u:5, title:'21. Lineer Durum-Uzayı (SSM), Gözlemlenebilirlik & Kontrol', svg:'kalman_mamba',
+    intuition:`Bir roketin veya dronun gerçek konumu ve hızı (${M('\\mathbf{x}_t')}) doğrudan kusursuz görünmez; yalnızca gürültülü GPS ve ivmeölçer ölçümleri (${M('\\mathbf{y}_t')}) gelir! Kontrol Teorisi, Kalman Filtresi ve modern <strong>Mamba</strong> aynı tek evrensel çerçeveyi paylaşır: <strong>Durum-Uzayı Modeli (State-Space Model)!</strong>`,
+    def:`• <strong>Sürekli Zamanlı SSM:</strong> ${M('\\dot{\\mathbf{x}}(t) = A\\mathbf{x}(t) + B\\mathbf{u}(t)')}, &nbsp; ${M('\\mathbf{y}(t) = C\\mathbf{x}(t) + D\\mathbf{u}(t)')}.<br>• <strong>Ayrık Zamanlı Stokastik SSM:</strong><br><strong>Durum Geçişi:</strong> ${M('\\mathbf{x}_t = F \\mathbf{x}_{t-1} + B \\mathbf{u}_t + \\mathbf{w}_t')} (${M('\\mathbf{w}_t \\sim \\mathcal{N}(0, Q)')})<br><strong>Ölçüm Denklemi:</strong> ${M('\\mathbf{y}_t = H \\mathbf{x}_t + \\mathbf{v}_t')} (${M('\\mathbf{v}_t \\sim \\mathcal{N}(0, R)')}).<br>• <strong>Kalman Kontrol &amp; Gözlem Matrisleri (${M('n')} durum):</strong><br>Kontrol edilebilirlik: ${M('\\mathrm{rank}[B, AB, \\dots, A^{n-1}B] = n')}; Gözlemlenebilirlik: ${M('\\mathrm{rank}[C; CA; \\dots; CA^{n-1}] = n')}.`,
+    proof:`Modül 3 (ODE) + Modül 1 (Matris Rankı) birleşimi: Gözlemlenebilirlik rankı ${M('n')} ise, yalnızca gürültüsüz çıkış ${M('\\mathbf{y}_t')}'yi izleyerek içerideki tüm gizli durumları (${M('\\mathbf{x}_t')}) tek türlü kurtarabilirsin!`,
+    example:`Aracın sadece konumunu ölçen GPS (${M('H = [1, 0]')}) olsa bile, hız konumun türevi olduğundan (${M('F = [[1, \\Delta t], [0, 1]]')}) sistem <strong>gözlemlenebilirdir</strong> — Kalman filtresi konum ölçümlerinden hızı da kusursuz tahmin eder!`,
+    trap:`Ayrık sistem ${M('\\mathbf{x}_t = F\\mathbf{x}_{t-1}')}'in kararlı olması için ${M('F')}'nin tüm özdeğerleri birim çember içinde (${M('|\\lambda_i| < 1')}), sürekli sistem ${M('\\dot{\\mathbf{x}} = A\\mathbf{x}')}'in kararlı olması için sol yarı düzlemde (${M('\\Re(\\lambda_i) < 0')}) olmalıdır!`,
+    microQ:`Ayrık zamanlı lineer durum-uzayı sisteminde ${M('\\mathbf{x}_t = F\\mathbf{x}_{t-1} + \\mathbf{w}_t')}, ${M('Q')} ve ${M('R')} matrisleri sırasıyla neyin kovaryansını temsil eder?`,
+    microOpts:['Süreç (dinamik model) gürültüsü Q ve Sensör ölçüm gürültüsü R','Ödül ve Ceza','Ağırlık ve Bias','Kovaryans ve Korelasyon'], microAns:0
+  },
+  {
+    u:5, title:'22. Kalman Filtresi: Tahmin (Predict) & Ölçüm Güncelleme (Update)', svg:'kalman_mamba',
+    intuition:`Apollo 11'i Ay'a indiren ve bugün her akıllı telefon, İHA ve otonom araçta çalışan 1960 tarihli şaheser: <strong>Kalman Filtresi!</strong> Fizik modelinin tahminiyle gürültülü sensör ölçümünü, hangisine ne kadar güvendiğine göre (<strong>Kalman Kazancı ${M('K_t')}</strong>) optimal Bayesyen biçimde harmanlar!`,
+    def:`<strong>1. Tahmin (Predict — Fizik Modeli):</strong><br>• ${M('\\hat{x}_{t|t-1} = F \\hat{x}_{t-1|t-1} + B u_t')}<br>• ${M('P_{t|t-1} = F P_{t-1|t-1} F^T + Q')} (belirsizlik artar!).<br><strong>2. Güncelleme (Update — Sensör Füzyonu):</strong><br>• <strong>Kalman Kazancı:</strong> <strong>${M('K_t = P_{t|t-1} H^T (H P_{t|t-1} H^T + R)^{-1}')}</strong><br>• <strong>Durum Güncelleme:</strong> ${M('\\hat{x}_{t|t} = \\hat{x}_{t|t-1} + K_t (y_t - H \\hat{x}_{t|t-1})')}<br>• <strong>Kovaryans Güncelleme:</strong> ${M('P_{t|t} = (I - K_t H) P_{t|t-1}')} (belirsizlik küçülür!).`,
+    proof:`1D'de ${M('H=1')} için ${M('K_t = \\frac{P^-}{P^- + R}')}! İki uç duruma bak:<br>• Sensör çok keskinse (${M('R \\to 0')}): ${M('K_t \\to 1')} ⇒ <strong>Sensöre %100 güven!</strong><br>• Sensör çok gürültülüyse (${M('R \\to \\infty')}): ${M('K_t \\to 0')} ⇒ <strong>Sensörü yok say, fizik modeline güven!</strong><br>Lineer-Gaussian sistemlerde Kalman Filtresi <strong>MMSE (Minimum Mean Squared Error)</strong> açısından matematiksel olarak en iyi (yenilmez!) tahmincidir!`,
+    example:`Lab 4'te canlı dene! Süreç gürültüsü ${M('Q')} ve sensör gürültüsü ${M('R')}'yi kaydırarak Kalman Kazancı ${M('K_t')}'nin nasıl dengeye oturduğunu ve gürültülü GPS'i nasıl pürüzsüzleştirdiğini gör!`,
+    trap:`Sayısal yuvarlama hataları ${M('(I - KH)P')} kovaryansının simetrisini/pozitif tanımlılığını bozabilir; uçuş kontrol yazılımlarında her zaman kararlı <strong>Joseph Formu</strong> ${M('(I-KH)P(I-KH)^T + K R K^T')} kullanılır!`,
+    microQ:`1D Kalman Filtresinde (${M('H = 1')}) tahmin varyansı ${M('P^- = 4')} ve sensör ölçüm gürültü varyansı ${M('R = 12')} ise optimal Kalman Kazancı ${M('K_t')} kaçtır?`,
+    microOpts:['0.25  (4 / (4 + 12))','0.75','3.0','0.50'], microAns:0
+  },
+  {
+    u:5, title:'23. Doğrusal Olmayan Filtreleme: EKF, UKF & Particle Filter', svg:'kalman_mamba',
+    intuition:`Gerçek bir robotun hareketi (${M('\\cos\\theta, \\sin\\theta')}) veya radarın mesafe/açı ölçümü (${M('\\sqrt{x^2+y^2}')}) lineer DEĞİLDİR! Standart Kalman burada çalışmaz — 3 güçlü genişleme devreye girer:`,
+    def:`1) <strong>EKF (Extended Kalman Filter):</strong> Doğrusal olmayan ${M('f(x), h(x)')} fonksiyonlarını anlık noktada <strong>1. derece Taylor / Jakobiyen matrisi (${M('F_t = \\partial f/\\partial x')})</strong> ile doğrusallaştırır (hızlı, ama çok eğri sistemlerde sapar!).<br>2) <strong>UKF (Unscented Kalman Filter):</strong> Türev/Jakobiyen almaz! Ortalama ve kovaryansı temsil eden ${M('2n + 1')} stratejik <strong>Sigma Noktasını</strong> doğrudan doğrusal olmayan fonksiyondan geçirip yeni ortalama/kovaryansı hesaplar (2. mertebe doğruluk!).<br>3) <strong>Parçacık Filtresi (Particle Filter / SMC):</strong> Gaussian varsayımını bile atar! ${M('M')} adet ağırlıklı rastgele parçacık (${M('\\{(x_t^{(i)}, w_t^{(i)})\\}')}) ile <strong>çok-modlu (multimodal)</strong> her dağılımı takip eder (Robotik SLAM / Monte Carlo Localization!).`,
+    proof:`Parçacık Filtresinde zamanla tek bir parçacığın ağırlığı 1'e gidip diğerleri 0 olabilir (<strong>Ağırlık Dejenerasyonu</strong>) — bunu çözmek için etkin parçacık sayısı ${M('N_{\\text{eff}} = 1 / \\sum (w_i)^2')} düştüğünde <strong>Yeniden Örnekleme (Resampling)</strong> yapılır!`,
+    example:`Otonom bir robot koridorda iki özdeş kapı gördüğünde olasılık dağılımı iki tepelidir (bimodal): Tek Gaussian tutan EKF/UKF iki kapının ortasındaki duvarı tahmin edip çöker; Parçacık Filtresi her iki hipotezi de korur!`,
+    trap:`Parçacık filtresi boyut sayısı ${M('d')} büyüdükçe (ör. ${M('d > 15')}) üstel sayıda parçacık gerektirir (Boyut Laneti) — yüksek boyutta EKF/UKF/EnKF daha uygundur.`,
+    microQ:`Doğrusal olmayan sistemlerde Jakobiyen türevi hesaplamadan ${M('2n + 1')} adet deterministik Sigma Noktasını doğrudan fonksiyondan geçirerek ortalama ve kovaryansı koruyan filtre hangisidir?`,
+    microOpts:['Unscented Kalman Filter (UKF)','Standart Lineer Kalman','Moving Average','AR(1)'], microAns:0
+  },
+  {
+    u:5, title:'24. Gizli Markov Modelleri (HMM): Forward-Backward & Viterbi', svg:'kalman_mamba',
+    intuition:`Kalman Filtresi gizli durumun <em>sürekli</em> (${M('x_t \\in \\mathbb{R}^n')}) olduğu halidir. Peki gizli durum <strong>ayrık</strong> (${M('S_t \\in \\{1, \\dots, K\\}')}, ör. borsada Boğa/Ayı rejimi, konuşma tanımada fonemler, DNA'da gen bölgeleri) ise? İşte <strong>HMM!</strong>`,
+    def:`HMM Parametreleri ${M('\\lambda = (\\boldsymbol{\\pi}, A, B)')} (${M('A')}: geçiş, ${M('B')}: emisyon ${M('P(o_t \\mid s_t)')}) ve <strong>3 Temel Problem:</strong><br>1) <strong>Olasılık (Evaluation):</strong> ${M('P(O \\mid \\lambda)')} ⇒ <strong>Forward Algoritması</strong> (${M('\\mathcal{O}(K^2 T)')}, brute-force ${M('K^T')} yerine!).<br>2) <strong>En Olası Gizli Dizi (Decoding):</strong> ${M('\\argmax_{s_{1:T}} P(s_{1:T} \\mid O)')} ⇒ <strong>Viterbi Algoritması</strong> (Dinamik Programlama: toplam yerine ${M('\\max')}!).<br>3) <strong>Öğrenme:</strong> Parametreleri bul ⇒ <strong>Baum-Welch (EM Algoritması)</strong>!`,
+    proof:`Viterbi özyinelemesi (log uzayında taşmayı önlemek için toplama!):<br>${M('\\delta_t(j) = \\max_i [\\delta_{t-1}(i) + \\ln A_{ij}] + \\ln B_j(o_t)')} — en yüksek skorlu yolu geri işaretçilerle (backpointers) kurtarır!`,
+    example:`Finansal rejim tespitinde HMM, S&amp;P 500 getirilerinden gizli "Düşük Volatilite" ve "Kriz" rejimlerini etiket olmadan kendiliğinden ayrıştırır.`,
+    trap:`Her adımda ayrı ayrı en olası durumu seçmek (Posterior Decoding) bazen geçiş olasılığı 0 olan <strong>imkansız</strong> bir dizi üretebilir; bütünsel olarak en olası geçerli yolu daima <strong>Viterbi</strong> verir!`,
+    microQ:`Bir Gizli Markov Modelinde (HMM) gözlem dizisi verildiğinde en olası gizli durum dizisini ${M('\\mathcal{O}(K^2 T)')} sürede Dinamik Programlamayla bulan algoritma hangisidir?`,
+    microOpts:['Viterbi Algoritması','K-Means','Gram-Schmidt','UCB1'], microAns:0
+  },
+
+  // UNIT 7 (24..27)
+  {
+    u:6, title:'25. Derin Zaman Serileri: N-BEATS, TFT, DLinear & PatchTST', svg:'arima_acf',
+    intuition:`Transformer'lar NLP'yi fethedince araştırmacılar hemen zaman serilerine de Transformer (Informer, Autoformer) uyguladı — ta ki 2023'te <strong>"Are Transformers Effective for Time Series Forecasting?" (DLinear)</strong> makalesi şok etkisi yaratana kadar!`,
+    def:`• <strong>DLinear Sürprizi (Zeng et al., 2023):</strong> Hareketli ortalamayla Trend + Mevsimselliği ayırıp tek bir <strong>Lineer katman</strong> eğitmek, zaman sırasını karıştıran nokta-bazlı Transformer'ları ezdi!<br>• <strong>PatchTST (Nie et al., 2023 — Çözüm!):</strong> Tek tek zaman noktalarını (anlamsız!) değil, <strong>16 adımlık zaman yamalarını (Patch)</strong> token yapıp + <strong>Channel-Independence</strong> (her seriyi ayrı işle!) kullanarak Transformer'ı tekrar zirveye taşıdı!<br>• <strong>N-BEATS / TFT (Temporal Fusion Transformer):</strong> Yorumlanabilir trend/mevsimsellik blokları + çoklu-ufuk <strong>Quantile Loss</strong> (tahmin aralıkları: P10, P50, P90!).`,
+    proof:`<strong>Pinball (Quantile) Kaybı (${M('q \\in (0, 1)')}):</strong> ${M('\\mathcal{L}_q(y, \\hat{y}) = \\max\\big(q(y - \\hat{y}), \\; (q - 1)(y - \\hat{y})\\big)')}! ${M('q = 0.5')} tam olarak MAE (medyan), ${M('q = 0.9')} ise %90 üst güven bandını verir!`,
+    example:`Modern <strong>Zaman Serisi Temel Modelleri (Chronos, TimesFM, Moirai)</strong>: Tıpkı LLM'ler gibi milyarlarca farklı zaman serisiyle ön-eğitilip yeni bir şirketin satış verisinde <strong>Zero-Shot</strong> tahmin yapabiliyor!`,
+    trap:`Zaman serisi tahmininde tek bir nokta tahmini (${M('\\hat{y}')}) yerine olasılıksal aralık (P10–P90 Quantile / Conformal Prediction) vermek stok ve enerji yönetiminde hayati önem taşır!`,
+    microQ:`PatchTST mimarisinin klasik zaman serisi Transformer'larına kıyasla hem doğruluğu sıçratmasını hem de ${M('\\mathcal{O}(L^2)')} maliyetini düşürmesini sağlayan iki temel yenilik nedir?`,
+    microOpts:['Zaman noktalarını yamalar (Patch) halinde tokenlaştırmak ve Kanal-Bağımsızlık (Channel-Independence)','Causal mask’ı silmek','Sadece AR(1) kullanmak','Fark almayı yasaklamak'], microAns:0
+  },
+  {
+    u:6, title:'26. Yapılandırılmış Durum-Uzayı Modelleri (S4) & HiPPO Teorisi', svg:'kalman_mamba',
+    intuition:`Transformer'ın ${M('\\mathcal{O}(N^2)')} duvarını yıkıp 1 milyon adımlık ses, DNA ve zaman serisini <strong>doğrusal ${M('\\mathcal{O}(N)')}</strong> sürede işleyebilir miyiz? Albert Gu (2021 — <strong>S4</strong>), 60 yıllık Kontrol Teorisi Durum-Uzayı (SSM) modelini derin öğrenmeyle diriltti!`,
+    def:`• <strong>Sürekli SSM:</strong> ${M('h\'(t) = A h(t) + B x(t), \\quad y(t) = C h(t)')}.<br>• <strong>ZOH Ayrıklaştırma (Adım ${M('\\Delta')}):</strong><br><strong>${M('\\bar{A} = \\exp(\\Delta A)')}</strong>, &nbsp; ${M('\\bar{B} = (\\Delta A)^{-1}(\\exp(\\Delta A) - I)\\cdot \\Delta B')}, &nbsp; ${M('h_t = \\bar{A} h_{t-1} + \\bar{B} x_t')}.<br>• <strong>İkili (Dual) Mucize:</strong><br>1) <strong>Çıkarımda (RNN Modu):</strong> Sabit ${M('\\mathcal{O}(1)')} bellek/adım (KV-Cache yok!).<br>2) <strong>Eğitimde (Global Conv Modu):</strong> LTI olduğu için tüm dizi tek bir <strong>FFT Konvolüsyonu</strong> (${M('y = \\bar{K} * x')}, ${M('\\bar{K} = (C\\bar{B}, C\\bar{A}\\bar{B}, \\dots)')}) ile paralel eğitilir!<br>• <strong>HiPPO Matrisi:</strong> Rastgele ${M('A')} hafızayı unutur; HiPPO matrisi geçmiş sinyali optimal <strong>Legendre polinomlarına</strong> yansıtarak 16.000+ adım öteyi hatırlar!`,
+    proof:`S4, RNN'in <strong>${M('\\mathcal{O}(1)')} çıkarım hızını</strong> ve CNN/Transformer'ın <strong>paralel eğitim gücünü</strong> tek bir lineer denklemde birleştirdi!`,
+    example:`S4, Long Range Arena (LRA) 16k uzunluktaki Pathfinder-X testini %96 ile çözen tarihteki ilk model oldu (Transformer'lar %50 rastgele tahminde kalmıştı!).`,
+    trap:`S4'ün tek büyük zayıflığı <strong>Zamanla Değişmez (LTI)</strong> olmasıydı: ${M('(A, B, C, \\Delta)')} tüm tokenlar için sabit olduğundan, içeriğe bakıp "bu kelime önemli, sakla; şu gürültü, unut!" diyemiyordu — işte <strong>Mamba</strong> bunu çözdü!`,
+    microQ:`S4 (Structured State Space) modelinin hem RNN gibi ${M('\\mathcal{O}(1)')} bellekle çıkarım yapabilmesini hem de eğitimde tamamen paralel (FFT konvolüsyonu ile) çalışabilmesini sağlayan temel özellik nedir?`,
+    microOpts:['Doğrusal ve Zamanla Değişmez (LTI) olması sayesinde yinelemenin tek bir global konvolüsyon çekirdeğine (K̄ * x) dönüşmesi','Hiç matris kullanmaması','Sadece 10 token işlemesi','Causal mask kullanmaması'], microAns:0
+  },
+  {
+    u:6, title:'27. Mamba (Seçici SSM): Girdiye Bağlı Kapılar & Parallel Scan', svg:'kalman_mamba',
+    intuition:`2023 sonunda Gu &amp; Dao (FlashAttention'ın yaratıcısı!) <strong>Mamba</strong>'yı duyurdu: S4'ün sabit ${M('(B, C, \\Delta)')} matrislerini doğrudan <strong>anlık girdinin ${M('x_t')} fonksiyonu</strong> yaparak SSM'ye "seçici dikkat" (Selectivity) kazandırdılar!`,
+    def:`• <strong>Seçicilik Mekanizması:</strong><br><strong>${M('B_t = s_B(x_t), \\quad C_t = s_C(x_t), \\quad \\Delta_t = \\mathrm{softplus}(W_\\Delta x_t + b_\\Delta)')}</strong>!<br>• <strong>${M('\\Delta_t')}'nin Gizli Anlamı (LSTM Kapısı Genellemesi!):</strong><br>– Büyük ${M('\\Delta_t')} ⇒ ${M('\\bar{A}_t = e^{\\Delta_t A} \\to 0')} (<strong>eskiyi unut, yeni ${M('x_t')}'yi içeri al!</strong>)<br>– Küçük ${M('\\Delta_t \\to 0')} ⇒ ${M('\\bar{A}_t \\to I')} (<strong>gürültülü ${M('x_t')}'yi yok say, eski belleği koru!</strong>)<br>• <strong>Donanım-Farkındalıklı Parallel Scan:</strong> Artık LTI olmadığı için FFT kullanılamaz; ama lineer yineleme birleşmeli (associative) olduğundan GPU SRAM içinde <strong>Parallel Prefix Scan</strong> ile ${M('\\mathcal{O}(\\log N)')} derinlikte paralel hesaplanır!`,
+    proof:`<strong>Mamba-2 (SSD — Structured State Space Duality, 2024):</strong> Seçici SSM ile <strong>Lineer Attention</strong>'ın matematiksel olarak aynı yarı-ayrılabilir matris ailesinin iki yüzü olduğunu ispatlayıp GPU Tensor Core'larında 2–8× daha da hızlandırdı!`,
+    example:`<strong>Hibrit Mimariler (Jamba / Zamba / Nemotron-H):</strong> Çoğu katmanı Mamba (ucuz ${M('\\mathcal{O}(N)')} uzun bağlam), her 6–8 katmanda 1 katmanı ise Transformer Attention (kesin kopyalama/arama) yapmak günümüzün en verimli hibrit LLM reçetesidir!`,
+    trap:`Saf Mamba sabit boyutlu bir durum vektörü ${M('h_t')} taşıdığı için 100.000 token önceki rastgele bir telefon numarasını birebir kopyalamada (Associative Recall) tam KV-Cache'li Transformer'ın hafif gerisinde kalır — Hibrit mimari bu açığı kapatır!`,
+    microQ:`Mamba (Seçici SSM) mimarisinde anlık girdi ${M('x_t')}'ye bağlı öğrenilen adım boyutu ${M('\\Delta_t \\to 0')} (çok küçük) seçildiğinde ${M('\\bar{A}_t = e^{\\Delta_t A}')} neye yaklaşır ve bellek ne yapar?`,
+    microOpts:['Ā_t → I olur; mevcut gürültülü girdiyi yok sayıp önceki gizli durumu (belleği) korur','Ā_t → 0 olur ve tüm belleği siler','Durum sonsuza patlar','FFT moduna geçer'], microAns:0
+  },
+  {
+    u:6, title:'28. Anomali Tespiti, Zaman Serisi Metrikleri & Mühendislik Özeti', svg:'arima_acf',
+    intuition:`Bir zaman serisi tahmin modelini nasıl doğru değerlendirirsin ve bir fabrikada/sunucuda arıza çıkmadan 10 dakika önce <strong>Anomaliyi</strong> nasıl yakalarsın?`,
+    def:`• <strong>Ölçek-Bağımsız Metrik — MASE (Hyndman):</strong><br><strong>${M('\\MASE = \\frac{\\frac{1}{h}\\sum |y_t - \\hat{y}_t|}{\\frac{1}{n-1}\\sum |y_i - y_{i-1}|}')}</strong> (${M('< 1')} ise modelin saf "yarın = bugün" Naive tahmincisinden iyidir; 0 değerlerinde patlamaz!).<br>• <strong>MAPE Tuzağı:</strong> ${M('\\frac{1}{n}\\sum \\left|\\frac{y_t - \\hat{y}_t}{y_t}\\right|')} — gerçek satış ${M('y_t = 0')} olduğunda <strong>sıfıra bölme hatası (${M('\\infty')})</strong> verir ve düşük tahminleri haksız kayırır!<br>• <strong>Anomali Tespiti Yaklaşımları:</strong> 1) Kalman/ARIMA artık Z-skoru (${M('|e_t| > 3\\sigma')}), 2) LSTM/Transformer Autoencoder rekonstrüksiyon hatası, 3) Matrix Profile (en alışılmadık alt-dizi = Discord).`,
+    proof:`<strong>Altın Taban Çizgisi (Seasonal Naive):</strong> Herhangi bir derin zaman serisi modeli kurmadan önce daima <em>"yarın = geçen haftanın aynı günü"</em> (${M('\\hat{y}_t = y_{t-m}')}) taban çizgisini ölç! Çok karmaşık ağların bile bu basit çizgiyi geçemediği sık görülür!`,
+    example:`Modül 14'ün Büyük Sentezi: RL (Karar &amp; Kontrol) + Zaman Serileri (Dinamik &amp; Öngörü) + SSM/Mamba (Lineer Uzun Bellek) ⇒ Robotik, Otonom Sistemler, Finans ve Modern Yapay Zekanın dinamik motoru!`,
+    trap:`Çok adımlı tahminde (ör. gelecek 30 gün): 1 adımlık modeli kendi tahminleriyle 30 kez beslemek (<strong>Recursive</strong>) hata biriktirir; doğrudan 30 çıkışı birlikte üretmek (<strong>Direct Multi-Horizon</strong>) genelde daha kararlıdır!`,
+    microQ:`Gerçek değerler arasında sıfır (${M('y_t = 0')}) bulunan aralıklı talep zaman serilerinde MAPE neden kullanılamaz ve onun yerine hangi ölçek-bağımsız metrik önerilir?`,
+    microOpts:['MAPE sıfıra bölme (∞) hatası verir; yerine Naive taban çizgisine oranlayan MASE (veya WAPE) kullanılır','MAPE negatif çıkar; yerine R² kullanılır','MAPE çok yavaştır; yerine Accuracy kullanılır','MAPE sadece sınıflandırmada kullanılır'], microAns:0
+  }
+];
+
+// ============================================================================
+// 5. SEQUENTIAL QUESTION BANK (UNIT 1..7, EASY -> MEDIUM -> HARD)
+// ============================================================================
+function buildMCQ(unitIdx, diff, q, correct, distractors, hint, steps) {
+  const cStr = String(correct);
+  const set = new Set([cStr]);
+  for (const d of distractors) {
+    if (set.size >= 4) break;
+    const s = String(d);
+    if (s !== cStr && s !== 'NaN') set.add(s);
+  }
+  let k = 1;
+  while (set.size < 4) set.add(String(k++));
+  const opts = shuffle([...set]);
+  return { unitIdx, unitName: UNITS[unitIdx], diff, q, opts, ansIdx: opts.indexOf(cStr), hint, steps };
+}
+
+function generateQuestion(unitIdx, diff) {
+  // UNIT 1: MDP, Bellman & DP
+  if (unitIdx === 0) {
+    if (diff === 'Kolay') {
+      const r = pick([2, 3, 5]), g = pick([0.5, 0.75, 0.8]);
+      const ans = Number((r / (1 - g)).toFixed(2));
+      return buildMCQ(0, diff,
+        `Her adımda sabit ${M(`r = ${r}`)} ödülü veren sonsuz ufuklu bir MDP'de ${M(`\\gamma = ${g}`)} ise toplam indirgenmiş getiri ${M('G_0 = \\sum_{k=0}^\\infty \\gamma^k r')} kaçtır?`,
+        ans, [r, Number((r * g).toFixed(2)), Number((ans * 2).toFixed(2))],
+        `Geometrik seri toplamı: ${M('\\frac{r}{1 - \\gamma}')}.`,
+        `${M(`G_0 = \\frac{${r}}{1 - ${g}} = ${ans}`)}.`);
+    }
+    if (diff === 'Orta') {
+      const r1 = pick([4, 6, 8]), r2 = pick([4, 8, 12]), g = 0.5;
+      const ans = r1 + g * r2;
+      return buildMCQ(0, diff,
+        `2 adımlı sonlu bir bölümde ödüller ${M(`R_1 = ${r1}, \\; R_2 = ${r2}`)} ve ${M('\\gamma = 0.5')} ise ${M('G_0')} kaçtır?`,
+        ans, [r1 + r2, g * (r1 + r2), r1 + 0.25 * r2],
+        `${M('G_0 = R_1 + \\gamma R_2')}.`,
+        `${M(`G_0 = ${r1} + 0.5(${r2}) = ${ans}`)}.`);
+    }
+    return buildMCQ(0, diff,
+      `Değer İterasyonu'nun (${M('V_{k+1} = \\mathcal{T}^* V_k')}) başlangıç ${M('V_0')} ne olursa olsun tek bir optimal ${M('V^*')} çözümüne yakınsamasını ispatlayan temel teorem nedir?`,
+      'Banach Sabit Nokta Teoremi (L_∞ normunda γ-büzülme)',
+      ['Merkezi Limit Teoremi', 'Cauchy-Riemann Teoremi', 'Bayes Teoremi'],
+      `${M('||\\mathcal{T}^* U - \\mathcal{T}^* V||_\\infty \\le \\gamma ||U - V||_\\infty')}.`,
+      `Bellman Optimalite Operatörü ${M('L_\\infty')} tam metrik uzayında ${M('\\gamma')}-büzülme olduğundan Banach Teoremi tek sabit noktaya yakınsamayı garantiler.`);
+  }
+
+  // UNIT 2: Bandits, MC, SARSA & Q-Learning
+  if (unitIdx === 1) {
+    if (diff === 'Kolay') {
+      const q = rInt(2, 6), r = pick([8, 12, 16]), mq = pick([4, 6, 8]);
+      const ans = q + 0.5 * (r + 0.5 * mq - q);
+      return buildMCQ(1, diff,
+        `Q-Learning güncellemesinde ${M(`Q=${q}, \\; r=${r}, \\; \\max Q'=${mq}, \\; \\alpha=0.5, \\; \\gamma=0.5`)} ise yeni ${M('Q(s,a)')} kaçtır?`,
+        ans, [r + 0.5 * mq, q + r, ans + 1.5],
+        `${M('Q_{\\text{yeni}} = Q + \\alpha(r + \\gamma\\max Q\' - Q)')}.`,
+        `Target = ${r} + 0.5(${mq}) = ${r + 0.5*mq}. Yeni Q = ${q} + 0.5(${r + 0.5*mq - q}) = ${ans}.`);
+    }
+    if (diff === 'Orta') {
+      return buildMCQ(1, diff,
+        `Multi-Armed Bandit probleminde ${M('K')} kol için sabit ${M('\\varepsilon = 0.1')} kullanan ${M('\\varepsilon')}-Greedy ile UCB1'in asimptotik toplam pişmanlık (Regret) büyüme hızları sırasıyla nasıldır?`,
+        '𝒪(T) (Doğrusal) ve 𝒪(ln T) (Logaritmik — Optimal)',
+        ['𝒪(ln T) ve 𝒪(T)', 'İkisi de 𝒪(1)', 'İkisi de 𝒪(T²)'],
+        `Sabit ${M('\\varepsilon')} sonsuza dek her adımda %10 hata yapmaya devam eder!`,
+        `Sabit ${M('\\varepsilon')}-Greedy ${M('\\mathcal{O}(T)')} doğrusal pişmanlık biriktirir; UCB1 ve Thompson Sampling ise Lai-Robbins optimal sınırı ${M('\\mathcal{O}(\\ln T)')}'ye ulaşır.`);
+    }
+    return buildMCQ(1, diff,
+      `Double Q-Learning algoritması, klasik Q-Learning'deki hangi sistematik istatistiksel sapmayı gidermek için iki ayrı Q tablosu (${M('Q_1, Q_2')}) kullanır?`,
+      'Maksimizasyon Sapması (Maximization Bias — gürültülü tahminlerin max’ını alınca değerleri aşırı yüksek tahmin etme)',
+      ['Underfitting', 'Over-Smoothing', 'Vanishing Gradient'],
+      `${M('\\mathbb{E}[\\max(X_1, X_2)] \\ge \\max(\\mathbb{E}[X_1], \\mathbb{E}[X_2])')} (Jensen!).`,
+      `Bir tablo en iyi eylemi seçip diğeri değerini ölçerek ${M('Q_2(s\', \\argmax Q_1)')} pozitif maksimizasyon sapmasını ortadan kaldırır.`);
+  }
+
+  // UNIT 3: Deep RL: DQN, PG, SAC & PPO
+  if (unitIdx === 2) {
+    if (diff === 'Kolay') {
+      return buildMCQ(2, diff,
+        `RL'de yakınsama kararsızlığına yol açan <strong>Ölümcül Üçlü (Deadly Triad)</strong> hangi üç unsurun birleşimidir?`,
+        'Fonksiyon Yakınsama (NN) + Bootstrapping (TD) + Off-Policy Öğrenme',
+        ['BatchNorm + Dropout + ReLU', 'AR + MA + GARCH', 'MCTS + UCB + Softmax'],
+        `Sutton & Barto Bölüm 11: DQN bu üçlüyü Replay + Target Network ile dizginler.`,
+        `Derin sinir ağı (fonksiyon yakınsama), TD bootstrapping ve off-policy öğrenme birleştiğinde eğitim ıraksayabilir.`);
+    }
+    if (diff === 'Orta') {
+      const r = pick([1.4, 1.6, 1.8]), A = pick([2, 3, 5]);
+      const clipped = Number((1.2 * A).toFixed(1));
+      return buildMCQ(2, diff,
+        `PPO'da ${M('\\epsilon = 0.2')}, olasılık oranı ${M(`r_t(\\theta) = ${r}`)} ve avantaj ${M(`\\hat{A}_t = +${A}`)} ise kırpılmış amaç değeri ${M('\\min(r_t\\hat{A}_t, \\; \\clip(r_t, 0.8, 1.2)\\hat{A}_t)')} kaçtır?`,
+        clipped, [Number((r * A).toFixed(1)), Number((0.8 * A).toFixed(1)), A],
+        `${M(`${r} > 1.2`)} olduğundan ${M('1.2')} değerine kırpılır!`,
+        `${M(`\\min(${(r*A).toFixed(1)}, \\; 1.2 \\times ${A}) = ${clipped}`)}.`);
+    }
+    return buildMCQ(2, diff,
+      `GAE (Generalized Advantage Estimation) formülü ${M('\\hat{A}_t = \\sum_{l=0}^\\infty (\\gamma\\lambda)^l \\delta_{t+l}')} için ${M('\\lambda = 0')} seçildiğinde avantaj tahmini neye eşit olur?`,
+      'Tek adımlı TD hatasına (δ_t = r_t + γ V(s_{t+1}) − V(s_t))',
+      ['Tam Monte Carlo getirisine (G_t − V(s_t))', 'Sıfıra', 'Q(s, a) değerine'],
+      `${M('0^0 = 1')} ve ${M('l \\ge 1')} için tüm ${M('0^l = 0')}!`,
+      `${M('\\lambda = 0')} yalnızca ${M('l = 0')} terimini (${M('\\delta_t')}) bırakır (en düşük varyans).`);
+  }
+
+  // UNIT 4: Planning, MCTS, Offline & MARL
+  if (unitIdx === 3) {
+    if (diff === 'Kolay') {
+      return buildMCQ(3, diff,
+        `Dyna-Q mimarisi gerçek deneyimlerle öğrendiği Dünya Modelini (${M('\\hat{P}, \\hat{R}')}) nasıl kullanarak veri verimliliğini artırır?`,
+        'Her gerçek adımdan sonra öğrenilen model içinde k adet hayali planlama (Q-güncelleme) adımı atarak',
+        ['Modeli hiç kullanmayarak', 'Sadece son durumu kaydederek', 'Ödülleri silerek'],
+        `Direct RL + Model Learning + Planning!`,
+        `Dyna-Q, gerçek çevreden elde edilen geçişlerle bir model kurup arka planda onlarca simüle Q-güncellemesi yapar.`);
+    }
+    if (diff === 'Orta') {
+      return buildMCQ(3, diff,
+        `İmitasyon öğrenmesinde basit Davranış Klonlama (Behavior Cloning)'nın ${M('T')} adımlık bir yörüngede hata birikimi (Compounding Error) ne kadar hızlı büyüyebilir?`,
+        '𝒪(ε T²) (Karesel — küçük sapma ajanı eğitim dışı durumlara iter!)',
+        ['𝒪(1)', '𝒪(ln T)', 'Sıfır hata'],
+        `Ross & Bagnell Teoremi: DAgger etkileşimli uzman etiketiyle bunu ${M('\\mathcal{O}(\\epsilon T)')}'ye indirir.`,
+        `Hata dağılım kayması yarattığından karesel ${M('\\mathcal{O}(\\epsilon T^2)')} büyür.`);
+    }
+    return buildMCQ(3, diff,
+      `AlphaZero eğitiminde sinir ağının politika başlığı (${M('\\mathbf{p}_\\theta')}) hangi hedef dağılıma yaklaştırılmak üzere Cross-Entropy ile eğitilir?`,
+      'MCTS ağaç araması sonrası kök düğümdeki ziyaret sayılarından türetilen gelişmiş politika π_MCTS’ye',
+      ['Üniform rastgele dağılıma', 'Sadece tek bir sabit hamleye', 'Kendi önceki çıktısına'],
+      `MCTS bir Politika İyileştirme Operatörü gibi davranır!`,
+      `MCTS'in arama sonucu ürettiği güçlü ${M('\\boldsymbol{\\pi}_{\\text{MCTS}}')} dağılımı, politika ağının bir sonraki eğitim hedefidir.`);
+  }
+
+  // UNIT 5: Classical Time Series (ARIMA / GARCH)
+  if (unitIdx === 4) {
+    if (diff === 'Kolay') {
+      const phi = pick([0.5, 0.6, 0.8]), c = pick([2, 4, 6]);
+      const mu = Number((c / (1 - phi)).toFixed(2));
+      return buildMCQ(4, diff,
+        `Durağan AR(1) süreci ${M(`y_t = ${c} + ${phi} y_{t-1} + \\epsilon_t`)} için uzun vadeli beklenen değer ${M('\\mu = \\frac{c}{1 - \\phi}')} kaçtır?`,
+        mu, [c, Number((c / phi).toFixed(2)), Number((c * (1 - phi)).toFixed(2))],
+        `${M('\\mu = c + \\phi\\mu \\implies \\mu = \\frac{c}{1-\\phi}')}.`,
+        `${M(`\\mu = \\frac{${c}}{1 - ${phi}} = ${mu}`)}.`);
+    }
+    if (diff === 'Orta') {
+      const phi = pick([0.5, 0.6, 0.8]), k = pick([2, 3]);
+      const rk = Number(Math.pow(phi, k).toFixed(3));
+      return buildMCQ(4, diff,
+        `Durağan AR(1) süreci ${M(`y_t = ${phi} y_{t-1} + \\epsilon_t`)} için ${k}. gecikmedeki teorik otokorelasyon ${M(`\\rho_${k}`)} kaçtır?`,
+        rk, [phi, Number((phi * k).toFixed(3)), 0],
+        `AR(1) için ${M('\\rho_k = \\phi^k')}.`,
+        `${M(`\\rho_${k} = (${phi})^${k} = ${rk}`)}.`);
+    }
+    const om = 0.02, a = 0.1, b = pick([0.7, 0.8]);
+    const v = Number((om / (1 - a - b)).toFixed(2));
+    return buildMCQ(4, diff,
+      `GARCH(1,1) modelinde ${M(`\\sigma_t^2 = ${om} + ${a} r_{t-1}^2 + ${b} \\sigma_{t-1}^2`)} ise uzun vadeli koşulsuz varyans ${M('\\bar{\\sigma}^2 = \\frac{\\omega}{1 - \\alpha - \\beta}')} kaçtır?`,
+      v, [om, Number((om / (a + b)).toFixed(2)), Number((a + b).toFixed(2))],
+      `${M('\\bar{\\sigma}^2 = \\frac{\\omega}{1 - \\alpha - \\beta}')}.`,
+      `${M(`\\frac{${om}}{1 - ${a} - ${b}} = \\frac{${om}}{${(1-a-b).toFixed(1)}} = ${v}`)}.`);
+  }
+
+  // UNIT 6: State-Space, Kalman Filter & HMM
+  if (unitIdx === 5) {
+    if (diff === 'Kolay') {
+      const P = pick([2, 4, 6]), R = pick([2, 4, 6]);
+      const K = Number((P / (P + R)).toFixed(2));
+      return buildMCQ(5, diff,
+        `1D Kalman Filtresinde (${M('H = 1')}) tahmin varyansı ${M(`P^- = ${P}`)} ve sensör ölçüm varyansı ${M(`R = ${R}`)} ise optimal Kalman Kazancı ${M('K_t = \\frac{P^-}{P^- + R}')} kaçtır?`,
+        K, [Number((R / (P + R)).toFixed(2)), Number((P / R).toFixed(2)), 1],
+        `${M('K_t = P^- / (P^- + R)')}.`,
+        `${M(`K_t = \\frac{${P}}{${P} + ${R}} = ${K}`)}.`);
+    }
+    if (diff === 'Orta') {
+      const P = pick([4, 8, 10]), K = pick([0.25, 0.5]);
+      const Pnew = Number(((1 - K) * P).toFixed(2));
+      return buildMCQ(5, diff,
+        `1D Kalman Filtresinde (${M('H = 1')}) tahmin varyansı ${M(`P^- = ${P}`)} ve Kalman Kazancı ${M(`K_t = ${K}`)} ise ölçüm güncellemesi sonrası yeni varyans ${M('P^+ = (1 - K_t) P^-')} kaçtır?`,
+        Pnew, [P, Number((K * P).toFixed(2)), Number((P + K).toFixed(2))],
+        `${M('P_{t|t} = (1 - K_t) P_{t|t-1}')}.`,
+        `${M(`(1 - ${K}) \\times ${P} = ${Pnew}`)} (yeni ölçüm belirsizliği kesinlikle azalttı!).`);
+    }
+    return buildMCQ(5, diff,
+      `Bir HMM'de ${M('K')} gizli durum ve ${M('T')} zaman adımı için Forward ve Viterbi algoritmalarının zaman karmaşıklığı nedir?`,
+      M('\\mathcal{O}(K^2 T)'), [M('\\mathcal{O}(K^T)'), M('\\mathcal{O}(K T^2)'), M('\\mathcal{O}(T)')],
+      `Her ${M('T')} zaman adımında ${M('K\\times K')} geçiş matrisi üzerinden maksimum/toplam alınır!`,
+      `Dinamik programlama üstel ${M('K^T')} aramasını polinomsal ${M('\\mathcal{O}(K^2 T)')} karmaşıklığına indirir.`);
+  }
+
+  // UNIT 7: Modern Deep Time Series, S4 & Mamba
+  if (diff === 'Kolay') {
+    return buildMCQ(6, diff,
+      `Quantile (Pinball) Kaybı ${M('\\mathcal{L}_q(y, \\hat{y}) = \\max(q(y-\\hat{y}), (q-1)(y-\\hat{y}))')} için ${M('q = 0.5')} seçildiğinde hangi klasik kayıp fonksiyonuna orantılı olur?`,
+      'MAE (L1 Mutlak Hata — Medyan tahmini!)', ['MSE (L2 Kare Hata)', 'Cross-Entropy', 'Hinge Loss'],
+      `${M('\\max(0.5e, -0.5e) = 0.5 |e|')}!`,
+      `${M('q = 0.5')} için tam olarak ${M('\\frac{1}{2}|y - \\hat{y}|')} (MAE) elde edilir.`);
+  }
+  if (diff === 'Orta') {
+    return buildMCQ(6, diff,
+      `S4 (Structured State Space) modelinde sürekli durum matrisi ${M('A')}'nın 16.000+ adımlık geçmişi unutmadan koruyabilmesi için hangi özel matematiksel başlatma matrisi kullanılır?`,
+      'HiPPO Matrisi (geçmiş sinyali ortogonal Legendre polinomlarına yansıtır)',
+      ['Sıfır Matrisi', 'Birim Matris I', 'Rastgele Simetrik Matris'],
+      `High-Order Polynomial Projection Operators!`,
+      `HiPPO matrisi geçmiş fonksiyonu optimal ortogonal polinom katsayılarına sıkıştırarak uzun menzilli hafıza sağlar.`);
+  }
+  return buildMCQ(6, diff,
+    `Mamba (Seçici SSM) mimarisi, ${M('(B_t, C_t, \\Delta_t)')} parametrelerini girdiye bağlı yaptığında LTI (FFT konvolüsyon) özelliğini kaybeder; bunun yerine GPU üzerinde paralel eğitimi hangi algoritmayla sağlar?`,
+    'Donanım-Farkındalıklı Parallel Prefix Scan (SRAM içinde 𝒪(N) iş, 𝒪(log N) derinlik)',
+    ['Brute-force sıralı Python döngüsü', 'N×N Self-Attention matrisi', 'Viterbi algoritması'],
+    `Lineer yinelemeler birleşmeli (associative) operatörlerdir!`,
+    `Blelloch Parallel Scan algoritması GPU SRAM içinde fused kernel olarak çalışıp doğrusal zamanda paralel eğitim sunar.`);
+}
+
+// ============================================================================
+// 6. 14 CLASSIC WRITTEN EXAM ARCHIVE (İTÜ YZVM 402/403 & MIT 6.8200)
+// ============================================================================
+const CLASSIC_EXAMS = [
+  { id:'rt1', unit:1, tag:'Vize • 12 Puan', q:`İki durumlu bir MDP'de sabit ${M('\\pi')} politikasıyla ${M('P^\\pi = ')} ${MAT([[0.5,0.5],[0.0,1.0]])}, ${M('\\mathbf{r}^\\pi = ')} ${VEC([2, 0])} ve ${M('\\gamma = 0.5')} veriliyor. Bellman Beklenti Denklemini (${M('\\mathbf{v} = \\mathbf{r} + \\gamma P\\mathbf{v}')}) çözerek ${M('V(s_1)')} ve ${M('V(s_2)')}'yi bulun.`, hint:`2. durum yutucu (ödül 0) olduğundan ${M('V(s_2) = 0')}!`, sol:`1) ${M('V(s_2) = 0 + 0.5\\,V(s_2) \\implies V(s_2) = 0')}.<br>2) ${M('V(s_1) = 2 + 0.5(0.5 V(s_1) + 0.5(0)) = 2 + 0.25 V(s_1) \\implies 0.75 V(s_1) = 2 \\implies V(s_1) = \\frac{8}{3} \\approx 2.67')} ✓.` },
+  { id:'rt2', unit:1, tag:'Vize • 14 Puan', q:`Potansiyel tabanlı ödül şekillendirmesinde ${M('R\'(s, a, s\') = R(s, a, s\') + \\gamma\\Phi(s\') - \\Phi(s)')} veriliyor. Sonsuz ufuklu bir yörünge boyunca yeni toplam getirinin ${M('G_0\' = G_0 - \\Phi(s_0)')} olduğunu ve dolayısıyla optimal politikanın ${M('\\pi^*')} DEĞİŞMEDİĞİNİ ispatlayın (Ng et al., 1999).`, hint:`${M('\\sum_{t=0}^\\infty \\gamma^t(\\gamma\\Phi(s_{t+1}) - \\Phi(s_t))')} teleskopik toplamını aç!`, sol:`Teleskopik toplam: ${M('(\\gamma\\Phi(s_1)-\\Phi(s_0)) + (\\gamma^2\\Phi(s_2)-\\gamma\\Phi(s_1)) + \\dots = -\\Phi(s_0)')}!<br>O halde ${M('Q\'^*(s_0, a) = Q^*(s_0, a) - \\Phi(s_0)')}. ${M('\\Phi(s_0)')} eylemden (${M('a')}) bağımsız olduğundan ${M('\\argmax_a Q\'^* = \\argmax_a Q^*')} ✓!` },
+  { id:'rt3', unit:2, tag:'Vize • 12 Puan', q:`UCB1 algoritmasında ${M('t = 100')} (${M('\\ln 100 \\approx 4.605')}), ${M('c = 1')} iken iki kolun istatistikleri: Kol A (${M('\\hat{Q}=0.70, \\; N=50')}) ve Kol B (${M('\\hat{Q}=0.55, \\; N=4')}). UCB1 hangi kolu seçer?`, hint:`Her iki kol için ${M('\\hat{Q} + \\sqrt{\\ln(100)/N}')} hesapla!`, sol:`• Kol A: ${M('0.70 + \\sqrt{4.605 / 50} = 0.70 + 0.303 = 1.003')}.<br>• Kol B: ${M('0.55 + \\sqrt{4.605 / 4} = 0.55 + 1.073 = 1.623')}.<br>Sonuç: Belirsizlik bonusu yüksek olan <strong>Kol B</strong> keşfedilir!` },
+  { id:'rt4', unit:2, tag:'Vize • 14 Puan', q:`Bir durumdaki iki eylemin gerçek değerleri sıfır ama tahminleri bağımsız ${M('\\hat{Q}_1, \\hat{Q}_2 \\sim \\mathrm{Unif}(-1, 1)')} gürültülüdür. Klasik Q-Learning'in beklenen maksimizasyon sapmasını ${M('\\mathbb{E}[\\max(\\hat{Q}_1, \\hat{Q}_2)]')} hesaplayın.`, hint:`${M('M = \\max(U_1, U_2)')} için CDF ${M('F_M(x) = \\left(\\frac{x+1}{2}\\right)^2')} (${M('-1\\le x\\le 1')})!`, sol:`PDF: ${M('f_M(x) = \\frac{x+1}{2}')}.<br>${M('\\mathbb{E}[M] = \\int_{-1}^1 x\\frac{x+1}{2}\\,dx = \\frac{1}{2}\\left[\\frac{x^3}{3} + \\frac{x^2}{2}\\right]_{-1}^1 = +\\frac{1}{3} > 0')}! (Gerçek değer 0 iken sistematik +0.33 pozitif sapma!).` },
+  { id:'rt5', unit:3, tag:'Vize • 15 Puan', q:`Policy Gradient Teoremi'nde duruma bağlı herhangi bir ${M('b(s)')} taban çizgisinin gradyan tahminine 0 beklenti eklediğini (${M('\\mathbb{E}_{a\\sim\\pi_\\theta}[\\nabla_\\theta \\ln\\pi_\\theta(a|s)\\, b(s)] = 0')}) ispatlayın.`, hint:`${M('\\nabla_\\theta \\ln\\pi = \\frac{\\nabla_\\theta \\pi}{\\pi}')} ve ${M('\\sum_a \\pi_\\theta(a|s) = 1')}.`, sol:`${M('\\sum_a \\pi_\\theta(a|s) \\frac{\\nabla_\\theta \\pi_\\theta(a|s)}{\\pi_\\theta(a|s)} b(s) = b(s) \\nabla_\\theta \\left(\\sum_a \\pi_\\theta(a|s)\\right) = b(s)\\nabla_\\theta(1) = 0')} ✓!` },
+  { id:'rt6', unit:3, tag:'Vize • 14 Puan', q:`PPO'da ${M('\\epsilon = 0.2')} iken hem ${M('\\hat{A}_t = +2')} (iyi eylem) hem ${M('\\hat{A}_t = -2')} (kötü eylem) durumlarında ${M('r_t = 1.5')} ve ${M('r_t = 0.5')} için kırpılmış amaç değerini ve gradyanın 0 olup olmadığını inceleyin.`, hint:`Kırpma aralığı ${M('[0.8, 1.2]')}; her durumda ${M('\\min(r_t A, \\clip(r_t) A)')} al!`, sol:`• ${M('A=+2, r=1.5')}: ${M('\\min(3.0, 2.4) = 2.4')} ⇒ <strong>Kırpıldı (Gradyan = 0!)</strong>.<br>• ${M('A=+2, r=0.5')}: ${M('\\min(1.0, 1.6) = 1.0')} ⇒ Kırpılmadı (düzeltme gradyanı aktif!).<br>• ${M('A=-2, r=0.5')}: ${M('\\min(-1.0, -1.6) = -1.6')} ⇒ <strong>Kırpıldı (Gradyan = 0!)</strong>.<br>• ${M('A=-2, r=1.5')}: ${M('\\min(-3.0, -2.4) = -3.0')} ⇒ Kırpılmadı (cezalandırma aktif!).` },
+  { id:'rt7', unit:4, tag:'Vize • 14 Puan', q:`Dueling DQN'de neden ${M('Q(s, a) = V(s) + A(s, a)')} doğrudan yazıldığında tanımlanamazlık (unidentifiability) oluşur ve ortalama çıkarma (${M('A(s,a) - \\bar{A}(s)')}) bunu nasıl çözer?`, hint:`${M('V \\to V + c')} ve ${M('A \\to A - c')} değişimi ${M('Q')}'yu hiç değiştirmez!`, sol:`${M('(V + c) + (A - c) = V + A = Q')} olduğundan ağ ${M('V')} ile ${M('A')}'yı tek türlü ayıramaz!<br>Ortalama çıkarma (${M('Q(s,a) = V(s) + A(s,a) - \\frac{1}{|\\mathcal{A}|}\\sum_{a\'} A(s,a\')')}) avantajların ortalamasını 0'a kilitleyerek ${M('V(s)')}'yi tek türlü sabitler ✓.` },
+  { id:'rt8', unit:5, tag:'Final • 14 Puan', q:`${M('y_t = 0.5 y_{t-1} + 0.3 y_{t-2} + \\epsilon_t')} AR(2) sürecinin durağan olup olmadığını karakteristik polinom kökleriyle ve durağanlık üçgeniyle doğrulayıp ${M('\\rho_1, \\rho_2')} değerlerini (Yule-Walker) bulun.`, hint:`${M('\\rho_1 = \\phi_1 / (1 - \\phi_2)')} ve ${M('\\rho_2 = \\phi_1\\rho_1 + \\phi_2')}.`, sol:`1) Üçgen: ${M('0.5+0.3 = 0.8 < 1')} ✓, ${M('0.3-0.5 = -0.2 < 1')} ✓, ${M('|0.3| < 1')} ✓ ⇒ <strong>Durağan!</strong><br>2) Yule-Walker: ${M('\\rho_1 = \\frac{0.5}{1 - 0.3} = \\frac{5}{7} \\approx 0.714')}.<br>3) ${M('\\rho_2 = 0.5(5/7) + 0.3 = 0.357 + 0.3 = 0.657')}.` },
+  { id:'rt9', unit:5, tag:'Final • 14 Puan', q:`${M('y_t = \\epsilon_t + 0.5 \\epsilon_{t-1}')} (${M('\\sigma^2 = 4')}) MA(1) sürecinin varyansını, ${M('\\rho_1')}'ini, ${M('\\rho_2')}'sini bulun ve tersinir olup olmadığını gösterin.`, hint:`${M('\\Var(y_t) = (1 + \\theta^2)\\sigma^2')}, ${M('\\rho_1 = \\frac{\\theta}{1+\\theta^2}')}.`, sol:`1) ${M('\\Var(y_t) = (1 + 0.25)(4) = 5.0')}.<br>2) ${M('\\rho_1 = \\frac{0.5}{1.25} = 0.40')}, tüm ${M('k \\ge 2')} için ${M('\\rho_k = 0')}.<br>3) ${M('|\\theta| = 0.5 < 1')} ⇒ <strong>Tersinirdir</strong> (sonsuz AR(${M('\\infty')}) olarak yazılabilir ✓).` },
+  { id:'rt10', unit:6, tag:'Final • 15 Puan', q:`1D sabit konum modeli (${M('F = 1, H = 1, Q = 0')}) için başlangıç ${M('\\hat{x}_0 = 10, P_0 = 4')} ve sensör gürültüsü ${M('R = 4')} veriliyor. ${M('y_1 = 14')} ve ${M('y_2 = 13')} ölçümleri gelince 2 adım Kalman Filtresi hesaplayın.`, hint:`Her adımda ${M('K_t = P_{t-1} / (P_{t-1} + R)')} ve ${M('P_t = (1-K_t)P_{t-1}')}.`, sol:`• Adım 1: ${M('K_1 = 4/(4+4) = 0.5')}, ${M('\\hat{x}_1 = 10 + 0.5(14-10) = 12.0')}, ${M('P_1 = 0.5(4) = 2.0')}.<br>• Adım 2: ${M('K_2 = 2/(2+4) = 1/3')}, ${M('\\hat{x}_2 = 12 + \\frac{1}{3}(13-12) = 12.33')}, ${M('P_2 = \\frac{2}{3}(2) = 1.33')} (belirsizlik 4 → 2 → 1.33 düştü!).` },
+  { id:'rt11', unit:6, tag:'Final • 14 Puan', q:`Sabit hızla hareket eden 1D bir araç için ${M('F = ')} ${MAT([[1,'\\Delta t'],[0,1]])} ve yalnızca konum ölçen sensör ${M('H = [1, 0]')}. Gözlemlenebilirlik matrisi ${M('\\mathcal{O} = [H; \\; H F]')} rankını hesaplayıp yalnızca GPS konumuyla hızın tahmin edilebileceğini kanıtlayın.`, hint:`${M('H F = [1, \\Delta t]')}.`, sol:`${M('\\mathcal{O} = ')} ${MAT([[1,0],[1,'\\Delta t']])} ⇒ ${M('\\det(\\mathcal{O}) = \\Delta t \\neq 0 \\implies \\mathrm{rank}(\\mathcal{O}) = 2 = n')}!<br>Sistem tam gözlemlenebilirdir ✓.` },
+  { id:'rt12', unit:6, tag:'Final • 14 Puan', q:`2 durumlu (Güneş=G, Yağmur=Y) HMM'de ${M('\\pi = [0.6, 0.4]')}, ${M('A = ')} ${MAT([[0.7,0.3],[0.4,0.6]])} ve şemsiye emisyonu ${M('P(\\text{Ş}|G)=0.1, \\; P(\\text{Ş}|Y)=0.8')}. 1. gün "Şemsiye" gözlendiğinde 2. gün yine "Şemsiye" gözlenirse Viterbi ile en olası 2 günlük hava dizisini bulun.`, hint:`1. gün: ${M('\\delta_1(G) = 0.6(0.1) = 0.06')}, ${M('\\delta_1(Y) = 0.4(0.8) = 0.32')}.`, sol:`• Gün 1: ${M('\\delta_1(G) = 0.06, \\; \\delta_1(Y) = 0.32')}.<br>• Gün 2 (G): ${M('\\max(0.06\\cdot 0.7, \\; 0.32\\cdot 0.4)\\cdot 0.1 = 0.128\\cdot 0.1 = 0.0128')}.<br>• Gün 2 (Y): ${M('\\max(0.06\\cdot 0.3, \\; 0.32\\cdot 0.6)\\cdot 0.8 = 0.192\\cdot 0.8 = 0.1536')}.<br>En olası gizli dizi: <strong>(Yağmur, Yağmur)</strong> ✓!` },
+  { id:'rt13', unit:7, tag:'Final • 14 Puan', q:`Skaler sürekli SSM ${M('h\'(t) = a h(t) + b x(t)')} (${M('a = -2, b = 1')}) için ZOH ayrıklaştırma formülleriyle (${M('\\bar{a} = e^{\\Delta a}, \\; \\bar{b} = \\frac{e^{\\Delta a}-1}{a} b')}) ${M('\\Delta = 0.5')} adımındaki ayrık parametreleri bulun (${M('e^{-1} \\approx 0.368')}).`, hint:`${M('\\Delta a = -1')}.`, sol:`• ${M('\\bar{a} = e^{-1} \\approx 0.368')}.<br>• ${M('\\bar{b} = \\frac{0.368 - 1}{-2}(1) = \\frac{-0.632}{-2} = 0.316')}.<br>Ayrık Mamba/S4 adımı: ${M('h_t = 0.368\\, h_{t-1} + 0.316\\, x_t')} ✓.` },
+  { id:'rt14', unit:7, tag:'Final • 12 Puan', q:`Eğitim serisi ${M('[10, 12, 16, 14]')} ve 2 adımlık test gerçek değerleri ${M('[20, 22]')}, model tahminleri ${M('[19, 25]')} ise <strong>MASE</strong> skorunu hesaplayıp modelin Naive taban çizgisini geçip geçmediğini söyleyin.`, hint:`Eğitim Naive ortalama mutlak farkı = ${M('(|12-10|+|16-12|+|14-16|)/3 = 8/3')}.`, sol:`• Test MAE = ${M('(|20-19| + |22-25|)/2 = (1 + 3)/2 = 2.0')}.<br>• Eğitim Naive MAE = ${M('(2 + 4 + 2)/3 = 8/3 \\approx 2.667')}.<br>• ${M('\\MASE = 2.0 / 2.667 = 0.75 < 1')} ⇒ Model Naive taban çizgisinden %25 daha iyidir ✓!` }
+];
+
+// ============================================================================
+// 7. MAIN TAB ROUTER & RENDERERS
+// ============================================================================
+function switchTab(t) {
+  stopTimer();
+  activeTab = t;
+  document.querySelectorAll('.nav-tab').forEach(b => b.classList.toggle('active', b.dataset.tab === t));
+  if (t === 'quiz' && !quiz.active) startQuiz('unit', 0);
+  else renderWorkspace();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function renderWorkspace() {
+  const ws = document.getElementById('workspace');
+  if (activeTab === 'book') ws.innerHTML = renderBook();
+  else if (activeTab === 'labs') { ws.innerHTML = renderLabs(); setTimeout(() => initActiveLab(), 30); }
+  else if (activeTab === 'quiz') ws.innerHTML = renderQuiz();
+  else if (activeTab === 'classic') ws.innerHTML = renderClassic();
+  else if (activeTab === 'cheat') ws.innerHTML = renderCheat();
+}
+
+// --- TAB 1: 28-PAGE TEXTBOOK ---
+function renderBook() {
+  const p = PAGES[currentPage];
+  const isRead = !!state.readPages[currentPage];
+  const readCount = Object.keys(state.readPages).length;
+  const pct = Math.round((readCount / PAGES.length) * 100);
+  const mDone = !!state.microDone[currentPage];
+
+  return `
+    <div class="book-layout">
+      <aside class="card toc-panel">
+        <div style="display:flex;justify-content:space-between;font-size:11.5px;color:var(--muted);margin-bottom:6px;">
+          <span>Kitap İlerlemesi</span><b style="color:var(--lime-hi);">${readCount}/28 (%${pct})</b>
+        </div>
+        <div style="height:6px;background:var(--bg);border-radius:99px;overflow:hidden;margin-bottom:12px;">
+          <div style="height:100%;width:${pct}%;background:linear-gradient(90deg,var(--lime),var(--emerald),var(--cyan));transition:width 0.3s;"></div>
+        </div>
+        ${UNITS.map((uName, ui) => `
+          <div class="toc-unit">${uName}</div>
+          ${PAGES.map((pg, idx) => pg.u !== ui ? '' : `
+            <button class="toc-btn ${idx === currentPage ? 'active' : ''}" onclick="goPage(${idx})">
+              <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${pg.title}</span>
+              ${state.readPages[idx] ? '<span style="color:var(--lime-hi);font-weight:800;">✓</span>' : ''}
+            </button>
+          `).join('')}
+        `).join('')}
+      </aside>
+
+      <article class="card">
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;padding-bottom:12px;margin-bottom:16px;border-bottom:1px solid var(--border);">
+          <span class="badge b-lime">${UNITS[p.u]}</span>
+          <span class="mono" style="font-size:12px;color:var(--muted);">Sayfa ${currentPage + 1} / 28</span>
+        </div>
+
+        <h1 style="font-size:23px;font-weight:800;color:#fff;margin-bottom:12px;">${p.title}</h1>
+
+        <div class="sec-label" style="color:var(--lime-hi);">1. Sezgisel &amp; Kontrol / Dinamik Mantığı</div>
+        <p style="font-size:15px;color:var(--text);margin-bottom:10px;">${p.intuition}</p>
+        ${getSVG(p.svg)}
+
+        <div class="box-def">
+          <div class="sec-label" style="color:var(--lime-hi);">2. Matematiksel Formülasyon &amp; Kilit Denklemler</div>
+          <div style="font-size:15px;line-height:1.85;">${p.def}</div>
+        </div>
+
+        <div class="box-proof">
+          <div class="sec-label" style="color:var(--cyan-hi);">3. İspat / Teorik Temel</div>
+          <div style="font-size:14.5px;">${p.proof}</div>
+        </div>
+
+        <div class="box-ex">
+          <div class="sec-label" style="color:var(--violet);">4. Örnek &amp; Gerçek Dünya Uygulaması</div>
+          <div style="font-size:14.5px;">${p.example}</div>
+        </div>
+
+        <div class="box-trap">
+          <div class="sec-label" style="color:var(--amber);">⚠️ İTÜ YZVM / MIT Sınav &amp; Pratik Tuzağı</div>
+          <div style="font-size:14.5px;">${p.trap}</div>
+        </div>
+
+        <div class="card-sub" style="margin-top:18px;">
+          <div class="sec-label" style="color:var(--lime-hi);">🎯 Anladım mı? Mikro Kontrol (+15 XP)</div>
+          <p style="font-size:14.5px;font-weight:600;color:#fff;margin-bottom:12px;">${p.microQ}</p>
+          <div class="grid-2">
+            ${p.microOpts.map((opt, oi) => `
+              <button class="opt-btn ${mDone && oi === p.microAns ? 'correct' : ''}" onclick="checkMicro(${currentPage}, ${oi}, this)">
+                <span style="color:var(--muted);font-family:var(--font-mono);">${['A','B','C','D'][oi]})</span>
+                <span>${opt}</span>
+              </button>
+            `).join('')}
+          </div>
+        </div>
+
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-top:22px;padding-top:16px;border-top:1px solid var(--border);">
+          <button class="btn" ${currentPage === 0 ? 'disabled' : ''} onclick="goPage(${currentPage - 1})">← Önceki Sayfa</button>
+          <button class="btn ${isRead ? 'btn-emerald' : 'btn-cyan'}" onclick="markRead(${currentPage})">${isRead ? '✓ Sayfa Tamamlandı' : 'Sayfayı Okudum (+10 XP)'}</button>
+          <button class="btn btn-lime" ${currentPage === PAGES.length - 1 ? 'disabled' : ''} onclick="goPage(${currentPage + 1})">Sonraki Sayfa →</button>
+        </div>
+      </article>
+    </div>
+  `;
+}
+function goPage(i) { currentPage = Math.max(0, Math.min(PAGES.length - 1, i)); renderWorkspace(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+function markRead(i) {
+  if (!state.readPages[i]) { state.readPages[i] = true; state.xp += 10; saveState(); updateHUD(); showToast('Sayfa tamamlandı! +10 XP'); }
+  renderWorkspace();
+}
+function checkMicro(pageIdx, chosen, btn) {
+  const p = PAGES[pageIdx];
+  if (chosen === p.microAns) {
+    btn.classList.add('correct');
+    if (!state.microDone[pageIdx]) {
+      state.microDone[pageIdx] = true; state.xp += 15; saveState(); updateHUD();
+      showToast('Harika! Mikro Kontrol doğru (+15 XP)');
+    }
+  } else {
+    btn.classList.add('wrong');
+    setTimeout(() => btn.classList.remove('wrong'), 700);
+  }
+}
+
+// --- TAB 2: 5 INTERACTIVE RL & TIME SERIES CANVAS LABS ---
+function renderLabs() {
+  const labButtons = [
+    ['gridworld', '1. 5×5 Cliff Gridworld: Q-Learning vs SARSA'],
+    ['bandits', '2. Bandit Arenası (ε-Greedy vs UCB1 vs Thompson)'],
+    ['arima', '3. AR(2) Zaman Serisi & ACF / Kararlılık Labı'],
+    ['kalman', '4. 1D Kalman Filtresi Sensör Füzyonu'],
+    ['mamba', '5. Mamba / S4 Seçici SSM Bellek Kapısı']
+  ];
+  let content = '';
+  if (activeLab === 'gridworld') {
+    content = `
+      <div class="grid-2">
+        <div><canvas id="labCanvas" class="lab-canvas"></canvas></div>
+        <div class="card-sub">
+          <h3 style="font-size:15px;color:#fff;margin-bottom:10px;">Cliff Walking: Q-Learning (Off-Policy) vs SARSA (On-Policy)</h3>
+          <div style="margin-bottom:10px;">
+            <select id="sl_gwAlg" style="width:100%;">
+              <option value="qlearn">Q-Learning (Uçurum Kenarından En Kısa Yol!)</option>
+              <option value="sarsa">SARSA (Uçurumdan Uzak Güvenli Yol!)</option>
+            </select>
+          </div>
+          <div class="slider-row"><label>Keşif Oranı ε <b id="v_gwe">0.20</b></label><input id="sl_gwe" type="range" min="0.05" max="0.45" step="0.05" value="0.20"></div>
+          <div class="slider-row"><label>Discount Factor γ <b id="v_gwg">0.95</b></label><input id="sl_gwg" type="range" min="0.50" max="0.99" step="0.01" value="0.95"></div>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0;">
+            <button class="btn btn-sm btn-lime" onclick="gwTrain(200)">⚡ +200 Bölüm Eğit</button>
+            <button class="btn btn-sm btn-cyan" onclick="gwTrain(1000)">🚀 +1000 Bölüm Eğit</button>
+            <button class="btn btn-sm btn-rose" onclick="gwReset()">↺ Q-Tablosunu Sıfırla</button>
+          </div>
+          <div id="labReadout" class="box-def" style="margin:8px 0 0;font-size:13px;"></div>
+        </div>
+      </div>`;
+  } else if (activeLab === 'bandits') {
+    content = `
+      <div class="grid-2">
+        <div><canvas id="labCanvas" class="lab-canvas"></canvas></div>
+        <div class="card-sub">
+          <h3 style="font-size:15px;color:#fff;margin-bottom:10px;">5-Kollu Bandit Kümülatif Pişmanlık (Regret) Yarışı</h3>
+          <p style="font-size:12.5px;color:var(--muted);margin-bottom:10px;">Gerçek kazanma olasılıkları ${M('[0.15, 0.35, 0.50, 0.72, 0.40]')}. Düşük eğri = daha az pişmanlık (daha iyi algoritma)!</p>
+          <div class="slider-row"><label>ε-Greedy Keşif Oranı ε <b id="v_be">0.15</b></label><input id="sl_be" type="range" min="0.02" max="0.40" step="0.02" value="0.15"></div>
+          <div class="slider-row"><label>UCB1 Keşif Katsayısı c <b id="v_bc">1.4</b></label><input id="sl_bc" type="range" min="0.4" max="3.0" step="0.2" value="1.4"></div>
+          <div style="display:flex;gap:8px;margin:10px 0;">
+            <button class="btn btn-sm btn-lime" onclick="runBanditRace()">🎲 Yeni 500-Adım Yarış Başlat</button>
+          </div>
+          <div id="labReadout" class="box-def" style="margin:8px 0 0;font-size:13px;"></div>
+        </div>
+      </div>`;
+  } else if (activeLab === 'arima') {
+    content = `
+      <div class="grid-2">
+        <div><canvas id="labCanvas" class="lab-canvas"></canvas></div>
+        <div class="card-sub">
+          <h3 style="font-size:15px;color:#fff;margin-bottom:10px;">AR(2) Süreci: ${M('y_t = \\phi_1 y_{t-1} + \\phi_2 y_{t-2} + \\epsilon_t')} &amp; Teorik ACF</h3>
+          <div class="slider-row"><label>φ₁ Katsayısı <b id="v_ap1">0.70</b></label><input id="sl_ap1" type="range" min="-1.4" max="1.4" step="0.05" value="0.70"></div>
+          <div class="slider-row"><label>φ₂ Katsayısı <b id="v_ap2">-0.25</b></label><input id="sl_ap2" type="range" min="-0.95" max="0.95" step="0.05" value="-0.25"></div>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;margin:8px 0;">
+            <button class="btn btn-sm btn-cyan" onclick="sl_ap1.value=0.8;sl_ap2.value=0;sl_ap1.dispatchEvent(new Event('input'))">AR(1) Pozitif</button>
+            <button class="btn btn-sm btn-emerald" onclick="sl_ap1.value=1.1;sl_ap2.value=-0.6;sl_ap1.dispatchEvent(new Event('input'))">Salınımlı AR(2)</button>
+            <button class="btn btn-sm btn-rose" onclick="sl_ap1.value=1.0;sl_ap2.value=0.1;sl_ap1.dispatchEvent(new Event('input'))">🔥 Durağan Dışı (Patlar!)</button>
+          </div>
+          <div id="labReadout" class="box-def" style="margin:8px 0 0;font-size:13px;"></div>
+        </div>
+      </div>`;
+  } else if (activeLab === 'kalman') {
+    content = `
+      <div class="grid-2">
+        <div><canvas id="labCanvas" class="lab-canvas"></canvas></div>
+        <div class="card-sub">
+          <h3 style="font-size:15px;color:#fff;margin-bottom:10px;">1D Kalman Filtresi: Gerçek Yol vs Gürültülü GPS</h3>
+          <div class="slider-row"><label>Süreç (Model) Gürültüsü Q <b id="v_kq">0.15</b></label><input id="sl_kq" type="range" min="0.01" max="2.0" step="0.02" value="0.15"></div>
+          <div class="slider-row"><label>Sensör (GPS) Gürültüsü R <b id="v_kr">2.50</b></label><input id="sl_kr" type="range" min="0.05" max="8.0" step="0.05" value="2.50"></div>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;margin:8px 0;">
+            <button class="btn btn-sm btn-cyan" onclick="sl_kq.value=0.05;sl_kr.value=4.0;sl_kq.dispatchEvent(new Event('input'))">Gürültülü GPS (K düşük)</button>
+            <button class="btn btn-sm btn-amber" onclick="sl_kq.value=1.5;sl_kr.value=0.1;sl_kq.dispatchEvent(new Event('input'))">Keskin Lazer (K ≈ 1)</button>
+            <button class="btn btn-sm" onclick="kalmanReseed()">🎲 Yeni GPS Gürültüsü</button>
+          </div>
+          <div id="labReadout" class="box-def" style="margin:8px 0 0;font-size:13px;"></div>
+        </div>
+      </div>`;
+  } else {
+    content = `
+      <div class="grid-2">
+        <div><canvas id="labCanvas" class="lab-canvas"></canvas></div>
+        <div class="card-sub">
+          <h3 style="font-size:15px;color:#fff;margin-bottom:10px;">Mamba / S4 Seçici SSM (${M('h_t = e^{\\Delta_t A} h_{t-1} + \\bar{B}_t x_t')})</h3>
+          <p style="font-size:12.5px;color:var(--muted);margin-bottom:10px;">Sinyaldeki tek bir yüksek "anahtar darbe" (yeşil) ardından gelen gürültüye karşı sabit S4 (mavi) vs girdiye bağlı Seçici Mamba (sarı) belleğini karşılaştır!</p>
+          <div class="slider-row"><label>Durum Sönümleme A <b id="v_ma">-0.40</b></label><input id="sl_ma" type="range" min="-1.5" max="-0.05" step="0.05" value="-0.40"></div>
+          <div class="slider-row"><label>Sabit S4 Adımı Δ <b id="v_md">0.40</b></label><input id="sl_md" type="range" min="0.05" max="1.2" step="0.05" value="0.40"></div>
+          <div class="slider-row"><label>Mamba Seçicilik Gücü <b id="v_ms">0.95</b></label><input id="sl_ms" type="range" min="0.0" max="1.0" step="0.05" value="0.95"></div>
+          <div id="labReadout" class="box-def" style="margin:8px 0 0;font-size:13px;"></div>
+        </div>
+      </div>`;
+  }
+
+  return `
+    <div class="card">
+      <div style="display:flex;flex-wrap:wrap;gap:7px;margin-bottom:16px;padding-bottom:12px;border-bottom:1px solid var(--border);">
+        ${labButtons.map(([id, lbl]) => `<button class="btn btn-sm ${activeLab === id ? 'btn-lime' : ''}" onclick="activeLab='${id}';renderWorkspace();">${lbl}</button>`).join('')}
+      </div>
+      ${content}
+    </div>
+  `;
+}
+
+function getCanvasCtx() {
+  const c = document.getElementById('labCanvas');
+  if (!c) return null;
+  const dpr = window.devicePixelRatio || 1;
+  const rect = c.getBoundingClientRect();
+  c.width = Math.max(280, rect.width) * dpr;
+  c.height = Math.max(220, rect.height) * dpr;
+  const ctx = c.getContext('2d');
+  ctx.scale(dpr, dpr);
+  return { canvas: c, ctx, W: rect.width, H: rect.height };
+}
+
+// Persistent Gridworld Q-table (5x5 grid, 4 actions: 0:Up, 1:Right, 2:Down, 3:Left)
+let gwQ = Array.from({ length: 25 }, () => [0, 0, 0, 0]);
+let gwEp = 0, gwAvgRet = 0;
+const AR_NOISE = Array.from({ length: 120 }, (_, i) => Math.sin(i * 12.9898) * 43758.5453 % 1 - 0.5).map(v => v * 1.4);
+let kalSeed = Array.from({ length: 70 }, () => (Math.random() + Math.random() + Math.random() - 1.5) * 1.15);
+
+function initActiveLab() {
+  const g = getCanvasCtx();
+  if (!g) return;
+  const { ctx, W, H } = g;
+
+  // LAB 1: 5x5 CLIFF WALKING GRIDWORLD (Q-LEARNING vs SARSA)
+  if (activeLab === 'gridworld') {
+    // Start: (4,0), Goal: (4,4), Cliff: (4,1),(4,2),(4,3) -> reward -100 & reset to (4,0)
+    const isCliff = (r, c) => r === 4 && c >= 1 && c <= 3;
+    const isGoal = (r, c) => r === 4 && c === 4;
+    const dirs = [[-1,0],[0,1],[1,0],[0,-1]];
+    const arrows = ['↑','→','↓','←'];
+
+    const chooseA = (s, eps) => {
+      if (Math.random() < eps) return Math.floor(Math.random() * 4);
+      let best = 0;
+      for (let a = 1; a < 4; a++) if (gwQ[s][a] > gwQ[s][best]) best = a;
+      return best;
+    };
+    const stepEnv = (r, c, a) => {
+      const nr = Math.max(0, Math.min(4, r + dirs[a][0]));
+      const nc = Math.max(0, Math.min(4, c + dirs[a][1]));
+      if (isCliff(nr, nc)) return { nr: 4, nc: 0, rew: -100, done: false };
+      if (isGoal(nr, nc)) return { nr, nc, rew: 20, done: true };
+      return { nr, nc, rew: -1, done: false };
+    };
+    const draw = () => {
+      v_gwe.textContent = (+sl_gwe.value).toFixed(2);
+      v_gwg.textContent = (+sl_gwg.value).toFixed(2);
+      ctx.clearRect(0, 0, W, H);
+      const sz = Math.min((W - 40) / 5, (H - 30) / 5);
+      const ox = (W - 5*sz)/2, oy = (H - 5*sz)/2;
+
+      for (let r = 0; r < 5; r++) {
+        for (let c = 0; c < 5; c++) {
+          const s = r * 5 + c, x = ox + c*sz, y = oy + r*sz;
+          const maxQ = Math.max(...gwQ[s]);
+          let bestA = 0; for (let a = 1; a < 4; a++) if (gwQ[s][a] > gwQ[s][bestA]) bestA = a;
+
+          if (isCliff(r, c)) ctx.fillStyle = 'rgba(244,63,94,0.35)';
+          else if (isGoal(r, c)) ctx.fillStyle = 'rgba(16,185,129,0.38)';
+          else {
+            const norm = Math.max(-1, Math.min(1, maxQ / 20));
+            ctx.fillStyle = norm >= 0 ? `rgba(132,204,22,${0.08 + norm*0.42})` : `rgba(244,63,94,${0.08 - norm*0.25})`;
+          }
+          ctx.strokeStyle = '#213c52'; ctx.lineWidth = 1.6;
+          ctx.fillRect(x + 2, y + 2, sz - 4, sz - 4); ctx.strokeRect(x + 2, y + 2, sz - 4, sz - 4);
+
+          ctx.textAlign = 'center';
+          if (isCliff(r, c)) {
+            ctx.fillStyle = '#fda4af'; ctx.font = 'bold 12px sans-serif'; ctx.fillText('🔥 -100', x + sz/2, y + sz/2 + 4);
+          } else if (isGoal(r, c)) {
+            ctx.fillStyle = '#6ee7b7'; ctx.font = 'bold 14px sans-serif'; ctx.fillText('🏆 +20', x + sz/2, y + sz/2 + 5);
+          } else {
+            ctx.fillStyle = (r === 4 && c === 0) ? '#fbbf24' : '#fff';
+            ctx.font = 'bold 18px sans-serif';
+            ctx.fillText(gwEp > 0 ? arrows[bestA] : (r===4&&c===0?'START':'·'), x + sz/2, y + sz/2 + 3);
+            ctx.fillStyle = '#94a3b8'; ctx.font = '10px monospace';
+            ctx.fillText(maxQ.toFixed(1), x + sz/2, y + sz - 8);
+          }
+        }
+      }
+      labReadout.innerHTML = `<b>Algoritma:</b> ${sl_gwAlg.value === 'qlearn' ? '<span class="badge b-lime">Q-Learning (Off-Policy)</span>' : '<span class="badge b-cyan">SARSA (On-Policy)</span>'} | <b>Eğitilen Bölüm:</b> ${gwEp}<br>
+        <b>Son 50 Bölüm Ort. Ödülü:</b> <b style="color:var(--amber);">${gwAvgRet.toFixed(1)}</b><br>
+        <b>Gözlem:</b> Q-Learning (3,0→3,4) uçurum kenarını seçer; SARSA yüksek ε ile uçurumdan kaçıp üst satırlardan (0-1) güvenli dolaşır!`;
+    };
+    window.gwTrain = count => {
+      const alg = sl_gwAlg.value, eps = +sl_gwe.value, gam = +sl_gwg.value, alp = 0.2;
+      let sumRet = 0;
+      for (let e = 0; e < count; e++) {
+        let r = 4, c = 0, a = chooseA(20, eps), epRet = 0;
+        for (let step = 0; step < 120; step++) {
+          const s = r * 5 + c;
+          const { nr, nc, rew, done } = stepEnv(r, c, a);
+          const ns = nr * 5 + nc; epRet += rew;
+          const na = chooseA(ns, eps);
+          const target = done ? rew : rew + gam * (alg === 'qlearn' ? Math.max(...gwQ[ns]) : gwQ[ns][na]);
+          gwQ[s][a] += alp * (target - gwQ[s][a]);
+          r = nr; c = nc; a = na;
+          if (done) break;
+        }
+        if (e >= count - 50) sumRet += epRet;
+      }
+      gwEp += count; gwAvgRet = sumRet / Math.min(50, count); draw();
+    };
+    window.gwReset = () => { gwQ = Array.from({ length: 25 }, () => [0,0,0,0]); gwEp = 0; gwAvgRet = 0; draw(); };
+    sl_gwAlg.onchange = window.gwReset;
+    [sl_gwe, sl_gwg].forEach(el => el.oninput = draw);
+    if (gwEp === 0) gwTrain(300); else draw();
+  }
+
+  // LAB 2: MULTI-ARMED BANDIT ARENA (EPS-GREEDY vs UCB1 vs THOMPSON)
+  else if (activeLab === 'bandits') {
+    const probs = [0.15, 0.35, 0.50, 0.72, 0.40];
+    const bestP = 0.72;
+    const run = () => {
+      const eps = +sl_be.value, cUcb = +sl_bc.value, T = 500;
+      v_be.textContent = eps.toFixed(2); v_bc.textContent = cUcb.toFixed(1);
+
+      const sim = mode => {
+        const N = [0,0,0,0,0], Q = [0,0,0,0,0], alpha = [1,1,1,1,1], beta = [1,1,1,1,1];
+        const reg = []; let cum = 0;
+        for (let t = 1; t <= T; t++) {
+          let arm = 0;
+          if (mode === 'eps') {
+            if (Math.random() < eps) arm = Math.floor(Math.random() * 5);
+            else { for (let i = 1; i < 5; i++) if (Q[i] > Q[arm]) arm = i; }
+          } else if (mode === 'ucb') {
+            let bestVal = -1;
+            for (let i = 0; i < 5; i++) {
+              const v = N[i] === 0 ? 1e9 : Q[i] + cUcb * Math.sqrt(Math.log(t) / N[i]);
+              if (v > bestVal) { bestVal = v; arm = i; }
+            }
+          } else {
+            // Thompson Sampling via Beta approximation (Normal approx / Gamma)
+            let bestS = -1;
+            for (let i = 0; i < 5; i++) {
+              const mu = alpha[i] / (alpha[i] + beta[i]);
+              const sd = Math.sqrt((alpha[i] * beta[i]) / (Math.pow(alpha[i]+beta[i], 2) * (alpha[i]+beta[i]+1)));
+              const u = (Math.random() + Math.random() + Math.random() - 1.5) * 1.15;
+              const s = mu + sd * u;
+              if (s > bestS) { bestS = s; arm = i; }
+            }
+          }
+          const rew = Math.random() < probs[arm] ? 1 : 0;
+          N[arm]++; Q[arm] += (rew - Q[arm]) / N[arm];
+          if (rew === 1) alpha[arm]++; else beta[arm]++;
+          cum += (bestP - probs[arm]);
+          reg.push(cum);
+        }
+        return reg;
+      };
+
+      const rEps = sim('eps'), rUcb = sim('ucb'), rTh = sim('ts');
+      const maxR = Math.max(25, rEps[T-1], rUcb[T-1], rTh[T-1]) * 1.08;
+
+      ctx.clearRect(0, 0, W, H);
+      const padL = 42, padB = 34, pw = W - 64, ph = H - 60;
+      ctx.strokeStyle = '#334155'; ctx.lineWidth = 1.4;
+      ctx.beginPath(); ctx.moveTo(padL, H - padB); ctx.lineTo(W - 20, H - padB); ctx.moveTo(padL, 18); ctx.lineTo(padL, H - padB); ctx.stroke();
+
+      const plot = (arr, col) => {
+        ctx.strokeStyle = col; ctx.lineWidth = 2.6; ctx.beginPath();
+        arr.forEach((v, i) => { const px = padL + (i/(T-1))*pw, py = H - padB - (v/maxR)*ph; i===0?ctx.moveTo(px,py):ctx.lineTo(px,py); });
+        ctx.stroke();
+      };
+      plot(rEps, '#f43f5e');
+      plot(rUcb, '#22d3ee');
+      plot(rTh, '#a3e635');
+
+      ctx.fillStyle = '#94a3b8'; ctx.font = '11px monospace';
+      ctx.fillText('Kümülatif Pişmanlık (Düşük = İyi)', padL + 8, 22);
+      ctx.fillText('Adım t = 1 → 500', W/2 - 45, H - 10);
+
+      labReadout.innerHTML = `<b style="color:var(--rose);">● ε-Greedy Pişmanlık:</b> ${rEps[T-1].toFixed(1)} (Doğrusal büyüyor!)<br>
+        <b style="color:var(--cyan-hi);">● UCB1 Pişmanlık:</b> ${rUcb[T-1].toFixed(1)} (Logaritmik 𝒪(ln T))<br>
+        <b style="color:var(--lime-hi);">● Thompson Sampling:</b> ${rTh[T-1].toFixed(1)} (Bayesyen Şampiyon!)`;
+    };
+    window.runBanditRace = run;
+    sl_be.oninput = run; sl_bc.oninput = run;
+    run();
+  }
+
+  // LAB 3: AR(2) TIME SERIES + ACF + STATIONARITY TRIANGLE
+  else if (activeLab === 'arima') {
+    const draw = () => {
+      const p1 = +sl_ap1.value, p2 = +sl_ap2.value;
+      v_ap1.textContent = p1.toFixed(2); v_ap2.textContent = p2.toFixed(2);
+      const stationary = (p1 + p2 < 0.999) && (p2 - p1 < 0.999) && (Math.abs(p2) < 0.999);
+
+      // Simulate AR(2)
+      const y = [0, 0];
+      for (let t = 2; t < 100; t++) {
+        const nv = p1 * y[t-1] + p2 * y[t-2] + AR_NOISE[t];
+        y.push(Math.max(-40, Math.min(40, nv)));
+      }
+      // Theoretical ACF via Yule-Walker
+      const acf = [1];
+      if (stationary) {
+        acf.push(p1 / (1 - p2));
+        for (let k = 2; k <= 14; k++) acf.push(p1 * acf[k-1] + p2 * acf[k-2]);
+      } else {
+        for (let k = 1; k <= 14; k++) acf.push(Math.pow(0.98, k));
+      }
+
+      ctx.clearRect(0, 0, W, H);
+      const midY = H * 0.48, padL = 32, pw = W - 64;
+      // Top: Time series plot
+      ctx.strokeStyle = '#334155'; ctx.beginPath(); ctx.moveTo(padL, midY/2 + 8); ctx.lineTo(W - padL, midY/2 + 8); ctx.stroke();
+      const maxY = Math.max(3, ...y.map(Math.abs));
+      ctx.strokeStyle = stationary ? '#22d3ee' : '#f43f5e'; ctx.lineWidth = 2.2; ctx.beginPath();
+      y.forEach((v, i) => {
+        const px = padL + (i / (y.length - 1)) * pw;
+        const py = midY/2 + 8 - (v / maxY) * (midY * 0.40);
+        i === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py);
+      });
+      ctx.stroke();
+
+      // Bottom: ACF Bar chart
+      const acfBase = H * 0.78, acfH = H * 0.18;
+      ctx.strokeStyle = '#475569'; ctx.beginPath(); ctx.moveTo(padL, acfBase); ctx.lineTo(W - padL, acfBase); ctx.stroke();
+      const bw = pw / 16;
+      acf.forEach((r, k) => {
+        const bh = Math.max(-1, Math.min(1, r)) * acfH;
+        ctx.fillStyle = r >= 0 ? '#a3e635' : '#f59e0b';
+        ctx.fillRect(padL + k*bw + 4, bh >= 0 ? acfBase - bh : acfBase, bw - 8, Math.abs(bh));
+      });
+      ctx.fillStyle = '#94a3b8'; ctx.font = '11px monospace';
+      ctx.fillText('Simüle Zaman Serisi y_t', padL, 18);
+      ctx.fillText('Teorik ACF (ρ₀ … ρ₁₄)', padL, midY + 14);
+
+      const disc = p1*p1 + 4*p2;
+      const rootType = disc < 0 ? 'Kompleks eşlenik kökler (Salınımlı ACF!)' : 'Reel kökler (Üstel ACF)';
+      labReadout.innerHTML = `<b>Durağanlık Durumu:</b> ${stationary ? '<span class="badge b-emerald">✓ DURAĞAN (Tüm kökler |z| &gt; 1)</span>' : '<span class="badge b-rose">✗ DURAĞAN DEĞİL (Birim Kök / Patlama!)</span>'}<br>
+        <b>Kök Karakteri:</b> ${rootType}<br>
+        <b>Yule-Walker:</b> ${M(`\\rho_1 = ${acf[1].toFixed(2)}, \\; \\rho_2 = ${acf[2].toFixed(2)}`)}`;
+    };
+    sl_ap1.oninput = draw; sl_ap2.oninput = draw;
+    draw();
+  }
+
+  // LAB 4: LIVE 1D KALMAN FILTER SENSOR FUSION
+  else if (activeLab === 'kalman') {
+    const draw = () => {
+      const Q = +sl_kq.value, R = +sl_kr.value;
+      v_kq.textContent = Q.toFixed(2); v_kr.textContent = R.toFixed(2);
+      const T = kalSeed.length;
+      const trueX = [], measY = [], estX = [], gains = [];
+      let xHat = 0, P = 2.0, mseMeas = 0, mseKal = 0;
+
+      for (let t = 0; t < T; t++) {
+        const tx = Math.sin(t * 0.14) * 3.0 + t * 0.04;
+        const y = tx + kalSeed[t] * Math.sqrt(R);
+        trueX.push(tx); measY.push(y);
+
+        // Predict (F=1)
+        const xPred = xHat, Ppred = P + Q;
+        // Update (H=1)
+        const K = Ppred / (Ppred + R);
+        xHat = xPred + K * (y - xPred);
+        P = (1 - K) * Ppred;
+        estX.push(xHat); gains.push(K);
+        mseMeas += (y - tx) ** 2; mseKal += (xHat - tx) ** 2;
+      }
+      mseMeas /= T; mseKal /= T;
+
+      ctx.clearRect(0, 0, W, H);
+      const padL = 30, pw = W - 60, cy = H / 2, scY = H / 13;
+      const mapX = i => padL + (i / (T - 1)) * pw, mapY = v => cy - (v - 1.2) * scY;
+
+      // Noisy measurements (dots)
+      measY.forEach((v, i) => {
+        ctx.fillStyle = 'rgba(244,63,94,0.55)';
+        ctx.beginPath(); ctx.arc(mapX(i), mapY(v), 3.2, 0, Math.PI*2); ctx.fill();
+      });
+      // True trajectory (dashed cyan)
+      ctx.strokeStyle = '#22d3ee'; ctx.lineWidth = 2; ctx.setLineDash([5,4]); ctx.beginPath();
+      trueX.forEach((v, i) => i===0?ctx.moveTo(mapX(i),mapY(v)):ctx.lineTo(mapX(i),mapY(v)));
+      ctx.stroke(); ctx.setLineDash([]);
+      // Kalman Estimate (solid lime)
+      ctx.strokeStyle = '#a3e635'; ctx.lineWidth = 2.8; ctx.beginPath();
+      estX.forEach((v, i) => i===0?ctx.moveTo(mapX(i),mapY(v)):ctx.lineTo(mapX(i),mapY(v)));
+      ctx.stroke();
+
+      labReadout.innerHTML = `<b style="color:var(--cyan-hi);">--- Gerçek Yol</b> &nbsp; <b style="color:var(--rose);">● Ham GPS (MSE=${mseMeas.toFixed(2)})</b> &nbsp; <b style="color:var(--lime-hi);">— Kalman (MSE=${mseKal.toFixed(2)})</b><br>
+        <b>Kararlı Kalman Kazancı ${M('K_\\infty')}:</b> <b style="color:var(--amber);">${gains[T-1].toFixed(3)}</b> &nbsp;|&nbsp; <b>Gürültü Azaltımı:</b> <b style="color:var(--emerald);">${((1 - mseKal/Math.max(0.01,mseMeas))*100).toFixed(0)}%</b>`;
+    };
+    window.kalmanReseed = () => { kalSeed = Array.from({ length: 70 }, () => (Math.random()+Math.random()+Math.random()-1.5)*1.15); draw(); };
+    sl_kq.oninput = draw; sl_kr.oninput = draw;
+    draw();
+  }
+
+  // LAB 5: MAMBA / S4 SELECTIVE SSM GATE SIMULATOR
+  else {
+    const draw = () => {
+      const A = +sl_ma.value, dFixed = +sl_md.value, sel = +sl_ms.value;
+      v_ma.textContent = A.toFixed(2); v_md.textContent = dFixed.toFixed(2); v_ms.textContent = sel.toFixed(2);
+      const T = 50;
+      const inp = Array.from({ length: T }, (_, t) => t === 6 ? 1.0 : (t > 12 ? Math.sin(t * 1.9) * 0.18 : 0));
+      const hS4 = [], hMamba = [];
+      let s4 = 0, mb = 0;
+
+      for (let t = 0; t < T; t++) {
+        const x = inp[t];
+        // Fixed S4 (LTI)
+        const aBar = Math.exp(dFixed * A);
+        const bBar = ((aBar - 1) / A);
+        s4 = aBar * s4 + bBar * x;
+        hS4.push(s4);
+
+        // Selective Mamba: Delta_t large when |x| is strong signal, tiny when noise!
+        const imp = Math.abs(x) > 0.5 ? 1.0 : (1 - sel) * 0.4 + 0.01;
+        const dSel = dFixed * imp * (Math.abs(x) > 0.5 ? 1.8 : 1.0);
+        const aM = Math.exp(dSel * A);
+        const bM = ((aM - 1) / A);
+        mb = aM * mb + bM * x;
+        hMamba.push(mb);
+      }
+
+      ctx.clearRect(0, 0, W, H);
+      const padL = 34, padB = 34, pw = W - 60, ph = H - 64;
+      const tx = i => padL + (i / (T - 1)) * pw;
+      const ty = v => H - padB - ((v + 0.25) / 1.45) * ph;
+      ctx.strokeStyle = '#334155'; ctx.beginPath(); ctx.moveTo(padL, ty(0)); ctx.lineTo(W - 24, ty(0)); ctx.stroke();
+
+      // Input impulses (emerald bars)
+      inp.forEach((v, i) => {
+        ctx.strokeStyle = Math.abs(v) > 0.5 ? '#10b981' : 'rgba(148,163,184,0.35)';
+        ctx.lineWidth = Math.abs(v) > 0.5 ? 4 : 1.6;
+        ctx.beginPath(); ctx.moveTo(tx(i), ty(0)); ctx.lineTo(tx(i), ty(v)); ctx.stroke();
+      });
+      // Fixed S4 memory (cyan)
+      ctx.strokeStyle = '#22d3ee'; ctx.lineWidth = 2.4; ctx.beginPath();
+      hS4.forEach((v, i) => i===0?ctx.moveTo(tx(i),ty(v)):ctx.lineTo(tx(i),ty(v)));
+      ctx.stroke();
+      // Selective Mamba memory (lime/amber)
+      ctx.strokeStyle = '#a3e635'; ctx.lineWidth = 3; ctx.beginPath();
+      hMamba.forEach((v, i) => i===0?ctx.moveTo(tx(i),ty(v)):ctx.lineTo(tx(i),ty(v)));
+      ctx.stroke();
+
+      labReadout.innerHTML = `<b style="color:var(--emerald);">| Yeşil Darbe (t=6):</b> Önemli bilgi &nbsp;|&nbsp; <b style="color:var(--cyan-hi);">— Sabit S4 (t=49):</b> ${hS4[T-1].toFixed(3)} (Unuttu!)<br>
+        <b style="color:var(--lime-hi);">— Seçici Mamba (t=49):</b> <b>${hMamba[T-1].toFixed(3)}</b> (Gürültüde Δₜ→0 yaparak önemli bilgiyi korudu ✓!)`;
+    };
+    [sl_ma, sl_md, sl_ms].forEach(el => el.oninput = draw);
+    draw();
+  }
+}
+
+// --- TAB 3: PEDAGOGICALLY ORDERED QUESTION BANK ---
+function startQuiz(mode, unitIdx = 0) {
+  stopTimer();
+  let qs = [], timer = 0;
+
+  if (mode === 'missed') {
+    qs = [...state.missed];
+    if (!qs.length) { showToast('Yanlışlarım defterin boş — harikasın!'); return; }
+  } else if (mode === 'unit') {
+    const plan = ['Kolay','Kolay','Kolay','Kolay','Orta','Orta','Orta','Zor','Zor','Zor'];
+    qs = plan.map(d => generateQuestion(unitIdx, d));
+  } else if (mode === 'midterm') {
+    timer = 40 * 60;
+    for (let u = 0; u < 4; u++) ['Kolay','Kolay','Orta','Orta','Zor','Zor'].forEach(d => qs.push(generateQuestion(u, d)));
+  } else {
+    timer = 60 * 60;
+    for (let u = 0; u < 7; u++) ['Kolay','Kolay','Orta','Orta','Zor'].forEach(d => qs.push(generateQuestion(u, d)));
+  }
+
+  quiz = { active: true, mode, unitIdx, questions: qs, idx: 0, correct: 0, answered: false, chosen: -1, showHint: false, finished: false, timerSec: timer, timerId: null };
+  if (timer > 0) {
+    quiz.timerId = setInterval(() => {
+      quiz.timerSec--;
+      const el = document.getElementById('qTimer');
+      if (el) el.textContent = fmtClock(quiz.timerSec);
+      if (quiz.timerSec <= 0) { stopTimer(); quiz.finished = true; renderWorkspace(); }
+    }, 1000);
+  }
+  renderWorkspace();
+}
+function fmtClock(s) { return `${String(Math.floor(s/60)).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`; }
+
+function answerQuiz(i) {
+  if (quiz.answered) return;
+  const q = quiz.questions[quiz.idx];
+  quiz.answered = true; quiz.chosen = i;
+  const ok = i === q.ansIdx;
+  state.solved++;
+  if (ok) {
+    quiz.correct++; state.correct++; state.streak++; state.xp += 15;
+    state.missed = state.missed.filter(m => m.q !== q.q);
+    showToast('Doğru! +15 XP');
+  } else {
+    state.streak = 0; state.xp += 3;
+    if (!state.missed.some(m => m.q === q.q)) state.missed.push(q);
+    showToast('Yanlış — Yanlışlarım Defterine eklendi (+3 XP)');
+  }
+  saveState(); updateHUD(); renderWorkspace();
+}
+function nextQuizQ() {
+  if (quiz.idx + 1 >= quiz.questions.length) { stopTimer(); quiz.finished = true; }
+  else { quiz.idx++; quiz.answered = false; quiz.chosen = -1; quiz.showHint = false; }
+  renderWorkspace();
+}
+function getGrade(pct) {
+  if (pct >= 90) return 'AA'; if (pct >= 85) return 'BA'; if (pct >= 80) return 'BB';
+  if (pct >= 75) return 'CB'; if (pct >= 70) return 'CC'; if (pct >= 60) return 'DC';
+  if (pct >= 50) return 'DD'; return 'FF';
+}
+
+function renderQuiz() {
+  const header = `
+    <div class="card" style="margin-bottom:16px;">
+      <div class="sec-label" style="color:var(--lime-hi);">1. Ünite Bazlı Testler (10 Soru: 4 Kolay → 3 Orta → 3 Zor)</div>
+      <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px;">
+        ${UNITS.map((u, i) => `<button class="btn btn-sm ${quiz.mode==='unit'&&quiz.unitIdx===i?'btn-lime':''}" onclick="startQuiz('unit',${i})">${u}</button>`).join('')}
+      </div>
+      <div class="sec-label" style="color:var(--cyan-hi);">2. Süreli İTÜ YZVM 402 / MIT 6.8200 Sınav Simülasyonları</div>
+      <div style="display:flex;flex-wrap:wrap;gap:7px;">
+        <button class="btn btn-sm ${quiz.mode==='midterm'?'btn-amber':''}" onclick="startQuiz('midterm')">Vize Simülasyonu (Ünite 1-4 • 24 Soru • 40dk)</button>
+        <button class="btn btn-sm ${quiz.mode==='final'?'btn-emerald':''}" onclick="startQuiz('final')">Final Simülasyonu (Ünite 1-7 • 35 Soru • 60dk)</button>
+        <button class="btn btn-sm btn-rose" onclick="startQuiz('missed')">Yanlışlarım Defteri (${state.missed.length})</button>
+      </div>
+    </div>`;
+
+  if (quiz.finished) {
+    const pct = Math.round((quiz.correct / quiz.questions.length) * 100);
+    return header + `
+      <div class="card" style="text-align:center;padding:34px;">
+        <div style="font-size:44px;margin-bottom:8px;">${pct >= 75 ? '🏆' : '🎮'}</div>
+        <h2 style="font-size:22px;color:#fff;margin-bottom:6px;">Sınav Tamamlandı!</h2>
+        <p style="font-size:16px;margin-bottom:18px;">Doğru: <b style="color:var(--emerald);">${quiz.correct} / ${quiz.questions.length}</b> (%${pct}) • Harf Notu: <b style="color:var(--lime-hi);">${getGrade(pct)}</b></p>
+        <button class="btn btn-lime" onclick="startQuiz('${quiz.mode}', ${quiz.unitIdx})">Yeni Sayılarla Tekrar Çöz</button>
+      </div>`;
+  }
+
+  const q = quiz.questions[quiz.idx];
+  if (!q) return header;
+  const dCls = q.diff === 'Kolay' ? 'b-emerald' : q.diff === 'Orta' ? 'b-amber' : 'b-rose';
+
+  return header + `
+    <div class="card">
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:14px;">
+        <div style="display:flex;gap:8px;align-items:center;">
+          <span class="badge ${dCls}">${q.diff}</span>
+          <span class="badge b-lime">${q.unitName}</span>
+        </div>
+        <div class="mono" style="font-size:12.5px;display:flex;gap:12px;">
+          ${quiz.timerSec > 0 ? `<span style="color:var(--amber);">⏱ <b id="qTimer">${fmtClock(quiz.timerSec)}</b></span>` : ''}
+          <span>Soru ${quiz.idx + 1} / ${quiz.questions.length} • Doğru: <b style="color:var(--emerald);">${quiz.correct}</b></span>
+        </div>
+      </div>
+
+      <div class="card-sub" style="font-size:15.5px;font-weight:600;color:#fff;margin-bottom:15px;">${q.q}</div>
+
+      <div class="grid-2" style="margin-bottom:14px;">
+        ${q.opts.map((o, i) => {
+          let cls = '';
+          if (quiz.answered) {
+            if (i === q.ansIdx) cls = 'correct';
+            else if (i === quiz.chosen) cls = 'wrong';
+          }
+          return `<button class="opt-btn ${cls}" ${quiz.answered ? 'disabled' : ''} onclick="answerQuiz(${i})">
+            <span class="mono" style="color:var(--muted);">${['A','B','C','D'][i]})</span><span>${o}</span>
+          </button>`;
+        }).join('')}
+      </div>
+
+      ${!quiz.answered ? `
+        <button class="btn btn-sm" onclick="quiz.showHint=!quiz.showHint;renderWorkspace();">💡 İpucu ${quiz.showHint ? 'Gizle' : 'Göster'}</button>
+        ${quiz.showHint ? `<div class="box-trap" style="margin-top:10px;font-size:13.5px;">${q.hint}</div>` : ''}
+      ` : `
+        <div class="box-def" style="margin-bottom:14px;">
+          <div class="sec-label" style="color:var(--lime-hi);">Adım Adım Çözüm</div>
+          <div style="font-size:14.5px;">${q.steps}</div>
+        </div>
+        <button class="btn btn-lime" onclick="nextQuizQ()">${quiz.idx + 1 >= quiz.questions.length ? 'Sonucu Gör →' : 'Sonraki Soru →'}</button>
+      `}
+    </div>`;
+}
+
+// --- TAB 4: 14 CLASSIC WRITTEN EXAMS ---
+function renderClassic() {
+  return `
+    <div style="display:flex;flex-direction:column;gap:14px;">
+      <div class="card-sub" style="font-size:13.5px;color:var(--muted);">
+        Gerçek İTÜ YZVM 402/403, MIT 6.8200 ve Sutton &amp; Barto standartlarında hazırlanmış 14 klasik ispat ve hesaplama sorusu. Önce kağıt-kalemle çözmeyi dene, ardından ipucu ve tam çözümü aç.
+      </div>
+      ${CLASSIC_EXAMS.map((ex, i) => `
+        <div class="card">
+          <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
+            <span class="badge b-lime">Soru ${i + 1}</span>
+            <span class="badge b-cyan">Ünite ${ex.unit}</span>
+            <span class="badge b-amber">${ex.tag}</span>
+          </div>
+          <div style="font-size:15px;font-weight:600;color:#fff;margin-bottom:12px;">${ex.q}</div>
+          <details style="margin-bottom:8px;">
+            <summary style="cursor:pointer;font-size:13px;font-weight:600;color:var(--amber);">💡 İpucu Aç</summary>
+            <div class="box-trap" style="margin-top:8px;font-size:14px;">${ex.hint}</div>
+          </details>
+          <details>
+            <summary style="cursor:pointer;font-size:13px;font-weight:600;color:var(--emerald);">✅ Tam Yazılı Çözümü Göster</summary>
+            <div class="box-ex" style="margin-top:8px;font-size:14px;line-height:1.75;">${ex.sol}</div>
+          </details>
+        </div>
+      `).join('')}
+    </div>`;
+}
+
+// --- TAB 5: PRINTABLE A4 SUMMARY ---
+function renderCheat() {
+  return `
+    <div class="card">
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:16px;padding-bottom:12px;border-bottom:1px solid var(--border);">
+        <div>
+          <h2 style="font-size:20px;font-weight:800;color:#fff;">📄 Pekiştirmeli Öğrenme (RL) &amp; İleri Zaman Serileri — A4 Özeti</h2>
+          <p style="font-size:12.5px;color:var(--muted);">Vize ve final öncesi tek sayfalık yazdırılabilir başvuru kartı.</p>
+        </div>
+        <button class="btn btn-lime no-print" onclick="window.print()">🖨️ A4 Yazdır / PDF</button>
+      </div>
+
+      <div class="grid-2" style="margin-bottom:16px;">
+        <div class="box-def" style="margin:0;">
+          <div class="sec-label" style="color:var(--lime-hi);">1. MDP, Bellman, Bandits &amp; TD</div>
+          <div style="font-size:13.5px;line-height:1.85;">
+            • ${M('G_t = R_{t+1} + \\gamma G_{t+1}')}; ${M('\\mathbf{v}^\\pi = (I - \\gamma P^\\pi)^{-1}\\mathbf{r}^\\pi')}<br>
+            • UCB1: ${M('\\hat{Q}_t(a) + c\\sqrt{\\ln t / N_t(a)}')} (${M('\\mathcal{O}(\\ln T)')} pişmanlık!)<br>
+            • Q-Learning (Off-Policy): ${M('r + \\gamma\\max_{a\'}Q(s\',a\')')}; SARSA (On-Policy): ${M('Q(s\',a\')')}<br>
+            • TD(${M('\\lambda')}): ${M('\\lambda=0 \\to')} TD(0), ${M('\\lambda=1 \\to')} MC
+          </div>
+        </div>
+        <div class="box-def" style="margin:0;">
+          <div class="sec-label" style="color:var(--lime-hi);">2. Deep RL: DQN, PG, GAE, PPO &amp; MCTS</div>
+          <div style="font-size:13.5px;line-height:1.85;">
+            • Deadly Triad: NN + Bootstrapping + Off-Policy ⇒ Replay + Target + Double<br>
+            • Policy Gradient: ${M('\\mathbb{E}[\\nabla\\ln\\pi_\\theta(a|s)\\cdot (G_t - b(s))]')}<br>
+            • PPO: ${M('\\min(r_t\\hat{A}_t, \\; \\clip(r_t, 1-\\epsilon, 1+\\epsilon)\\hat{A}_t)')}; SAC: ${M('+\\alpha\\mathcal{H}(\\pi)')}<br>
+            • AlphaZero PUCT: ${M('Q(s,a) + c\\,P_\\theta(s,a)\\frac{\\sqrt{\\sum N}}{1+N(s,a)}')}; Offline: CQL
+          </div>
+        </div>
+        <div class="box-def" style="margin:0;">
+          <div class="sec-label" style="color:var(--lime-hi);">3. Klasik Zaman Serileri: ARIMA &amp; GARCH</div>
+          <div style="font-size:13.5px;line-height:1.85;">
+            • AR(p): ACF sönümlenir, PACF ${M('p')}'de kesilir; MA(q): ACF ${M('q')}'da kesilir!<br>
+            • AR(1): ${M('|\\phi|<1')}, ${M('\\mu = \\frac{c}{1-\\phi}')}, ${M('\\Var = \\frac{\\sigma^2}{1-\\phi^2}')}, ${M('\\rho_k = \\phi^k')}<br>
+            • ARIMA: ${M('\\Phi_p(B)(1-B)^d y_t = c + \\Theta_q(B)\\epsilon_t')} (kökler ${M('|z| > 1')})<br>
+            • GARCH(1,1): ${M('\\sigma_t^2 = \\omega + \\alpha r_{t-1}^2 + \\beta\\sigma_{t-1}^2')} (${M('\\alpha+\\beta<1')})
+          </div>
+        </div>
+        <div class="box-def" style="margin:0;">
+          <div class="sec-label" style="color:var(--lime-hi);">4. Kalman, HMM, PatchTST, S4 &amp; Mamba</div>
+          <div style="font-size:13.5px;line-height:1.85;">
+            • Kalman Kazancı: ${M('K_t = P^- H^T (H P^- H^T + R)^{-1}')}; ${M('P^+ = (I-K_t H)P^-')}<br>
+            • HMM: Forward (${M('P(O|\\lambda)')}), Viterbi (${M('\\argmax s_{1:T}')}, ${M('\\mathcal{O}(K^2 T)')})<br>
+            • S4: ${M('\\bar{A} = e^{\\Delta A}')} (HiPPO + FFT Conv); Mamba: Girdiye bağlı ${M('(B_t, C_t, \\Delta_t)')}<br>
+            • Metrik: Pinball Quantile Loss + Ölçek-bağımsız <strong>MASE</strong> (&lt;1 hedef!)
+          </div>
+        </div>
+      </div>
+
+      <div class="box-trap" style="margin:0;">
+        <div class="sec-label" style="color:var(--amber);">⚠️ En Sık Düşülen 8 RL &amp; Zaman Serisi Tuzağı</div>
+        <ol style="padding-left:18px;font-size:13.5px;line-height:1.8;">
+          <li>Policy Gradient taban çizgisi ${M('b(s)')} yalnızca <strong>duruma</strong> bağlı olabilir — eyleme bağlı çıkarırsan sapma doğar!</li>
+          <li>Optimal değer ${M('V^*')} tektir, ama optimal politika ${M('\\pi^*')} birden fazla olabilir!</li>
+          <li>Q-Learning sürekli eylem uzaylarında doğrudan çalışmaz; ayrıca gürültülü tahminlerde pozitif <strong>Maximization Bias</strong> üretir!</li>
+          <li>Zaman serisinde ASLA <strong>rastgele k-Fold CV</strong> yapma — daima ileri zamanlı Rolling/Expanding CV kullan!</li>
+          <li>Durağan olmayan iki rastgele yürüyüş arasında düz regresyon sahte yüksek ${M('R^2')} verir (Spurious Regression)!</li>
+          <li>AR(2) durağanlığı için yalnızca ${M('|\\phi_1|<1, |\\phi_2|<1')} yetmez; ${M('\\phi_1+\\phi_2<1')} ve ${M('\\phi_2-\\phi_1<1')} şarttır!</li>
+          <li>Gerçek değer ${M('y_t = 0')} varsa MAPE sıfıra bölme (${M('\\infty')}) patlatır — <strong>MASE / WAPE</strong> kullan!</li>
+          <li>Mamba'da ${M('\\Delta_t \\to 0')} belleği silmez; aksine ${M('\\bar{A}_t \\to I')} yapıp <strong>eski belleği korur</strong>!</li>
+        </ol>
+      </div>
+    </div>`;
+}
+
+// ============================================================================
+// 8. MODULE MANAGER MODAL
+// ============================================================================
+function openModuleModal() { document.getElementById('moduleModal').classList.add('open'); }
+function closeModuleModal() { document.getElementById('moduleModal').classList.remove('open'); }
+function importModuleJSON() {
+  const txt = document.getElementById('jsonImportArea').value.trim();
+  if (!txt) { showToast('Lütfen geçerli bir JSON modül paketi yapıştır.'); return; }
+  try {
+    const parsed = JSON.parse(txt);
+    if (!parsed.title) throw new Error('title alanı eksik');
+    localStorage.setItem('omega_custom_module_' + Date.now(), txt);
+    showToast(`"${parsed.title}" modülü doğrulandı ve yerel depoya kaydedildi!`);
+    closeModuleModal();
+  } catch (err) {
+    showToast('Geçersiz JSON formatı: ' + err.message);
+  }
+}
+function exportCurrentSummary() {
+  const el = document.createElement('textarea');
+  el.value = JSON.stringify(state, null, 2);
+  document.body.appendChild(el);
+  el.select();
+  try { document.execCommand('copy'); showToast('Modül 14 ilerleme JSON verisi panoya kopyalandı!'); }
+  catch (e) { showToast('Kopyalama desteklenmedi.'); }
+  document.body.removeChild(el);
+}
+
+// ============================================================================
+// 9. BOOT
+// ============================================================================
+window.onload = function () {
+  updateHUD();
+  renderWorkspace();
+  window.addEventListener('resize', () => {
+    if (activeTab === 'labs') initActiveLab();
+  });
+};
+</script>
+</body>
+</html>

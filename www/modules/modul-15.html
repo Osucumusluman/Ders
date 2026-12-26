@@ -1,0 +1,1932 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OMEGA Akademi — Modül 15: Python, Algoritmalar, Veri Müh. &amp; MLOps (İTÜ BLG/YZVM • MIT 6.006/6.824)</title>
+<style>
+  :root {
+    --bg: #06090e;
+    --bg2: #0b111a;
+    --card: #101826;
+    --elev: #172336;
+    --border: #22344f;
+    --border-hi: #344f78;
+    --text: #e2e8f0;
+    --muted: #94a3b8;
+    --sky: #0ea5e9;
+    --sky-hi: #38bdf8;
+    --gold: #eab308;
+    --gold-hi: #facc15;
+    --emerald: #10b981;
+    --amber: #f59e0b;
+    --rose: #f43f5e;
+    --violet: #a855f7;
+    --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    --font-mono: 'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Consolas, monospace;
+    --font-math: 'Cambria Math', 'STIX Two Math', Georgia, 'Times New Roman', serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    min-height: 100%;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-sans);
+    line-height: 1.62;
+    overflow-x: hidden;
+  }
+  body {
+    background-image:
+      radial-gradient(circle at 12% 7%, rgba(14,165,233,0.14) 0%, transparent 40%),
+      radial-gradient(circle at 88% 12%, rgba(234,179,8,0.12) 0%, transparent 38%),
+      radial-gradient(circle at 50% 94%, rgba(16,185,129,0.09) 0%, transparent 40%);
+  }
+
+  ::-webkit-scrollbar { width: 7px; height: 7px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: #1e304a; border-radius: 99px; }
+  ::-webkit-scrollbar-thumb:hover { background: #2f4b73; }
+
+  /* Crisp Offline Algorithms, Systems & Math Engine */
+  .m { font-family: var(--font-math); font-style: italic; color: #f8fafc; font-size: 1.05em; }
+  .m .op { font-style: normal; font-family: var(--font-math); }
+  .m .bf { font-style: normal; font-weight: 700; font-family: var(--font-math); }
+  .m sub, .m sup { font-size: 0.72em; line-height: 0; position: relative; vertical-align: baseline; font-style: normal; }
+  .m sup { top: -0.48em; }
+  .m sub { bottom: -0.24em; }
+  .m .sqrt { display: inline-flex; align-items: baseline; margin: 0 2px; }
+  .m .sqrt-rad { font-style: normal; font-size: 1.12em; line-height: 1; margin-right: 1px; }
+  .m .sqrt-in { border-top: 1.4px solid #cbd5e1; padding: 0 3px; line-height: 1.25; }
+  .m .overbar { border-top: 1.3px solid #f8fafc; padding-top: 1px; display: inline-block; line-height: 1.05; }
+  .mono { font-family: var(--font-mono); }
+  code {
+    font-family: var(--font-mono); font-size: 0.88em;
+    background: rgba(56,189,248,0.12); color: #bae6fd;
+    padding: 1px 5px; border-radius: 5px; border: 1px solid rgba(56,189,248,0.22);
+  }
+
+  .frac {
+    display: inline-flex; flex-direction: column; align-items: center;
+    vertical-align: middle; margin: 0 3px; font-size: 0.92em; line-height: 1.15;
+    font-family: var(--font-math); font-style: italic;
+  }
+  .frac > span:first-child { border-bottom: 1.4px solid #cbd5e1; padding: 0 4px 1px; }
+  .frac > span:last-child { padding: 1px 4px 0; }
+
+  .vec {
+    display: inline-flex; flex-direction: column; align-items: center;
+    vertical-align: middle; padding: 2px 6px; margin: 0 3px;
+    border-left: 1.8px solid #94a3b8; border-right: 1.8px solid #94a3b8;
+    border-radius: 5px; font-family: var(--font-math); font-size: 0.92em; line-height: 1.25;
+    color: #f8fafc; background: rgba(11, 17, 26, 0.55);
+  }
+  .mat {
+    display: inline-grid; gap: 2px 10px; align-items: center; justify-items: center;
+    vertical-align: middle; padding: 4px 8px; margin: 2px 4px;
+    border-left: 2px solid #94a3b8; border-right: 2px solid #94a3b8;
+    border-radius: 6px; font-family: var(--font-math); font-size: 0.93em; line-height: 1.25;
+    color: #f8fafc; background: rgba(11, 17, 26, 0.55);
+  }
+
+  /* Top HUD */
+  .topbar {
+    position: sticky; top: 0; z-index: 40;
+    background: rgba(6, 9, 14, 0.93); backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+  }
+  .topbar-inner {
+    max-width: 1360px; margin: 0 auto; padding: 10px 18px;
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+  }
+  .brand { display: flex; align-items: center; gap: 11px; }
+  .logo {
+    width: 38px; height: 38px; border-radius: 11px; display: grid; place-items: center;
+    font-weight: 900; font-size: 18px; color: #05111a;
+    background: linear-gradient(135deg, var(--sky-hi), var(--gold-hi), var(--emerald));
+    box-shadow: 0 4px 18px rgba(56,189,248,0.38);
+  }
+  .hud-group { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .pill {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 5px 10px; border-radius: 9px; font-size: 12px; font-weight: 600;
+    background: var(--card); border: 1px solid var(--border);
+  }
+
+  /* Buttons */
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    padding: 8px 14px; border-radius: 10px; border: 1px solid var(--border-hi);
+    background: var(--elev); color: var(--text); font-size: 12.5px; font-weight: 600;
+    cursor: pointer; transition: all 0.16s ease; font-family: inherit;
+  }
+  .btn:hover:not(:disabled) { border-color: var(--sky-hi); background: #1e304c; transform: translateY(-1px); }
+  .btn:disabled { opacity: 0.42; cursor: not-allowed; }
+  .btn-sm { padding: 5px 10px; font-size: 11.5px; border-radius: 8px; }
+  .btn-sky { background: linear-gradient(135deg, #38bdf8, #0284c7); border-color: transparent; color: #03131f; font-weight: 700; }
+  .btn-gold { background: linear-gradient(135deg, #facc15, #ca8a04); border-color: transparent; color: #191002; font-weight: 700; }
+  .btn-emerald { background: linear-gradient(135deg, #34d399, #059669); border-color: transparent; color: #021a11; font-weight: 700; }
+  .btn-violet { background: linear-gradient(135deg, #c084fc, #7e22ce); border-color: transparent; color: #fff; font-weight: 700; }
+  .btn-rose { background: rgba(244,63,94,0.14); border-color: rgba(244,63,94,0.45); color: #fda4af; }
+
+  /* Workspace & Tabs */
+  .container { max-width: 1360px; margin: 0 auto; padding: 18px; }
+  .nav-tabs {
+    display: flex; flex-wrap: wrap; gap: 7px;
+    margin-bottom: 18px; padding-bottom: 12px; border-bottom: 1px solid var(--border);
+  }
+  .nav-tab {
+    padding: 9px 15px; border-radius: 11px; border: 1px solid var(--border);
+    background: var(--card); color: var(--muted); font-size: 13px; font-weight: 600;
+    cursor: pointer; transition: all 0.15s;
+  }
+  .nav-tab:hover { color: #fff; border-color: var(--border-hi); }
+  .nav-tab.active {
+    background: linear-gradient(135deg, rgba(14,165,233,0.26), rgba(234,179,8,0.18));
+    border-color: var(--sky-hi); color: #fff; box-shadow: 0 4px 16px rgba(14,165,233,0.18);
+  }
+
+  /* Cards & Grids */
+  .card {
+    background: rgba(16, 24, 38, 0.93); border: 1px solid var(--border);
+    border-radius: 16px; padding: 20px;
+  }
+  .card-sub {
+    background: var(--bg2); border: 1px solid var(--border);
+    border-radius: 12px; padding: 15px;
+  }
+  .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+
+  /* Textbook Layout */
+  .book-layout { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 18px; align-items: start; }
+  .toc-panel { position: sticky; top: 74px; max-height: calc(100vh - 96px); overflow-y: auto; padding: 14px; }
+  .toc-unit {
+    font-size: 11px; font-weight: 800; color: var(--sky-hi); text-transform: uppercase;
+    letter-spacing: 0.04em; margin: 12px 0 5px; padding: 0 6px;
+  }
+  .toc-unit:first-of-type { margin-top: 4px; }
+  .toc-btn {
+    width: 100%; text-align: left; display: flex; align-items: center; justify-content: space-between; gap: 6px;
+    padding: 6px 9px; border-radius: 8px; border: 1px solid transparent;
+    background: transparent; color: var(--muted); font-size: 12px; cursor: pointer;
+    margin-bottom: 2px; transition: all 0.14s; font-family: inherit;
+  }
+  .toc-btn:hover { background: var(--elev); color: var(--text); }
+  .toc-btn.active {
+    background: rgba(14,165,233,0.22); border-color: rgba(56,189,248,0.55);
+    color: #fff; font-weight: 600;
+  }
+
+  /* Pedagogical Callout Boxes */
+  .sec-label {
+    font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em;
+    margin-bottom: 6px; display: flex; align-items: center; gap: 6px;
+  }
+  .box-def {
+    background: #060b12; border: 1px solid rgba(56,189,248,0.36); border-left: 4px solid var(--sky-hi);
+    border-radius: 12px; padding: 15px 17px; margin: 14px 0;
+  }
+  .box-proof {
+    background: rgba(234,179,8,0.08); border: 1px solid rgba(234,179,8,0.34); border-left: 4px solid var(--gold-hi);
+    border-radius: 12px; padding: 15px 17px; margin: 14px 0;
+  }
+  .box-ex {
+    background: rgba(16,185,129,0.08); border: 1px solid rgba(16,185,129,0.32); border-left: 4px solid var(--emerald);
+    border-radius: 12px; padding: 15px 17px; margin: 14px 0;
+  }
+  .box-trap {
+    background: rgba(244,63,94,0.08); border: 1px solid rgba(244,63,94,0.38); border-left: 4px solid var(--rose);
+    border-radius: 12px; padding: 15px 17px; margin: 14px 0;
+  }
+  .svg-frame {
+    background: #05080f; border: 1px solid var(--border); border-radius: 14px;
+    padding: 14px; margin: 14px 0; text-align: center;
+  }
+  .svg-frame figcaption { font-size: 11.5px; color: var(--muted); margin-top: 8px; }
+
+  /* Badges */
+  .badge {
+    display: inline-flex; align-items: center; padding: 2px 9px;
+    border-radius: 99px; font-size: 11px; font-weight: 700;
+  }
+  .b-sky { background: rgba(14,165,233,0.18); color: #7dd3fc; border: 1px solid rgba(56,189,248,0.45); }
+  .b-gold { background: rgba(234,179,8,0.18); color: #fde047; border: 1px solid rgba(250,204,21,0.42); }
+  .b-emerald { background: rgba(16,185,129,0.16); color: #6ee7b7; border: 1px solid rgba(52,211,153,0.40); }
+  .b-amber { background: rgba(245,158,11,0.18); color: #fcd34d; border: 1px solid rgba(245,158,11,0.40); }
+  .b-rose { background: rgba(244,63,94,0.18); color: #fda4af; border: 1px solid rgba(244,63,94,0.42); }
+  .b-violet { background: rgba(168,85,247,0.18); color: #e9d5ff; border: 1px solid rgba(168,85,247,0.40); }
+
+  /* Quiz Options */
+  .opt-btn {
+    width: 100%; text-align: left; padding: 13px 15px; border-radius: 11px;
+    border: 1px solid var(--border-hi); background: var(--bg2); color: var(--text);
+    font-size: 14px; cursor: pointer; transition: all 0.15s;
+    display: flex; align-items: center; gap: 10px; font-family: inherit;
+  }
+  .opt-btn:hover:not(:disabled) { border-color: var(--sky-hi); background: var(--elev); }
+  .opt-btn.correct { border-color: var(--emerald); background: rgba(16,185,129,0.18); color: #d1fae5; font-weight: 700; }
+  .opt-btn.wrong { border-color: var(--rose); background: rgba(244,63,94,0.18); color: #ffe4e6; }
+
+  /* Canvas & Controls */
+  .lab-canvas {
+    width: 100%; height: 350px; background: #04070d; border: 1px solid var(--border-hi);
+    border-radius: 14px; display: block; touch-action: none;
+  }
+  .slider-row { margin-bottom: 11px; font-size: 12.5px; }
+  .slider-row label { display: flex; justify-content: space-between; color: var(--muted); margin-bottom: 3px; }
+  .slider-row b { color: #fff; font-family: var(--font-mono); }
+  input[type="range"] { width: 100%; accent-color: var(--sky-hi); cursor: pointer; }
+  input[type="number"], input[type="text"], textarea, select {
+    background: var(--bg); border: 1px solid var(--border-hi); color: #fff;
+    border-radius: 8px; padding: 6px 9px; font-family: var(--font-mono); font-size: 13px; outline: none;
+  }
+  input:focus, textarea:focus, select:focus { border-color: var(--sky-hi); }
+
+  /* Modal & Toast */
+  .modal-bg {
+    position: fixed; inset: 0; z-index: 60; background: rgba(3,6,11,0.82); backdrop-filter: blur(6px);
+    display: none; align-items: center; justify-content: center; padding: 16px;
+  }
+  .modal-bg.open { display: flex; }
+  .modal-box {
+    width: 100%; max-width: 820px; max-height: 88vh; overflow-y: auto;
+    background: var(--card); border: 1px solid var(--border-hi); border-radius: 16px; padding: 22px;
+  }
+  .toast {
+    position: fixed; bottom: 20px; right: 20px; z-index: 90;
+    background: #0b1524; border: 1px solid var(--sky-hi); color: #fff;
+    padding: 11px 16px; border-radius: 12px; font-size: 13px; font-weight: 600;
+    box-shadow: 0 12px 30px rgba(0,0,0,0.55); transform: translateY(100px); opacity: 0;
+    transition: all 0.25s; pointer-events: none;
+  }
+  .toast.show { transform: translateY(0); opacity: 1; }
+
+  @media (max-width: 980px) {
+    .book-layout { grid-template-columns: 1fr; }
+    .toc-panel { position: static; max-height: 230px; }
+    .grid-2, .grid-3 { grid-template-columns: 1fr; }
+  }
+  @media print {
+    body { background: #fff !important; color: #000 !important; }
+    .topbar, .nav-tabs, .no-print { display: none !important; }
+    .card, .card-sub, .box-def, .box-trap, .box-ex, .box-proof {
+      background: #fff !important; color: #000 !important;
+      border-color: #999 !important; box-shadow: none !important;
+    }
+    .m, .vec, .mat, code { color: #000 !important; border-color: #000 !important; background: transparent !important; }
+    .m .sqrt-in, .frac > span:first-child, .m .overbar { border-color: #000 !important; }
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <div class="logo">⚙</div>
+      <div>
+        <div style="font-weight:800;font-size:15px;color:#fff;letter-spacing:-0.01em;">
+          OMEGA Akademi <span style="color:var(--sky-hi);">• Modül 15 (FİNAL): Python, Algoritmalar, Veri Müh. &amp; MLOps</span>
+        </div>
+        <div style="font-size:11px;color:var(--muted);">Sıfırdan İTÜ BLG/YZVM &amp; MIT 6.006 / 6.824 Sistem Mühendisliğine • %100 Çevrimdışı</div>
+      </div>
+    </div>
+    <div class="hud-group">
+      <button class="btn btn-sm btn-gold" onclick="openModuleModal()">🏆 15/15 Mezuniyet Haritası</button>
+      <div class="pill"><span style="color:var(--gold-hi);">⚡</span><span class="mono" id="hudXP">0 XP</span><span style="color:var(--muted);">|</span><span id="hudLvl" style="color:var(--sky-hi);">Lv. 1</span></div>
+      <div class="pill" title="Doğru Serisi">🔥 <span class="mono" id="hudStreak" style="color:var(--amber);">0</span></div>
+      <div class="pill"><span style="color:var(--muted);">Çözülen:</span> <span class="mono" id="hudSolved">0</span> (<span class="mono" id="hudAcc" style="color:var(--emerald);">0%</span>)</div>
+      <button class="btn btn-sm btn-rose" id="resetBtn" onclick="confirmReset()">Sıfırla</button>
+    </div>
+  </div>
+</header>
+
+<main class="container">
+  <nav class="nav-tabs">
+    <button class="nav-tab active" data-tab="book" onclick="switchTab('book')">📖 1. Ders Kitabı (7 Ünite • 28 Sayfa)</button>
+    <button class="nav-tab" data-tab="labs" onclick="switchTab('labs')">🛠️ 2. Canlı Sistem &amp; Algo Labları (5 Simülasyon)</button>
+    <button class="nav-tab" data-tab="quiz" onclick="switchTab('quiz')">🎯 3. Sıralı Soru Bankası (Kolay → Zor)</button>
+    <button class="nav-tab" data-tab="classic" onclick="switchTab('classic')">✍️ 4. Klasik Sınav &amp; Sistem Tasarımı (14 Soru)</button>
+    <button class="nav-tab" data-tab="cheat" onclick="switchTab('cheat')">📄 5. A4 Python, DSA, SQL, Spark &amp; MLOps Özeti</button>
+  </nav>
+
+  <section id="workspace"></section>
+</main>
+
+<!-- MODULE MANAGER & GRADUATION ROADMAP MODAL -->
+<div id="moduleModal" class="modal-bg" onclick="if(event.target===this) closeModuleModal()">
+  <div class="modal-box">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;padding-bottom:10px;border-bottom:1px solid var(--border);">
+      <h2 style="font-size:18px;font-weight:800;color:#fff;">🏆 OMEGA Akademi — 15/15 Tam Müfredat Koleksiyonu</h2>
+      <button class="btn btn-sm" onclick="closeModuleModal()">✕ Kapat</button>
+    </div>
+    <p style="font-size:13.5px;color:var(--muted);margin-bottom:14px;">
+      Tebrikler! <strong>Modül 15</strong> ile birlikte lise düzeyinden İTÜ / MIT Mühendislik, Matematik, İleri Fizik ve Yapay Zeka &amp; Veri Mühendisliği'nin tüm 15 derinlikli uzmanlık modülü eksiksiz tamamlandı: <strong>420 Özgün Kitap Sayfası • 75 Canlı Canvas Simülasyonu • 210 Klasik Yazılı Sınav Sorusu!</strong>
+    </p>
+    <div class="grid-2" style="margin-bottom:16px;">
+      <div class="card-sub" style="border-color:var(--emerald);">
+        <span class="badge b-emerald" style="margin-bottom:6px;">✓ MODÜL 1–4</span>
+        <div style="font-weight:700;color:#fff;">Lineer Cebir • Kuantum • ODE/PDE • Cebir/Tensör</div>
+        <div style="font-size:12px;color:var(--muted);">112 Sayfa • 20 Lab • 56 Klasik Soru</div>
+      </div>
+      <div class="card-sub" style="border-color:var(--emerald);">
+        <span class="badge b-emerald" style="margin-bottom:6px;">✓ MODÜL 5–8</span>
+        <div style="font-weight:700;color:#fff;">Reel/Kompleks • Topoloji • Olasılık • Nükleer/Parçacık</div>
+        <div style="font-size:12px;color:var(--muted);">112 Sayfa • 20 Lab • 56 Klasik Soru</div>
+      </div>
+      <div class="card-sub" style="border-color:var(--emerald);">
+        <span class="badge b-emerald" style="margin-bottom:6px;">✓ MODÜL 9–14</span>
+        <div style="font-weight:700;color:#fff;">ML/DL • ANN • CV/ViT • NLP/LLM • GenAI/GNN • RL/SSM</div>
+        <div style="font-size:12px;color:var(--muted);">168 Sayfa • 30 Lab • 84 Klasik Soru</div>
+      </div>
+      <div class="card-sub" style="border-color:var(--gold-hi);">
+        <span class="badge b-gold" style="margin-bottom:6px;">★ AKTİF FİNAL MODÜL 15</span>
+        <div style="font-weight:700;color:#fff;">Python/DSA • SQL/NoSQL • Spark/Kafka • MLOps</div>
+        <div style="font-size:12px;color:var(--muted);">28 Özgün Sayfa • 5 Sistem/Algo Labı • 14 Klasik Soru</div>
+      </div>
+    </div>
+    <div class="card-sub">
+      <div class="sec-label" style="color:var(--sky-hi);">İlerleme Yedekleme &amp; JSON Modül İçe Aktar</div>
+      <textarea id="jsonImportArea" rows="3" style="width:100%;margin-bottom:10px;" placeholder='{"title":"Yeni Özel Modül","units":[]}'></textarea>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="btn btn-sky btn-sm" onclick="importModuleJSON()">Modülü Doğrula &amp; Kaydet</button>
+        <button class="btn btn-sm" onclick="exportCurrentSummary()">Modül 15 İlerlemesini Kopyala</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script>
+// ============================================================================
+// 1. OFFLINE ALGORITHMS, DATA ENGINEERING & MLOPS MATH ENGINE
+// ============================================================================
+const TEX_SYMS = {
+  '\\alpha':'α','\\beta':'β','\\gamma':'γ','\\delta':'δ','\\epsilon':'ε','\\varepsilon':'ε',
+  '\\zeta':'ζ','\\eta':'η','\\theta':'θ','\\iota':'ι','\\kappa':'κ','\\lambda':'λ',
+  '\\mu':'μ','\\nu':'ν','\\xi':'ξ','\\pi':'π','\\rho':'ρ','\\sigma':'σ',
+  '\\tau':'τ','\\upsilon':'υ','\\phi':'φ','\\varphi':'φ','\\chi':'χ','\\psi':'ψ','\\omega':'ω',
+  '\\Gamma':'Γ','\\Delta':'Δ','\\Theta':'Θ','\\Lambda':'Λ','\\Xi':'Ξ','\\Pi':'Π',
+  '\\Sigma':'Σ','\\Phi':'Φ','\\Psi':'Ψ','\\Omega':'Ω','\\ell':'ℓ',
+  '\\sim':' ~ ','\\propto':' ∝ ','\\perp':' ⊥ ','\\gg':' ≫ ','\\ll':' ≪ ',
+  '\\iff':' ⇔ ','\\implies':' ⇒ ','\\to':' → ','\\rightarrow':' → ',
+  '\\leftarrow':' ← ','\\leftrightarrow':' ↔ ','\\mapsto':' ↦ ',
+  '\\le':' ≤ ','\\leq':' ≤ ','\\ge':' ≥ ','\\geq':' ≥ ','\\neq':' ≠ ','\\approx':' ≈ ','\\equiv':' ≡ ',
+  '\\pm':' ± ','\\mp':' ∓ ','\\infty':'∞','\\partial':'∂','\\nabla':'∇',
+  '\\in':' ∈ ','\\notin':' ∉ ','\\subset':' ⊂ ','\\subseteq':' ⊆ ','\\cup':' ∪ ','\\cap':' ∩ ',
+  '\\forall':'∀','\\exists':'∃','\\cdot':'·','\\times':'×','\\dots':'…','\\cdots':'⋯','\\ldots':'…','\\mid':' ∣ ',
+  '\\circ':' ∘ ','\\left':'','\\right':'','\\big':'','\\Big':'','\\lfloor':'⌊','\\rfloor':'⌋','\\lceil':'⌈','\\rceil':'⌉',
+  '\\sum':'∑','\\prod':'∏','\\int':'∫',
+  '\\quad':'&emsp;','\\qquad':'&emsp;&emsp;',
+  '\\PSI':'<span class="op">PSI</span>','\\KS':'<span class="op">KS</span>',
+  '\\log':'<span class="op">log</span>','\\ln':'<span class="op">ln</span>','\\exp':'<span class="op">exp</span>',
+  '\\lim':'<span class="op">lim</span>','\\max':'<span class="op">max</span>','\\min':'<span class="op">min</span>',
+  '\\sup':'<span class="op">sup</span>','\\inf':'<span class="op">inf</span>',
+  '\\det':'<span class="op">det</span>','\\tr':'<span class="op">tr</span>'
+};
+const BB_MAP = { R:'ℝ', C:'ℂ', Z:'ℤ', N:'ℕ', E:'𝔼', P:'ℙ' };
+const CAL_MAP = { O:'𝒪', L:'ℒ', N:'𝒩', D:'𝒟', H:'ℋ', G:'𝒢', V:'𝒱', E:'ℰ', T:'𝒯' };
+
+function readBraceGroup(str, openIdx) {
+  if (str[openIdx] !== '{') return null;
+  let depth = 0;
+  for (let i = openIdx; i < str.length; i++) {
+    if (str[i] === '{') depth++;
+    else if (str[i] === '}') {
+      depth--;
+      if (depth === 0) return { content: str.slice(openIdx + 1, i), end: i + 1 };
+    }
+  }
+  return null;
+}
+function replaceTex1(str, cmd, renderFn) {
+  let out = str, idx;
+  while ((idx = out.indexOf(cmd + '{')) !== -1) {
+    const g = readBraceGroup(out, idx + cmd.length);
+    if (!g) break;
+    out = out.slice(0, idx) + renderFn(g.content) + out.slice(g.end);
+  }
+  return out;
+}
+function replaceTex2(str, cmd, renderFn) {
+  let out = str, idx;
+  while ((idx = out.indexOf(cmd + '{')) !== -1) {
+    const g1 = readBraceGroup(out, idx + cmd.length);
+    if (!g1) break;
+    let next = g1.end;
+    while (out[next] === ' ') next++;
+    const g2 = readBraceGroup(out, next);
+    if (!g2) break;
+    out = out.slice(0, idx) + renderFn(g1.content, g2.content) + out.slice(g2.end);
+  }
+  return out;
+}
+function replaceScriptGroup(str, sym, tag) {
+  let out = str, idx;
+  while ((idx = out.indexOf(sym + '{')) !== -1) {
+    const g = readBraceGroup(out, idx + 1);
+    if (!g) break;
+    out = out.slice(0, idx) + `<${tag}>${renderMathTex(g.content)}</${tag}>` + out.slice(g.end);
+  }
+  return out;
+}
+function renderMathTex(raw) {
+  let s = String(raw == null ? '' : raw);
+  s = s.replace(/\\\{/g, '&#123;').replace(/\\\}/g, '&#125;').replace(/\\\|/g, '‖').replace(/\\_/g, '&#95;');
+  s = replaceTex2(s, '\\frac', (a, b) => `<span class="frac"><span>${renderMathTex(a)}</span><span>${renderMathTex(b)}</span></span>`);
+  s = replaceTex1(s, '\\sqrt', a => `<span class="sqrt"><span class="sqrt-rad">√</span><span class="sqrt-in">${renderMathTex(a)}</span></span>`);
+  s = replaceTex1(s, '\\overline', a => `<span class="overbar">${renderMathTex(a)}</span>`);
+  s = replaceTex1(s, '\\bar', a => `<span class="overbar">${renderMathTex(a)}</span>`);
+  s = replaceTex1(s, '\\hat', a => `${renderMathTex(a)}&#770;`);
+  s = replaceTex1(s, '\\text', a => `<span class="op">${a}</span>`);
+  s = replaceTex1(s, '\\mathrm', a => `<span class="op">${a}</span>`);
+  s = replaceTex1(s, '\\mathbf', a => `<span class="bf">${renderMathTex(a)}</span>`);
+  s = replaceTex1(s, '\\mathbb', a => `<span class="op">${BB_MAP[a.trim()] || a}</span>`);
+  s = replaceTex1(s, '\\mathcal', a => `<span class="op">${CAL_MAP[a.trim()] || a}</span>`);
+  s = replaceTex1(s, '\\underbrace', a => `(${renderMathTex(a)})`);
+  s = replaceScriptGroup(s, '^', 'sup');
+  s = replaceScriptGroup(s, '_', 'sub');
+  s = s.replace(/\\[a-zA-Z]+/g, m => (Object.prototype.hasOwnProperty.call(TEX_SYMS, m) ? TEX_SYMS[m] : m.slice(1)));
+  s = s.replace(/\\,/g, '&thinsp;').replace(/\\;/g, '&nbsp;').replace(/\\ /g, '&nbsp;').replace(/\\!/g, '');
+  s = s.replace(/\|\|/g, '‖');
+  s = s.replace(/\^([A-Za-z0-9α-ωΑ-Ω∞±\*+'])/g, '<sup>$1</sup>');
+  s = s.replace(/_([A-Za-z0-9α-ωΑ-Ω])/g, '<sub>$1</sub>');
+  return s;
+}
+const M = s => `<span class="m">${renderMathTex(s)}</span>`;
+const VEC = arr => `<span class="vec">${arr.map(x => `<span>${renderMathTex(x)}</span>`).join('')}</span>`;
+const MAT = rows => `<span class="mat" style="grid-template-columns:repeat(${rows[0].length},auto)">${rows.flat().map(x => `<span>${renderMathTex(x)}</span>`).join('')}</span>`;
+
+// ============================================================================
+// 2. STATE, STORAGE & UTILITIES
+// ============================================================================
+const STORE_KEY = 'omega_python_data_mlops_module15_v1';
+let state = loadState();
+let activeTab = 'book';
+let currentPage = 0; // 0..27
+let activeLab = 'pathfind';
+let resetArmed = false;
+
+let quiz = {
+  active: false, mode: 'unit', unitIdx: 0, questions: [], idx: 0,
+  correct: 0, answered: false, chosen: -1, showHint: false, finished: false,
+  timerSec: 0, timerId: null
+};
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORE_KEY);
+    if (raw) return JSON.parse(raw);
+  } catch (e) {}
+  return { xp: 0, streak: 0, solved: 0, correct: 0, readPages: {}, microDone: {}, missed: [] };
+}
+function saveState() {
+  try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (e) {}
+}
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(window._tId);
+  window._tId = setTimeout(() => t.classList.remove('show'), 2500);
+}
+function updateHUD() {
+  const lvl = Math.floor(state.xp / 250) + 1;
+  const acc = state.solved > 0 ? Math.round((state.correct / state.solved) * 100) : 0;
+  document.getElementById('hudXP').textContent = state.xp + ' XP';
+  document.getElementById('hudLvl').textContent = 'Lv. ' + lvl;
+  document.getElementById('hudStreak').textContent = state.streak;
+  document.getElementById('hudSolved').textContent = state.solved;
+  document.getElementById('hudAcc').textContent = acc + '%';
+}
+function confirmReset() {
+  const btn = document.getElementById('resetBtn');
+  if (!resetArmed) {
+    resetArmed = true;
+    btn.textContent = 'Emin misin? (Tıkla)';
+    setTimeout(() => { resetArmed = false; btn.textContent = 'Sıfırla'; }, 3500);
+    return;
+  }
+  resetArmed = false;
+  btn.textContent = 'Sıfırla';
+  stopTimer();
+  state = { xp: 0, streak: 0, solved: 0, correct: 0, readPages: {}, microDone: {}, missed: [] };
+  saveState(); updateHUD(); renderWorkspace();
+  showToast('Modül 15 ilerlemesi sıfırlandı.');
+}
+function stopTimer() { if (quiz.timerId) { clearInterval(quiz.timerId); quiz.timerId = null; } }
+const rInt = (a, b) => Math.floor(Math.random() * (b - a + 1)) + a;
+const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+const shuffle = arr => {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+};
+
+// ============================================================================
+// 3. INLINE SVG DIAGRAMS FOR PYTHON, DSA, DATA ENG & MLOPS
+// ============================================================================
+function getSVG(kind) {
+  const wrap = (inner, cap) => `<figure class="svg-frame"><svg viewBox="0 0 420 175" style="width:100%;max-width:460px;height:auto;">${inner}</svg><figcaption>${cap}</figcaption></figure>`;
+  switch (kind) {
+    case 'python_mem':
+      return wrap(`
+        <rect x="22" y="24" width="128" height="122" rx="10" fill="#0b111a" stroke="#38bdf8" stroke-width="1.8"/>
+        <text x="38" y="44" fill="#7dd3fc" font-size="11.5" font-weight="bold">STACK (İsimler)</text>
+        <rect x="34" y="58" width="104" height="28" rx="6" fill="rgba(56,189,248,0.16)" stroke="#38bdf8"/><text x="48" y="76" fill="#fff" font-size="11" font-family="monospace">a → 0x7F1A</text>
+        <rect x="34" y="98" width="104" height="28" rx="6" fill="rgba(250,204,21,0.16)" stroke="#facc15"/><text x="48" y="116" fill="#fde047" font-size="11" font-family="monospace">b → 0x7F1A</text>
+        <rect x="215" y="24" width="182" height="122" rx="10" fill="#0b111a" stroke="#10b981" stroke-width="1.8"/>
+        <text x="235" y="44" fill="#6ee7b7" font-size="11.5" font-weight="bold">HEAP (PyObject)</text>
+        <rect x="230" y="60" width="152" height="68" rx="8" fill="rgba(16,185,129,0.15)" stroke="#10b981"/>
+        <text x="242" y="80" fill="#6ee7b7" font-size="11" font-family="monospace">0x7F1A: list [1, 2, 3]</text>
+        <text x="242" y="100" fill="#fbbf24" font-size="11" font-family="monospace">ob_refcnt = 2</text>
+        <text x="242" y="118" fill="#94a3b8" font-size="10">b.append(4) ⇒ a da değişir!</text>
+        <line x1="138" y1="72" x2="230" y2="82" stroke="#38bdf8" stroke-width="2"/>
+        <line x1="138" y1="112" x2="230" y2="96" stroke="#facc15" stroke-width="2"/>
+      `, 'Şekil 1: CPython Bellek Modeli — değişkenler kutu değil Heap’teki PyObject’lere işaret eden referanslardır.');
+    case 'btree_lsm':
+      return wrap(`
+        <rect x="20" y="24" width="176" height="126" rx="10" fill="#0b111a" stroke="#38bdf8" stroke-width="1.8"/>
+        <text x="36" y="44" fill="#7dd3fc" font-size="11.5" font-weight="bold">B+Tree (PostgreSQL)</text>
+        <rect x="74" y="54" width="66" height="22" rx="5" fill="rgba(56,189,248,0.22)" stroke="#38bdf8"/><text x="86" y="69" fill="#fff" font-size="10.5" font-family="monospace">20 | 50</text>
+        <rect x="30" y="102" width="46" height="22" rx="4" fill="rgba(16,185,129,0.2)" stroke="#10b981"/><text x="38" y="117" fill="#6ee7b7" font-size="10">10,15</text>
+        <rect x="84" y="102" width="46" height="22" rx="4" fill="rgba(16,185,129,0.2)" stroke="#10b981"/><text x="92" y="117" fill="#6ee7b7" font-size="10">25,40</text>
+        <rect x="138" y="102" width="46" height="22" rx="4" fill="rgba(16,185,129,0.2)" stroke="#10b981"/><text x="146" y="117" fill="#6ee7b7" font-size="10">60,80</text>
+        <line x1="90" y1="76" x2="53" y2="102" stroke="#64748b"/><line x1="107" y1="76" x2="107" y2="102" stroke="#64748b"/><line x1="124" y1="76" x2="161" y2="102" stroke="#64748b"/>
+        <line x1="76" y1="113" x2="84" y2="113" stroke="#facc15" stroke-width="2"/><line x1="130" y1="113" x2="138" y2="113" stroke="#facc15" stroke-width="2"/>
+        <text x="38" y="142" fill="#94a3b8" font-size="10">Hızlı Okuma + Aralık Tarama</text>
+        <rect x="220" y="24" width="180" height="126" rx="10" fill="#0b111a" stroke="#facc15" stroke-width="1.8"/>
+        <text x="234" y="44" fill="#fde047" font-size="11.5" font-weight="bold">LSM-Tree (Cassandra/RocksDB)</text>
+        <rect x="242" y="54" width="136" height="24" rx="5" fill="rgba(250,204,21,0.22)" stroke="#facc15"/><text x="255" y="70" fill="#fff" font-size="10.5">MemTable (RAM) + WAL</text>
+        <rect x="242" y="92" width="136" height="20" rx="4" fill="rgba(168,85,247,0.22)" stroke="#c084fc"/><text x="256" y="106" fill="#e9d5ff" font-size="10">SSTable L0 (Disk — Sıralı)</text>
+        <rect x="242" y="120" width="136" height="20" rx="4" fill="rgba(168,85,247,0.14)" stroke="#a855f7"/><text x="254" y="134" fill="#cbd5e1" font-size="10">SSTable L1 + Bloom Filter</text>
+      `, 'Şekil 2: B+Tree (yerinde güncelleme, okuma kralı) vs LSM-Tree (ardışık ekleme, yüksek yazma hızı).');
+    case 'dp_dag':
+      return wrap(`
+        <circle cx="52" cy="84" r="18" fill="rgba(56,189,248,0.22)" stroke="#38bdf8" stroke-width="2"/><text x="38" y="88" fill="#fff" font-size="11">f(5)</text>
+        <circle cx="152" cy="48" r="17" fill="rgba(16,185,129,0.22)" stroke="#10b981" stroke-width="2"/><text x="139" y="52" fill="#fff" font-size="11">f(4)</text>
+        <circle cx="152" cy="122" r="17" fill="rgba(250,204,21,0.24)" stroke="#facc15" stroke-width="2.2"/><text x="139" y="126" fill="#fde047" font-size="11">f(3)</text>
+        <circle cx="258" cy="48" r="16" fill="rgba(250,204,21,0.24)" stroke="#facc15" stroke-width="2.2"/><text x="245" y="52" fill="#fde047" font-size="11">f(3)</text>
+        <circle cx="258" cy="122" r="16" fill="rgba(168,85,247,0.22)" stroke="#c084fc" stroke-width="2"/><text x="245" y="126" fill="#fff" font-size="11">f(2)</text>
+        <line x1="70" y1="76" x2="135" y2="54" stroke="#64748b" stroke-width="2"/>
+        <line x1="70" y1="92" x2="135" y2="116" stroke="#64748b" stroke-width="2"/>
+        <line x1="169" y1="48" x2="242" y2="48" stroke="#64748b" stroke-width="2"/>
+        <line x1="168" y1="58" x2="244" y2="114" stroke="#64748b" stroke-width="2"/>
+        <rect x="296" y="42" width="108" height="84" rx="10" fill="#0b111a" stroke="#10b981" stroke-width="1.8"/>
+        <text x="308" y="66" fill="#6ee7b7" font-size="11.5" font-weight="bold">DP Önbellek</text>
+        <text x="308" y="88" fill="#fde047" font-size="11">f(3) 1 kez çöz!</text>
+        <text x="308" y="110" fill="#7dd3fc" font-size="11">𝒪(2ⁿ) → 𝒪(n)</text>
+      `, 'Şekil 3: Dinamik Programlama — örtüşen alt problemleri (sarı f(3)) tabloda saklayarak üstel karmaşıklığı polinoma indirir.');
+    case 'spark_kafka':
+      return wrap(`
+        <rect x="18" y="48" width="80" height="62" rx="9" fill="rgba(250,204,21,0.16)" stroke="#facc15" stroke-width="2"/>
+        <text x="34" y="75" fill="#fde047" font-size="11.5" font-weight="bold">Kafka</text>
+        <text x="26" y="94" fill="#94a3b8" font-size="10">Partitions P0..k</text>
+        <rect x="136" y="34" width="128" height="90" rx="10" fill="rgba(56,189,248,0.16)" stroke="#38bdf8" stroke-width="2"/>
+        <text x="150" y="58" fill="#7dd3fc" font-size="11.5" font-weight="bold">Spark / Flink DAG</text>
+        <text x="148" y="79" fill="#6ee7b7" font-size="10.5">Dar: map/filter (0 ağ)</text>
+        <text x="148" y="99" fill="#fda4af" font-size="10.5">Geniş: Shuffle (Ağ!)</text>
+        <rect x="302" y="48" width="100" height="62" rx="9" fill="rgba(16,185,129,0.18)" stroke="#10b981" stroke-width="2"/>
+        <text x="316" y="74" fill="#6ee7b7" font-size="11.5" font-weight="bold">Lakehouse</text>
+        <text x="314" y="94" fill="#cbd5e1" font-size="10">Parquet / Delta</text>
+        <line x1="98" y1="79" x2="136" y2="79" stroke="#facc15" stroke-width="2.2"/>
+        <line x1="264" y1="79" x2="302" y2="79" stroke="#10b981" stroke-width="2.2"/>
+        <text x="90" y="156" fill="#94a3b8" font-size="11">Bronz (Ham) → Gümüş (Temiz) → Altın (Feature Store)</text>
+      `, 'Şekil 4: Modern Büyük Veri Mimarisi — Kafka akışından Spark/Flink DAG dönüşümüne ve Parquet Lakehouse depolamaya.');
+    case 'ddp_fsdp':
+      return wrap(`
+        <rect x="24" y="26" width="166" height="120" rx="10" fill="#0b111a" stroke="#f43f5e" stroke-width="1.8"/>
+        <text x="42" y="46" fill="#fda4af" font-size="11.5" font-weight="bold">DDP (Tam Kopya)</text>
+        <rect x="36" y="58" width="64" height="74" rx="6" fill="rgba(244,63,94,0.22)" stroke="#f43f5e"/><text x="44" y="88" fill="#fff" font-size="10">GPU 0</text><text x="40" y="106" fill="#fda4af" font-size="9.5">W+G+Opt</text>
+        <rect x="114" y="58" width="64" height="74" rx="6" fill="rgba(244,63,94,0.22)" stroke="#f43f5e"/><text x="122" y="88" fill="#fff" font-size="10">GPU 1</text><text x="118" y="106" fill="#fda4af" font-size="9.5">W+G+Opt</text>
+        <rect x="224" y="26" width="174" height="120" rx="10" fill="#0b111a" stroke="#10b981" stroke-width="1.8"/>
+        <text x="238" y="46" fill="#6ee7b7" font-size="11.5" font-weight="bold">ZeRO-3 / FSDP (Parçalı)</text>
+        <rect x="236" y="68" width="68" height="32" rx="6" fill="rgba(16,185,129,0.24)" stroke="#10b981"/><text x="246" y="88" fill="#fff" font-size="10">GPU 0 (1/N)</text>
+        <rect x="316" y="68" width="68" height="32" rx="6" fill="rgba(56,189,248,0.24)" stroke="#38bdf8"/><text x="326" y="88" fill="#fff" font-size="10">GPU 1 (1/N)</text>
+        <text x="242" y="124" fill="#fde047" font-size="10.5">AllGather + ReduceScatter</text>
+        <text x="108" y="164" fill="#94a3b8" font-size="11">FSDP/ZeRO-3: N GPU’da bellek tüketimini N kat düşürür!</text>
+      `, 'Şekil 5: DDP (her GPU tam model + optimizatör tutar) vs ZeRO-3 / FSDP (ağırlık, gradyan ve optimizatör N GPU’ya bölünür).');
+    case 'mlops_loop':
+      return wrap(`
+        <rect x="18" y="54" width="76" height="48" rx="9" fill="rgba(56,189,248,0.18)" stroke="#38bdf8"/><text x="30" y="82" fill="#7dd3fc" font-size="11" font-weight="bold">CI/CD/CT</text>
+        <rect x="120" y="54" width="84" height="48" rx="9" fill="rgba(16,185,129,0.18)" stroke="#10b981"/><text x="134" y="75" fill="#6ee7b7" font-size="11" font-weight="bold">Serving</text><text x="130" y="92" fill="#cbd5e1" font-size="9.5">vLLM/Triton</text>
+        <rect x="230" y="54" width="78" height="48" rx="9" fill="rgba(250,204,21,0.18)" stroke="#facc15"/><text x="242" y="75" fill="#fde047" font-size="11" font-weight="bold">Canary</text><text x="240" y="92" fill="#cbd5e1" font-size="9.5">A/B Test</text>
+        <rect x="332" y="54" width="72" height="48" rx="9" fill="rgba(244,63,94,0.18)" stroke="#f43f5e"/><text x="346" y="75" fill="#fda4af" font-size="11" font-weight="bold">Drift</text><text x="342" y="92" fill="#cbd5e1" font-size="9.5">PSI / KS</text>
+        <line x1="94" y1="78" x2="120" y2="78" stroke="#64748b" stroke-width="2"/>
+        <line x1="204" y1="78" x2="230" y2="78" stroke="#64748b" stroke-width="2"/>
+        <line x1="308" y1="78" x2="332" y2="78" stroke="#64748b" stroke-width="2"/>
+        <path d="M 368 102 L 368 136 L 56 136 L 56 102" fill="none" stroke="#f43f5e" stroke-width="2" stroke-dasharray="5,3"/>
+        <text x="135" y="154" fill="#fda4af" font-size="11" font-weight="bold">← PSI &gt; 0.25 Alarmı ⇒ Otomatik Yeniden Eğitim (CT)</text>
+      `, 'Şekil 6: Uçtan Uca MLOps Yaşam Döngüsü — Sürekli Eğitim (CT), Canary dağıtım ve PSI/KS Drift izleme.');
+    default:
+      return '';
+  }
+}
+
+// ============================================================================
+// 4. TEXTBOOK DATA: 7 UNITS x 4 PAGES = 28 ORIGINAL PAGES
+// ============================================================================
+const UNITS = [
+  'Ünite 1: İleri Python, Bellek Modeli & Performans',
+  'Ünite 2: Veri Yapıları & Graf Algoritmaları',
+  'Ünite 3: Algoritma Paradigmaları: D&C, DP & NP',
+  'Ünite 4: SQL, İndeksleme, ACID & NoSQL/CAP',
+  'Ünite 5: Büyük Veri: Spark, Lakehouse & Kafka',
+  'Ünite 6: MLOps: Docker, K8s & Dağıtık Eğitim',
+  'Ünite 7: Serving, Quantization, Drift & Sistem'
+];
+
+const PAGES = [
+  // UNIT 1 (0..3)
+  {
+    u:0, title:'1. CPython Bellek Modeli, Referans Sayma, GC & GIL', svg:'python_mem',
+    intuition:`Python'da <code>x = 5</code> yazdığında bir kutuya 5 koymuyorsun! Heap bellekteki <code>PyObject(5)</code> nesnesine <code>x</code> adlı bir <strong>etiket (pointer/referans)</strong> yapıştırıyorsun. Üstelik CPython'da neden 8 thread açınca CPU-yoğun kodun 8 kat hızlanmadığını anlamak kıdemli mühendisliğin ilk adımıdır!`,
+    def:`• <strong>Mutable (Değişebilir):</strong> <code>list, dict, set</code> (yerinde değişir; <code>b = a</code> aynı nesneyi paylaşır!).<br>• <strong>Immutable (Değişmez):</strong> <code>int, float, str, tuple, frozenset</code> (sadece bunlar <code>dict</code> anahtarı / hashable olabilir!).<br>• <strong>Bellek Yönetimi:</strong> 1) <strong>Referans Sayma (<code>ob_refcnt</code>)</strong> — 0 olunca anında siler; 2) <strong>Döngüsel GC (Generational GC)</strong> — <code>a.next = b; b.next = a</code> döngülerini temizler!<br>• <strong>GIL (Global Interpreter Lock):</strong> Aynı anda yalnızca <strong>1 thread</strong>'in Python bytecode çalıştırmasına izin verir (I/O beklerken veya C/NumPy/PyTorch çekirdeklerinde GIL bırakılır!).`,
+    proof:`<code>a = [1, 2]; b = a; b.append(3)</code> sonrası <code>a</code> da <code>[1, 2, 3]</code> olur! Sığ kopya (<code>copy.copy</code>) yalnızca dış kabuğu, derin kopya (<code>copy.deepcopy</code>) iç içe tüm nesneleri klonlar.`,
+    example:`Python 3.13+ ile deneysel <strong>Free-Threaded (No-GIL)</strong> derleme gelmiştir; ancak standart üretim sistemlerinde CPU-yoğun paralellik için <code>multiprocessing</code> veya Rust/C++ uzantıları kullanılır!`,
+    trap:`EN KLASİK PYTHON BUG'I: <code>def add(x, arr=[]): arr.append(x); return arr</code> — varsayılan <code>arr=[]</code> fonksiyon tanımlandığı an <strong>tek bir kez</strong> oluşturulur ve her çağrıda büyür! Daima <code>arr=None</code> kullan!`,
+    microQ:`Standart CPython'da CPU-yoğun (saf Python döngülü) bir hesaplamada <code>threading</code> modülüyle 8 iş parçacığı açıldığında neden 8 kat hızlanma elde edilemez?`,
+    microOpts:['GIL (Global Interpreter Lock) aynı anda yalnızca tek bir thread’in Python bytecode yürütmesine izin verdiği için','Python döngüleri desteklemediği için','RAM yetmediği için','İşletim sistemi izin vermediği için'], microAns:0
+  },
+  {
+    u:0, title:'2. Fonksiyonel Python: Closure, Decorator & Generator (yield)', svg:'python_mem',
+    intuition:`100 GB'lık bir log veya eğitim veri setini <code>list</code> olarak RAM'e yüklersen bilgisayarın anında çöker (OOM)! <strong>Generator (<code>yield</code>)</strong> veriyi tek tek, ihtiyaç duyulduğu milisaniyede üreterek (<strong>Lazy Evaluation</strong>) 100 GB veriyi <strong>${M('\\mathcal{O}(1)')} RAM</strong> ile işler!`,
+    def:`• <strong>Iterator Protokolü:</strong> <code>__iter__()</code> ve <code>__next__()</code> (bitince <code>StopIteration</code>).<br>• <strong>Generator:</strong> <code>yield</code> içeren fonksiyon veya <code>(x*x for x in range(10**9))</code> — bellekte yalnızca mevcut frame durumunu tutar.<br>• <strong>Closure:</strong> İç fonksiyonun, dış fonksiyon sonlansa bile dış kapsamdaki değişkeni (LEGB: Local → Enclosing → Global → Built-in) yakalayıp saklaması.<br>• <strong>Decorator (<code>@timer</code>):</strong> Bir fonksiyonu alıp davranışını sararak (wrapper) geri döndüren üst-düzey fonksiyon (PyTorch'ta <code>@torch.no_grad()</code>, FastAPI'da <code>@app.get()</code>!).`,
+    proof:`<code>[x**2 for x in range(10**8)]</code> ~800 MB RAM yer; <code>(x**2 for x in range(10**8))</code> ise yalnızca ~<strong>200 byte</strong> RAM yer!`,
+    example:`PyTorch <code>IterableDataset</code> ve streaming LLM veri yükleyicileri (terabaytlık FineWeb verisi) tamamen Python Generator / Iterator protokolü üzerine kuruludur!`,
+    trap:`Decorator yazarken mutlaka <code>@functools.wraps(func)</code> kullan — yoksa sarılan fonksiyonun adı (<code>__name__</code>) ve dokümantasyonu (<code>__doc__</code>) kaybolur!`,
+    microQ:`100 milyon satırlık bir dosyayı satır satır okuyup işlerken bellek kullanımını ${M('\\mathcal{O}(n)')} yerine <strong>${M('\\mathcal{O}(1)')}</strong> tutan Python mekanizması hangisidir?`,
+    microOpts:['Generator (yield / generator expression — tembel değerlendirme)','List Comprehension ([...])','deepcopy()','Global liste'], microAns:0
+  },
+  {
+    u:0, title:'3. OOP Mimarisi: Dunder Metotlar, __slots__, Dataclass & Descriptor', svg:'python_mem',
+    intuition:`Python'da <code>len(x)</code>, <code>a + b</code> veya <code>model(x)</code> yazdığında arka planda neler dönüyor? Hepsi <strong>Veri Modeli (Dunder / Magic Methods)</strong> kancalarıdır!`,
+    def:`• <strong>Temel Dunder'lar:</strong> <code>__init__</code>, <code>__repr__</code>, <code>__call__</code> (nesneyi fonksiyon gibi çağır — PyTorch <code>nn.Module</code>!), <code>__enter__/__exit__</code> (<code>with</code> Context Manager!).<br>• <strong><code>__slots__</code> Optimizasyonu:</strong> Normalde her Python nesnesi dinamik bir <code>__dict__</code> hash tablosu taşır (~100+ byte). <code>__slots__ = ('x', 'y')</code> tanımlamak <code>__dict__</code>'i kaldırıp milyonlarca nesnede RAM'i <strong>%50–60 düşürür</strong>!<br>• <strong><code>@dataclass(frozen=True)</code>:</strong> Boilerplate kodsuz temiz, immutable veri taşıyıcılar (config/hiperparametre sınıfları).`,
+    proof:`<strong>MRO (Method Resolution Order):</strong> Çoklu kalıtımda Python hangi ebeveyn metodunu çağıracağını <strong>C3 Linearization</strong> algoritmasıyla (<code>Class.__mro__</code>) deterministik belirler.`,
+    example:`<code>with torch.no_grad():</code> bir Context Manager'dır — <code>__enter__</code> gradyan kaydını kapatır, blokta hata fırlasa bile <code>__exit__</code> eski haline güvenle geri döndürür!`,
+    trap:`PyTorch'ta bir <code>nn.Module</code> çağırırken doğrudan <code>model.forward(x)</code> YAZMA — daima <code>model(x)</code> (<code>__call__</code>) kullan! Aksi halde kayıtlı forward/backward hook'ları atlanır!`,
+    microQ:`Milyonlarca küçük Python sınıf örneği oluşturulurken her nesnedeki <code>__dict__</code> sözlüğünü kaldırıp bellek kullanımını yarıya indiren sınıf özelliği hangisidir?`,
+    microOpts:['__slots__','__init__','__repr__','@staticmethod'], microAns:0
+  },
+  {
+    u:0, title:'4. Asenkron Python (asyncio), Multiprocessing & NumPy/SIMD', svg:'python_mem',
+    intuition:`Aynı anda 500 farklı LLM API'sine veya veritabanına istek atıyorsan sırayla beklemek 500 saniye sürer; <code>asyncio</code> ile tek thread'de 1 saniyede biter! Peki sayısal matris çarpımında NumPy neden saf Python <code>for</code> döngüsünden 100 kat hızlıdır?`,
+    def:`• <strong><code>asyncio</code> (İşbirlikçi Eşzamanlılık):</strong> Tek thread + Event Loop; ağ/disk (I/O-Bound) beklerken <code>await</code> ile başka göreve geçer (FastAPI, vLLM sunucularının kalbi!).<br>• <strong><code>multiprocessing</code>:</strong> Ayrı OS süreçleri (her birinin kendi GIL'i var!) → CPU-Bound işler için gerçek çok çekirdek paralelliği.<br>• <strong>NumPy Vektörleştirme:</strong> Veriler bellekte <strong>bitişik C dizisi (contiguous buffer)</strong> olarak tutulur → C/SIMD (AVX-512) vektör komutlarıyla döngü ve tip kontrolü yükü sıfırlanır!<br>• <strong>Broadcasting Kuralı:</strong> İki şekli sağdan hizala; boyutlar <strong>eşit</strong> veya biri <strong>1</strong> ise uyumludur!`,
+    proof:`NumPy'da <code>(32, 1) + (1, 10)</code> sonucu <code>(32, 10)</code> olur — hiç ekstra kopya (stride=0 hilesi!) ayırmadan matris + bias toplamasını anında yapar!`,
+    example:`İki 10M elemanlı diziyi toplamak: Saf Python <code>for</code> ~650 ms; NumPy <code>a + b</code> ~<strong>4 ms</strong> (160× hızlanma!).`,
+    trap:`<code>asyncio</code> içindeki bir <code>async def</code> fonksiyonunun ortasına bloklayıcı <code>time.sleep(5)</code> veya ağır CPU döngüsü koyarsan tüm sunucunun Event Loop'unu dondurursun! (Daima <code>await asyncio.sleep(5)</code> veya <code>run_in_executor</code> kullan!).`,
+    microQ:`NumPy Broadcasting kurallarına göre şekilleri <code>(8, 1, 6, 1)</code> ve <code>(7, 1, 5)</code> olan iki tensör toplandığında elde edilen sonuç şekli nedir?`,
+    microOpts:['(8, 7, 6, 5)','(8, 1, 6, 5)','Boyut hatası (ValueError)','(7, 6, 5)'], microAns:0
+  },
+
+  // UNIT 2 (4..7)
+  {
+    u:1, title:'5. Asimptotik Analiz, Amortize O(1) & Hash Tabloları', svg:'btree_lsm',
+    intuition:`Python listesinin sonuna <code>append()</code> eklemek bazen tüm diziyi 2 kat büyük yeni yere kopyalar (${M('\\mathcal{O}(n)')})! O zaman neden <code>list.append()</code> için <strong>Amortize ${M('\\mathcal{O}(1)')}</strong> diyoruz?`,
+    def:`• <strong>Amortize Analiz (Dinamik Dizi 2× Büyütme):</strong> ${M('n')} eklemede kopyalama maliyetleri ${M('1 + 2 + 4 + \\dots + n < 2n')} ⇒ eleman başına ortalama <strong>${M('\\mathcal{O}(1)')}</strong>!<br>• <strong>Hash Tablosu (<code>dict/set</code>):</strong> Yük faktörü ${M('\\alpha = n / m')} (${M('n')}: eleman, ${M('m')}: kova sayısı).<br>• <strong>Çakışma Çözümü:</strong> 1) <em>Separate Chaining</em> (kovada bağlı liste, ortalama arama ${M('1 + \\alpha')}); 2) <em>Open Addressing</em> (Linear/Quadratic Probing — Python <code>dict</code> bunu kullanır ve ${M('\\alpha > 2/3')} olunca yeniden boyutlandırır!).`,
+    proof:`Eğer dizi 2× çarparak değil de her doluşta sabit <code>+10</code> büyütülseydi, ${M('n')} ekleme maliyeti ${M('10 + 20 + \\dots + n = \\mathcal{O}(n^2)')} (eleman başı ${M('\\mathcal{O}(n)')}) olurdu! Geometrik büyüme Amortize ${M('\\mathcal{O}(1)')}'in sırrıdır!`,
+    example:`Python'da <code>x in my_list</code> <strong>${M('\\mathcal{O}(n)')}</strong>, <code>x in my_set</code> ise ortalama <strong>${M('\\mathcal{O}(1)')}</strong>! 100.000 elemanlı üyelik kontrolünde <code>set</code> 10.000× hızlıdır! (Lab 2'de çakışmaları gör!).`,
+    trap:`Hash tablosunda en kötü durum (tüm anahtarlar aynı kovaya çarparsa — Hash DoS saldırısı!) <strong>${M('\\mathcal{O}(n)')}</strong>'dir; Python bunu engellemek için her başlatmada rastgele hash tuzu (<code>PYTHONHASHSEED</code>) kullanır!`,
+    microQ:`Dinamik bir dizide kapasite her dolduğunda 2 katına çıkarılarak ${M('n')} adet <code>append</code> işlemi yapılırsa, tek bir eklemenin amortize zaman karmaşıklığı nedir?`,
+    microOpts:['Amortize 𝒪(1)','𝒪(log n)','𝒪(n)','𝒪(n²)'], microAns:0
+  },
+  {
+    u:1, title:'6. Dengeli Ağaçlar (AVL, Red-Black), B+Tree & LSM-Tree', svg:'btree_lsm',
+    intuition:`Sıralı <code>[1, 2, 3, ..., 1000]</code> sayılarını düz bir Binary Search Tree (BST)'ye eklersen ağaç tek bacaklı bir Linked List'e dönüşür ve arama ${M('\\mathcal{O}(n)')}'e çöker! Dengeli ağaçlar döndürmelerle (rotations) yüksekliği daima ${M('\\mathcal{O}(\\log n)')} tutar.`,
+    def:`• <strong>AVL &amp; Red-Black Ağaçları (RAM):</strong> Her ekleme/silmede yükseklik ${M('\\le 2\\log_2(n+1)')} ⇒ garantili <strong>${M('\\mathcal{O}(\\log n)')}</strong>.<br>• <strong>B+Tree (Disk &amp; SQL — PostgreSQL/MySQL):</strong> Her düğüm 1 disk sayfası (4–16 KB) kadar geniş dallanır (${M('B \\approx 500')} çocuk!) ⇒ <strong>1 Milyar satır yalnızca 3–4 disk okumasıyla (${M('\\log_{500}(10^9) \\approx 3.3')})</strong> bulunur! Tüm veriler bağlı yapraklardadır (hızlı <code>BETWEEN</code> aralık taraması!).<br>• <strong>LSM-Tree (RocksDB/Cassandra/Kafka):</strong> Rastgele disk yazması yerine önce RAM'deki <strong>MemTable</strong>'a yazar, dolunca diske ardışık sıralı <strong>SSTable</strong> döker + <strong>Bloom Filter</strong> ile olmayan anahtarı disk okumadan reddeder!`,
+    proof:`Diskte/SSD'de rastgele küçük yazmalar (Random I/O) yavaştır; ardışık yazma (Sequential I/O) 100× hızlıdır! <strong>B+Tree okuma-ağır</strong> sistemlerde, <strong>LSM-Tree yazma-ağır</strong> log/zaman serisi sistemlerinde rakipsizdir!`,
+    example:`<strong>Bloom Filter:</strong> "Bu anahtar kesinlikle YOK" derse %100 doğrudur (0 False Negative); "Olabilir" derse küçük bir ${M('p')} olasılıkla False Positive verebilir — bellekten 100× tasarruf sağlar!`,
+    trap:`B-Tree ile B+Tree farkı: B-Tree tüm iç düğümlerde veri tutar; <strong>B+Tree</strong> ise veriyi YALNIZCA en alt yapraklarda tutar (iç düğümlere daha çok anahtar sığar → ağaç daha sığ!) ve yaprakları birbirine bağlar!`,
+    microQ:`Veritabanlarında 1 milyar satırlık tabloyu yalnızca 3–4 disk sayfası okumasıyla aramayı sağlayan, yüksek dallanma faktörlü (fan-out) ve yaprakları bağlı veri yapısı hangisidir?`,
+    microOpts:['B+Tree','Singly Linked List','Stack','Dengesiz Binary Tree'], microAns:0
+  },
+  {
+    u:1, title:'7. Binary Heap, Priority Queue, Trie & Disjoint Set (Union-Find)', svg:'btree_lsm',
+    intuition:`"1 Milyar sayının içinden en büyük 10 tanesini (Top-K) bul" veya "Milyonlarca kullanıcıdan hangileri aynı sosyal bileşende?" — bu klasik mülakat/sistem sorularının 3 özel veri yapısı vardır!`,
+    def:`• <strong>Binary Heap (<code>heapq</code>):</strong> Dizi tabanlı tam ikili ağaç (ebeveyn ${M('\\lfloor (i-1)/2\\rfloor')}). <code>peek</code>: ${M('\\mathcal{O}(1)')}, <code>push/pop</code>: ${M('\\mathcal{O}(\\log n)')}, <strong><code>heapify(arr)</code>: şaşırtıcı biçimde ${M('\\mathcal{O}(n)')}!</strong><br>• <strong>Trie (Prefix Tree):</strong> Otomatik tamamlama ve sözlük araması: uzunluğu ${M('L')} olan kelime için sözlük boyutundan bağımsız <strong>${M('\\mathcal{O}(L)')}</strong>!<br>• <strong>Union-Find (DSU):</strong> Yol Sıkıştırma (Path Compression) + Dereceye Göre Birleştirme (Union by Rank) ile <code>find/union</code> neredeyse sabit <strong>${M('\\mathcal{O}(\\alpha(n)) \\approx \\mathcal{O}(1)')}</strong> (ters Ackermann)!`,
+    proof:`Top-K en büyük eleman için tüm ${M('n')} sayıyı sıralamak ${M('\\mathcal{O}(n\\log n)')} ister; ama boyutu ${M('k')} olan bir <strong>Min-Heap</strong> tutarak yalnızca <strong>${M('\\mathcal{O}(n\\log k)')}</strong> sürede ve ${M('\\mathcal{O}(k)')} bellekle çözersin!`,
+    example:`Kruskal En Küçük Örten Ağaç (MST) algoritması döngü kontrolünü milisaniyede yapmak için doğrudan Union-Find (DSU) kullanır!`,
+    trap:`Python'daki <code>heapq</code> varsayılan olarak <strong>Min-Heap</strong>'tir! Max-Heap gerekiyorsa sayıları <strong>eksiyle çarpıp (<code>-x</code>)</strong> ekle!`,
+    microQ:`${M('n')} elemanlı sırasız bir diziden bottom-up yöntemle (<code>heapq.heapify</code>) bir Binary Heap inşa etmenin kesin zaman karmaşıklığı nedir?`,
+    microOpts:['𝒪(n)','𝒪(n log n)','𝒪(n²)','𝒪(log n)'], microAns:0
+  },
+  {
+    u:1, title:'8. Graf Algoritmaları: BFS/DFS, Dijkstra, A*, Bellman-Ford & TopoSort', svg:'dp_dag',
+    intuition:`Haritalarda navigasyon (Google Maps), Airflow/Spark DAG görev sıralaması ve paket bağımlılıkları (pip/conda) tamamen graf algoritmalarıdır!`,
+    def:`• <strong>BFS (Queue) &amp; DFS (Stack/Rec):</strong> ${M('\\mathcal{O}(V + E)')}. BFS ağırlıksız grafta <strong>en kısa yolu garantiler</strong>!<br>• <strong>Dijkstra (Min-Heap):</strong> Pozitif kenarlı (${M('w \\ge 0')}) en kısa yol: <strong>${M('\\mathcal{O}((V + E)\\log V)')}</strong>.<br>• <strong>A* (Heuristik Arama):</strong> ${M('f(n) = g(n) + h(n)')} — eğer sezgisel ${M('h(n)')} gerçek mesafeyi asla aşmıyorsa (<strong>Admissible</strong>), A* en kısa yolu Dijkstra'dan çok daha az düğüm tarayarak garantiler! (Lab 1'de test et!).<br>• <strong>Bellman-Ford:</strong> Negatif kenarlı graflarda çalışır ve <strong>negatif döngüyü</strong> yakalar: ${M('\\mathcal{O}(VE)')}.<br>• <strong>Topolojik Sıralama (Kahn BFS / DFS):</strong> Yalnızca <strong>DAG</strong> (döngüsüz yönlü graf) üzerinde bağımlılık sırası çıkarır (Autograd &amp; Airflow!).`,
+    proof:`Dijkstra neden negatif kenarlı grafta bozulur? Çünkü bir düğümü Heap'ten çıkardığı an en kısa mesafesinin "kesinleştiğini" (Greedy) varsayar — ilerideki negatif bir kenar o yolu ucuzlatabilir!`,
+    example:`Ağ yönlendirmesi (OSPF) Dijkstra, finansal arbitraj (negatif log-kur döngüsü bulma!) ise Bellman-Ford kullanır.`,
+    trap:`Bir yönlü grafta Topolojik Sıralama yaparken döngü varsa (Kahn algoritmasında işlenen düğüm sayısı ${M('< V')}) geçerli bir yürütme sırası YOKTUR!`,
+    microQ:`A* en kısa yol algoritmasının (${M('f(n) = g(n) + h(n)')}) kesinlikle en kısa yolu bulmayı garantilemesi için heuristik fonksiyon ${M('h(n)')} hangi şartı sağlamalıdır?`,
+    microOpts:['Admissible olmalı: hedefe kalan gerçek mesafeyi asla olduğundan fazla tahmin etmemeli (h(n) ≤ h*(n))','Her zaman gerçek mesafeden büyük olmalı','Negatif olmalı','Rastgele olmalı'], microAns:0
+  },
+
+  // UNIT 3 (8..11)
+  {
+    u:2, title:'9. Böl-ve-Yönet (Divide & Conquer) & Master Teoremi', svg:'dp_dag',
+    intuition:`Büyük bir problemi aynı türden daha küçük alt problemlere böl, çöz ve birleştir! Peki özyinelemeli ${M('T(n) = a T(n/b) + f(n)')} denkleminin Big-O karmaşıklığını 3 saniyede nasıl okursun? Cevap: <strong>Master Teoremi!</strong>`,
+    def:`<strong>Master Teoremi:</strong> ${M('T(n) = a T(n/b) + \\Theta(n^d)')} (${M('a \\ge 1, b > 1')}), kritik üs ${M('c = \\log_b a')}:<br>1) ${M('d < \\log_b a')} (Yapraklar baskın): <strong>${M('T(n) = \\Theta(n^{\\log_b a})')}</strong>.<br>2) ${M('d = \\log_b a')} (Dengeli): <strong>${M('T(n) = \\Theta(n^d \\log n)')}</strong>.<br>3) ${M('d > \\log_b a')} (Kök baskın): <strong>${M('T(n) = \\Theta(n^d)')}</strong>.<br>• <strong>Karşılaştırmalı Sıralama Alt Sınırı:</strong> ${M('n!')} permütasyonu ayırt etmek için her karar ağacının yüksekliği en az ${M('\\log_2(n!) = \\Omega(n \\log n)')}'dir!`,
+    proof:`• <strong>Binary Search:</strong> ${M('T(n) = T(n/2) + 1 \\implies a=1, b=2, d=0 = \\log_2 1 \\implies \\Theta(\\log n)')}.<br>• <strong>MergeSort:</strong> ${M('T(n) = 2T(n/2) + n \\implies a=2, b=2, d=1 = \\log_2 2 \\implies \\Theta(n\\log n)')}.<br>• <strong>Strassen Matris Çarpımı:</strong> ${M('T(n) = 7T(n/2) + n^2 \\implies \\Theta(n^{\\log_2 7}) \\approx \\Theta(n^{2.81})')}!`,
+    example:`QuickSort ortalama ${M('\\mathcal{O}(n\\log n)')} ve yerinde (in-place, cache dostu) çalışır ama kötü pivotla en kötü durumda ${M('\\mathcal{O}(n^2)')} olabilir; Python'un yerleşik sıralaması <strong>TimSort</strong> (MergeSort + InsertionSort hibriti) her durumda ${M('\\mathcal{O}(n\\log n)')} ve <strong>kararlı (stable)</strong>'dır!`,
+    trap:`Counting Sort / Radix Sort ${M('\\mathcal{O}(n)')} sürede sıralar ama bu ${M('\\Omega(n\\log n)')} alt sınırını çiğnemez — çünkü onlar elemanları birbirleriyle <em>karşılaştırmaz</em>, tam sayı basamak/aralık yapısını kullanır!`,
+    microQ:`Master Teoremi'ne göre ${M('T(n) = 4 T(n/2) + n')} özyineleme bağıntısının asimptotik karmaşıklığı nedir?`,
+    microOpts:['Θ(n²)  (log₂ 4 = 2 > d = 1)','Θ(n log n)','Θ(n)','Θ(n² log n)'], microAns:0
+  },
+  {
+    u:2, title:'10. Dinamik Programlama (DP): Knapsack, LCS & Edit Distance', svg:'dp_dag',
+    intuition:`Bir problemi DP ile çözmek için 2 altın şart gerekir: 1) <strong>Optimal Alt Yapı</strong>, 2) <strong>Örtüşen Alt Problemler</strong>. İki uygulama tarzı vardır: Yukarıdan Aşağıya (<strong>Memoization</strong>) ve Aşağıdan Yukarıya (<strong>Tabulation</strong>).`,
+    def:`• <strong>0/1 Knapsack (Sırt Çantası, kapasite ${M('W')}):</strong><br>${M('dp[i][w] = \\max\\big(dp[i-1][w], \\; v_i + dp[i-1][w - w_i]\\big)')} — zaman <strong>${M('\\mathcal{O}(n W)')}</strong> (Sözde-polinomsal!).<br>• <strong>Edit Distance (Levenshtein — NLP Yazım Düzeltme &amp; DNA Hizalama):</strong><br>Ekle, Sil, Değiştir işlemlerinin minimumu: ${M('\\mathcal{O}(m n)')}.<br>• <strong>LCS (En Uzun Ortak Alt Dizi):</strong> <code>git diff</code> ve ROUGE-L metriğinin motoru!`,
+    proof:`1D Bellek Optimizasyonu: 0/1 Knapsack'te ${M('dp[w]')} tablosunu <strong>tersten (${M('w = W \\to w_i')})</strong> güncellersen belleği ${M('\\mathcal{O}(nW) \\to \\mathcal{O}(W)')} yaparsın! (Düzden güncellersen aynı eşyayı sonsuz kez alabilen Unbounded Knapsack olur!).`,
+    example:`Modül 14'te gördüğümüz Bellman Denklemi ve Viterbi Algoritması doğrudan Dinamik Programlama'dır!`,
+    trap:`0/1 Knapsack'te birim değer/ağırlık oranı (${M('v_i / w_i')}) en yüksek eşyayı seçmek (Greedy) <strong>YANLIŞ</strong> sonuç verir! (Greedy yalnızca eşyaları bölebildiğin <em>Fractional Knapsack</em>'te optimaldir!).`,
+    microQ:`0/1 Knapsack probleminin ${M('\\mathcal{O}(n W)')} karmaşıklığına sahip DP çözümü neden "sözde-polinomsal" (pseudo-polynomial) olarak adlandırılır?`,
+    microOpts:['W sayısal değeri giriş bit uzunluğuna (log₂ W) göre üstel büyüdüğü için','n² içerdiği için','Yalnızca çift sayılarda çalıştığı için','Rastgele olduğu için'], microAns:0
+  },
+  {
+    u:2, title:'11. Açgözlü (Greedy) Algoritmalar, Aralık Planlama & MST', svg:'dp_dag',
+    intuition:`DP her olasılığı dener; <strong>Greedy (Açgözlü)</strong> ise her adımda geri dönmemek üzere o an en iyi görünen yerel seçimi yapar! Çok hızlıdır — ama ancak <strong>Greedy Seçim Özelliği</strong> ispatlanabiliyorsa doğrudur!`,
+    def:`• <strong>Etkinlik Seçimi (Interval Scheduling):</strong> Çakışmayan en fazla toplantıyı seçmek için toplantıları <strong>en erken BİTİŞ saatine</strong> göre sıralayıp seç! (${M('\\mathcal{O}(n\\log n)')} — kesin optimal!).<br>• <strong>Huffman Kodlama (Modül 7):</strong> Min-Heap ile en düşük frekanslı 2 sembolü birleştir (${M('\\mathcal{O}(n\\log n)')}).<br>• <strong>MST (Minimum Spanning Tree):</strong> <strong>Kruskal</strong> (kenarları sırala + Union-Find) ve <strong>Prim</strong> (Min-Heap, Dijkstra'ya benzer) — ikisi de <strong>Cut Property</strong> gereği kesin optimaldir!`,
+    proof:`<strong>Değiştirme Argümanı (Exchange Argument):</strong> Greedy'nin doğruluğunu ispatlamak için herhangi bir optimal çözüm ${M('O')}'yu al, ilk farklılaştığı adımı Greedy'nin seçimiyle değiştir ve çözümün kötüleşmediğini göster!`,
+    example:`Madeni para bozma (Coin Change): <code>[1, 5, 10, 25]</code> için Greedy çalışır; ama <code>[1, 3, 4]</code> ile 6 TL bozarken Greedy <code>4+1+1</code> (3 para), DP ise <code>3+3</code> (2 para!) bulur!`,
+    trap:`Sınavda/mülakatta bir Greedy fikri bulduğunda hemen kodlama — önce 10 saniye <strong>karşı örnek (counter-example)</strong> arayıp bozulup bozulmadığını test et!`,
+    microQ:`Başlangıç ve bitiş saatleri verilen toplantılar arasından çakışmayan EN FAZLA sayıda toplantıyı seçen optimal Greedy kriteri hangisidir?`,
+    microOpts:['En erken BİTİŞ saatine sahip toplantıyı seçmek','En kısa süreli toplantıyı seçmek','En erken başlangıç saatini seçmek','En az çakışanı seçmek'], microAns:0
+  },
+  {
+    u:2, title:'12. P, NP, NP-Tamlık & Yaklaşım Algoritmaları', svg:'dp_dag',
+    intuition:`Neden Gezgin Satıcı (TSP) veya 1000 düğümlü Graf Boyama için kimse polinomsal hızlı bir algoritma bulamadı? Bilgisayar biliminin 1 Milyon Dolarlık (Clay Millenium) sorusu: <strong>P = NP mi?</strong>`,
+    def:`• <strong>P:</strong> Polinomsal zamanda (${M('\\mathcal{O}(n^k)')}) <em>çözülebilen</em> karar problemleri.<br>• <strong>NP:</strong> Verilen bir aday çözümün doğruluğunun polinomsal zamanda <em>kontrol edilebildiği</em> problemler (${M('P \\subseteq NP')}).<br>• <strong>NP-Hard:</strong> NP'deki her problemin polinomsal olarak indirgenebildiği (${M('A \\le_p B')}) en az o kadar zor problemler.<br>• <strong>NP-Complete (NP-Tam):</strong> Hem <strong>NP içinde</strong> hem <strong>NP-Hard</strong> (3-SAT, TSP, Clique, Vertex Cover, 0/1 Knapsack)!`,
+    proof:`<strong>Cook-Levin Teoremi (1971):</strong> SAT (Boolean Satisfiability) ilk NP-Tam problemdir! NP-Tam olan <em>tek bir</em> probleme polinomsal çözüm bulunursa, NP'deki TÜM problemler polinomsal olur (${M('P = NP')}) ve tüm modern kriptografi (RSA) bir gecede çöker!`,
+    example:`Gerçek mühendislikte NP-Hard bir problemle (ör. kargo rota optimizasyonu / TSP) karşılaştığında pes etmezsin: <strong>2-Yaklaşım Algoritmaları</strong> (Metrik TSP için MST tabanlı), <strong>ILP Çözücüler (Gurobi/OR-Tools)</strong> veya <strong>RL / MCTS</strong> kullanırsın!`,
+    trap:`Bir ${M('B')} probleminin NP-Hard olduğunu ispatlamak için bilinen bir NP-Tam ${M('A')} problemini ${M('B')}'ye indirge (<strong>${M('A \\le_p B')}</strong>) — sakın ters yönde (${M('B \\le_p A')}) indirgeme yapma!`,
+    microQ:`Bir ${M('X')} karar probleminin <strong>NP-Tam (NP-Complete)</strong> olduğunu ispatlamak için hangi iki şartı göstermek gerekir?`,
+    microOpts:['1) X ∈ NP (çözüm polinomsal doğrulanır) ve 2) Bilinen bir NP-Tam problem A ≤_p X şeklinde X’e indirgenir','X’in 𝒪(n²) olması','X’in hiçbir çözümü olmaması','X ≤_p 3-SAT olması'], microAns:0
+  },
+
+  // UNIT 4 (12..15)
+  {
+    u:3, title:'13. İlişkisel Cebir, Normalizasyon (1NF–BCNF) & ACID / MVCC', svg:'btree_lsm',
+    intuition:`Milyonlarca kullanıcının aynı anda para transferi veya bilet satın aldığı bir veritabanı neden asla tutarsız kalmaz? Cevap: <strong>ACID</strong> ve modern PostgreSQL'in kilitsiz eşzamanlılık motoru <strong>MVCC!</strong>`,
+    def:`• <strong>Normal Formlar:</strong> 1NF (Atomik) → 2NF (Kısmi bağımlılık yok) → 3NF (Geçişli bağımlılık yok) → <strong>BCNF:</strong> Her belirleyici (${M('X \\to Y')}) bir Süper Anahtar olmalıdır!<br>• <strong>ACID:</strong> <strong>A</strong>tomicity (Ya hep ya hiç — WAL Log), <strong>C</strong>onsistency, <strong>I</strong>solation (İzolasyon), <strong>D</strong>urability (Kalıcılık).<br>• <strong>MVCC (Multi-Version Concurrency Control):</strong> Her satırın birden fazla zaman damgalı sürümünü tutar ⇒ <strong>Okuyucular yazıcıları, yazıcılar okuyucuları BLOKLAMAZ!</strong>`,
+    proof:`İzolasyon Düzeyleri (zayıftan katıya): <code>Read Uncommitted</code> → <code>Read Committed</code> (PostgreSQL varsayılanı) → <code>Repeatable Read</code> → <code>Serializable</code> (en güvenli, en yüksek kilitleme/iptal maliyeti).`,
+    example:`Analitik veri ambarlarında (OLAP — BigQuery/ClickHouse) JOIN maliyetini silmek için veriler kasıtlı olarak <strong>Denormalize (Yıldız Şema / Star Schema)</strong> edilir; işlemsel (OLTP) sistemlerde ise 3NF/BCNF tutulur!`,
+    trap:`<strong>WAL (Write-Ahead Logging):</strong> Veritabanı diskteki ana tabloyu değiştirmeden ÖNCE değişikliği ardışık WAL log dosyasına yazar — elektrik kesilse bile Durability ve Atomicity %100 korunur!`,
+    microQ:`PostgreSQL gibi modern ilişkisel veritabanlarında okuyucular ile yazıcıların birbirini bloklamadan eşzamanlı çalışmasını sağlayan mekanizma hangisidir?`,
+    microOpts:['MVCC (Multi-Version Concurrency Control)','Global Lock (GIL)','1NF Normalizasyonu','Full Table Scan'], microAns:0
+  },
+  {
+    u:3, title:'14. İleri SQL: JOIN’ler, Window Functions & CTE', svg:'btree_lsm',
+    intuition:`<code>GROUP BY</code> satırları ezerek özetler — peki her öğrencinin satırını koruyarak <strong>"kendi bölümü içindeki sıralamasını"</strong> veya <strong>"son 7 günün hareketli ortalamasını"</strong> tek bir SQL sorgusunda nasıl hesaplarız? Cevap: <strong>Window Functions!</strong>`,
+    def:`• <strong>SQL Mantıksal Çalışma Sırası (Yazım Sırasından Farklı!):</strong><br><code>FROM/JOIN → WHERE → GROUP BY → HAVING → SELECT (Window) → DISTINCT → ORDER BY → LIMIT</code>!<br>• <strong>Window Function Sözdizimi:</strong><br><code>FUNC() OVER (PARTITION BY grp ORDER BY col ROWS BETWEEN ...)</code><br>• <strong>Sıralama Farkı (Eşit 90, 90, 80 notları için):</strong><br>– <code>ROW_NUMBER()</code>: 1, 2, 3 | – <code>RANK()</code>: 1, 1, 3 (atlar!) | – <code>DENSE_RANK()</code>: 1, 1, 2 (atlamaz!).<br>• <strong>Zaman Serisi SQL:</strong> <code>LAG(price, 1) OVER (...)</code> (önceki gün) ve <code>LEAD()</code> (sonraki gün)!`,
+    proof:`<code>WHERE</code> satırları gruplamadan ÖNCE, <code>HAVING</code> grupladıktan SONRA, <strong>Window Functions</strong> ise <code>SELECT</code> aşamasında çalıştığı için Window sonucunu filtrelemek istersen dışına bir <strong>CTE (<code>WITH cte AS (...)</code>)</strong> sarıp dışarıda <code>WHERE</code> yazmalısın!`,
+    example:`Her bölümün en yüksek GPA'lı 2 öğrencisi: CTE içinde <code>DENSE_RANK() OVER (PARTITION BY dept ORDER BY gpa DESC) AS rnk</code> hesapla, dış sorguda <code>WHERE rnk <= 2</code>!`,
+    trap:`<code>LEFT JOIN</code> yaparken sağ tablonun filtresini <code>ON</code> yerine <code>WHERE</code> içine yazarsan, NULL satırlar elenir ve <code>LEFT JOIN</code> gizlice <code>INNER JOIN</code>'e dönüşür!`,
+    microQ:`Puanları <code>[95, 95, 88]</code> olan 3 öğrenciye <code>RANK()</code> ve <code>DENSE_RANK()</code> uygulandığında 88 alan öğrencinin sırası sırasıyla kaç çıkar?`,
+    microOpts:['3 (RANK) ve 2 (DENSE_RANK)','2 ve 3','3 ve 3','2 ve 2'], microAns:0
+  },
+  {
+    u:3, title:'15. Sorgu Optimizasyonu, Bileşik İndeks & EXPLAIN ANALYZE', svg:'btree_lsm',
+    intuition:`Neden bir SQL sorgusu 10 milyon satırda 8 saniye sürerken tek bir indeks eklediğinde <strong>2 milisaniyeye</strong> düşer? Ve hangi durumlarda indeksin olduğu halde veritabanı o indeksi <strong>hiç kullanmaz</strong>?!`,
+    def:`• <strong>Bileşik İndeks (Composite Index — En Sol Önek Kuralı):</strong> <code>INDEX(dept, year, gpa)</code> şu sorguları hızlandırır: <code>(dept)</code>, <code>(dept, year)</code>, <code>(dept, year, gpa)</code> — ama tek başına <code>WHERE year = 3</code> sorgusunda <strong>KULLANILAMAZ</strong>!<br>• <strong>Covering Index (Index-Only Scan):</strong> <code>SELECT</code> edilen tüm sütunlar indeksin içindeyse ana tabloya (Heap) hiç gitmez!<br>• <strong>Sorgu Planı (<code>EXPLAIN ANALYZE</code>):</strong> <code>Seq Scan</code> (tüm tablo), <code>Index Scan</code>, <code>Hash Join</code> (${M('\\mathcal{O}(M+N)')}), <code>Merge Join</code>, <code>Nested Loop</code> (${M('\\mathcal{O}(MN)')}).`,
+    proof:`<code>WHERE YEAR(created_at) = 2026</code> yazdığında sütuna fonksiyon uyguladığın için B+Tree indeksi iptal olur (Non-SARGable)! Doğrusu: <code>WHERE created_at >= '2026-01-01' AND created_at < '2027-01-01'</code>!`,
+    example:`İndeksler okumayı (<code>SELECT</code>) 1000× hızlandırır ama her <code>INSERT/UPDATE/DELETE</code> işleminde tüm indeks B+Tree'leri de güncellendiği için yazmayı yavaşlatır ve disk kaplar!`,
+    trap:`<code>LIKE '%veri%'</code> (başında joker <code>%</code>!) B+Tree indeksini KULLANAMAZ — tam metin arama için <strong>GIN Inverted Index / Trigram</strong> gerekir!`,
+    microQ:`Bir tabloda <code>INDEX(a, b, c)</code> bileşik B+Tree indeksi varken aşağıdaki <code>WHERE</code> koşullarından hangisi bu indeksi doğrudan (En Sol Önek Kuralı gereği) KULLANAMAZ?`,
+    microOpts:['WHERE b = 5 AND c = 10','WHERE a = 1','WHERE a = 1 AND b = 5','WHERE a = 1 AND b = 5 AND c = 10'], microAns:0
+  },
+  {
+    u:3, title:'16. Dağıtık Sistemler: NoSQL, CAP / PACELC, Tutarlı Hashleme & Raft', svg:'spark_kafka',
+    intuition:`Tek bir makineye sığmayan veriyi 100 sunucuya böldüğünde (<strong>Sharding</strong>) ağ kabloları kopabilir! Eric Brewer'ın <strong>CAP Teoremi</strong> dağıtık sistemlerin kaçınılmaz fizik yasasıdır.`,
+    def:`• <strong>CAP Teoremi:</strong> Ağ bölünmesi (<strong>P</strong>artition) yaşandığında sistem yalnızca birini seçebilir: <strong>CP</strong> (Tutarlılık — hata döndür ama bayat veri verme: Raft/etcd/HBase) veya <strong>AP</strong> (Erişilebilirlik — hep yanıt ver, sonra eşitle / Eventual Consistency: Cassandra/DynamoDB)!<br>• <strong>PACELC:</strong> Bölünme yoksa (Else) bile <strong>Gecikme (L)</strong> ile <strong>Tutarlılık (C)</strong> arasında seçim yaparsın.<br>• <strong>Tutarlı Hashleme (Consistent Hashing):</strong> <code>hash(k) % N</code> yerine sunucuları ve anahtarları bir <strong>hash çemberine</strong> diz! 1 sunucu eklenip çıkınca tüm anahtarların %100'ü değil yalnızca <strong>${M('1/N')}</strong>'si taşınır!<br>• <strong>Raft Uzlaşma (Consensus):</strong> Lider seçimi + çoğunluk (Quorum: ${M('\\lfloor N/2 \\rfloor + 1')}) onayı ile hataya dayanıklı replikasyon!`,
+    proof:`<strong>Quorum Kuralı:</strong> ${M('N')} kopyada yazma ${M('W')} ve okuma ${M('R')} için <strong>${M('W + R > N')}</strong> sağlanırsa okuma kümesi en güncel yazmayı taşıyan en az 1 sunucuyla KESİN kesişir!`,
+    example:`NoSQL 4 Ailesi: Key-Value (Redis — RAM önbellek), Document (MongoDB), Wide-Column (Cassandra — zaman serisi), Graph (Neo4j).`,
+    trap:`CAP'te "CA" (ağ bölünmesi hiç olmaz) seçeneği dağıtık ağlarda GERÇEKÇİ DEĞİLDİR — ağ kabloları her zaman kopabilir, yani gerçek seçim daima <strong>CP vs AP</strong>'dir!`,
+    microQ:`${M('N = 5')} replikalı bir dağıtık NoSQL kümesinde yazma çoğunluğu ${M('W = 3')} seçildiyse güçlü tutarlılık (${M('W + R > N')}) için minimum okuma çoğunluğu ${M('R')} kaç olmalıdır?`,
+    microOpts:['3 (3 + 3 = 6 > 5)','2','1','5'], microAns:0
+  },
+
+  // UNIT 5 (16..19)
+  {
+    u:4, title:'17. MapReduce & Apache Spark: DAG, Lazy Eval & Shuffle Darboğazı', svg:'spark_kafka',
+    intuition:`10 Terabaytlık tıklama verisini tek makinede Pandas ile açamazsın! <strong>Apache Spark</strong> veriyi yüzlerce makinenin RAM'ine böler ve tüm işlemleri akıllı bir <strong>DAG (Yönlü Döngüsüz Graf)</strong> planına derler.`,
+    def:`• <strong>Lazy Evaluation (Tembel Değerlendirme):</strong> <code>map, filter, join</code> (Transformations) hemen çalışmaz, yalnızca DAG planına eklenir; <code>count, collect, write</code> (Actions) çağrıldığında <strong>Catalyst Optimizer</strong> tüm planı optimize edip çalıştırır!<br>• <strong>Dar Bağımlılık (Narrow — <code>map, filter</code>):</strong> Her partition kendi içinde kalır (<strong>0 Ağ Trafiği!</strong>).<br>• <strong>Geniş Bağımlılık (Wide — <code>groupBy, join, distinct</code>):</strong> Makineler arası veri takası = <strong>SHUFFLE</strong> (Disk I/O + Ağ darboğazı!).<br>• <strong>Broadcast Join Hilesi:</strong> Küçük bir tabloyu (&lt;10–100 MB) tüm worker'lara kopyalayıp (Broadcast) dev tablonun <strong>Shuffle maliyetini SIFIRLA!</strong>`,
+    proof:`Lab 3'te canlı kıyasla! 100 GB sipariş tablosuyla 20 MB ürün tablosunu birleştirirken Sort-Merge Join 100 GB ağ Shuffle'ı yaparken, Broadcast Join yalnızca ${M('N_{\\text{node}} \\times 20\\text{ MB}')} taşır ve 20× hızlı biter!`,
+    example:`<strong>Data Skew (Veri Çarpıklığı):</strong> 100 partition'dan 99'u 1 saniyede bitip 1 tanesi (ör. <code>user_id = NULL</code>!) 10 dakika bekliyorsa (Straggler) çözüm: <strong>Salting</strong> (anahtara rastgele 0..9 tuzu ekle) veya Spark AQE (Adaptive Query Execution)!`,
+    trap:`Spark'ta devasa bir DataFrame üzerinde asla <code>df.collect()</code> çağırma — tüm worker'lardaki terabaytlık veriyi tek <strong>Driver</strong> makinesinin RAM'ine çekip anında OOM ile çökertir!`,
+    microQ:`Apache Spark'ta büyük bir tablo (500 GB) ile küçük bir boyut tablosunu (15 MB) birleştirirken pahalı ağ Shuffle işlemini tamamen ortadan kaldıran optimizasyon hangisidir?`,
+    microOpts:['Broadcast Hash Join','df.collect()','repartition(1)','Cartesian Cross Join'], microAns:0
+  },
+  {
+    u:4, title:'18. Modern Veri Mimarisi: Parquet, Data Lakehouse & ETL vs ELT', svg:'spark_kafka',
+    intuition:`Neden Veri Mühendisleri CSV ve JSON'dan nefret edip her şeyi <strong>Apache Parquet</strong> olarak saklar? Cevap: <strong>Sütun Tabanlı (Columnar) Depolama!</strong>`,
+    def:`• <strong>Satır Tabanlı (CSV/Row DB):</strong> 100 sütunlu tablodan yalnızca <code>SELECT AVG(price)</code> istesen bile diskten tüm 100 sütunu okumak zorundasın!<br>• <strong>Sütun Tabanlı (Parquet / ORC):</strong> Her sütun bitişik saklanır ⇒ 1) Sadece istenen 1 sütun okunur (<strong>Column Pruning</strong>), 2) Aynı tip veriler yan yana olduğundan 10× yüksek sıkıştırma (RLE/Dictionary), 3) Row-Group min/max istatistikleriyle gereksiz bloklar hiç okunmaz (<strong>Predicate Pushdown</strong>)!<br>• <strong>Data Lakehouse (Delta Lake / Apache Iceberg):</strong> Ucuz S3/Object Storage üzerindeki Parquet dosyalarına <strong>ACID işlemleri, Şema Zorlama ve Time Travel</strong> (geçmiş versiyona dönme!) ekler.<br>• <strong>Medallion Mimarisi:</strong> Bronze (ham) → Silver (temiz/birleşik) → Gold (ML/BI hazır).`,
+    proof:`<strong>ETL vs ELT:</strong> Eskiden veriyi yüklemeden önce (ETL) dar sunucularda dönüştürürdük; bugün bulut ambarları (BigQuery/Snowflake/Spark) çok güçlü olduğundan ham veriyi önce Lakehouse'a atıp içeride SQL/dbt ile dönüştürüyoruz (<strong>ELT</strong>)!`,
+    example:`100 GB ham CSV dosyası Parquet + Zstd sıkıştırmayla genelde <strong>~8–12 GB</strong>'a düşer ve analitik sorgular 50× hızlanır!`,
+    trap:`Object Storage'da (S3/GCS) milyonlarca 10 KB'lık minik dosya oluşturmak (<strong>Small File Problem</strong>) metadata taramasını öldürür — periyodik <strong>Compaction (OPTIMIZE)</strong> ile dosyaları 128–512 MB boyutunda tut!`,
+    microQ:`100 sütunlu bir veri setinde yalnızca 2 sütunun ortalamasını alan analitik sorguların Apache Parquet formatında CSV'ye göre onlarca kat hızlı olmasının temel sebebi nedir?`,
+    microOpts:['Sütun tabanlı depolama sayesinde yalnızca gereken 2 sütunun okunması (Column Pruning) ve yüksek sıkıştırma','Parquet’in düz metin olması','CSV’nin sayı tutamaması','Parquet’in yalnızca 2 sütun desteklemesi'], microAns:0
+  },
+  {
+    u:4, title:'19. Gerçek Zamanlı Akış: Apache Kafka, Partitioning & Watermarks', svg:'spark_kafka',
+    intuition:`Kredi kartı sahtekarlığını gece 03:00'teki toplu (Batch) Spark işiyle yakalarsan çok geç — hırsız çoktan kaçtı! <strong>Apache Kafka + Flink</strong> veriyi üretildiği milisaniyede kesintisiz akış (<strong>Streaming</strong>) halinde işler!`,
+    def:`• <strong>Apache Kafka Mimarisi:</strong> Dağıtık, kalıcı <strong>Append-Only Commit Log</strong>! Bir <code>Topic</code> birden fazla <strong>Partition</strong>'a bölünür:<br>– Sıralama garantisi yalnızca <strong>tek bir Partition içinde</strong> geçerlidir (aynı <code>user_id</code> anahtarı hep aynı partition'a gider!).<br>– <strong>Consumer Group:</strong> Bir partition'ı aynı gruptan en fazla 1 consumer okur (paralellik sınırı = partition sayısı!).<br>• <strong>Event Time vs Processing Time &amp; Watermark:</strong> Mobil ağda 5 dakika gecikmeli gelen bir olayı doğru pencereye koymak için <strong>Event Time</strong> kullanılır; <strong>Watermark</strong> "t anından eski veri artık gelmez, pencereyi kapat!" sinyalidir!`,
+    proof:`<strong>Teslimat Garantileri:</strong> <em>At-most-once</em> (veri kaybolabilir), <em>At-least-once</em> (kopya gelebilir → <strong>Idempotent</strong> tüketici şart!), <em>Exactly-once</em> (Kafka Transactions + Flink Chandy-Lamport Checkpointing).`,
+    example:`Akış Pencereleri: <strong>Tumbling</strong> (örtüşmeyen 5 dk), <strong>Sliding/Hopping</strong> (her 1 dk'da son 5 dk), <strong>Session</strong> (kullanıcı 30 dk susunca kapanan dinamik pencere!).`,
+    trap:`Kafka'da bir topic'in 4 partition'ı varsa Consumer Group'a 8 makine bağlamak hız kazandırmaz — fazladan 4 makine tamamen <strong>boşta (idle)</strong> bekler!`,
+    microQ:`Apache Kafka'da bir Topic'in 6 adet Partition'ı varsa, aynı Consumer Group içindeki en fazla kaç tüketici (consumer) aynı anda paralel olarak bu Topic'ten veri okuyabilir?`,
+    microOpts:['6 (Her partition grupta en fazla 1 tüketiciye atanır)','Sınırsız','1','12'], microAns:0
+  },
+  {
+    u:4, title:'20. Feature Store, Training-Serving Skew & Orkestrasyon (Airflow/dbt)', svg:'spark_kafka',
+    intuition:`Veri bilimcisi notebook'ta Python/Pandas ile özellik (ör. "son 30 gün harcama") hesapladı; yazılım mühendisi canlı API'de bunu Java/SQL ile yeniden yazdı — ikisi arasında ufak bir fark çıktı ve model canlıda çakıldı! İşte <strong>Training-Serving Skew!</strong>`,
+    def:`• <strong>Feature Store (Feast / Tecton):</strong> Özellik dönüşümünü <strong>tek bir yerde</strong> tanımlar ve iki katmanda sunar:<br>1) <strong>Offline Store (Parquet/BigQuery):</strong> Eğitim için <strong>Point-in-Time Join</strong> (gelecekten veri sızdırmadan geçmiş zaman anlık görüntüsü!).<br>2) <strong>Online Store (Redis/DynamoDB):</strong> Canlı çıkarımda &lt;5 ms gecikmeyle anlık özellik çekimi!<br>• <strong>Orkestrasyon (Apache Airflow / Dagster):</strong> Veri ve eğitim boru hatlarını <strong>DAG</strong> olarak zamanlar, başarısız adımları <strong>Idempotent</strong> (tekrar çalıştırıldığında aynı sonucu veren!) biçimde yeniden dener!`,
+    proof:`<strong>Point-in-Time Correctness:</strong> Bir dolandırıcılık işleminin 10 Mayıs 14:00'teki eğitim satırını kurarken, kullanıcının 11 Mayıs'taki bakiyesini yanlışlıkla birleştirirsen model geleceği görmüş olur (Time-Travel Leakage)!`,
+    example:`<strong>dbt (Data Build Tool):</strong> Veri ambarındaki SQL dönüşümlerini Git sürüm kontrolü, otomatik şema testleri (<code>not_null, unique</code>) ve veri soy ağacı (Data Lineage) ile yazılım mühendisliği standardına taşır.`,
+    trap:`Asla canlıda başka, eğitimde başka ön-işleme kodu tutma — dönüşüm hattını tek bir paylaşılabilir artifact (Feature Store veya model içine gömülü ONNX/Pipeline) haline getir!`,
+    microQ:`Offline (eğitim) ve Online (canlı servis) ortamlarında aynı özelliklerin farklı hesaplanması sonucu oluşan performans düşüşüne ne ad verilir?`,
+    microOpts:['Training-Serving Skew','Over-Smoothing','Deadlock','Hash Collision'], microAns:0
+  },
+
+  // UNIT 6 (20..23)
+  {
+    u:5, title:'21. Docker, Linux Namespaces/Cgroups & Kubernetes (K8s)', svg:'mlops_loop',
+    intuition:`"Benim bilgisayarımda çalışıyordu!" cümlesini tarihe gömen teknoloji: <strong>Konteynerler (Docker)!</strong> Sanal makinelerin (VM) aksine ayrı bir işletim sistemi çekirdeği (Kernel) başlatmaz; Linux çekirdeğini paylaşarak milisaniyeler içinde izole ortam kurar.`,
+    def:`• <strong>Docker'ın İki Linux Temeli:</strong> 1) <strong>Namespaces</strong> (süreç, ağ, dosya sistemi görünürlük izolasyonu), 2) <strong>Cgroups</strong> (CPU, RAM, GPU kaynak kotaları!).<br>• <strong>Katmanlı İmaj (Layered FS) &amp; Multi-Stage Build:</strong> <code>Dockerfile</code>'da en az değişenleri (<code>requirements.txt</code>) üste, sık değişen kodunu (<code>COPY . .</code>) en alta koy ki önbellek (layer cache) bozulmasın!<br>• <strong>Kubernetes (K8s):</strong> Konteynerleri yüzlerce makinede otomatik ölçekler (<strong>HPA</strong>), çökeni diriltir (Self-Healing) ve NVIDIA GPU Device Plugin ile <code>nvidia.com/gpu: 1</code> kaynaklarını Pod'lara atar!`,
+    proof:`VM vs Docker: Her VM kendi tam Guest OS'unu (GB'larca RAM, dakikalarca boot) taşır; Docker yalnızca uygulama + kütüphaneleri (MB'lar, saniyede boot) taşır!`,
+    example:`ML eğitiminde GPU erişimi için <code>nvidia-container-toolkit</code> + <code>docker run --gpus all</code> kullanılır.`,
+    trap:`Docker imajına asla API anahtarı, şifre veya dev 50 GB veri seti gömme! Sırlar K8s <code>Secret</code> ile, veriler ise kalıcı <code>Volume / S3</code> mount ile dışarıdan bağlanır!`,
+    microQ:`Docker konteynerlerinin işletim sistemi çekirdeğini paylaşarak süreç/ağ izolasyonu ve CPU/RAM kaynak sınırlaması yapmasını sağlayan iki Linux çekirdek özelliği hangisidir?`,
+    microOpts:['Namespaces ve Cgroups','VirtualBox ve BIOS','RAID ve Swap','TCP ve UDP'], microAns:0
+  },
+  {
+    u:5, title:'22. MLOps Olgunluğu: Git/DVC, MLflow & CI/CD/CT', svg:'mlops_loop',
+    intuition:`Klasik yazılımda yalnızca <strong>Kod</strong> değişir (Git yeterlidir!). Makine öğrenmesinde ise çıktıyı 3 değişken belirler: <strong>Kod + Veri + Hiperparametreler/Ağırlıklar!</strong> Bu üçlüyü birlikte takip etmeden 3 ay önceki en iyi modelini asla yeniden üretemezsin (Reproducibility)!`,
+    def:`• <strong>DVC (Data Version Control):</strong> Dev veri setlerini/ağırlıkları S3'te tutup Git'e yalnızca minik <code>.dvc</code> hash işaretçilerini kaydeder!<br>• <strong>Experiment Tracking &amp; Model Registry (MLflow / W&amp;B):</strong> Her deneyin metriklerini, hiperparametrelerini, Git commit hash'ini ve model artifact'ını kaydedip <code>Staging → Production</code> yaşam döngüsüyle yönetir.<br>• <strong>CI / CD / CT:</strong><br>– <strong>CI:</strong> Kod + veri şema testleri.<br>– <strong>CD:</strong> Model servisinin otomatik dağıtımı.<br>– <strong>CT (Continuous Training):</strong> Yeni veri veya Drift alarmı geldiğinde eğitim pipeline'ının otomatik tetiklenmesi!`,
+    proof:`Tam Tekrarlanabilirlik (Reproducibility) için yalnızca kod değil, <strong>rastgelelik tohumları (random seed)</strong>, CUDA determinizm bayrakları, Docker imaj digest'ı ve veri versiyon hash'i kilitlenmelidir.`,
+    example:`MLOps Seviye 0: Manuel Jupyter Notebook. Seviye 1: Otomatik Eğitim Pipeline'ı (CT). Seviye 2: Tam CI/CD/CT + Otomatik Drift İzleme ve Rollback!`,
+    trap:`Model performansını yalnızca offline test metrikleriyle (F1/Loss) onaylayıp doğrudan %100 trafiğe açma — mutlaka <strong>Shadow / Canary</strong> dağıtımla gerçek gecikme ve iş metriklerini doğrula!`,
+    microQ:`Klasik DevOps'taki CI/CD kavramına ek olarak, MLOps sistemlerinde yeni veri veya performans düşüşü tespit edildiğinde modelin otomatik olarak yeniden eğitilmesine ne ad verilir?`,
+    microOpts:['Continuous Training (CT)','Continuous Hashing','Garbage Collection','Zero-Shot Learning'], microAns:0
+  },
+  {
+    u:5, title:'23. Dağıtık Derin Öğrenme: DDP, TP, PP & ZeRO / FSDP', svg:'ddp_fsdp',
+    intuition:`70B parametreli bir LLM'i tek GPU'da eğitemezsin — ağırlık + gradyan + AdamW durumları tek başına <strong>~1.12 Terabyte VRAM</strong> ister! Dev modelleri 1000 GPU'ya nasıl böleriz? 3D Paralellik + ZeRO!`,
+    def:`• <strong>DDP (Distributed Data Parallel):</strong> Her GPU tam modelin kopyasını tutar, farklı veri batch'i işler, geri geçişte <strong>Ring AllReduce</strong> ile gradyanların ortalamasını alır! (Model tek GPU'ya sığıyorsa en hızlısı!).<br>• <strong>ZeRO / FSDP (Fully Sharded Data Parallel):</strong> Kopyalama israfını silip ${M('N')} GPU'ya böler:<br>– <strong>ZeRO-1:</strong> Optimizatör durumları (${M('m, v')}) bölünür (4× bellek tasarrufu).<br>– <strong>ZeRO-2:</strong> + Gradyanlar bölünür (8×).<br>– <strong>ZeRO-3 / FSDP:</strong> + Ağırlıklar da bölünür (<strong>${M('N')}× bellek tasarrufu!</strong> İhtiyaç anında <code>AllGather</code> ile toplanır!).<br>• <strong>Tensor Parallelism (TP):</strong> Tek bir dev matris çarpımını sütun/satır olarak aynı sunucudaki NVLink GPU'lara böler.<br>• <strong>Pipeline Parallelism (PP):</strong> Katmanları (1–20, 21–40...) farklı GPU'lara böler (1F1B mikro-batch ile "pipeline bubble" azaltılır!).`,
+    proof:`Mixed-Precision (BF16 + FP32 Master Weights + AdamW) bellek bütçesi: Parametre başına <strong>2 B (BF16 ağırlık) + 2 B (BF16 grad) + 4 B (FP32 master) + 4 B (${M('m')}) + 4 B (${M('v')}) = 16 Byte/parametre</strong>! (Lab 4'te canlı hesapla!).`,
+    example:`7B model Mixed-Precision AdamW eğitiminde DDP: ${M('7\\text{B} \\times 16\\text{ B} = 112\\text{ GB}')} (tek 80 GB H100'e SIĞMAZ!). 8 GPU ZeRO-3 / FSDP ile GPU başına yalnızca <strong>14 GB</strong>!`,
+    trap:`Tensor Parallelism çok sık (her katmanda 2 kez!) yüksek hacimli iletişim ister; bu yüzden TP yalnızca aynı sunucu içi ultra hızlı <strong>NVLink</strong> üzerinde (8 GPU), PP ve FSDP ise sunucular arası (InfiniBand) kullanılır!`,
+    microQ:`BF16 + FP32 Master Weights + AdamW ile eğitilen bir modelde parametre başına yaklaşık 16 byte model-durumu VRAM gerekir. ${M('N')} GPU'da bu belleğin tamamını (optimizatör + gradyan + ağırlık) ${M('N')} kat bölen yöntem hangisidir?`,
+    microOpts:['ZeRO-3 / FSDP (Fully Sharded Data Parallel)','Standart DDP','Single-GPU Batching','Data Augmentation'], microAns:0
+  },
+  {
+    u:5, title:'24. GPU Donanım Mühendisliği: CUDA, Roofline & torch.compile', svg:'ddp_fsdp',
+    intuition:`Neden aynı PyTorch modelini bir mühendis 10 günde eğitirken diğeri tek satır <code>torch.compile</code> + BF16 + düzgün batch boyutuyla 2 günde eğitir? Cevap: <strong>GPU Roofline Modeli!</strong>`,
+    def:`• <strong>Aritmetik Yoğunluk (AI):</strong> ${M('\\mathrm{AI} = \\frac{\\text{FLOPs}}{\\text{HBM’den Taşınan Byte}}')} (FLOP/Byte).<br>• <strong>Roofline Sınırı:</strong> ${M('\\text{Performans} = \\min\\big(\\text{Peak FLOP/s}, \\; \\text{AI} \\times \\text{HBM Bant Genişliği}\\big)')}.<br>– <strong>Memory-Bound (Sol eğim):</strong> ReLU, LayerNorm, Softmax, LLM Decode — GPU hesaplama çekirdekleri bellek beklerken boş yatar!<br>– <strong>Compute-Bound (Üst tavan):</strong> Büyük matris çarpımları (GEMM), LLM Prefill — Tensor Core'lar %100 çalışır!<br>• <strong>Kernel Fusion (<code>torch.compile</code> / Triton):</strong> Ardışık bellek-sınırlı işlemleri (<code>x → mul → add → gelu</code>) tek bir GPU çekirdeğinde birleştirip ara sonuçları HBM'e yazmadan SRAM/register içinde bitirir!`,
+    proof:`NVIDIA H100'ün BF16 Tensor Core gücü ~989 TFLOP/s, HBM3 bant genişliği ~3.35 TB/s ⇒ Kritik Dönüm Noktası (Ridge Point): ${M('989 / 3.35 \\approx 295\\text{ FLOP/Byte}')}! Yani bir işlem byte başına 295 FLOP'tan az iş yapıyorsa <strong>Memory-Bound</strong>'dur!`,
+    example:`Matris boyutlarını <strong>8 veya 16'nın katı</strong> (ör. 128, 4096) seçmek GPU Tensor Core'ların ve bellek hizalamasının (coalescing) tam hızda çalışmasını sağlar.`,
+    trap:`PyTorch eğitim döngüsünün içine her adımda <code>loss.item()</code> veya <code>print(tensor)</code> koymak, GPU'nun asenkron kuyruğunu CPU ile senkronize edip (<strong>CPU-GPU Sync Stall</strong>) eğitimi ciddi biçimde yavaşlatır!`,
+    microQ:`<code>torch.compile</code> ve Triton çekirdeklerinin ardışık <code>add → layer_norm → gelu</code> gibi işlemleri tek bir GPU çekirdeğinde birleştirmesine (Kernel Fusion) neden ihtiyaç duyulur?`,
+    microOpts:['Ara sonuçların yavaş HBM belleğine tekrar tekrar yazılıp okunmasını (Memory-Bandwidth darboğazını) önlemek için','FLOPs sayısını sıfırlamak için','Ağırlıkları silmek için','GIL’i kilitlemek için'], microAns:0
+  },
+
+  // UNIT 7 (24..27)
+  {
+    u:6, title:'25. Model Optimizasyonu: ONNX, TensorRT, Pruning & Distillation', svg:'mlops_loop',
+    intuition:`PyTorch araştırma ve eğitim için harikadır ama canlı sunucuda (özellikle otonom araç Jetson'ında veya mobil cihazda) Python yorumlayıcısı gereksiz yük getirir! Modeli canlıya almadan önce <strong>derleyip sıkıştırırız</strong>.`,
+    def:`• <strong>ONNX (Open Neural Network Exchange):</strong> Çerçeveden bağımsız standart hesaplama grafı.<br>• <strong>TensorRT / OpenVINO:</strong> Katman füzyonu (<code>Conv+BN+ReLU</code> tek çekirdek!), FP16/INT8 kalibrasyonu ve hedef GPU için en hızlı CUDA çekirdeğini seçerek <strong>3–6× hızlanma</strong>!<br>• <strong>Knowledge Distillation (Hinton 2015):</strong> Dev Öğretmen modelin yumuşatılmış Softmax olasılıklarından (${M('\\softmax(z/T)')}) küçük Öğrenci modeli eğit (KL kaybı + gerçek etiket kaybı!).<br>• <strong>Pruning (Budama):</strong> Yapısal olmayan (tek tek küçük ağırlıkları 0 yap — seyrek donanım ister!) vs <strong>Yapısal Budama</strong> (tüm kanalları/başlıkları sil → standart GPU'da anında hızlanma!).`,
+    proof:`<code>Conv + BatchNorm</code> çıkarımda (inference) tek bir Conv'a <strong>matematiksel olarak tam katlanır (BN Folding)</strong>: ${M('W_{\\text{fold}} = \\frac{\\gamma}{\\sigma} W')}, ${M('b_{\\text{fold}} = \\beta + \\frac{\\gamma(b - \\mu)}{\\sigma}')} ⇒ BatchNorm'un çıkarım maliyeti tam <strong>SIFIR</strong> olur!`,
+    example:`DistilBERT, BERT'in %40 daha küçük ve %60 daha hızlı öğrencisi olup kalitenin %97'sini korur!`,
+    trap:`Yapısal olmayan (Unstructured) %80 budama yapsan bile ağırlık matrisi yoğun (dense) formatta kaldığı sürece standart GPU'da neredeyse HİÇ hızlanma görmezsin — gerçek hız için <strong>Yapısal Budama</strong> veya NVIDIA <strong>2:4 Sparsity</strong> gerekir!`,
+    microQ:`Çıkarım (inference) aşamasında <code>Conv2d → BatchNorm2d</code> çiftinin matematiksel olarak tek bir <code>Conv2d</code> katmanına katlanabilmesine (BN Folding) ne olanak tanır?`,
+    microOpts:['Test aşamasında BatchNorm’un sabit μ, σ istatistikleriyle saf doğrusal (affine) bir işlem olması','BatchNorm’un ReLU içermesi','Parametrelerin sıfır olması','Ağırlıkların integer olması'], microAns:0
+  },
+  {
+    u:6, title:'26. Yüksek Ölçekli Model Serving: Dynamic Batching, Triton & Latency', svg:'mlops_loop',
+    intuition:`Canlı serviste ortalama gecikme (mean latency) seni kandırır! 100 kullanıcıdan 99'u 20 ms bekleyip 1'i 3 saniye bekliyorsa sistemin kötüdür — üretim mühendisliği <strong>p95 ve p99 kuyruk gecikmesi (Tail Latency)</strong> ile yönetilir!`,
+    def:`• <strong>Kritik Serving Metrikleri:</strong><br>– <strong>Latency (p50, p95, p99):</strong> Tek isteğin dönüş süresi.<br>– <strong>Throughput (RPS / Token/s):</strong> Saniyede işlenen toplam istek/token.<br>– <strong>LLM Özel:</strong> <strong>TTFT</strong> (İlk Token Süresi — Prefill) ve <strong>ITL / TPOT</strong> (Tokenlar Arası Süre — Decode).<br>• <strong>Dynamic Batching (NVIDIA Triton):</strong> Ayrı ayrı gelen HTTP/gRPC isteklerini 5–10 ms pencere içinde toplayıp GPU'ya tek bir verimli batch olarak sürer (Throughput 5–10× artar!).<br>• <strong>gRPC (Protobuf) vs REST (JSON):</strong> Mikroservisler arası dev tensör/görüntü aktarımında ikili (binary) gRPC çok daha düşük gecikmelidir.`,
+    proof:`<strong>Little Yasası (Kuyruk Teorisi):</strong> Sistemdeki ortalama eşzamanlı istek sayısı ${M('L = \\lambda \\cdot W')} (geliş hızı × ortalama bekleme süresi). Geliş hızı sunucu kapasitesini aştığı an kuyruk ve p99 gecikmesi sonsuza patlar!`,
+    example:`Modern üretim yığını: <code>Load Balancer → FastAPI/gRPC Gateway → Triton / vLLM (PagedAttention + Continuous Batching) → Redis Feature Store</code>.`,
+    trap:`Gecikme (Latency) ile Çıktı Hızı (Throughput) arasında daima bir denge (Trade-off) vardır: Batch boyutunu büyütmek Throughput'u artırır ama tek bir kullanıcının p99 bekleme süresini uzatır!`,
+    microQ:`Yüksek trafikli bir GPU çıkarım sunucusunda (ör. NVIDIA Triton) ayrı ayrı gelen kullanıcı isteklerini birkaç milisaniye toplayıp GPU'ya tek matris işlemi olarak göndererek Throughput'u katlayan teknik hangisidir?`,
+    microOpts:['Dynamic Batching','Dropout','Gradient Checkpointing','Offline Sampling'], microAns:0
+  },
+  {
+    u:6, title:'27. Canlı İzleme: Data Drift (PSI, KS), Concept Drift & Shadow Deploy', svg:'mlops_loop',
+    intuition:`Modeli canlıya aldın ve iş bitti sandın — aslında asıl mücadele <strong>yeni başlıyor!</strong> Gerçek dünya değişir (enflasyon, yeni moda, sensör yaşlanması) ve hiçbir kod hatası olmadan modelin sessizce çürür (<strong>Model Decay</strong>)!`,
+    def:`• <strong>Covariate (Data) Drift:</strong> Girdi dağılımı ${M('P(X)')} değişir, ama kural ${M('P(Y\\mid X)')} aynıdır (ör. siteye farklı yaş grubundan kullanıcı akışı).<br>• <strong>Concept Drift:</strong> Aynı girdi ${M('X')} için doğru cevap ${M('P(Y\\mid X)')} değişir! (Örn. dolandırıcıların yeni yöntem bulması veya pandemi sırasında tüketici alışkanlığı!).<br>• <strong>PSI (Population Stability Index — Bankacılık/MLOps Standardı):</strong><br><strong>${M('\\PSI = \\sum_{i=1}^B (Q_i - P_i)\\, \\ln\\left(\\frac{Q_i}{P_i}\\right)')}</strong> (${M('P')}: eğitim, ${M('Q')}: canlı — simetrik KL!).<br>– ${M('< 0.10')}: Kararlı ✓ | ${M('0.10–0.25')}: Hafif Kayma ⚠️ | ${M('> 0.25')}: <strong>Ciddi Drift 🚨 (Yeniden Eğit!)</strong>.<br>• <strong>KS-İstatistiği (Sürekli Veri):</strong> ${M('D_{\\KS} = \\sup_x |F_{\\text{eğitim}}(x) - F_{\\text{canlı}}(x)|')}.`,
+    proof:`PSI formülüne yakından bak: ${M('\\sum (Q_i - P_i)\\ln(Q_i/P_i) = D_{KL}(Q\\|P) + D_{KL}(P\\|Q)')} — tam olarak <strong>Jeffreys (Simetrik KL) Diverjansı</strong>dır! (Lab 5'te canlı test et!).`,
+    example:`<strong>Güvenli Dağıtım (Rollout):</strong> 1) <strong>Shadow Deploy</strong> (canlı trafiği yeni modele de kopyala ama kullanıcıya gösterme, sadece logla!), 2) <strong>Canary</strong> (trafiğin %5'ini yeni modele yönlendir), 3) <strong>Blue-Green</strong> (anlık tek tuşla geçiş/geri alma!).`,
+    trap:`Gerçek etiketler (${M('Y')}) bazen haftalar sonra gelir (ör. kredi temerrüdü 90 gün sonra belli olur!). Bu yüzden etiket beklemeden önce <strong>Girdi Drift'i (PSI/KS)</strong> ve <strong>Tahmin Çıktı Drift'i</strong> anlık izlenmelidir!`,
+    microQ:`Canlı MLOps izlemesinde eğitim dağılımı ${M('P')} ile canlı dağılım ${M('Q')} arasındaki Population Stability Index (PSI) değeri 0.32 ölçüldüğünde standart mühendislik yorumu nedir?`,
+    microOpts:['Ciddi veri kayması (PSI > 0.25) vardır; alarm üretilip araştırma / yeniden eğitim tetiklenmelidir','Hiçbir kayma yoktur','Model %32 daha hızlıdır','Veri seti küçülmüştür'], microAns:0
+  },
+  {
+    u:6, title:'28. Uçtan Uca YZ Sistem Tasarımı & İTÜ YZVM Mezuniyet Master Planı', svg:'mlops_loop',
+    intuition:`Artık hem teorik matematiği (Modül 1–8) hem tüm yapay zeka mimarilerini (Modül 9–14) hem de üretim sistemlerini (Modül 15) biliyorsun! Büyük teknoloji şirketlerinin (Google, Meta, OpenAI) Sistem Tasarımı mülakatlarında kullandığı 6 adımlı altın çerçeve:`,
+    def:`<strong>6 Adımlı Uçtan Uca YZ Sistem Tasarımı Şablonu:</strong><br>1) <strong>Problem &amp; Kısıtlar:</strong> İş hedefi, gecikme SLA (ör. p99 &lt; 100 ms), RPS, gizlilik.<br>2) <strong>ML Formülasyonu &amp; Metrikler:</strong> Offline metrik (NDCG / AUC / mAP / PPL) ↔ Online iş metriği (CTR / Gelir / Güvenlik).<br>3) <strong>Veri &amp; Özellik Hattı:</strong> Kafka + Spark/Parquet + Feature Store (Point-in-Time Join, veri sızıntısı yok!).<br>4) <strong>Çok Aşamalı Huni (Öneri/Arama):</strong> <em>10M Aday → Retrieval (HNSW/Two-Tower, 500 aday) → Ranking (Derin Ağ/XGBoost, 50 aday) → Re-Ranking (Çeşitlilik/İş Kuralları, 10 sonuç)!</em><br>5) <strong>Eğitim &amp; Optimizasyon:</strong> DDP/FSDP + Quantization/TensorRT/vLLM.<br>6) <strong>Dağıtım &amp; İzleme:</strong> Shadow → Canary A/B + PSI/KS Drift + CT!`,
+    proof:`<strong>Neden Çok Aşamalı Huni (Retrieval → Ranking)?</strong> 10 Milyon adayın tamamını ağır bir Cross-Attention veya derin sıralama modelinden geçirmek 30 saniye sürer; hızlı Bi-Encoder/HNSW ile 500 adaya indirmek toplam gecikmeyi 40 ms'de tutar!`,
+    example:`<strong>Tebrikler — 15/15 OMEGA Akademi Tamamlandı!</strong> Lineer Cebir'den Kuantum Fiziği'ne, Topoloji'den Tensor Analizi'ne, Transformer/Diffusion/GNN/Mamba'dan Spark/Kubernetes/vLLM'e kadar eksiksiz bir İTÜ/MIT YZVM mühendislik cephaneliğine sahipsin!`,
+    trap:`Sistem tasarımında en sık yapılan mülakat hatası hemen en havalı modeli (ör. "70B LLM koyalım!") söylemektir! Daima <strong>basit taban çizgisi (Baseline) → darboğaz analizi → kademeli ölçekleme</strong> sırasıyla git!`,
+    microQ:`10 milyon ürünlük bir e-ticaret öneri sisteminde p99 &lt; 80 ms gecikme hedefini tutturmak için kullanılan standart çok aşamalı mimari hangisidir?`,
+    microOpts:['Hızlı Retrieval (HNSW / Two-Tower ile 10M→500) → Hassas Ranking (500→50) → Re-Ranking (50→10)','10 milyon ürünün tamamını tek seferde 70B LLM’e vermek','Sadece rastgele seçim yapmak','Her istekte modeli yeniden eğitmek'], microAns:0
+  }
+];
+
+// ============================================================================
+// 5. SEQUENTIAL QUESTION BANK (UNIT 1..7, EASY -> MEDIUM -> HARD)
+// ============================================================================
+function buildMCQ(unitIdx, diff, q, correct, distractors, hint, steps) {
+  const cStr = String(correct);
+  const set = new Set([cStr]);
+  for (const d of distractors) {
+    if (set.size >= 4) break;
+    const s = String(d);
+    if (s !== cStr && s !== 'NaN') set.add(s);
+  }
+  let k = 1;
+  while (set.size < 4) set.add(String(k++));
+  const opts = shuffle([...set]);
+  return { unitIdx, unitName: UNITS[unitIdx], diff, q, opts, ansIdx: opts.indexOf(cStr), hint, steps };
+}
+
+function generateQuestion(unitIdx, diff) {
+  // UNIT 1: Advanced Python, Memory & Performance
+  if (unitIdx === 0) {
+    if (diff === 'Kolay') {
+      return buildMCQ(0, diff,
+        `Python'da <code>a = [1, 2]; b = a; b.append(3)</code> çalıştırıldıktan sonra <code>a</code> listesinin değeri nedir?`,
+        '[1, 2, 3]', ['[1, 2]', '[3]', 'TypeError'],
+        `<code>b = a</code> yeni bir kopya oluşturmaz, aynı Heap nesnesine ikinci bir referans bağlar!`,
+        `<code>list</code> mutable olduğundan <code>b.append(3)</code> aynı nesneyi değiştirir ⇒ <code>a == [1, 2, 3]</code>.`);
+    }
+    if (diff === 'Orta') {
+      const n1 = pick([4, 8]), n2 = pick([5, 6]);
+      return buildMCQ(0, diff,
+        `NumPy Broadcasting ile şekilleri <code>(${n1}, 1)</code> ve <code>(1, ${n2})</code> olan iki dizi toplandığında sonuç dizisinin şekli nedir?`,
+        `(${n1}, ${n2})`, [`(${n1}, 1)`, `(1, ${n2})`, 'ValueError (Uyumsuz)'],
+        `Sağdan hizalayınca boyutlar eşit veya biri 1 ise büyük olana yayılır.`,
+        `<code>(${n1}, 1) + (1, ${n2}) → (${n1}, ${n2})</code>.`);
+    }
+    return buildMCQ(0, diff,
+      `Python'da <code>asyncio</code> ile yazılmış bir <code>async def</code> API endpoint'i içinde bloklayıcı <code>time.sleep(5)</code> çağrılırsa ne olur?`,
+      'Tek thread’li Event Loop 5 saniye tamamen donar ve diğer tüm eşzamanlı istekler bekler',
+      ['Yalnızca o istek bekler, diğerleri devam eder', 'Otomatik yeni CPU çekirdeği açılır', 'Hız 5 kat artar'],
+      `<code>time.sleep</code> kontrolü Event Loop'a iade ETMEZ; <code>await asyncio.sleep(5)</code> kullanılmalıdır!`,
+      `İşbirlikçi çoklu görevde bloklayıcı çağrı tüm Event Loop'u dondurur.`);
+  }
+
+  // UNIT 2: Data Structures & Graph Algorithms
+  if (unitIdx === 1) {
+    if (diff === 'Kolay') {
+      return buildMCQ(1, diff,
+        `Ağırlıksız (unweighted) bir grafta başlangıç düğümünden hedef düğüme en az kenarlı (en kısa) yolu garanti eden temel arama algoritması hangisidir?`,
+        'BFS (Breadth-First Search — Kuyruk / Queue)', ['DFS (Depth-First Search)', 'Union-Find', 'QuickSort'],
+        `BFS düğümleri mesafe katmanlarına (1-hop, 2-hop...) göre tarar.`,
+        `BFS ağırlıksız graflarda en kısa yolu ${M('\\mathcal{O}(V + E)')} sürede garantiler.`);
+    }
+    if (diff === 'Orta') {
+      const m = pick([10, 20, 50]), n = m * pick([0.5, 0.75, 1.5]);
+      const load = Number((n / m).toFixed(2));
+      return buildMCQ(1, diff,
+        `${m} kovası (bucket) olan bir Separate Chaining Hash Tablosunda ${n} eleman varsa yük faktörü ${M('\\alpha = n / m')} kaçtır?`,
+        load, [Number((m / n).toFixed(2)), n - m, Number((load * 2).toFixed(2))],
+        `${M('\\alpha = n / m')}.`,
+        `${M(`\\alpha = ${n} / ${m} = ${load}`)}.`);
+    }
+    return buildMCQ(1, diff,
+      `Negatif kenar ağırlıkları içeren bir yönlü grafta en kısa yolları bulmak ve negatif ağırlıklı döngü olup olmadığını tespit etmek için hangi algoritma kullanılır?`,
+      'Bellman-Ford (𝒪(V E))', ['Dijkstra (Min-Heap)', 'BFS', 'Prim MST'],
+      `Dijkstra negatif kenarlarda Greedy varsayımı bozulduğu için hatalı sonuç verir!`,
+      `Bellman-Ford ${M('V-1')} gevşetme turu yapar; ${M('V')}. turda hâlâ kısalan kenar varsa negatif döngü tespit edilir.`);
+  }
+
+  // UNIT 3: Algorithm Paradigms (D&C, DP, Greedy, NP)
+  if (unitIdx === 2) {
+    if (diff === 'Kolay') {
+      const a = pick([2, 4, 8]);
+      const lg = Math.log2(a);
+      return buildMCQ(2, diff,
+        `Master Teoremi ile ${M(`T(n) = ${a} T(n/2) + n^${lg}`)} özyinelemesinin kesin asimptotik karmaşıklığı nedir?`,
+        M(`\\Theta(n^{${lg}}\\log n)`), [M(`\\Theta(n^{${lg}})`), M(`\\Theta(n^{${lg+1}})`), M('\\Theta(\\log n)')],
+        `${M(`\\log_2(${a}) = ${lg} = d`)} ⇒ Master Teoremi Durum 2 (Dengeli)!`,
+        `${M(`c = \\log_2 ${a} = ${lg} = d \\implies \\Theta(n^${lg}\\log n)`)}.`);
+    }
+    if (diff === 'Orta') {
+      return buildMCQ(2, diff,
+        `0/1 Knapsack probleminde 1D bellek optimizasyonu (${M('dp[0..W]')}) yapılırken iç kapasite döngüsü neden <strong>büyükten küçüğe (${M('W \\to w_i')})</strong> dönmelidir?`,
+        'Aynı eşyanın tek turda birden fazla kez kullanılmasını engellemek için',
+        ['Daha hızlı çalışsın diye', 'Negatif indeks önlemek için', 'Sıralama bozulmasın diye'],
+        `Soldan sağa dönersen ${M('dp[w - w_i]')} zaten bu eşyayı almış güncel değeri taşır (Unbounded Knapsack)!`,
+        `Tersten dönerek ${M('dp[w - w_i]')}'nin önceki satırdaki (eşyasız) temiz değerini kullanırız.`);
+    }
+    return buildMCQ(2, diff,
+      `Karşılaştırma tabanlı herhangi bir sıralama algoritmasının en kötü durum zaman karmaşıklığı neden ${M('\\Omega(n \\log n)')} alt sınırını aşamaz?`,
+      'n! farklı permütasyonu ayırt eden ikili karar ağacının yüksekliği en az log₂(n!) = Ω(n log n) olduğu için',
+      ['RAM hızı yüzünden', 'Sadece QuickSort yüzünden', 'Hash tablosu gerektirdiği için'],
+      `Stirling yaklaşımı: ${M('\\log_2(n!) \\approx n\\log_2 n - 1.44n')}.`,
+      `Her ikili karşılaştırma olası permütasyon uzayını en fazla yarıya böler; ${M('n!')} yapraklı ağacın derinliği en az ${M('\\Omega(n\\log n)')}'dir.`);
+  }
+
+  // UNIT 4: SQL, Indexing, ACID & NoSQL/CAP
+  if (unitIdx === 3) {
+    if (diff === 'Kolay') {
+      return buildMCQ(3, diff,
+        `SQL'de bir sorgunun mantıksal yürütülme sırası aşağıdakilerden hangisidir?`,
+        'FROM → WHERE → GROUP BY → HAVING → SELECT → ORDER BY → LIMIT',
+        ['SELECT → FROM → WHERE → GROUP BY → HAVING', 'WHERE → SELECT → FROM → ORDER BY', 'LIMIT → SELECT → FROM'],
+        `<code>WHERE</code> gruplamadan önce, <code>HAVING</code> gruplamadan sonra, <code>SELECT</code> ise daha sonra çalışır!`,
+        `Doğru sıra: FROM/JOIN → WHERE → GROUP BY → HAVING → SELECT → ORDER BY → LIMIT.`);
+    }
+    if (diff === 'Orta') {
+      const N = pick([5, 7]), W = Math.floor(N / 2) + 1;
+      return buildMCQ(3, diff,
+        `${N} replikalı bir dağıtık sistemde güçlü tutarlılık (${M('W + R > N')}) için yazma çoğunluğu ${M(`W = ${W}`)} ise minimum okuma çoğunluğu ${M('R')} kaç olmalıdır?`,
+        N - W + 1, [N - W, 1, N],
+        `${M(`${W} + R > ${N} \\implies R \\ge ${N - W + 1}`)}.`,
+        `${M(`${W} + ${N - W + 1} = ${N + 1} > ${N}`)} ⇒ minimum ${M(`R = ${N - W + 1}`)}.`);
+    }
+    return buildMCQ(3, diff,
+      `Tutarlı Hashleme (Consistent Hashing) halkasında ${M('N')} sunuculu bir kümeye 1 yeni sunucu eklendiğinde anahtarların ortalama ne kadarı yeniden taşınır?`,
+      M('\\frac{1}{N + 1} \\text{ (Yalnızca komşu aralığın anahtarları)}'),
+      ['%100’üne yakını (mod N+1 değiştiği için)', '%50’si', 'Hiçbiri (0)'],
+      `Klasik <code>hash(k) % N</code> neredeyse tüm anahtarları bozar; Tutarlı Hashleme yalnızca yeni düğümün saat yönündeki dilimini taşır!`,
+      `Yeni sunucu halkada ortalama ${M('1/(N+1)')} pay alır ve yalnızca o dilimdeki anahtarlar taşınır.`);
+  }
+
+  // UNIT 5: Big Data: Spark, Lakehouse & Kafka
+  if (unitIdx === 4) {
+    if (diff === 'Kolay') {
+      return buildMCQ(4, diff,
+        `Apache Spark'ta aşağıdaki işlemlerden hangisi makineler arası ağ veri takası (<strong>Shuffle / Geniş Bağımlılık</strong>) gerektirir?`,
+        'groupByKey / join / distinct', ['map', 'filter', 'union'],
+        `Dar bağımlılıklar (map/filter) aynı partition içinde biter; gruplama ve birleştirme ağ üzerinden karıştırır!`,
+        `<code>groupByKey, join, distinct</code> aynı anahtarları aynı makinede toplamak için pahalı Shuffle yapar.`);
+    }
+    if (diff === 'Orta') {
+      return buildMCQ(4, diff,
+        `Gerçek zamanlı akış işlemede (Kafka + Flink) ağ gecikmesi yüzünden 3 dakika geç ulaşan bir mobil olayı doğru zaman penceresinde işleyip pencereyi ne zaman kapatacağını belirleyen mekanizma hangisidir?`,
+        'Event Time + Watermark', ['Processing Time + Cron', 'Full Table Scan', 'BatchNorm'],
+        `Watermark: "t zamanından eski olayların artık gelmeyeceği" ilerleyen zaman sınırıdır.`,
+        `Event Time + Watermark, geç gelen (out-of-order) olayları deterministik ve doğru pencerelerde işler.`);
+    }
+    return buildMCQ(4, diff,
+      `Apache Spark'ta bir <code>join</code> veya <code>groupBy</code> sırasında 100 görevden 99'u 2 saniyede bitip yalnızca 1 görev (ör. çok sık tekrarlanan bir anahtar yüzünden) 15 dakika sürüyorsa bu sorun ve klasik çözümü nedir?`,
+      'Data Skew (Veri Çarpıklığı) — Anahtara rastgele tuz ekleme (Salting) veya Spark AQE Skew Join',
+      ['Overfitting — Dropout ekleme', 'Deadlock — Partition sayısını 1 yapma', 'Memory Leak — df.collect()'],
+      `Tek bir sıcak anahtar (Hot Key) tüm veriyi tek bir executor'a yığar!`,
+      `Salting anahtarı birden fazla alt-anahtara bölerek yükü tüm worker'lara dengeli dağıtır.`);
+  }
+
+  // UNIT 6: MLOps, Docker, K8s & Distributed Training
+  if (unitIdx === 5) {
+    if (diff === 'Kolay') {
+      const N = pick([4, 8, 16]), P = 10; // 10B params -> 160 GB total mixed precision AdamW
+      const perGpu = 160 / N;
+      return buildMCQ(5, diff,
+        `Mixed-Precision AdamW (16 byte/parametre) ile eğitilen 10B parametreli bir modelin (160 GB durum) ${N} GPU üzerinde <strong>ZeRO-3 / FSDP</strong> ile GPU başına düşen model-durumu VRAM'i yaklaşık kaç GB'dır?`,
+        `${perGpu} GB`, ['160 GB', `${perGpu * 2} GB`, `${10 / N} GB`],
+        `ZeRO-3 tüm ağırlık, gradyan ve optimizatör durumlarını ${M('N')} GPU'ya eşit böler!`,
+        `${M(`160\\text{ GB} / ${N} = ${perGpu}\\text{ GB/GPU}`)}.`);
+    }
+    if (diff === 'Orta') {
+      return buildMCQ(5, diff,
+        `<code>Dockerfile</code> yazarken <code>COPY requirements.txt .</code> ve <code>RUN pip install</code> satırlarının <code>COPY . .</code> (kaynak kodu kopyalama) satırından <strong>ÖNCE</strong> yazılmasının sebebi nedir?`,
+        'Kaynak kod her değiştiğinde pahalı pip install katmanının Docker Layer Cache’ten yeniden kullanılmasını sağlamak',
+        ['Python başka türlü çalışmadığı için', 'İmajı 10 kat büyütmek için', 'GPU erişimi açmak için'],
+        `Docker üstteki katman değişmedikçe alttaki katmanı önbellekten (cache) okur!`,
+        `Bağımlılık kurulumunu kod kopyalamasından üste koymak her build'de dakikalar kazandırır.`);
+    }
+    return buildMCQ(5, diff,
+      `GPU Roofline Modeli'nde Aritmetik Yoğunluğu (${M('\\text{FLOPs} / \\text{Byte}')}) GPU'nun kritik dönüm noktasından (Ridge Point) çok düşük olan bir işlem (ör. ReLU, LayerNorm, LLM Decode) nasıl sınıflandırılır?`,
+      'Memory-Bandwidth Bound (Bellek bant genişliği darboğazında — Kernel Fusion ile hızlanır!)',
+      ['Compute-Bound (FLOPs sınırlı)', 'Disk-Bound', 'Network-Bound'],
+      `Hesaplama çekirdekleri bellekten veri gelmesini bekleyerek boş yatar!`,
+      `Düşük aritmetik yoğunluklu işlemler Memory-Bound'dur ve Kernel Fusion (<code>torch.compile</code>) ile hızlandırılır.`);
+  }
+
+  // UNIT 7: Serving, Quantization, Drift & System Design
+  if (diff === 'Kolay') {
+    return buildMCQ(6, diff,
+      `Yeni eğitilmiş bir modeli canlı trafiğe hiç risk almadan test etmek için gerçek kullanıcı isteklerini arka planda yeni modele de kopyalayıp yalnızca yanıtlarını loglama (kullanıcıya eski modeli gösterme) stratejisine ne denir?`,
+      'Shadow Deployment (Gölge Dağıtım)', ['Big-Bang Deployment', 'Offline Batching', 'Data Augmentation'],
+      `Kullanıcıyı etkilemeden gerçek trafikte p99 gecikme ve çıktı kalitesini doğrulama!`,
+      `Shadow Deployment sıfır kullanıcı riskiyle gerçek üretim trafiğinde modeli test etmeyi sağlar.`);
+  }
+  if (diff === 'Orta') {
+    return buildMCQ(6, diff,
+      `Girdi dağılımı ${M('P(X)')} aynı kaldığı halde, aynı girdi için doğru hedef ilişkisinin ${M('P(Y \\mid X)')} zamanla değişmesine (ör. dolandırıcıların taktik değiştirmesi) ne ad verilir?`,
+      'Concept Drift (Kavram Kayması)', ['Covariate (Data) Drift', 'Label Smoothing', 'Training-Serving Skew'],
+      `${M('P(X)')} değişimi Data Drift, ${M('P(Y\\mid X)')} değişimi Concept Drift!`,
+      `Girdi ile hedef arasındaki gerçek ilişkinin zamanla değişmesi <strong>Concept Drift</strong>'tir.`);
+  }
+  return buildMCQ(6, diff,
+    `Little Yasası'na (${M('L = \\lambda \\cdot W')}) göre saniyede ortalama ${M('\\lambda = 200')} istek alan bir model servisinde her isteğin ortalama yanıt süresi ${M('W = 0.05\\text{ s}')} (50 ms) ise sistemde aynı anda işlenen ortalama eşzamanlı istek sayısı ${M('L')} kaçtır?`,
+    '10 istek', ['4000 istek', '100 istek', '4 istek'],
+    `${M('L = \\lambda \\cdot W = 200 \\times 0.05')}.`,
+    `${M('L = 200 \\times 0.05 = 10')} eşzamanlı istek.`);
+}
+
+// ============================================================================
+// 6. 14 CLASSIC WRITTEN EXAM & SYSTEM DESIGN ARCHIVE
+// ============================================================================
+const CLASSIC_EXAMS = [
+  { id:'m15_1', unit:1, tag:'Vize • 12 Puan', q:`Aşağıdaki Python kodunun çıktısını ve bellekte kaç adet liste nesnesi oluştuğunu açıklayın:<br><code>grid = [[0] * 3] * 3</code><br><code>grid[0][1] = 9</code><br><code>print(grid)</code>`, hint:`<code>* 3</code> işlemi içteki listenin 3 bağımsız kopyasını değil, <strong>aynı referansını</strong> 3 kez çoğaltır!`, sol:`Çıktı: <code>[[0, 9, 0], [0, 9, 0], [0, 9, 0]]</code>! (Tüm 3 satır değişti!).<br>Bellekte yalnızca <strong>1 iç liste + 1 dış liste = 2 liste</strong> vardır.<br>Doğru yazım: <code>[[0]*3 for _ in range(3)]</code>.` },
+  { id:'m15_2', unit:2, tag:'Vize • 14 Puan', q:`4 KB'lık disk sayfalarına sahip bir B+Tree indeksinde her anahtar + işaretçi çifti 16 byte yer kaplıyor (dallanma faktörü ${M('B = 4096 / 16 = 256')}). <strong>16 Milyon (${M('2^{24}')})</strong> kayıtlı bir tabloda bir anahtarı bulmak için kökten yaprağa kaç disk sayfası okunur?`, hint:`${M('\\log_{256}(2^{24}) = \\frac{24}{\\log_2 256}')}!`, sol:`${M('256 = 2^8')} olduğundan ağaç yüksekliği: ${M('\\lceil \\log_{256}(2^{24}) \\rceil = \\frac{24}{8} = 3')} seviye (kök RAM'de önbellekliyse yalnızca <strong>2–3 disk okuması!</strong>).` },
+  { id:'m15_3', unit:2, tag:'Vize • 14 Puan', q:`Ağırlıklı yönlü grafta kenarlar: ${M('S\\to A(4), \\; S\\to B(1), \\; B\\to A(2), \\; A\\to T(1), \\; B\\to T(5)')}. Dijkstra algoritmasıyla ${M('S')}'den tüm düğümlere en kısa mesafeleri adım adım tablo halinde bulun.`, hint:`Heap'ten sırasıyla ${M('S(0) \\to B(1) \\to A(3) \\to T(4)')} çıkar!`, sol:`1) Başlangıç: ${M('d = \\{S:0, A:\\infty, B:\\infty, T:\\infty\\}')}.<br>2) ${M('S(0)')} aç: ${M('A=4, B=1')}.<br>3) ${M('B(1)')} aç: ${M('A = \\min(4, 1+2) = 3')}, ${M('T = 1+5 = 6')}.<br>4) ${M('A(3)')} aç: ${M('T = \\min(6, 3+1) = 4')}.<br>Sonuç: ${M('S\\to B\\to A\\to T')} toplam maliyet <strong>4</strong> ✓.` },
+  { id:'m15_4', unit:3, tag:'Vize • 12 Puan', q:`Master Teoremi kullanarak aşağıdaki 3 özyinelemenin ${M('\\Theta')} karmaşıklıklarını bulun:<br>a) ${M('T(n) = 2T(n/2) + n^2')}, &nbsp; b) ${M('T(n) = 9T(n/3) + n^2')}, &nbsp; c) ${M('T(n) = 8T(n/2) + n^2')}.`, hint:`Her birinde ${M('c = \\log_b a')} ile ${M('d = 2')}'yi karşılaştır.`, sol:`a) ${M('\\log_2 2 = 1 < 2')} ⇒ <strong>${M('\\Theta(n^2)')}</strong>.<br>b) ${M('\\log_3 9 = 2 = 2')} ⇒ <strong>${M('\\Theta(n^2 \\log n)')}</strong>.<br>c) ${M('\\log_2 8 = 3 > 2')} ⇒ <strong>${M('\\Theta(n^3)')}</strong>.` },
+  { id:'m15_5', unit:3, tag:'Vize • 14 Puan', q:`Kapasitesi ${M('W = 5')} olan bir 0/1 Knapsack probleminde 3 eşya var: ${M('(w=2, v=3), \\; (w=3, v=4), \\; (w=4, v=5)')}. 1D DP dizisini (${M('dp[0..5]')}) her eşya için tersten güncelleyerek maksimum değeri bulun.`, hint:`Başlangıç <code>[0,0,0,0,0,0]</code>; her eşyada ${M('w=5\\dots w_i')} güncelle.`, sol:`• Eşya 1 (${M('2,3')}): <code>[0, 0, 3, 3, 3, 3]</code>.<br>• Eşya 2 (${M('3,4')}): <code>[0, 0, 3, 4, 4, 7]</code> (${M('dp[5] = 4 + dp[2] = 7')}).<br>• Eşya 3 (${M('4,5')}): <code>[0, 0, 3, 4, 5, 7]</code>.<br>Maksimum değer = <strong>7</strong> (Eşya 1 + Eşya 2) ✓.` },
+  { id:'m15_6', unit:4, tag:'Vize • 14 Puan', q:`<code>sales(day, dept, revenue)</code> tablosu için her bölümde (<code>dept</code>) bir önceki güne göre günlük gelir değişimini (<code>diff</code>) ve 3 günlük hareketli ortalamayı (<code>ma3</code>) hesaplayan tek bir SQL sorgusu yazın.`, hint:`<code>LAG(revenue, 1)</code> ve <code>AVG(revenue) OVER (... ROWS BETWEEN 2 PRECEDING AND CURRENT ROW)</code>.`, sol:`<code>SELECT day, dept, revenue,<br>&nbsp; revenue - LAG(revenue, 1) OVER (PARTITION BY dept ORDER BY day) AS diff,<br>&nbsp; AVG(revenue) OVER (PARTITION BY dept ORDER BY day ROWS BETWEEN 2 PRECEDING AND CURRENT ROW) AS ma3<br>FROM sales;</code>` },
+  { id:'m15_7', unit:4, tag:'Vize • 12 Puan', q:`<code>orders(id, user_id, created_at, amount)</code> tablosunda <code>INDEX(created_at)</code> indeksi var. <code>WHERE DATE_TRUNC('year', created_at) = '2026-01-01'</code> sorgusu neden yavaş çalışır? SARGable (indeks dostu) halini yazın.`, hint:`Sütunu fonksiyona sarmak B+Tree aramasını bozar!`, sol:`<code>DATE_TRUNC</code> her satırda hesaplanmak zorunda olduğu için <strong>Full Table Scan</strong> yapılır.<br>İndeks dostu (SARGable) hali:<br><code>WHERE created_at >= '2026-01-01' AND created_at &lt; '2027-01-01'</code> ✓!` },
+  { id:'m15_8', unit:5, tag:'Final • 14 Puan', q:`500 GB boyutlu <code>clicks</code> tablosu ile 50 MB boyutlu <code>users</code> tablosu 100 worker düğümlü bir Spark kümesinde birleştirilecek. Sort-Merge Join ile Broadcast Hash Join'in toplam ağ trafiğini karşılaştırın.`, hint:`Sort-Merge her iki tabloyu shuffle eder; Broadcast sadece küçük tabloyu 100 düğüme gönderir.`, sol:`• Sort-Merge Join Shuffle: ${M('\\approx 500\\text{ GB} + 0.05\\text{ GB} \\approx 500\\text{ GB}')} ağ + disk yazma!<br>• Broadcast Join: ${M('100 \\times 50\\text{ MB} = 5\\text{ GB}')} ağ trafiği ve <strong>sıfır disk shuffle</strong> (100× daha az ağ yükü!).` },
+  { id:'m15_9', unit:5, tag:'Final • 12 Puan', q:`Kafka + Flink akış sisteminde bir ödeme servisi <em>At-least-once</em> teslimat kullanıyor; ağ kopması sonrası aynı 100 TL'lik transfer mesajı iki kez geldi. Çifte para çekimini önlemek için tüketici nasıl tasarlanmalıdır?`, hint:`Her mesaja benzersiz bir <code>transaction_id</code> (Idempotency Key) ver!`, sol:`<strong>Idempotent Consumer:</strong> Her işleme benzersiz <code>transaction_id</code> atanır ve veritabanında <code>UNIQUE(transaction_id)</code> kısıtı + tek ACID transaction içinde bakiye düşülür; kopya mesaj gelirse <code>ON CONFLICT DO NOTHING</code> ile güvenle yutulur ✓.` },
+  { id:'m15_10', unit:6, tag:'Final • 15 Puan', q:`7B parametreli bir LLM'i BF16 + FP32 Master Weights + AdamW (16 byte/param) ile eğitiyoruz. Tek GPU'da, 8 GPU DDP'de ve 8 GPU ZeRO-3 / FSDP'de GPU başına düşen model-durumu VRAM miktarını hesaplayın.`, hint:`Toplam durum = ${M('7 \\times 16 = 112\\text{ GB}')}.`, sol:`• Tek GPU: <strong>112 GB</strong> (80 GB H100'e sığmaz!).<br>• 8 GPU DDP: Her GPU tam kopya tutar ⇒ yine <strong>112 GB/GPU</strong> (hâlâ sığmaz!).<br>• 8 GPU ZeRO-3 / FSDP: ${M('112 / 8 = ')} <strong>14 GB/GPU</strong> (artık aktivasyon ve büyük batch için 66 GB boş yer kalır!).` },
+  { id:'m15_11', unit:6, tag:'Final • 14 Puan', q:`NVIDIA H100 GPU (Peak = 1000 TFLOP/s, HBM = 3.35 TB/s) üzerinde ${M('M=1, K=4096, N=4096')} (Batch=1 LLM Decode mat-vec!) BF16 çarpımının Aritmetik Yoğunluğunu hesaplayıp Compute-Bound mu Memory-Bound mu olduğunu kanıtlayın.`, hint:`FLOPs = ${M('2 M K N')}; Okunan ağırlık = ${M('2 K N')} byte (BF16 = 2 byte)!`, sol:`1) FLOPs = ${M('2(1)(4096)(4096) \\approx 33.55\\text{ MFLOP}')}.<br>2) HBM'den okunan = ${M('2(4096)(4096) \\approx 33.55\\text{ MB}')}.<br>3) Aritmetik Yoğunluk = <strong>1.0 FLOP/Byte</strong> ≪ 298 FLOP/Byte (Ridge Point) ⇒ <strong>Aşırı Memory-Bandwidth Bound!</strong> (GPU %99.6 boş bekler — Batch=64 yaparsan AI=64 olur!).` },
+  { id:'m15_12', unit:7, tag:'Final • 14 Puan', q:`Eğitim verisinde 2 yaş grubunun oranları ${M('P = [0.50, \\; 0.50]')}, canlı veride ise ${M('Q = [0.80, \\; 0.20]')} ölçülmüştür. PSI değerini hesaplayıp drift alarmı verilip verilmeyeceğini belirleyin (${M('\\ln(1.6) \\approx 0.47, \\; \\ln(0.4) \\approx -0.916')}).`, hint:`${M('\\PSI = \\sum (Q_i - P_i)\\ln(Q_i / P_i)')}.`, sol:`• Kutu 1: ${M('(0.80 - 0.50)\\ln(0.80/0.50) = 0.30(0.47) = 0.141')}.<br>• Kutu 2: ${M('(0.20 - 0.50)\\ln(0.20/0.50) = (-0.30)(-0.916) = 0.275')}.<br>• Toplam: ${M('\\PSI = 0.141 + 0.275 = 0.416 > 0.25')} ⇒ <strong>KRİTİK DRIFT ALARMI 🚨!</strong>` },
+  { id:'m15_13', unit:7, tag:'Final • 14 Puan', q:`Çıkarım hızlandırmada <code>Conv(w=2, b=1)</code> ardından gelen <code>BatchNorm(μ=3, σ=2, γ=4, β=5)</code> katmanını tek bir katlanmış (BN-Folded) <code>Conv(w_new, b_new)</code> katmanına indirin.`, hint:`${M('y = \\gamma\\frac{(wx+b) - \\mu}{\\sigma} + \\beta')}.`, sol:`• ${M('w_{\\text{new}} = \\frac{\\gamma}{\\sigma} w = \\frac{4}{2}(2) = 4')}.<br>• ${M('b_{\\text{new}} = \\beta + \\frac{\\gamma(b - \\mu)}{\\sigma} = 5 + \\frac{4(1 - 3)}{2} = 5 - 4 = 1')}.<br>Sonuç: ${M('y = 4x + 1')} (BatchNorm çıkarımda 0 ms maliyetle tamamen yok oldu ✓!).` },
+  { id:'m15_14', unit:7, tag:'Final • 18 Puan (Sistem Tasarımı)', q:`Saniyede 5.000 sorgu (5k RPS) ve <strong>p99 &lt; 60 ms</strong> gecikmeyle çalışan, 10 milyon haber makalesi içeren bir <strong>Gerçek Zamanlı Haber Öneri &amp; Sahtekarlık Korumalı Sistem</strong> tasarlayın.`, hint:`6 adımlı şablonu kullan: Retrieval (HNSW) → Ranking (Feature Store/Redis) → Re-Ranking → Drift İzleme.`, sol:`1) <strong>Akış:</strong> Tıklamalar Kafka → Flink (son 15 dk kullanıcı ilgisi) → Redis Online Feature Store (&lt;3 ms).<br>2) <strong>Retrieval (~10 ms):</strong> Two-Tower model + HNSW (10M → 300 aday).<br>3) <strong>Ranking (~20 ms):</strong> ONNX/TensorRT + Dynamic Batching ile hafif DCNv2/LightGBM (300 → 30).<br>4) <strong>Re-Ranking (~5 ms):</strong> Çeşitlilik, tazelik ve clickbait filtresi (30 → 10).<br>5) <strong>MLOps:</strong> Shadow → %5 Canary A/B + saatlik PSI/KS Drift + günlük CT pipeline ✓!` }
+];
+
+// ============================================================================
+// 7. MAIN TAB ROUTER & RENDERERS
+// ============================================================================
+function switchTab(t) {
+  stopTimer();
+  activeTab = t;
+  document.querySelectorAll('.nav-tab').forEach(b => b.classList.toggle('active', b.dataset.tab === t));
+  if (t === 'quiz' && !quiz.active) startQuiz('unit', 0);
+  else renderWorkspace();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function renderWorkspace() {
+  const ws = document.getElementById('workspace');
+  if (activeTab === 'book') ws.innerHTML = renderBook();
+  else if (activeTab === 'labs') { ws.innerHTML = renderLabs(); setTimeout(() => initActiveLab(), 30); }
+  else if (activeTab === 'quiz') ws.innerHTML = renderQuiz();
+  else if (activeTab === 'classic') ws.innerHTML = renderClassic();
+  else if (activeTab === 'cheat') ws.innerHTML = renderCheat();
+}
+
+// --- TAB 1: 28-PAGE TEXTBOOK ---
+function renderBook() {
+  const p = PAGES[currentPage];
+  const isRead = !!state.readPages[currentPage];
+  const readCount = Object.keys(state.readPages).length;
+  const pct = Math.round((readCount / PAGES.length) * 100);
+  const mDone = !!state.microDone[currentPage];
+
+  return `
+    <div class="book-layout">
+      <aside class="card toc-panel">
+        <div style="display:flex;justify-content:space-between;font-size:11.5px;color:var(--muted);margin-bottom:6px;">
+          <span>Kitap İlerlemesi</span><b style="color:var(--sky-hi);">${readCount}/28 (%${pct})</b>
+        </div>
+        <div style="height:6px;background:var(--bg);border-radius:99px;overflow:hidden;margin-bottom:12px;">
+          <div style="height:100%;width:${pct}%;background:linear-gradient(90deg,var(--sky-hi),var(--gold-hi),var(--emerald));transition:width 0.3s;"></div>
+        </div>
+        ${UNITS.map((uName, ui) => `
+          <div class="toc-unit">${uName}</div>
+          ${PAGES.map((pg, idx) => pg.u !== ui ? '' : `
+            <button class="toc-btn ${idx === currentPage ? 'active' : ''}" onclick="goPage(${idx})">
+              <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${pg.title}</span>
+              ${state.readPages[idx] ? '<span style="color:var(--emerald);font-weight:800;">✓</span>' : ''}
+            </button>
+          `).join('')}
+        `).join('')}
+      </aside>
+
+      <article class="card">
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;padding-bottom:12px;margin-bottom:16px;border-bottom:1px solid var(--border);">
+          <span class="badge b-sky">${UNITS[p.u]}</span>
+          <span class="mono" style="font-size:12px;color:var(--muted);">Sayfa ${currentPage + 1} / 28</span>
+        </div>
+
+        <h1 style="font-size:23px;font-weight:800;color:#fff;margin-bottom:12px;">${p.title}</h1>
+
+        <div class="sec-label" style="color:var(--sky-hi);">1. Sistem &amp; Mühendislik Sezgisi</div>
+        <p style="font-size:15px;color:var(--text);margin-bottom:10px;">${p.intuition}</p>
+        ${getSVG(p.svg)}
+
+        <div class="box-def">
+          <div class="sec-label" style="color:var(--sky-hi);">2. Mimari Kurallar, Formüller &amp; Karmaşıklık</div>
+          <div style="font-size:15px;line-height:1.85;">${p.def}</div>
+        </div>
+
+        <div class="box-proof">
+          <div class="sec-label" style="color:var(--gold-hi);">3. Derin Analiz / İspat</div>
+          <div style="font-size:14.5px;">${p.proof}</div>
+        </div>
+
+        <div class="box-ex">
+          <div class="sec-label" style="color:var(--emerald);">4. Gerçek Üretim / Endüstri Örneği</div>
+          <div style="font-size:14.5px;">${p.example}</div>
+        </div>
+
+        <div class="box-trap">
+          <div class="sec-label" style="color:var(--rose);">⚠️ Sınav &amp; Canlı Sistem (Production) Tuzağı</div>
+          <div style="font-size:14.5px;">${p.trap}</div>
+        </div>
+
+        <div class="card-sub" style="margin-top:18px;">
+          <div class="sec-label" style="color:var(--sky-hi);">🎯 Anladım mı? Mikro Kontrol (+15 XP)</div>
+          <p style="font-size:14.5px;font-weight:600;color:#fff;margin-bottom:12px;">${p.microQ}</p>
+          <div class="grid-2">
+            ${p.microOpts.map((opt, oi) => `
+              <button class="opt-btn ${mDone && oi === p.microAns ? 'correct' : ''}" onclick="checkMicro(${currentPage}, ${oi}, this)">
+                <span style="color:var(--muted);font-family:var(--font-mono);">${['A','B','C','D'][oi]})</span>
+                <span>${opt}</span>
+              </button>
+            `).join('')}
+          </div>
+        </div>
+
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-top:22px;padding-top:16px;border-top:1px solid var(--border);">
+          <button class="btn" ${currentPage === 0 ? 'disabled' : ''} onclick="goPage(${currentPage - 1})">← Önceki Sayfa</button>
+          <button class="btn ${isRead ? 'btn-emerald' : 'btn-gold'}" onclick="markRead(${currentPage})">${isRead ? '✓ Sayfa Tamamlandı' : 'Sayfayı Okudum (+10 XP)'}</button>
+          <button class="btn btn-sky" ${currentPage === PAGES.length - 1 ? 'disabled' : ''} onclick="goPage(${currentPage + 1})">Sonraki Sayfa →</button>
+        </div>
+      </article>
+    </div>
+  `;
+}
+function goPage(i) { currentPage = Math.max(0, Math.min(PAGES.length - 1, i)); renderWorkspace(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+function markRead(i) {
+  if (!state.readPages[i]) { state.readPages[i] = true; state.xp += 10; saveState(); updateHUD(); showToast('Sayfa tamamlandı! +10 XP'); }
+  renderWorkspace();
+}
+function checkMicro(pageIdx, chosen, btn) {
+  const p = PAGES[pageIdx];
+  if (chosen === p.microAns) {
+    btn.classList.add('correct');
+    if (!state.microDone[pageIdx]) {
+      state.microDone[pageIdx] = true; state.xp += 15; saveState(); updateHUD();
+      showToast('Harika! Mikro Kontrol doğru (+15 XP)');
+    }
+  } else {
+    btn.classList.add('wrong');
+    setTimeout(() => btn.classList.remove('wrong'), 700);
+  }
+}
+
+// --- TAB 2: 5 INTERACTIVE SYSTEMS & ALGORITHMS LABS ---
+function renderLabs() {
+  const labButtons = [
+    ['pathfind', '1. Graf Yol Bulucu (BFS / Dijkstra / A*)'],
+    ['hashtable', '2. Hash Tablosu Çakışma & Yük Faktörü'],
+    ['spark', '3. Spark Broadcast vs Shuffle Join Labı'],
+    ['distgpu', '4. Dağıtık GPU (DDP vs ZeRO-3 / FSDP)'],
+    ['drift', '5. Canlı Data Drift Dedektörü (PSI & KS)']
+  ];
+  let content = '';
+  if (activeLab === 'pathfind') {
+    content = `
+      <div class="grid-2">
+        <div>
+          <canvas id="labCanvas" class="lab-canvas" style="cursor:pointer;"></canvas>
+          <p style="font-size:11.5px;color:var(--muted);margin-top:6px;">💡 Hücrelere tıklayarak duvar (engel) ekle veya sil! A*'ın Manhattan sezgisiyle Dijkstra'dan ne kadar az düğüm taradığını kıyasla!</p>
+        </div>
+        <div class="card-sub">
+          <h3 style="font-size:15px;color:#fff;margin-bottom:10px;">2D Izgara En Kısa Yol Yarışı</h3>
+          <div style="margin-bottom:10px;">
+            <select id="sl_pfAlg" style="width:100%;">
+              <option value="astar">⭐ A* (f = g + h Manhattan — En Az Düğüm!)</option>
+              <option value="dijkstra">🧭 Dijkstra (Maliyet Öncelikli — Tüm Yönlere Yayılır)</option>
+              <option value="bfs">🌊 BFS (Ağırlıksız Katman Katman)</option>
+            </select>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0;">
+            <button class="btn btn-sm btn-sky" onclick="pfPreset('wall')">Engel Duvarı</button>
+            <button class="btn btn-sm btn-gold" onclick="pfPreset('maze')">Labirent Oluştur</button>
+            <button class="btn btn-sm btn-rose" onclick="pfPreset('clear')">Engelleri Temizle</button>
+          </div>
+          <div id="labReadout" class="box-def" style="margin:8px 0 0;font-size:13.5px;"></div>
+        </div>
+      </div>`;
+  } else if (activeLab === 'hashtable') {
+    content = `
+      <div class="grid-2">
+        <div><canvas id="labCanvas" class="lab-canvas"></canvas></div>
+        <div class="card-sub">
+          <h3 style="font-size:15px;color:#fff;margin-bottom:10px;">Hash Tablosu (Separate Chaining • ${M('\\alpha = n/m')})</h3>
+          <div class="slider-row"><label>Kova Sayısı m <b id="v_hm">11</b></label><input id="sl_hm" type="range" min="5" max="17" step="2" value="11"></div>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0;">
+            <button class="btn btn-sm btn-sky" onclick="htAdd(1)">+1 Rastgele Anahtar</button>
+            <button class="btn btn-sm btn-emerald" onclick="htAdd(5)">+5 Anahtar Ekle</button>
+            <button class="btn btn-sm btn-rose" onclick="htAddBad()">⚠️ Kötü Hash (Çakışma Saldırısı!)</button>
+            <button class="btn btn-sm" onclick="htReset()">↺ Temizle</button>
+          </div>
+          <div id="labReadout" class="box-def" style="margin:8px 0 0;font-size:13.5px;"></div>
+        </div>
+      </div>`;
+  } else if (activeLab === 'spark') {
+    content = `
+      <div class="grid-2">
+        <div><canvas id="labCanvas" class="lab-canvas"></canvas></div>
+        <div class="card-sub">
+          <h3 style="font-size:15px;color:#fff;margin-bottom:10px;">Apache Spark: Sort-Merge Shuffle vs Broadcast Join</h3>
+          <div class="slider-row"><label>Büyük Tablo (Fact) Boyutu <b id="v_spBig">200 GB</b></label><input id="sl_spBig" type="range" min="20" max="1000" step="20" value="200"></div>
+          <div class="slider-row"><label>Küçük Tablo (Dim) Boyutu <b id="v_spSm">40 MB</b></label><input id="sl_spSm" type="range" min="5" max="200" step="5" value="40"></div>
+          <div class="slider-row"><label>Worker Düğüm Sayısı <b id="v_spW">32</b></label><input id="sl_spW" type="range" min="4" max="128" step="4" value="32"></div>
+          <div id="labReadout" class="box-def" style="margin:8px 0 0;font-size:13px;"></div>
+        </div>
+      </div>`;
+  } else if (activeLab === 'distgpu') {
+    content = `
+      <div class="grid-2">
+        <div><canvas id="labCanvas" class="lab-canvas"></canvas></div>
+        <div class="card-sub">
+          <h3 style="font-size:15px;color:#fff;margin-bottom:10px;">Dağıtık Eğitim VRAM: DDP vs ZeRO-1 / ZeRO-2 / ZeRO-3 (FSDP)</h3>
+          <div class="slider-row"><label>Model Parametre Sayısı <b id="v_dgN">13B</b></label><input id="sl_dgN" type="range" min="1" max="70" step="1" value="13"></div>
+          <div class="slider-row"><label>GPU Sayısı (80GB H100) <b id="v_dgG">8</b></label><input id="sl_dgG" type="range" min="1" max="64" step="1" value="8"></div>
+          <div id="labReadout" class="box-def" style="margin:8px 0 0;font-size:13px;"></div>
+        </div>
+      </div>`;
+  } else {
+    content = `
+      <div class="grid-2">
+        <div><canvas id="labCanvas" class="lab-canvas"></canvas></div>
+        <div class="card-sub">
+          <h3 style="font-size:15px;color:#fff;margin-bottom:10px;">Canlı Data Drift Dedektörü (PSI &amp; KS-İstatistiği)</h3>
+          <div class="slider-row"><label>Canlı Dağılım Ortalama Kayması Δμ <b id="v_drm">0.40</b></label><input id="sl_drm" type="range" min="-2.5" max="2.5" step="0.05" value="0.40"></div>
+          <div class="slider-row"><label>Canlı Dağılım Yayılımı σ_live <b id="v_drs">1.10</b></label><input id="sl_drs" type="range" min="0.4" max="2.5" step="0.05" value="1.10"></div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;margin:8px 0;">
+            <button class="btn btn-sm btn-emerald" onclick="sl_drm.value=0;sl_drs.value=1.0;sl_drm.dispatchEvent(new Event('input'))">Drift Yok (PSI=0)</button>
+            <button class="btn btn-sm btn-rose" onclick="sl_drm.value=1.4;sl_drs.value=1.4;sl_drm.dispatchEvent(new Event('input'))">🚨 Kritik Drift Tetikle</button>
+          </div>
+          <div id="labReadout" class="box-def" style="margin:8px 0 0;font-size:13.5px;"></div>
+        </div>
+      </div>`;
+  }
+
+  return `
+    <div class="card">
+      <div style="display:flex;flex-wrap:wrap;gap:7px;margin-bottom:16px;padding-bottom:12px;border-bottom:1px solid var(--border);">
+        ${labButtons.map(([id, lbl]) => `<button class="btn btn-sm ${activeLab === id ? 'btn-sky' : ''}" onclick="activeLab='${id}';renderWorkspace();">${lbl}</button>`).join('')}
+      </div>
+      ${content}
+    </div>
+  `;
+}
+
+function getCanvasCtx() {
+  const c = document.getElementById('labCanvas');
+  if (!c) return null;
+  const dpr = window.devicePixelRatio || 1;
+  const rect = c.getBoundingClientRect();
+  c.width = Math.max(280, rect.width) * dpr;
+  c.height = Math.max(220, rect.height) * dpr;
+  const ctx = c.getContext('2d');
+  ctx.scale(dpr, dpr);
+  return { canvas: c, ctx, W: rect.width, H: rect.height };
+}
+
+// Persistent Pathfinding Grid (12x16)
+const PF_R = 11, PF_C = 15;
+let pfWalls = Array.from({ length: PF_R }, (_, r) => Array.from({ length: PF_C }, (_, c) => (c === 7 && r >= 1 && r <= 8) ? 1 : 0));
+let htKeys = [12, 23, 34, 7, 19, 45, 56, 3];
+
+function initActiveLab() {
+  const g = getCanvasCtx();
+  if (!g) return;
+  const { canvas, ctx, W, H } = g;
+
+  // LAB 1: INTERACTIVE BFS / DIJKSTRA / A* PATHFINDING
+  if (activeLab === 'pathfind') {
+    const start = [5, 1], goal = [5, 13];
+    const cell = Math.min((W - 24) / PF_C, (H - 24) / PF_R);
+    const ox = (W - PF_C * cell) / 2, oy = (H - PF_R * cell) / 2;
+
+    const solve = () => {
+      const alg = sl_pfAlg.value;
+      const dist = Array.from({ length: PF_R }, () => new Array(PF_C).fill(1e9));
+      const prev = Array.from({ length: PF_R }, () => new Array(PF_C).fill(null));
+      const vis = Array.from({ length: PF_R }, () => new Array(PF_C).fill(false));
+      const dirs = [[-1,0],[1,0],[0,-1],[0,1]];
+      let visitedCount = 0;
+
+      dist[start[0]][start[1]] = 0;
+      const pq = [[0, start[0], start[1]]];
+      const h = (r, c) => alg === 'astar' ? (Math.abs(r - goal[0]) + Math.abs(c - goal[1])) : 0;
+
+      while (pq.length) {
+        if (alg !== 'bfs') pq.sort((a, b) => a[0] - b[0]);
+        const [, r, c] = pq.shift();
+        if (vis[r][c]) continue;
+        vis[r][c] = true; visitedCount++;
+        if (r === goal[0] && c === goal[1]) break;
+        for (const [dr, dc] of dirs) {
+          const nr = r + dr, nc = c + dc;
+          if (nr < 0 || nr >= PF_R || nc < 0 || nc >= PF_C || pfWalls[nr][nc] || vis[nr][nc]) continue;
+          const nd = dist[r][c] + 1;
+          if (nd < dist[nr][nc]) {
+            dist[nr][nc] = nd; prev[nr][nc] = [r, c];
+            pq.push([nd + h(nr, nc), nr, nc]);
+          }
+        }
+      }
+
+      const path = new Set(); let pathLen = 0;
+      if (dist[goal[0]][goal[1]] < 1e8) {
+        let cur = goal;
+        while (cur) { path.add(cur[0] + ',' + cur[1]); cur = prev[cur[0]][cur[1]]; pathLen++; }
+        pathLen--;
+      }
+
+      ctx.clearRect(0, 0, W, H);
+      for (let r = 0; r < PF_R; r++) {
+        for (let c = 0; c < PF_C; c++) {
+          const x = ox + c*cell, y = oy + r*cell;
+          const isS = r === start[0] && c === start[1], isG = r === goal[0] && c === goal[1];
+          const isP = path.has(r + ',' + c);
+          if (pfWalls[r][c]) ctx.fillStyle = '#334155';
+          else if (isS) ctx.fillStyle = '#10b981';
+          else if (isG) ctx.fillStyle = '#f43f5e';
+          else if (isP) ctx.fillStyle = '#facc15';
+          else if (vis[r][c]) ctx.fillStyle = 'rgba(56,189,248,0.28)';
+          else ctx.fillStyle = '#0b111a';
+          ctx.fillRect(x + 1, y + 1, cell - 2, cell - 2);
+          ctx.strokeStyle = '#1e2f47'; ctx.strokeRect(x, y, cell, cell);
+        }
+      }
+      ctx.fillStyle = '#fff'; ctx.font = 'bold 11px monospace'; ctx.textAlign = 'center';
+      ctx.fillText('S', ox + start[1]*cell + cell/2, oy + start[0]*cell + cell/2 + 4);
+      ctx.fillText('G', ox + goal[1]*cell + cell/2, oy + goal[0]*cell + cell/2 + 4);
+
+      labReadout.innerHTML = `<b>Algoritma:</b> ${sl_pfAlg.options[sl_pfAlg.selectedIndex].text}<br>
+        <b>Taranan Düğüm (Mavi):</b> <b style="color:var(--sky-hi);">${visitedCount}</b> &nbsp;|&nbsp; <b>En Kısa Yol (Sarı):</b> <b style="color:var(--gold-hi);">${pathLen > 0 ? pathLen + ' adım ✓' : 'Yol Yok!'}</b>`;
+    };
+    canvas.onclick = e => {
+      const rect = canvas.getBoundingClientRect();
+      const c = Math.floor((e.clientX - rect.left - ox) / cell);
+      const r = Math.floor((e.clientY - rect.top - oy) / cell);
+      if (r >= 0 && r < PF_R && c >= 0 && c < PF_C && !(r===start[0]&&c===start[1]) && !(r===goal[0]&&c===goal[1])) {
+        pfWalls[r][c] = pfWalls[r][c] ? 0 : 1; solve();
+      }
+    };
+    window.pfPreset = kind => {
+      pfWalls = Array.from({ length: PF_R }, (_, r) => Array.from({ length: PF_C }, (_, c) => {
+        if (kind === 'wall') return (c === 7 && r >= 1 && r <= 8) ? 1 : 0;
+        if (kind === 'maze') return ((c === 4 && r < 8) || (c === 9 && r > 2) || (r === 8 && c >= 4 && c <= 7)) ? 1 : 0;
+        return 0;
+      }));
+      solve();
+    };
+    sl_pfAlg.onchange = solve;
+    solve();
+  }
+
+  // LAB 2: HASH TABLE COLLISIONS & LOAD FACTOR
+  else if (activeLab === 'hashtable') {
+    const draw = () => {
+      const m = +sl_hm.value;
+      v_hm.textContent = m;
+      const buckets = Array.from({ length: m }, () => []);
+      htKeys.forEach(k => buckets[((k % m) + m) % m].push(k));
+      const maxChain = Math.max(0, ...buckets.map(b => b.length));
+      const alpha = htKeys.length / m;
+
+      ctx.clearRect(0, 0, W, H);
+      const padL = 36, rowH = (H - 36) / m;
+      buckets.forEach((chain, i) => {
+        const y = 18 + i * rowH;
+        ctx.fillStyle = '#172336'; ctx.strokeStyle = '#344f78';
+        ctx.fillRect(padL, y + 2, 34, rowH - 5); ctx.strokeRect(padL, y + 2, 34, rowH - 5);
+        ctx.fillStyle = '#7dd3fc'; ctx.font = 'bold 11px monospace'; ctx.textAlign = 'center';
+        ctx.fillText(String(i), padL + 17, y + rowH/2 + 4);
+
+        chain.forEach((k, idx) => {
+          const bx = padL + 48 + idx * 46;
+          if (bx > W - 40) return;
+          ctx.fillStyle = idx === 0 ? 'rgba(16,185,129,0.28)' : 'rgba(244,63,94,0.32)';
+          ctx.strokeStyle = idx === 0 ? '#10b981' : '#f43f5e';
+          ctx.fillRect(bx, y + 3, 36, rowH - 7); ctx.strokeRect(bx, y + 3, 36, rowH - 7);
+          ctx.fillStyle = '#fff'; ctx.fillText(String(k), bx + 18, y + rowH/2 + 4);
+        });
+      });
+
+      const status = maxChain >= 5 ? '<span class="badge b-rose">⚠️ AĞIR ÇAKIŞMA! (𝒪(n) Bozulma — Rehash Gerekir)</span>'
+        : alpha > 0.75 ? '<span class="badge b-amber">Yük Faktörü Yüksek (α &gt; 0.75 — Kapasite 2× Büyütülmeli)</span>'
+        : '<span class="badge b-emerald">Sağlıklı 𝒪(1) Erişim ✓</span>';
+      labReadout.innerHTML = `<b>Anahtar Sayısı n:</b> ${htKeys.length} | <b>Yük Faktörü ${M('\\alpha = n/m')}:</b> <b style="color:var(--sky-hi);">${alpha.toFixed(2)}</b> | <b>En Uzun Zincir:</b> ${maxChain}<br>${status}`;
+    };
+    window.htAdd = cnt => { for (let i = 0; i < cnt; i++) htKeys.push(rInt(1, 99)); draw(); };
+    window.htAddBad = () => { const m = +sl_hm.value; for (let i = 1; i <= 5; i++) htKeys.push(m * i + 2); draw(); };
+    window.htReset = () => { htKeys = []; draw(); };
+    sl_hm.oninput = draw;
+    draw();
+  }
+
+  // LAB 3: APACHE SPARK SORT-MERGE SHUFFLE vs BROADCAST JOIN
+  else if (activeLab === 'spark') {
+    const draw = () => {
+      const bigGB = +sl_spBig.value, smMB = +sl_spSm.value, workers = +sl_spW.value;
+      v_spBig.textContent = bigGB + ' GB'; v_spSm.textContent = smMB + ' MB'; v_spW.textContent = workers;
+
+      const smGB = smMB / 1000;
+      const shuffleNetGB = bigGB + smGB;
+      const bcastNetGB = smGB * workers;
+      // Approximate execution time assuming 1 GB/s aggregate cluster shuffle vs local RAM scan
+      const tShuffle = (shuffleNetGB / Math.max(1, workers * 0.08)) + bigGB * 0.05;
+      const tBcast = (bcastNetGB / Math.max(1, workers * 0.15)) + bigGB * 0.015;
+      const speedup = tShuffle / Math.max(0.1, tBcast);
+
+      ctx.clearRect(0, 0, W, H);
+      const maxVal = Math.max(10, shuffleNetGB, bcastNetGB) * 1.15;
+      const padL = 50, padB = 45, pw = W - 90, ph = H - 85;
+      const bars = [
+        { lbl: 'Sort-Merge Shuffle (GB)', val: shuffleNetGB, col: '#f43f5e' },
+        { lbl: 'Broadcast Join (GB)', val: bcastNetGB, col: '#10b981' }
+      ];
+      bars.forEach((b, i) => {
+        const bw = pw * 0.30, bx = padL + i * (pw * 0.52) + 30;
+        const bh = Math.max(4, (b.val / maxVal) * ph);
+        ctx.fillStyle = b.col;
+        ctx.fillRect(bx, H - padB - bh, bw, bh);
+        ctx.fillStyle = '#fff'; ctx.font = 'bold 13px monospace'; ctx.textAlign = 'center';
+        ctx.fillText(b.val.toFixed(1) + ' GB', bx + bw/2, H - padB - bh - 10);
+        ctx.fillStyle = '#cbd5e1'; ctx.font = '11.5px sans-serif';
+        ctx.fillText(b.lbl, bx + bw/2, H - padB + 20);
+      });
+
+      const rec = smMB <= 100 ? '<span class="badge b-emerald">✓ Broadcast Join ŞİDDETLE Önerilir!</span>'
+        : '<span class="badge b-amber">Dim tablosu &gt;100 MB (Driver OOM dikkat — Sort-Merge güvenli)</span>';
+      labReadout.innerHTML = `<b>Ağ Trafiği:</b> Shuffle <b style="color:var(--rose);">${shuffleNetGB.toFixed(1)} GB</b> vs Broadcast <b style="color:var(--emerald);">${bcastNetGB.toFixed(2)} GB</b><br>
+        <b>Tahmini Hızlanma:</b> <b style="color:var(--gold-hi);">${speedup.toFixed(1)}× daha hızlı!</b> &nbsp; ${rec}`;
+    };
+    [sl_spBig, sl_spSm, sl_spW].forEach(el => el.oninput = draw);
+    draw();
+  }
+
+  // LAB 4: DISTRIBUTED GPU TRAINING (DDP vs ZeRO-1/2/3 FSDP)
+  else if (activeLab === 'distgpu') {
+    const draw = () => {
+      const N = +sl_dgN.value, G = +sl_dgG.value;
+      v_dgN.textContent = N + 'B'; v_dgG.textContent = G;
+      // Mixed precision AdamW: 2B weights + 2B grads + 12B FP32 opt/master = 16 B/param
+      const ddp = N * 16;
+      const z1 = N * (4 + 12 / G);
+      const z2 = N * (2 + 14 / G);
+      const z3 = (N * 16) / G;
+
+      ctx.clearRect(0, 0, W, H);
+      const items = [
+        { lbl: 'DDP', gb: ddp, col: '#f43f5e' },
+        { lbl: 'ZeRO-1', gb: z1, col: '#f59e0b' },
+        { lbl: 'ZeRO-2', gb: z2, col: '#38bdf8' },
+        { lbl: 'ZeRO-3 / FSDP', gb: z3, col: '#10b981' }
+      ];
+      const maxG = Math.max(90, ddp * 1.12);
+      const padL = 40, padB = 42, pw = W - 70, ph = H - 76;
+
+      // 80GB H100 limit line
+      const y80 = H - padB - (80 / maxG) * ph;
+      ctx.strokeStyle = '#facc15'; ctx.lineWidth = 2; ctx.setLineDash([5,4]);
+      ctx.beginPath(); ctx.moveTo(padL, y80); ctx.lineTo(W - 20, y80); ctx.stroke(); ctx.setLineDash([]);
+      ctx.fillStyle = '#fde047'; ctx.font = 'bold 11px monospace'; ctx.textAlign = 'right';
+      ctx.fillText('80 GB H100 VRAM Sınırı', W - 24, y80 - 6);
+
+      const step = pw / 4;
+      items.forEach((it, i) => {
+        const bw = step * 0.56, bx = padL + i * step + step * 0.22;
+        const bh = Math.max(4, (it.gb / maxG) * ph);
+        ctx.fillStyle = it.col; ctx.fillRect(bx, H - padB - bh, bw, bh);
+        ctx.fillStyle = '#fff'; ctx.font = 'bold 11.5px monospace'; ctx.textAlign = 'center';
+        ctx.fillText(it.gb.toFixed(1) + 'G', bx + bw/2, H - padB - bh - 8);
+        ctx.fillStyle = '#cbd5e1'; ctx.fillText(it.lbl, bx + bw/2, H - padB + 18);
+      });
+
+      labReadout.innerHTML = `<b>GPU Başına Model-Durumu VRAM (${N}B, ${G} GPU):</b><br>
+        DDP: <b style="color:var(--rose);">${ddp.toFixed(1)} GB</b> | ZeRO-1: <b>${z1.toFixed(1)} GB</b> | ZeRO-2: <b style="color:var(--sky-hi);">${z2.toFixed(1)} GB</b> | ZeRO-3/FSDP: <b style="color:var(--emerald);">${z3.toFixed(1)} GB</b><br>
+        ${z3 < 65 ? '<span class="badge b-emerald">✓ ZeRO-3 ile 80GB H100’e Rahatça Sığar!</span>' : '<span class="badge b-rose">Daha Fazla GPU Gerekir!</span>'}`;
+    };
+    sl_dgN.oninput = draw; sl_dgG.oninput = draw;
+    draw();
+  }
+
+  // LAB 5: LIVE DATA DRIFT DETECTOR (PSI & KS-STATISTIC)
+  else {
+    const pdf = (x, m, s) => (1 / (s * Math.sqrt(2 * Math.PI))) * Math.exp(-0.5 * Math.pow((x - m) / s, 2));
+    const draw = () => {
+      const dm = +sl_drm.value, sig = +sl_drs.value;
+      v_drm.textContent = dm.toFixed(2); v_drs.textContent = sig.toFixed(2);
+
+      // Compute 10-bin PSI & numerical KS-stat between N(0,1) and N(dm, sig^2)
+      let psi = 0, ks = 0, cdfP = 0, cdfQ = 0;
+      const bins = 10, lo = -4.5, hi = 4.5, bW = (hi - lo) / bins;
+      for (let b = 0; b < bins; b++) {
+        let pB = 0, qB = 0;
+        for (let k = 0; k < 10; k++) {
+          const x = lo + b*bW + (k + 0.5)*(bW/10);
+          pB += pdf(x, 0, 1) * (bW/10);
+          qB += pdf(x, dm, sig) * (bW/10);
+        }
+        pB = Math.max(1e-4, pB); qB = Math.max(1e-4, qB);
+        psi += (qB - pB) * Math.log(qB / pB);
+      }
+      const dx = 0.05;
+      for (let x = -6; x <= 6; x += dx) {
+        cdfP += pdf(x, 0, 1) * dx; cdfQ += pdf(x, dm, sig) * dx;
+        ks = Math.max(ks, Math.abs(cdfP - cdfQ));
+      }
+
+      ctx.clearRect(0, 0, W, H);
+      const padL = 30, padB = 34, pw = W - 60, ph = H - 64;
+      const tx = x => padL + ((x + 5) / 10) * pw;
+      const ty = y => H - padB - Math.min(1, y / 0.85) * ph;
+      ctx.strokeStyle = '#334155'; ctx.beginPath(); ctx.moveTo(padL, H - padB); ctx.lineTo(W - padL, H - padB); ctx.stroke();
+
+      // Training N(0,1) emerald dashed
+      ctx.strokeStyle = '#10b981'; ctx.lineWidth = 2.4; ctx.setLineDash([5,4]); ctx.beginPath();
+      for (let x = -5; x <= 5; x += 0.08) x===-5?ctx.moveTo(tx(x),ty(pdf(x,0,1))):ctx.lineTo(tx(x),ty(pdf(x,0,1)));
+      ctx.stroke(); ctx.setLineDash([]);
+
+      // Live N(dm, sig^2) filled sky/rose
+      const col = psi > 0.25 ? '#f43f5e' : psi > 0.10 ? '#facc15' : '#38bdf8';
+      ctx.fillStyle = psi > 0.25 ? 'rgba(244,63,94,0.22)' : 'rgba(56,189,248,0.20)';
+      ctx.strokeStyle = col; ctx.lineWidth = 2.8;
+      ctx.beginPath(); ctx.moveTo(tx(-5), H - padB);
+      for (let x = -5; x <= 5; x += 0.08) ctx.lineTo(tx(x), ty(pdf(x, dm, sig)));
+      ctx.lineTo(tx(5), H - padB); ctx.closePath(); ctx.fill(); ctx.stroke();
+
+      const alarm = psi < 0.10 ? '<span class="badge b-emerald">✓ KARARLI (PSI &lt; 0.10)</span>'
+        : psi <= 0.25 ? '<span class="badge b-gold">⚠️ HAFİF KAYMA (0.10 – 0.25 — İzle)</span>'
+        : '<span class="badge b-rose">🚨 KRİTİK DATA DRIFT! (PSI &gt; 0.25 — CT Tetikle!)</span>';
+      labReadout.innerHTML = `<b>PSI Skoru:</b> <b style="color:${col};font-size:15px;">${psi.toFixed(3)}</b> &nbsp;|&nbsp; <b>KS-İstatistiği:</b> <b style="color:var(--sky-hi);">${ks.toFixed(3)}</b><br>${alarm}`;
+    };
+    sl_drm.oninput = draw; sl_drs.oninput = draw;
+    draw();
+  }
+}
+
+// --- TAB 3: PEDAGOGICALLY ORDERED QUESTION BANK ---
+function startQuiz(mode, unitIdx = 0) {
+  stopTimer();
+  let qs = [], timer = 0;
+
+  if (mode === 'missed') {
+    qs = [...state.missed];
+    if (!qs.length) { showToast('Yanlışlarım defterin boş — harikasın!'); return; }
+  } else if (mode === 'unit') {
+    const plan = ['Kolay','Kolay','Kolay','Kolay','Orta','Orta','Orta','Zor','Zor','Zor'];
+    qs = plan.map(d => generateQuestion(unitIdx, d));
+  } else if (mode === 'midterm') {
+    timer = 40 * 60;
+    for (let u = 0; u < 4; u++) ['Kolay','Kolay','Orta','Orta','Zor','Zor'].forEach(d => qs.push(generateQuestion(u, d)));
+  } else {
+    timer = 60 * 60;
+    for (let u = 0; u < 7; u++) ['Kolay','Kolay','Orta','Orta','Zor'].forEach(d => qs.push(generateQuestion(u, d)));
+  }
+
+  quiz = { active: true, mode, unitIdx, questions: qs, idx: 0, correct: 0, answered: false, chosen: -1, showHint: false, finished: false, timerSec: timer, timerId: null };
+  if (timer > 0) {
+    quiz.timerId = setInterval(() => {
+      quiz.timerSec--;
+      const el = document.getElementById('qTimer');
+      if (el) el.textContent = fmtClock(quiz.timerSec);
+      if (quiz.timerSec <= 0) { stopTimer(); quiz.finished = true; renderWorkspace(); }
+    }, 1000);
+  }
+  renderWorkspace();
+}
+function fmtClock(s) { return `${String(Math.floor(s/60)).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`; }
+
+function answerQuiz(i) {
+  if (quiz.answered) return;
+  const q = quiz.questions[quiz.idx];
+  quiz.answered = true; quiz.chosen = i;
+  const ok = i === q.ansIdx;
+  state.solved++;
+  if (ok) {
+    quiz.correct++; state.correct++; state.streak++; state.xp += 15;
+    state.missed = state.missed.filter(m => m.q !== q.q);
+    showToast('Doğru! +15 XP');
+  } else {
+    state.streak = 0; state.xp += 3;
+    if (!state.missed.some(m => m.q === q.q)) state.missed.push(q);
+    showToast('Yanlış — Yanlışlarım Defterine eklendi (+3 XP)');
+  }
+  saveState(); updateHUD(); renderWorkspace();
+}
+function nextQuizQ() {
+  if (quiz.idx + 1 >= quiz.questions.length) { stopTimer(); quiz.finished = true; }
+  else { quiz.idx++; quiz.answered = false; quiz.chosen = -1; quiz.showHint = false; }
+  renderWorkspace();
+}
+function getGrade(pct) {
+  if (pct >= 90) return 'AA'; if (pct >= 85) return 'BA'; if (pct >= 80) return 'BB';
+  if (pct >= 75) return 'CB'; if (pct >= 70) return 'CC'; if (pct >= 60) return 'DC';
+  if (pct >= 50) return 'DD'; return 'FF';
+}
+
+function renderQuiz() {
+  const header = `
+    <div class="card" style="margin-bottom:16px;">
+      <div class="sec-label" style="color:var(--sky-hi);">1. Ünite Bazlı Testler (10 Soru: 4 Kolay → 3 Orta → 3 Zor)</div>
+      <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px;">
+        ${UNITS.map((u, i) => `<button class="btn btn-sm ${quiz.mode==='unit'&&quiz.unitIdx===i?'btn-sky':''}" onclick="startQuiz('unit',${i})">${u}</button>`).join('')}
+      </div>
+      <div class="sec-label" style="color:var(--gold-hi);">2. Süreli İTÜ BLG/YZVM &amp; Teknik Mülakat Sınav Simülasyonları</div>
+      <div style="display:flex;flex-wrap:wrap;gap:7px;">
+        <button class="btn btn-sm ${quiz.mode==='midterm'?'btn-gold':''}" onclick="startQuiz('midterm')">Vize Simülasyonu (Ünite 1-4 • 24 Soru • 40dk)</button>
+        <button class="btn btn-sm ${quiz.mode==='final'?'btn-emerald':''}" onclick="startQuiz('final')">Final Simülasyonu (Ünite 1-7 • 35 Soru • 60dk)</button>
+        <button class="btn btn-sm btn-rose" onclick="startQuiz('missed')">Yanlışlarım Defteri (${state.missed.length})</button>
+      </div>
+    </div>`;
+
+  if (quiz.finished) {
+    const pct = Math.round((quiz.correct / quiz.questions.length) * 100);
+    return header + `
+      <div class="card" style="text-align:center;padding:34px;">
+        <div style="font-size:44px;margin-bottom:8px;">${pct >= 75 ? '🏆' : '🛠️'}</div>
+        <h2 style="font-size:22px;color:#fff;margin-bottom:6px;">Sınav Tamamlandı!</h2>
+        <p style="font-size:16px;margin-bottom:18px;">Doğru: <b style="color:var(--emerald);">${quiz.correct} / ${quiz.questions.length}</b> (%${pct}) • Harf Notu: <b style="color:var(--sky-hi);">${getGrade(pct)}</b></p>
+        <button class="btn btn-sky" onclick="startQuiz('${quiz.mode}', ${quiz.unitIdx})">Yeni Sayılarla Tekrar Çöz</button>
+      </div>`;
+  }
+
+  const q = quiz.questions[quiz.idx];
+  if (!q) return header;
+  const dCls = q.diff === 'Kolay' ? 'b-emerald' : q.diff === 'Orta' ? 'b-gold' : 'b-rose';
+
+  return header + `
+    <div class="card">
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:14px;">
+        <div style="display:flex;gap:8px;align-items:center;">
+          <span class="badge ${dCls}">${q.diff}</span>
+          <span class="badge b-sky">${q.unitName}</span>
+        </div>
+        <div class="mono" style="font-size:12.5px;display:flex;gap:12px;">
+          ${quiz.timerSec > 0 ? `<span style="color:var(--gold-hi);">⏱ <b id="qTimer">${fmtClock(quiz.timerSec)}</b></span>` : ''}
+          <span>Soru ${quiz.idx + 1} / ${quiz.questions.length} • Doğru: <b style="color:var(--emerald);">${quiz.correct}</b></span>
+        </div>
+      </div>
+
+      <div class="card-sub" style="font-size:15.5px;font-weight:600;color:#fff;margin-bottom:15px;">${q.q}</div>
+
+      <div class="grid-2" style="margin-bottom:14px;">
+        ${q.opts.map((o, i) => {
+          let cls = '';
+          if (quiz.answered) {
+            if (i === q.ansIdx) cls = 'correct';
+            else if (i === quiz.chosen) cls = 'wrong';
+          }
+          return `<button class="opt-btn ${cls}" ${quiz.answered ? 'disabled' : ''} onclick="answerQuiz(${i})">
+            <span class="mono" style="color:var(--muted);">${['A','B','C','D'][i]})</span><span>${o}</span>
+          </button>`;
+        }).join('')}
+      </div>
+
+      ${!quiz.answered ? `
+        <button class="btn btn-sm" onclick="quiz.showHint=!quiz.showHint;renderWorkspace();">💡 İpucu ${quiz.showHint ? 'Gizle' : 'Göster'}</button>
+        ${quiz.showHint ? `<div class="box-trap" style="margin-top:10px;font-size:13.5px;">${q.hint}</div>` : ''}
+      ` : `
+        <div class="box-def" style="margin-bottom:14px;">
+          <div class="sec-label" style="color:var(--sky-hi);">Adım Adım Çözüm</div>
+          <div style="font-size:14.5px;">${q.steps}</div>
+        </div>
+        <button class="btn btn-sky" onclick="nextQuizQ()">${quiz.idx + 1 >= quiz.questions.length ? 'Sonucu Gör →' : 'Sonraki Soru →'}</button>
+      `}
+    </div>`;
+}
+
+// --- TAB 4: 14 CLASSIC WRITTEN EXAMS & SYSTEM DESIGN ---
+function renderClassic() {
+  return `
+    <div style="display:flex;flex-direction:column;gap:14px;">
+      <div class="card-sub" style="font-size:13.5px;color:var(--muted);">
+        Gerçek İTÜ BLG/YZVM, MIT 6.006 / 6.824 ve Big-Tech Teknik Sistem Tasarımı mülakat standartlarında hazırlanmış 14 klasik soru. Önce kağıt-kalemle çözmeyi dene, ardından ipucu ve tam çözümü aç.
+      </div>
+      ${CLASSIC_EXAMS.map((ex, i) => `
+        <div class="card">
+          <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
+            <span class="badge b-sky">Soru ${i + 1}</span>
+            <span class="badge b-gold">Ünite ${ex.unit}</span>
+            <span class="badge b-violet">${ex.tag}</span>
+          </div>
+          <div style="font-size:15px;font-weight:600;color:#fff;margin-bottom:12px;">${ex.q}</div>
+          <details style="margin-bottom:8px;">
+            <summary style="cursor:pointer;font-size:13px;font-weight:600;color:var(--gold-hi);">💡 İpucu Aç</summary>
+            <div class="box-trap" style="margin-top:8px;font-size:14px;">${ex.hint}</div>
+          </details>
+          <details>
+            <summary style="cursor:pointer;font-size:13px;font-weight:600;color:var(--emerald);">✅ Tam Yazılı Çözümü Göster</summary>
+            <div class="box-ex" style="margin-top:8px;font-size:14px;line-height:1.75;">${ex.sol}</div>
+          </details>
+        </div>
+      `).join('')}
+    </div>`;
+}
+
+// --- TAB 5: PRINTABLE A4 SUMMARY ---
+function renderCheat() {
+  return `
+    <div class="card">
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:16px;padding-bottom:12px;border-bottom:1px solid var(--border);">
+        <div>
+          <h2 style="font-size:20px;font-weight:800;color:#fff;">📄 Python, Algoritmalar, Veri Müh. &amp; MLOps — A4 Özeti</h2>
+          <p style="font-size:12.5px;color:var(--muted);">Vize, final ve teknik mülakat öncesi tek sayfalık yazdırılabilir başvuru kartı.</p>
+        </div>
+        <button class="btn btn-sky no-print" onclick="window.print()">🖨️ A4 Yazdır / PDF</button>
+      </div>
+
+      <div class="grid-2" style="margin-bottom:16px;">
+        <div class="box-def" style="margin:0;">
+          <div class="sec-label" style="color:var(--sky-hi);">1. Python, DSA &amp; Karmaşıklık</div>
+          <div style="font-size:13.5px;line-height:1.85;">
+            • CPython: GIL (CPU→<code>multiprocessing</code>, I/O→<code>asyncio</code>); <code>yield</code> ${M('\\mathcal{O}(1)')} RAM<br>
+            • Hash <code>dict/set</code>: Ort. ${M('\\mathcal{O}(1)')}; <code>heapify</code>: ${M('\\mathcal{O}(n)')}; DSU: ${M('\\mathcal{O}(\\alpha(n))')}<br>
+            • Master Teoremi (${M('a T(n/b) + n^d')}): ${M('c = \\log_b a')} ile kıyasla!<br>
+            • Dijkstra: ${M('\\mathcal{O}((V+E)\\log V)')} (${M('w\\ge 0')}); Bellman-Ford: ${M('\\mathcal{O}(VE)')} (negatif!)
+          </div>
+        </div>
+        <div class="box-def" style="margin:0;">
+          <div class="sec-label" style="color:var(--sky-hi);">2. SQL, Veritabanları, Spark &amp; Kafka</div>
+          <div style="font-size:13.5px;line-height:1.85;">
+            • SQL Sırası: <code>FROM → WHERE → GROUP BY → HAVING → SELECT → ORDER BY</code><br>
+            • B+Tree (Okuma/Aralık) vs LSM-Tree (Yazma); MVCC (Kilitsiz okuma)<br>
+            • CAP: Partition anında CP vs AP; Quorum: ${M('W + R > N')}; Tutarlı Hashleme: ${M('1/N')}<br>
+            • Spark: Broadcast Join (0 Shuffle!), Parquet (Columnar), Kafka (1 partition = max 1 consumer)
+          </div>
+        </div>
+        <div class="box-def" style="margin:0;">
+          <div class="sec-label" style="color:var(--sky-hi);">3. Docker, K8s, Dağıtık Eğitim &amp; GPU</div>
+          <div style="font-size:13.5px;line-height:1.85;">
+            • Docker = Linux Namespaces + Cgroups; K8s = Pod/HPA/GPU Scheduling<br>
+            • Mixed-Precision AdamW: <strong>16 byte/param</strong> (BF16 W+G + FP32 Master+m+v)<br>
+            • ZeRO-3 / FSDP: Tüm durumları ${M('N')} GPU'ya böler (${M('N\\times')} VRAM tasarrufu!)<br>
+            • Roofline: Memory-Bound işlemleri <code>torch.compile</code> (Kernel Fusion) hızlandırır!
+          </div>
+        </div>
+        <div class="box-def" style="margin:0;">
+          <div class="sec-label" style="color:var(--sky-hi);">4. Serving, Drift &amp; Sistem Tasarımı</div>
+          <div style="font-size:13.5px;line-height:1.85;">
+            • BN Folding: <code>Conv+BN → tek Conv</code> (0 ms); TensorRT + INT4/FP8<br>
+            • Little Yasası: ${M('L = \\lambda \\cdot W')}; Dynamic Batching + p95/p99 takibi<br>
+            • ${M('\\PSI = \\sum(Q_i-P_i)\\ln(Q_i/P_i)')} (&lt;0.1 iyi, &gt;0.25 kritik drift 🚨!)<br>
+            • Öneri Hunisi: Retrieval (HNSW) → Ranking → Re-Ranking + Shadow/Canary!
+          </div>
+        </div>
+      </div>
+
+      <div class="box-trap" style="margin:0;">
+        <div class="sec-label" style="color:var(--rose);">⚠️ En Sık Düşülen 8 Yazılım, Veri &amp; MLOps Tuzağı</div>
+        <ol style="padding-left:18px;font-size:13.5px;line-height:1.8;">
+          <li>Python'da mutable varsayılan parametre (<code>def f(a=[]):</code>) ASLA yazma (<code>None</code> kullan!).</li>
+          <li><code>asyncio</code> içinde bloklayıcı <code>time.sleep</code> veya ağır CPU işi çalıştırma!</li>
+          <li><code>LEFT JOIN</code> yaparken sağ tablonun şartını <code>WHERE</code> içine yazarsan <code>INNER JOIN</code>'e dönüşür!</li>
+          <li>SQL'de sütuna fonksiyon uygulamak (<code>YEAR(col) = 2026</code>) B+Tree indeksini iptal eder!</li>
+          <li>Spark'ta büyük DataFrame'de <code>df.collect()</code> çağırmak Driver makinesini OOM ile çökertir!</li>
+          <li>Docker imajına gizli anahtar (API key) veya 50 GB eğitim verisi gömme!</li>
+          <li>PyTorch eğitim döngüsünde her adımda <code>loss.item()</code> yazdırmak GPU'yu CPU ile senkronize edip yavaşlatır!</li>
+          <li>Etiketler gecikmeli geldiği için canlı sistemde yalnızca Accuracy değil <strong>Girdi PSI/KS Drift</strong>'i anlık izle!</li>
+        </ol>
+      </div>
+    </div>`;
+}
+
+// ============================================================================
+// 8. MODULE MANAGER MODAL
+// ============================================================================
+function openModuleModal() { document.getElementById('moduleModal').classList.add('open'); }
+function closeModuleModal() { document.getElementById('moduleModal').classList.remove('open'); }
+function importModuleJSON() {
+  const txt = document.getElementById('jsonImportArea').value.trim();
+  if (!txt) { showToast('Lütfen geçerli bir JSON modül paketi yapıştır.'); return; }
+  try {
+    const parsed = JSON.parse(txt);
+    if (!parsed.title) throw new Error('title alanı eksik');
+    localStorage.setItem('omega_custom_module_' + Date.now(), txt);
+    showToast(`"${parsed.title}" modülü doğrulandı ve yerel depoya kaydedildi!`);
+    closeModuleModal();
+  } catch (err) {
+    showToast('Geçersiz JSON formatı: ' + err.message);
+  }
+}
+function exportCurrentSummary() {
+  const el = document.createElement('textarea');
+  el.value = JSON.stringify(state, null, 2);
+  document.body.appendChild(el);
+  el.select();
+  try { document.execCommand('copy'); showToast('Modül 15 ilerleme JSON verisi panoya kopyalandı!'); }
+  catch (e) { showToast('Kopyalama desteklenmedi.'); }
+  document.body.removeChild(el);
+}
+
+// ============================================================================
+// 9. BOOT
+// ============================================================================
+window.onload = function () {
+  updateHUD();
+  renderWorkspace();
+  window.addEventListener('resize', () => {
+    if (activeTab === 'labs') initActiveLab();
+  });
+};
+</script>
+</body>
+</html>

@@ -1,0 +1,2003 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OMEGA Akademi — Modül 4: Soyut Cebir &amp; Tensör Analizi (İTÜ MAT 311E / 411E • MIT 18.701)</title>
+<style>
+  :root {
+    --bg: #0b0a12;
+    --bg2: #12111d;
+    --card: #181626;
+    --elev: #211e34;
+    --border: #2e2a47;
+    --border-hi: #453f69;
+    --text: #e2e8f0;
+    --muted: #9ca3af;
+    --amber: #f59e0b;
+    --gold: #fbbf24;
+    --cyan: #38bdf8;
+    --emerald: #10b981;
+    --violet: #a78bfa;
+    --rose: #f43f5e;
+    --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    --font-mono: 'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Consolas, monospace;
+    --font-math: 'Cambria Math', 'STIX Two Math', Georgia, 'Times New Roman', serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    min-height: 100%;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-sans);
+    line-height: 1.62;
+    overflow-x: hidden;
+  }
+  body {
+    background-image:
+      radial-gradient(circle at 12% 7%, rgba(245,158,11,0.11) 0%, transparent 38%),
+      radial-gradient(circle at 88% 12%, rgba(56,189,248,0.09) 0%, transparent 38%),
+      radial-gradient(circle at 50% 94%, rgba(167,139,250,0.08) 0%, transparent 40%);
+  }
+
+  ::-webkit-scrollbar { width: 7px; height: 7px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: #2a2640; border-radius: 99px; }
+  ::-webkit-scrollbar-thumb:hover { background: #413b63; }
+
+  /* Offline Algebra & Tensor Math Rendering */
+  .m { font-family: var(--font-math); font-style: italic; color: #f8fafc; font-size: 1.05em; }
+  .m .op { font-style: normal; font-family: var(--font-math); }
+  .m .bf { font-style: normal; font-weight: 700; font-family: var(--font-math); }
+  .m sub, .m sup { font-size: 0.72em; line-height: 0; position: relative; vertical-align: baseline; font-style: normal; }
+  .m sup { top: -0.48em; }
+  .m sub { bottom: -0.24em; }
+  .m .sqrt { display: inline-flex; align-items: baseline; margin: 0 2px; }
+  .m .sqrt-rad { font-style: normal; font-size: 1.12em; line-height: 1; margin-right: 1px; }
+  .m .sqrt-in { border-top: 1.4px solid #cbd5e1; padding: 0 3px; line-height: 1.25; }
+  .m .overbar { border-top: 1.3px solid #f8fafc; padding-top: 1px; display: inline-block; line-height: 1.05; }
+  .mono { font-family: var(--font-mono); }
+  code {
+    font-family: var(--font-mono); font-size: 0.88em;
+    background: rgba(245,158,11,0.12); color: #fde68a;
+    padding: 1px 5px; border-radius: 5px; border: 1px solid rgba(245,158,11,0.25);
+  }
+
+  .frac {
+    display: inline-flex; flex-direction: column; align-items: center;
+    vertical-align: middle; margin: 0 3px; font-size: 0.92em; line-height: 1.15;
+    font-family: var(--font-math); font-style: italic;
+  }
+  .frac > span:first-child { border-bottom: 1.4px solid #cbd5e1; padding: 0 4px 1px; }
+  .frac > span:last-child { padding: 1px 4px 0; }
+
+  .vec {
+    display: inline-flex; flex-direction: column; align-items: center;
+    vertical-align: middle; padding: 2px 6px; margin: 0 3px;
+    border-left: 1.8px solid #94a3b8; border-right: 1.8px solid #94a3b8;
+    border-radius: 5px; font-family: var(--font-math); font-size: 0.92em; line-height: 1.25;
+    color: #f8fafc; background: rgba(18, 17, 29, 0.55);
+  }
+  .mat {
+    display: inline-grid; gap: 2px 10px; align-items: center; justify-items: center;
+    vertical-align: middle; padding: 4px 8px; margin: 2px 4px;
+    border-left: 2px solid #94a3b8; border-right: 2px solid #94a3b8;
+    border-radius: 6px; font-family: var(--font-math); font-size: 0.93em; line-height: 1.25;
+    color: #f8fafc; background: rgba(18, 17, 29, 0.55);
+  }
+
+  /* Top HUD */
+  .topbar {
+    position: sticky; top: 0; z-index: 40;
+    background: rgba(11, 10, 18, 0.93); backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+  }
+  .topbar-inner {
+    max-width: 1360px; margin: 0 auto; padding: 10px 18px;
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+  }
+  .brand { display: flex; align-items: center; gap: 11px; }
+  .logo {
+    width: 38px; height: 38px; border-radius: 11px; display: grid; place-items: center;
+    font-weight: 900; font-size: 20px; color: #1a1002;
+    background: linear-gradient(135deg, var(--gold), var(--amber), var(--cyan));
+    box-shadow: 0 4px 16px rgba(245,158,11,0.32);
+  }
+  .hud-group { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .pill {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 5px 10px; border-radius: 9px; font-size: 12px; font-weight: 600;
+    background: var(--card); border: 1px solid var(--border);
+  }
+
+  /* Buttons */
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    padding: 8px 14px; border-radius: 10px; border: 1px solid var(--border-hi);
+    background: var(--elev); color: var(--text); font-size: 12.5px; font-weight: 600;
+    cursor: pointer; transition: all 0.16s ease; font-family: inherit;
+  }
+  .btn:hover:not(:disabled) { border-color: var(--amber); background: #2b2744; transform: translateY(-1px); }
+  .btn:disabled { opacity: 0.42; cursor: not-allowed; }
+  .btn-sm { padding: 5px 10px; font-size: 11.5px; border-radius: 8px; }
+  .btn-amber { background: linear-gradient(135deg, #fbbf24, #d97706); border-color: transparent; color: #190f02; font-weight: 700; }
+  .btn-cyan { background: linear-gradient(135deg, #38bdf8, #0284c7); border-color: transparent; color: #04131f; font-weight: 700; }
+  .btn-emerald { background: linear-gradient(135deg, #10b981, #059669); border-color: transparent; color: #021a11; font-weight: 700; }
+  .btn-violet { background: linear-gradient(135deg, #a78bfa, #7c3aed); border-color: transparent; color: #fff; font-weight: 700; }
+  .btn-rose { background: rgba(244,63,94,0.14); border-color: rgba(244,63,94,0.45); color: #fda4af; }
+
+  /* Workspace & Tabs */
+  .container { max-width: 1360px; margin: 0 auto; padding: 18px; }
+  .nav-tabs {
+    display: flex; flex-wrap: wrap; gap: 7px;
+    margin-bottom: 18px; padding-bottom: 12px; border-bottom: 1px solid var(--border);
+  }
+  .nav-tab {
+    padding: 9px 15px; border-radius: 11px; border: 1px solid var(--border);
+    background: var(--card); color: var(--muted); font-size: 13px; font-weight: 600;
+    cursor: pointer; transition: all 0.15s;
+  }
+  .nav-tab:hover { color: #fff; border-color: var(--border-hi); }
+  .nav-tab.active {
+    background: linear-gradient(135deg, rgba(245,158,11,0.22), rgba(56,189,248,0.14));
+    border-color: var(--amber); color: #fff; box-shadow: 0 4px 16px rgba(245,158,11,0.14);
+  }
+
+  /* Cards & Grids */
+  .card {
+    background: rgba(24, 22, 38, 0.93); border: 1px solid var(--border);
+    border-radius: 16px; padding: 20px;
+  }
+  .card-sub {
+    background: var(--bg2); border: 1px solid var(--border);
+    border-radius: 12px; padding: 15px;
+  }
+  .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+
+  /* Textbook Layout */
+  .book-layout { display: grid; grid-template-columns: 295px minmax(0, 1fr); gap: 18px; align-items: start; }
+  .toc-panel { position: sticky; top: 74px; max-height: calc(100vh - 96px); overflow-y: auto; padding: 14px; }
+  .toc-unit {
+    font-size: 11px; font-weight: 800; color: var(--gold); text-transform: uppercase;
+    letter-spacing: 0.04em; margin: 12px 0 5px; padding: 0 6px;
+  }
+  .toc-unit:first-of-type { margin-top: 4px; }
+  .toc-btn {
+    width: 100%; text-align: left; display: flex; align-items: center; justify-content: space-between; gap: 6px;
+    padding: 6px 9px; border-radius: 8px; border: 1px solid transparent;
+    background: transparent; color: var(--muted); font-size: 12px; cursor: pointer;
+    margin-bottom: 2px; transition: all 0.14s; font-family: inherit;
+  }
+  .toc-btn:hover { background: var(--elev); color: var(--text); }
+  .toc-btn.active {
+    background: rgba(245,158,11,0.18); border-color: rgba(245,158,11,0.5);
+    color: #fff; font-weight: 600;
+  }
+
+  /* Pedagogical Callout Boxes */
+  .sec-label {
+    font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em;
+    margin-bottom: 6px; display: flex; align-items: center; gap: 6px;
+  }
+  .box-def {
+    background: #0d0c16; border: 1px solid rgba(245,158,11,0.34); border-left: 4px solid var(--amber);
+    border-radius: 12px; padding: 15px 17px; margin: 14px 0;
+  }
+  .box-proof {
+    background: rgba(56,189,248,0.08); border: 1px solid rgba(56,189,248,0.32); border-left: 4px solid var(--cyan);
+    border-radius: 12px; padding: 15px 17px; margin: 14px 0;
+  }
+  .box-ex {
+    background: rgba(16,185,129,0.08); border: 1px solid rgba(16,185,129,0.32); border-left: 4px solid var(--emerald);
+    border-radius: 12px; padding: 15px 17px; margin: 14px 0;
+  }
+  .box-trap {
+    background: rgba(244,63,94,0.08); border: 1px solid rgba(244,63,94,0.36); border-left: 4px solid var(--rose);
+    border-radius: 12px; padding: 15px 17px; margin: 14px 0;
+  }
+  .svg-frame {
+    background: #090810; border: 1px solid var(--border); border-radius: 14px;
+    padding: 14px; margin: 14px 0; text-align: center;
+  }
+  .svg-frame figcaption { font-size: 11.5px; color: var(--muted); margin-top: 8px; }
+
+  /* Badges */
+  .badge {
+    display: inline-flex; align-items: center; padding: 2px 9px;
+    border-radius: 99px; font-size: 11px; font-weight: 700;
+  }
+  .b-amber { background: rgba(245,158,11,0.18); color: #fcd34d; border: 1px solid rgba(245,158,11,0.4); }
+  .b-cyan { background: rgba(56,189,248,0.16); color: #7dd3fc; border: 1px solid rgba(56,189,248,0.35); }
+  .b-emerald { background: rgba(16,185,129,0.16); color: #6ee7b7; border: 1px solid rgba(16,185,129,0.38); }
+  .b-rose { background: rgba(244,63,94,0.16); color: #fda4af; border: 1px solid rgba(244,63,94,0.35); }
+  .b-violet { background: rgba(167,139,250,0.18); color: #ddd6fe; border: 1px solid rgba(167,139,250,0.38); }
+
+  /* Quiz Options */
+  .opt-btn {
+    width: 100%; text-align: left; padding: 13px 15px; border-radius: 11px;
+    border: 1px solid var(--border-hi); background: var(--bg2); color: var(--text);
+    font-size: 14px; cursor: pointer; transition: all 0.15s;
+    display: flex; align-items: center; gap: 10px; font-family: inherit;
+  }
+  .opt-btn:hover:not(:disabled) { border-color: var(--amber); background: var(--elev); }
+  .opt-btn.correct { border-color: var(--emerald); background: rgba(16,185,129,0.18); color: #d1fae5; font-weight: 700; }
+  .opt-btn.wrong { border-color: var(--rose); background: rgba(244,63,94,0.18); color: #ffe4e6; }
+
+  /* Cayley Table */
+  .cayley-tbl { border-collapse: collapse; width: 100%; font-family: var(--font-mono); font-size: 12px; text-align: center; }
+  .cayley-tbl th, .cayley-tbl td { border: 1px solid var(--border-hi); padding: 6px 4px; }
+  .cayley-tbl th { background: #1e1b33; color: var(--gold); font-weight: 700; }
+  .cayley-tbl td.id-cell { background: rgba(16,185,129,0.22); color: #a7f3d0; font-weight: 700; }
+
+  /* Canvas & Controls */
+  .lab-canvas {
+    width: 100%; height: 350px; background: #07060d; border: 1px solid var(--border-hi);
+    border-radius: 14px; display: block; touch-action: none;
+  }
+  .slider-row { margin-bottom: 11px; font-size: 12.5px; }
+  .slider-row label { display: flex; justify-content: space-between; color: var(--muted); margin-bottom: 3px; }
+  .slider-row b { color: #fff; font-family: var(--font-mono); }
+  input[type="range"] { width: 100%; accent-color: var(--amber); cursor: pointer; }
+  input[type="number"], input[type="text"], textarea, select {
+    background: var(--bg); border: 1px solid var(--border-hi); color: #fff;
+    border-radius: 8px; padding: 6px 9px; font-family: var(--font-mono); font-size: 13px; outline: none;
+  }
+  input:focus, textarea:focus, select:focus { border-color: var(--amber); }
+
+  /* Modal & Toast */
+  .modal-bg {
+    position: fixed; inset: 0; z-index: 60; background: rgba(4,4,10,0.82); backdrop-filter: blur(6px);
+    display: none; align-items: center; justify-content: center; padding: 16px;
+  }
+  .modal-bg.open { display: flex; }
+  .modal-box {
+    width: 100%; max-width: 780px; max-height: 88vh; overflow-y: auto;
+    background: var(--card); border: 1px solid var(--border-hi); border-radius: 16px; padding: 22px;
+  }
+  .toast {
+    position: fixed; bottom: 20px; right: 20px; z-index: 90;
+    background: #141222; border: 1px solid var(--amber); color: #fff;
+    padding: 11px 16px; border-radius: 12px; font-size: 13px; font-weight: 600;
+    box-shadow: 0 12px 30px rgba(0,0,0,0.55); transform: translateY(100px); opacity: 0;
+    transition: all 0.25s; pointer-events: none;
+  }
+  .toast.show { transform: translateY(0); opacity: 1; }
+
+  @media (max-width: 980px) {
+    .book-layout { grid-template-columns: 1fr; }
+    .toc-panel { position: static; max-height: 230px; }
+    .grid-2, .grid-3 { grid-template-columns: 1fr; }
+  }
+  @media print {
+    body { background: #fff !important; color: #000 !important; }
+    .topbar, .nav-tabs, .no-print { display: none !important; }
+    .card, .card-sub, .box-def, .box-trap, .box-ex, .box-proof {
+      background: #fff !important; color: #000 !important;
+      border-color: #999 !important; box-shadow: none !important;
+    }
+    .m, .vec, .mat, code { color: #000 !important; border-color: #000 !important; background: transparent !important; }
+    .m .sqrt-in, .frac > span:first-child, .m .overbar { border-color: #000 !important; }
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <div class="logo">⊗</div>
+      <div>
+        <div style="font-weight:800;font-size:15px;color:#fff;letter-spacing:-0.01em;">
+          OMEGA Akademi <span style="color:var(--gold);">• Modül 4: Soyut Cebir &amp; Tensör Analizi</span>
+        </div>
+        <div style="font-size:11px;color:var(--muted);">Sıfırdan İTÜ MAT 311E / 411E &amp; MIT 18.701 Seviyesine • %100 Çevrimdışı</div>
+      </div>
+    </div>
+    <div class="hud-group">
+      <button class="btn btn-sm btn-amber" onclick="openModuleModal()">📦 Modül Yöneticisi</button>
+      <div class="pill"><span style="color:var(--gold);">⚡</span><span class="mono" id="hudXP">0 XP</span><span style="color:var(--muted);">|</span><span id="hudLvl" style="color:var(--cyan);">Lv. 1</span></div>
+      <div class="pill" title="Doğru Serisi">🔥 <span class="mono" id="hudStreak" style="color:var(--gold);">0</span></div>
+      <div class="pill"><span style="color:var(--muted);">Çözülen:</span> <span class="mono" id="hudSolved">0</span> (<span class="mono" id="hudAcc" style="color:var(--emerald);">0%</span>)</div>
+      <button class="btn btn-sm btn-rose" id="resetBtn" onclick="confirmReset()">Sıfırla</button>
+    </div>
+  </div>
+</header>
+
+<main class="container">
+  <nav class="nav-tabs">
+    <button class="nav-tab active" data-tab="book" onclick="switchTab('book')">📖 1. Ders Kitabı (7 Ünite • 28 Sayfa)</button>
+    <button class="nav-tab" data-tab="labs" onclick="switchTab('labs')">🌀 2. Cebir &amp; Tensör Labları (5 Simülasyon)</button>
+    <button class="nav-tab" data-tab="quiz" onclick="switchTab('quiz')">🎯 3. Sıralı Soru Bankası (Kolay → Zor)</button>
+    <button class="nav-tab" data-tab="classic" onclick="switchTab('classic')">✍️ 4. Klasik Vize/Final Arşivi (14 Soru)</button>
+    <button class="nav-tab" data-tab="cheat" onclick="switchTab('cheat')">📄 5. A4 Cebir, Tensör &amp; Tuzak Özeti</button>
+  </nav>
+
+  <section id="workspace"></section>
+</main>
+
+<!-- MODULE MANAGER MODAL -->
+<div id="moduleModal" class="modal-bg" onclick="if(event.target===this) closeModuleModal()">
+  <div class="modal-box">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;padding-bottom:10px;border-bottom:1px solid var(--border);">
+      <h2 style="font-size:18px;font-weight:800;color:#fff;">📦 OMEGA Modüler Ders Motoru</h2>
+      <button class="btn btn-sm" onclick="closeModuleModal()">✕ Kapat</button>
+    </div>
+    <p style="font-size:13.5px;color:var(--muted);margin-bottom:14px;">
+      Her dersi tek başına İTÜ &amp; MIT derinliğinde inşa ediyoruz. Bu dosyada tüm kapasite <strong>Modül 4: Soyut Cebir &amp; Tensör Analizi</strong> (Dummit-Foote / Artin / Carroll) müfredatına ayrılmıştır.
+    </p>
+    <div class="grid-2" style="margin-bottom:16px;">
+      <div class="card-sub" style="border-color:var(--cyan);">
+        <span class="badge b-cyan" style="margin-bottom:6px;">✓ MODÜL 1–3</span>
+        <div style="font-weight:700;color:#fff;">Lineer Cebir • Kuantum • ODE/PDE</div>
+        <div style="font-size:12px;color:var(--muted);">84 Sayfa • 15 Lab • 42 Klasik Soru</div>
+      </div>
+      <div class="card-sub" style="border-color:var(--amber);">
+        <span class="badge b-amber" style="margin-bottom:6px;">● AKTİF MODÜL 4</span>
+        <div style="font-weight:700;color:#fff;">Soyut Cebir &amp; Tensör Analizi</div>
+        <div style="font-size:12px;color:var(--muted);">28 Özgün Sayfa • 5 Cebir/Tensör Labı • 14 Klasik Soru</div>
+      </div>
+      <div class="card-sub" style="grid-column:1 / -1;">
+        <span class="badge b-emerald" style="margin-bottom:6px;">MODÜL 5–15 SERİSİ</span>
+        <div style="font-size:12.5px;color:var(--text);">Analiz • Topoloji • Olasılık • Nükleer/Parçacık • ML/DL • ANN • CV/ViT • NLP/LLM • GenAI/GNN • RL/Zaman Serileri • Python/Veri/MLOps</div>
+      </div>
+    </div>
+    <div class="card-sub">
+      <div class="sec-label" style="color:var(--gold);">İlerleme Yedekleme &amp; JSON Modül İçe Aktar</div>
+      <textarea id="jsonImportArea" rows="3" style="width:100%;margin-bottom:10px;" placeholder='{"title":"Yeni Ders Modülü","units":[]}'></textarea>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="btn btn-amber btn-sm" onclick="importModuleJSON()">Modülü Doğrula &amp; Kaydet</button>
+        <button class="btn btn-sm" onclick="exportCurrentSummary()">Modül 4 İlerlemesini Kopyala</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script>
+// ============================================================================
+// 1. OFFLINE ALGEBRA & TENSOR MATH ENGINE (ZERO RAW LATEX LEAKS)
+// ============================================================================
+const TEX_SYMS = {
+  '\\alpha':'α','\\beta':'β','\\gamma':'γ','\\delta':'δ','\\epsilon':'ε','\\varepsilon':'ε',
+  '\\zeta':'ζ','\\eta':'η','\\theta':'θ','\\iota':'ι','\\kappa':'κ','\\lambda':'λ',
+  '\\mu':'μ','\\nu':'ν','\\xi':'ξ','\\pi':'π','\\rho':'ρ','\\sigma':'σ',
+  '\\tau':'τ','\\upsilon':'υ','\\phi':'φ','\\varphi':'φ','\\chi':'χ','\\psi':'ψ','\\omega':'ω',
+  '\\Gamma':'Γ','\\Delta':'Δ','\\Theta':'Θ','\\Lambda':'Λ','\\Xi':'Ξ','\\Pi':'Π',
+  '\\Sigma':'Σ','\\Phi':'Φ','\\Psi':'Ψ','\\Omega':'Ω',
+  '\\langle':'⟨','\\rangle':'⟩','\\nmid':' ∤ ','\\bigsqcup':'⊔',
+  '\\cong':' ≅ ','\\trianglelefteq':' ⊴ ','\\triangleleft':' ⊲ ','\\mapsto':' ↦ ',
+  '\\circ':' ∘ ','\\otimes':' ⊗ ','\\oplus':' ⊕ ','\\ast':' * ','\\star':' ★ ',
+  '\\iff':' ⇔ ','\\implies':' ⇒ ','\\to':' → ','\\rightarrow':' → ','\\leftarrow':' ← ','\\leftrightarrow':' ↔ ',
+  '\\le':' ≤ ','\\leq':' ≤ ','\\ge':' ≥ ','\\geq':' ≥ ','\\neq':' ≠ ','\\approx':' ≈ ','\\equiv':' ≡ ',
+  '\\perp':' ⊥ ','\\pm':' ± ','\\mp':' ∓ ','\\infty':'∞','\\partial':'∂','\\nabla':'∇',
+  '\\in':' ∈ ','\\notin':' ∉ ','\\subset':' ⊂ ','\\subseteq':' ⊆ ','\\cup':' ∪ ','\\cap':' ∩ ',
+  '\\setminus':' ∖ ','\\emptyset':'∅','\\forall':'∀','\\exists':'∃',
+  '\\cdot':'·','\\times':'×','\\dots':'…','\\cdots':'⋯','\\ldots':'…','\\mid':' ∣ ',
+  '\\sum':'∑','\\prod':'∏','\\int':'∫','\\iint':'∬','\\oint':'∮',
+  '\\left':'','\\right':'','\\big':'','\\Big':'',
+  '\\quad':'&emsp;','\\qquad':'&emsp;&emsp;',
+  '\\det':'<span class="op">det</span>','\\tr':'<span class="op">tr</span>',
+  '\\ker':'<span class="op">ker</span>','\\im':'<span class="op">Im</span>','\\Im':'<span class="op">Im</span>',
+  '\\gcd':'<span class="op">ebob</span>','\\dim':'<span class="op">dim</span>',
+  '\\cos':'<span class="op">cos</span>','\\sin':'<span class="op">sin</span>','\\tan':'<span class="op">tan</span>','\\cot':'<span class="op">cot</span>',
+  '\\log':'<span class="op">log</span>','\\ln':'<span class="op">ln</span>','\\exp':'<span class="op">exp</span>',
+  '\\lim':'<span class="op">lim</span>','\\max':'<span class="op">max</span>','\\min':'<span class="op">min</span>'
+};
+const BB_MAP = { R:'ℝ', C:'ℂ', Z:'ℤ', N:'ℕ', Q:'ℚ', F:'𝔽', H:'ℍ' };
+const CAL_MAP = { X:'𝒳', L:'ℒ', O:'𝒪', T:'𝒯', G:'𝒢' };
+
+function readBraceGroup(str, openIdx) {
+  if (str[openIdx] !== '{') return null;
+  let depth = 0;
+  for (let i = openIdx; i < str.length; i++) {
+    if (str[i] === '{') depth++;
+    else if (str[i] === '}') {
+      depth--;
+      if (depth === 0) return { content: str.slice(openIdx + 1, i), end: i + 1 };
+    }
+  }
+  return null;
+}
+function replaceTex1(str, cmd, renderFn) {
+  let out = str, idx;
+  while ((idx = out.indexOf(cmd + '{')) !== -1) {
+    const g = readBraceGroup(out, idx + cmd.length);
+    if (!g) break;
+    out = out.slice(0, idx) + renderFn(g.content) + out.slice(g.end);
+  }
+  return out;
+}
+function replaceTex2(str, cmd, renderFn) {
+  let out = str, idx;
+  while ((idx = out.indexOf(cmd + '{')) !== -1) {
+    const g1 = readBraceGroup(out, idx + cmd.length);
+    if (!g1) break;
+    let next = g1.end;
+    while (out[next] === ' ') next++;
+    const g2 = readBraceGroup(out, next);
+    if (!g2) break;
+    out = out.slice(0, idx) + renderFn(g1.content, g2.content) + out.slice(g2.end);
+  }
+  return out;
+}
+function replaceScriptGroup(str, sym, tag) {
+  let out = str, idx;
+  while ((idx = out.indexOf(sym + '{')) !== -1) {
+    const g = readBraceGroup(out, idx + 1);
+    if (!g) break;
+    out = out.slice(0, idx) + `<${tag}>${renderMathTex(g.content)}</${tag}>` + out.slice(g.end);
+  }
+  return out;
+}
+function renderMathTex(raw) {
+  let s = String(raw == null ? '' : raw);
+  s = s.replace(/\\\{/g, '&#123;').replace(/\\\}/g, '&#125;').replace(/\\\|/g, '‖');
+  s = s.replace(/\\not\\cong/g, ' ≇ ');
+  s = s.replace(/\\pmod\s+([A-Za-z0-9]+)/g, '\\pmod{$1}');
+  s = replaceTex2(s, '\\frac', (a, b) => `<span class="frac"><span>${renderMathTex(a)}</span><span>${renderMathTex(b)}</span></span>`);
+  s = replaceTex1(s, '\\sqrt', a => `<span class="sqrt"><span class="sqrt-rad">√</span><span class="sqrt-in">${renderMathTex(a)}</span></span>`);
+  s = replaceTex1(s, '\\text', a => `<span class="op">${a}</span>`);
+  s = replaceTex1(s, '\\mathrm', a => `<span class="op">${a}</span>`);
+  s = replaceTex1(s, '\\mathbf', a => `<span class="bf">${renderMathTex(a)}</span>`);
+  s = replaceTex1(s, '\\mathbb', a => `<span class="op">${BB_MAP[a.trim()] || a}</span>`);
+  s = replaceTex1(s, '\\mathcal', a => `<span class="op">${CAL_MAP[a.trim()] || a}</span>`);
+  s = replaceTex1(s, '\\pmod', a => `&nbsp;<span class="op">(mod ${renderMathTex(a)})</span>`);
+  s = replaceTex1(s, '\\hat', a => `${renderMathTex(a)}&#770;`);
+  s = replaceTex1(s, '\\overline', a => `<span class="overbar">${renderMathTex(a)}</span>`);
+  s = replaceTex1(s, '\\bar', a => `<span class="overbar">${renderMathTex(a)}</span>`);
+  s = replaceTex1(s, '\\vec', a => `${renderMathTex(a)}&#8407;`);
+  s = replaceTex1(s, '\\ddot', a => `${renderMathTex(a)}&#776;`);
+  s = replaceTex1(s, '\\dot', a => `${renderMathTex(a)}&#775;`);
+  s = replaceScriptGroup(s, '^', 'sup');
+  s = replaceScriptGroup(s, '_', 'sub');
+  s = s.replace(/\\[a-zA-Z]+/g, m => (Object.prototype.hasOwnProperty.call(TEX_SYMS, m) ? TEX_SYMS[m] : m.slice(1)));
+  s = s.replace(/\\,/g, '&thinsp;').replace(/\\;/g, '&nbsp;').replace(/\\ /g, '&nbsp;').replace(/\\!/g, '');
+  s = s.replace(/\|\|/g, '‖');
+  s = s.replace(/\^([A-Za-z0-9α-ωΑ-Ω∞±\*+'])/g, '<sup>$1</sup>');
+  s = s.replace(/_([A-Za-z0-9α-ωΑ-Ω])/g, '<sub>$1</sub>');
+  return s;
+}
+const M = s => `<span class="m">${renderMathTex(s)}</span>`;
+const VEC = arr => `<span class="vec">${arr.map(x => `<span>${renderMathTex(x)}</span>`).join('')}</span>`;
+const MAT = rows => `<span class="mat" style="grid-template-columns:repeat(${rows[0].length},auto)">${rows.flat().map(x => `<span>${renderMathTex(x)}</span>`).join('')}</span>`;
+
+// ============================================================================
+// 2. STATE, STORAGE & UTILITIES
+// ============================================================================
+const STORE_KEY = 'omega_algebra_tensor_module4_v3';
+let state = loadState();
+let activeTab = 'book';
+let currentPage = 0; // 0..27
+let activeLab = 'cayley';
+let resetArmed = false;
+let animFrameId = null;
+
+let quiz = {
+  active: false, mode: 'unit', unitIdx: 0, questions: [], idx: 0,
+  correct: 0, answered: false, chosen: -1, showHint: false, finished: false,
+  timerSec: 0, timerId: null
+};
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORE_KEY);
+    if (raw) return JSON.parse(raw);
+  } catch (e) {}
+  return { xp: 0, streak: 0, solved: 0, correct: 0, readPages: {}, microDone: {}, missed: [] };
+}
+function saveState() {
+  try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (e) {}
+}
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  if (!t) return;
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(window._tId);
+  window._tId = setTimeout(() => t.classList.remove('show'), 2500);
+}
+function updateHUD() {
+  const lvl = Math.floor(state.xp / 250) + 1;
+  const acc = state.solved > 0 ? Math.round((state.correct / state.solved) * 100) : 0;
+  document.getElementById('hudXP').textContent = state.xp + ' XP';
+  document.getElementById('hudLvl').textContent = 'Lv. ' + lvl;
+  document.getElementById('hudStreak').textContent = state.streak;
+  document.getElementById('hudSolved').textContent = state.solved;
+  document.getElementById('hudAcc').textContent = acc + '%';
+}
+function confirmReset() {
+  const btn = document.getElementById('resetBtn');
+  if (!resetArmed) {
+    resetArmed = true;
+    btn.textContent = 'Emin misin? (Tıkla)';
+    setTimeout(() => { resetArmed = false; btn.textContent = 'Sıfırla'; }, 3500);
+    return;
+  }
+  resetArmed = false;
+  btn.textContent = 'Sıfırla';
+  stopTimer();
+  stopAnim();
+  state = { xp: 0, streak: 0, solved: 0, correct: 0, readPages: {}, microDone: {}, missed: [] };
+  saveState(); updateHUD(); renderWorkspace();
+  showToast('Modül 4 ilerlemesi sıfırlandı.');
+}
+function stopTimer() { if (quiz.timerId) { clearInterval(quiz.timerId); quiz.timerId = null; } }
+function stopAnim() { if (animFrameId) { cancelAnimationFrame(animFrameId); animFrameId = null; } }
+const rInt = (a, b) => Math.floor(Math.random() * (b - a + 1)) + a;
+const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+const shuffle = arr => {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+};
+
+// ============================================================================
+// 3. INLINE SVG DIAGRAMS
+// ============================================================================
+function getSVG(kind) {
+  const wrap = (inner, cap) => `<figure class="svg-frame"><svg viewBox="0 0 420 175" style="width:100%;max-width:460px;height:auto;">${inner}</svg><figcaption>${cap}</figcaption></figure>`;
+  switch (kind) {
+    case 'cayley_d3':
+      return wrap(`
+        <polygon points="115,32 58,136 172,136" fill="rgba(245,158,11,0.16)" stroke="#f59e0b" stroke-width="2.6"/>
+        <line x1="115" y1="18" x2="115" y2="152" stroke="#38bdf8" stroke-width="1.6" stroke-dasharray="4,3"/>
+        <circle cx="115" cy="32" r="11" fill="#fbbf24"/><text x="111" y="36" fill="#0b0a12" font-size="12" font-weight="bold">1</text>
+        <circle cx="58" cy="136" r="11" fill="#38bdf8"/><text x="54" y="140" fill="#0b0a12" font-size="12" font-weight="bold">2</text>
+        <circle cx="172" cy="136" r="11" fill="#10b981"/><text x="168" y="140" fill="#0b0a12" font-size="12" font-weight="bold">3</text>
+        <path d="M 132 76 A 22 22 0 1 1 102 68" fill="none" stroke="#a78bfa" stroke-width="2"/>
+        <text x="108" y="96" fill="#ddd6fe" font-size="11">r (120°)</text>
+        <rect x="218" y="26" width="180" height="120" rx="10" fill="#12111d" stroke="#453f69" stroke-width="1.6"/>
+        <text x="234" y="50" fill="#fbbf24" font-size="12.5" font-weight="bold">D₃ ≅ S₃ (|G| = 6)</text>
+        <text x="234" y="74" fill="#e2e8f0" font-size="11.5" font-family="monospace">r³ = e,  s² = e</text>
+        <text x="234" y="96" fill="#fda4af" font-size="11.5" font-family="monospace">s·r = r²·s  (r·s ≠ s·r!)</text>
+        <text x="234" y="124" fill="#7dd3fc" font-size="11">En küçük Abelyen olmayan grup!</text>
+      `, 'Şekil 1: Eşkenar üçgenin simetri grubu D₃ — dönme (r) ve yansıtma (s) değişmeli değildir.');
+    case 'iso_theorem':
+      return wrap(`
+        <rect x="22" y="28" width="94" height="46" rx="10" fill="rgba(245,158,11,0.18)" stroke="#f59e0b" stroke-width="2"/>
+        <text x="61" y="56" fill="#fbbf24" font-size="15" font-weight="bold">G</text>
+        <rect x="292" y="28" width="106" height="46" rx="10" fill="rgba(16,185,129,0.18)" stroke="#10b981" stroke-width="2"/>
+        <text x="316" y="56" fill="#6ee7b7" font-size="14" font-weight="bold">Im(φ)</text>
+        <rect x="135" y="114" width="146" height="44" rx="10" fill="rgba(56,189,248,0.18)" stroke="#38bdf8" stroke-width="2"/>
+        <text x="164" y="141" fill="#7dd3fc" font-size="13.5" font-weight="bold">G / ker(φ)</text>
+        <line x1="116" y1="51" x2="292" y2="51" stroke="#fbbf24" stroke-width="2.4"/>
+        <text x="195" y="42" fill="#fbbf24" font-size="12.5" font-family="Georgia">φ (Homomorfizm)</text>
+        <line x1="78" y1="74" x2="155" y2="114" stroke="#38bdf8" stroke-width="2.2"/>
+        <text x="80" y="106" fill="#7dd3fc" font-size="11">π (Doğal İzdüşüm)</text>
+        <line x1="262" y1="114" x2="338" y2="74" stroke="#10b981" stroke-width="2.4" stroke-dasharray="5,3"/>
+        <text x="295" y="110" fill="#6ee7b7" font-size="12" font-weight="bold">φ̄ (≅ İzomorfizm!)</text>
+      `, 'Şekil 2: Birinci İzomorfizm Teoremi — G / ker(φ) ≅ Im(φ) değişmeli üçgen diyagramı.');
+    case 'quat_3d':
+      return wrap(`
+        <circle cx="115" cy="88" r="56" fill="rgba(245,158,11,0.08)" stroke="#f59e0b" stroke-width="1.8"/>
+        <line x1="65" y1="126" x2="165" y2="50" stroke="#38bdf8" stroke-width="2.4" stroke-dasharray="5,3"/>
+        <path d="M 118 42 A 28 28 0 0 1 154 78" fill="none" stroke="#10b981" stroke-width="2.5"/>
+        <circle cx="115" cy="88" r="4" fill="#fff"/>
+        <text x="155" y="46" fill="#7dd3fc" font-size="11.5" font-weight="bold">Eksen û</text>
+        <text x="136" y="64" fill="#6ee7b7" font-size="11.5">θ</text>
+        <rect x="200" y="24" width="202" height="128" rx="10" fill="#12111d" stroke="#453f69" stroke-width="1.6"/>
+        <text x="215" y="48" fill="#fbbf24" font-size="12" font-weight="bold">Hamilton Kuaterniyonları (ℍ)</text>
+        <text x="215" y="72" fill="#e2e8f0" font-size="11.5" font-family="monospace">i² = j² = k² = ijk = −1</text>
+        <text x="215" y="96" fill="#7dd3fc" font-size="11.5" font-family="Georgia">q = cos(θ/2) + û·sin(θ/2)</text>
+        <text x="215" y="120" fill="#6ee7b7" font-size="12" font-weight="bold">Döndürme: p' = q · p · q*</text>
+        <text x="215" y="140" fill="#94a3b8" font-size="10">Gimbal Lock YOK! (SU(2) → SO(3))</text>
+      `, 'Şekil 3: Birim kuaterniyonla 3D döndürme — açı daima yarı-açı (θ/2) olarak kodlanır.');
+    case 'cov_contra':
+      return wrap(`
+        <line x1="50" y1="142" x2="365" y2="142" stroke="#38bdf8" stroke-width="2.4"/>
+        <line x1="50" y1="142" x2="155" y2="32" stroke="#38bdf8" stroke-width="2.4"/>
+        <line x1="50" y1="142" x2="265" y2="54" stroke="#fbbf24" stroke-width="3.2"/>
+        <line x1="265" y1="54" x2="180" y2="142" stroke="#10b981" stroke-width="2.2" stroke-dasharray="5,3"/>
+        <line x1="265" y1="54" x2="265" y2="142" stroke="#f43f5e" stroke-width="2.2" stroke-dasharray="3,3"/>
+        <rect x="255" y="132" width="10" height="10" fill="none" stroke="#f43f5e" stroke-width="1.4"/>
+        <text x="350" y="158" fill="#7dd3fc" font-size="11.5">e₁</text>
+        <text x="135" y="34" fill="#7dd3fc" font-size="11.5">e₂</text>
+        <text x="274" y="54" fill="#fbbf24" font-size="13" font-weight="bold">v</text>
+        <text x="148" y="158" fill="#6ee7b7" font-size="11.5" font-weight="bold">v¹ (Paralel)</text>
+        <text x="252" y="158" fill="#fda4af" font-size="11.5" font-weight="bold">v₁ (Dik)</text>
+        <text x="235" y="26" fill="#94a3b8" font-size="11" font-family="Georgia">vᵢ = gᵢⱼ vʲ  |  ‖v‖² = vᵢ vⁱ</text>
+      `, 'Şekil 4: Eğik bazda Kontravaryant (paralel izdüşüm, üst indis v¹) ve Kovaryant (dik izdüşüm, alt indis v₁) bileşenler.');
+    case 'minkowski_cone':
+      return wrap(`
+        <line x1="35" y1="142" x2="205" y2="142" stroke="#475569" stroke-width="1.5"/>
+        <line x1="120" y1="18" x2="120" y2="158" stroke="#475569" stroke-width="1.5"/>
+        <polygon points="120,104 60,30 180,30" fill="rgba(245,158,11,0.18)" stroke="#f59e0b" stroke-width="2"/>
+        <line x1="120" y1="104" x2="156" y2="34" stroke="#10b981" stroke-width="2.6"/>
+        <text x="125" y="25" fill="#94a3b8" font-size="11">ct</text>
+        <text x="195" y="138" fill="#94a3b8" font-size="11">x</text>
+        <text x="86" y="48" fill="#fcd34d" font-size="10.5">Işık Konisi (ds²=0)</text>
+        <rect x="220" y="26" width="182" height="122" rx="10" fill="#12111d" stroke="#453f69"/>
+        <text x="234" y="50" fill="#fbbf24" font-size="12" font-weight="bold">Minkowski Metriği η_μν</text>
+        <text x="234" y="74" fill="#e2e8f0" font-size="11.5" font-family="monospace">diag(−1, +1, +1, +1)</text>
+        <text x="234" y="98" fill="#6ee7b7" font-size="11">ds² &lt; 0: Zaman-benzeri</text>
+        <text x="234" y="118" fill="#fcd34d" font-size="11">ds² = 0: Işık-benzeri (Foton)</text>
+        <text x="234" y="138" fill="#fda4af" font-size="11">ds² &gt; 0: Uzay-benzeri</text>
+      `, 'Şekil 5: Özel Görelilik Minkowski uzay-zamanı — değişmez aralık ds² = −c²dt² + dx² + dy² + dz².');
+    case 'holonomy':
+      return wrap(`
+        <circle cx="122" cy="88" r="62" fill="rgba(56,189,248,0.08)" stroke="#64748b" stroke-width="1.8"/>
+        <path d="M 122 26 Q 92 88 80 112 Q 122 126 164 112 Q 152 88 122 26 Z" fill="rgba(245,158,11,0.16)" stroke="#f59e0b" stroke-width="2.2"/>
+        <line x1="122" y1="26" x2="98" y2="48" stroke="#10b981" stroke-width="3"/>
+        <line x1="122" y1="26" x2="148" y2="46" stroke="#f43f5e" stroke-width="3"/>
+        <text x="115" y="18" fill="#fff" font-size="11">Kuzey Kutbu</text>
+        <text x="112" y="52" fill="#fbbf24" font-size="11.5" font-weight="bold">Δα = 90°</text>
+        <rect x="212" y="28" width="190" height="118" rx="10" fill="#12111d" stroke="#453f69"/>
+        <text x="226" y="52" fill="#fbbf24" font-size="12" font-weight="bold">Paralel Taşıma &amp; Eğrilik</text>
+        <text x="226" y="76" fill="#6ee7b7" font-size="11">Yeşil: Başlangıç vektörü</text>
+        <text x="226" y="96" fill="#fda4af" font-size="11">Kırmızı: Kapalı tur sonrası!</text>
+        <text x="226" y="124" fill="#7dd3fc" font-size="11.5" font-family="Georgia">Δα ≠ 0 ⇔ R^ρ_σμν ≠ 0</text>
+      `, 'Şekil 6: 2-Küre üzerinde kapalı üçgen etrafında paralel taşıma — dönme sapması Δα içsel Riemann eğriliğini kanıtlar.');
+    default:
+      return '';
+  }
+}
+
+// ============================================================================
+// 4. TEXTBOOK DATA: 7 UNITS x 4 PAGES = 28 ORIGINAL PAGES
+// ============================================================================
+const UNITS = [
+  'Ünite 1: Grup Aksiyomları, Permütasyon & Dₙ',
+  'Ünite 2: Lagrange, Normal Altgrup & İzomorfizm',
+  'Ünite 3: Halkalar, Cisimler & Kuaterniyonlar',
+  'Ünite 4: Einstein Toplamı & Tensör Cebiri',
+  'Ünite 5: Metrik Tensör gᵢⱼ & Minkowski Uzayı',
+  'Ünite 6: Christoffel, Kovaryant Türev & Jeodezik',
+  'Ünite 7: Riemann Eğriliği, GR & Geometric DL'
+];
+
+const PAGES = [
+  // UNIT 1 (0..3)
+  {
+    u:0, title:'1. İkili İşlemler, Grup Aksiyomları & Abelyen Gruplar', svg:'cayley_d3',
+    intuition:`Sayıları toplamak, matrisleri çarpmak, bir küpü 3D uzayda döndürmek veya bir cümlenin kelimelerini yer değiştirmek... Görünüşte apayrı bu dünyaların hepsi aynı <strong>4 evrensel kurala</strong> uyar: <strong>Grup (Group)</strong>! Soyut cebir, bu ortak simetri iskeletini tek seferde ispatlayıp tüm fizik ve yapay zekaya uygular.`,
+    def:`Boş olmayan ${M('G')} kümesi ve ${M('*: G\\times G \\to G')} ikili işlemi bir <strong>Grup</strong>tur ${M('\\iff')} 4 aksiyom sağlanır:<br>1) <strong>Kapalılık:</strong> ${M('\\forall a,b\\in G, \\; a*b \\in G')}.<br>2) <strong>Birleşme:</strong> ${M('(a*b)*c = a*(b*c)')}.<br>3) <strong>Birim Eleman:</strong> ${M('\\exists e\\in G: e*a = a*e = a')}.<br>4) <strong>Ters Eleman:</strong> ${M('\\forall a\\in G, \\; \\exists a^{-1}\\in G: a*a^{-1} = e')}.<br>• Ek olarak ${M('a*b = b*a')} sağlanırsa <strong>Abelyen (Değişmeli) Grup</strong> denir.`,
+    proof:`<strong>Temel Sonuçlar:</strong> Her grupta birim eleman ${M('e')} ve her elemanın tersi ${M('a^{-1}')} <strong>tektir</strong>! Ayrıca Çorap-Ayakkabı Kuralı: ${M('(ab)^{-1} = b^{-1} a^{-1}')} (çünkü ${M('(ab)(b^{-1}a^{-1}) = a(bb^{-1})a^{-1} = a e a^{-1} = e')})!`,
+    example:`${M('(\\mathbb{Z}, +)')}, ${M('(\\mathbb{R}^*, \\times)')} ve tersinir matrisler grubu ${M('GL_n(\\mathbb{R})')} birer gruptur. Ancak ${M('(\\mathbb{Z}, \\times)')} grup DEĞİLDİR (2'nin çarpma tersi ${M('1/2 \\notin \\mathbb{Z}')})!`,
+    trap:`Cayley (çarpım) tablosunun her satırında ve her sütununda her grup elemanı <strong>tam olarak bir kez</strong> görünür (Sudoku kuralı!). Değişmeli (Abelyen) gruplarda Cayley tablosu ana köşegene göre simetriktir.`,
+    microQ:`Aşağıdaki küme-işlem çiftlerinden hangisi bir GRUP oluşturmaz?`,
+    microOpts:['(ℤ, ×) — Tam sayılar ve çarpma','(ℤ, +) — Tam sayılar ve toplama','(ℚ \\ {0}, ×)','GL₂(ℝ) — Tersi olan 2×2 matrisler'], microAns:0
+  },
+  {
+    u:0, title:'2. Altgruplar, Eleman Mertebesi & Devirli Gruplar (ℤₙ)', svg:'cayley_d3',
+    intuition:`Büyük bir grubun içinde kendi başına tüm grup kurallarını sağlayan daha küçük bir simetri çekirdeğine <strong>Altgrup (${M('H \\le G')})</strong> denir. Tek bir elemanın kuvvetleriyle tüm grubu üretebiliyorsak o gruba <strong>Devirli (Cyclic) Grup</strong> deriz!`,
+    def:`• <strong>Tek Adım Altgrup Testi:</strong> Boş olmayan ${M('H \\subseteq G')} altgruptur ${M('\\iff \\forall a,b\\in H, \\; a b^{-1} \\in H')}.<br>• <strong>Eleman Mertebesi ${M('|a|')}:</strong> ${M('a^k = e')} sağlayan en küçük pozitif tam sayı ${M('k')}.<br>• <strong>Devirli Grup ${M('G = \\langle g \\rangle \\cong \\mathbb{Z}_n')}:</strong><br>${M('\\mathbb{Z}_n')}'de ${M('k')} elemanının mertebesi: <strong>${M('|k| = \\frac{n}{\\gcd(n, k)}')}</strong>.<br>• Üreteç sayısı = <strong>Euler Totient ${M('\\varphi(n)')}</strong> (${M('\\gcd(k, n) = 1')} olanlar!).`,
+    proof:`Her devirli grup <strong>Abelyendir</strong> (${M('g^a g^b = g^{a+b} = g^b g^a')}) ve bir devirli grubun <strong>her altgrubu da devirlidir</strong>!`,
+    example:`${M('\\mathbb{Z}_{12}')}'de ${M('k = 4')}'ün mertebesi: ${M('|4| = \\frac{12}{\\gcd(12, 4)} = \\frac{12}{4} = 3')} (${M('4, 8, 0')}). Üreteçler: ${M('\\{1, 5, 7, 11\\}')} (${M('\\varphi(12) = 4')}).`,
+    trap:`Her Abelyen grup devirli DEĞİLDİR! En ünlü karşı örnek: <strong>Klein 4-Grubu ${M('V_4 = \\mathbb{Z}_2 \\times \\mathbb{Z}_2')}</strong> — Abelyendir ama hiçbir elemanın mertebesi 4 değildir (tüm birim-dışı elemanlar 2 mertebelidir)!`,
+    microQ:`${M('(\\mathbb{Z}_{18}, +)')} toplamsal devirli grubunda ${M('k = 6')} elemanının mertebesi kaçtır?`,
+    microOpts:['3  (18 / ebob(18, 6))','6','18','2'], microAns:0
+  },
+  {
+    u:0, title:'3. Simetrik Grup Sₙ, Ayrık Çevrimler & Parite (Aₙ)', svg:'cayley_d3',
+    intuition:`${M('n')} nesnenin tüm olası yer değiştirmeleri (permütasyonları) ${M('n!')} elemanlı <strong>Simetrik Grup ${M('S_n')}</strong>'i oluşturur. Cayley Teoremi'ne göre <em>evrendeki her sonlu grup aslında bir permütasyon grubunun altgrubudur</em>!`,
+    def:`• <strong>Ayrık Çevrim Ayrışımı:</strong> Her permütasyon ayrık çevrimlerin çarpımı olarak tek türlü yazılır (ayrık çevrimler komüte eder!).<br>• <strong>Permütasyon Mertebesi:</strong> Ayrık çevrim uzunluklarının <strong>EKOK'u (lcm)</strong>!<br>• <strong>Transpozisyon &amp; Parite:</strong> Uzunluğu ${M('k')} olan bir çevrim ${M('k - 1')} transpozisyon (2'li takas) çarpımıdır ⇒ <strong>${M('k')} tek ise ÇİFT permütasyon, ${M('k')} çift ise TEK permütasyon!</strong><br>• <strong>Alternatif Grup ${M('A_n')}:</strong> Tüm çift permütasyonların altgrubu (${M('|A_n| = n!/2')}).`,
+    proof:`${M('(1\\;2\\;3\\;4) = (1\\;4)(1\\;3)(1\\;2)')} — 4 uzunluklu çevrim tam 3 (TEK sayıda!) transpozisyonla yazıldığı için <strong>TEK permütasyondur</strong>!`,
+    example:`${M('\\sigma = (1\\;3\\;5)(2\\;4)')} ayrık çevrimlerinin uzunlukları 3 ve 2 ⇒ Mertebe = ${M('\\mathrm{ekok}(3, 2) = 6')}. Parite: Çift × Tek = Tek.`,
+    trap:`Permütasyon çarpımı fonksiyon bileşkesidir — standart cebirde <strong>SAĞDAN SOLA</strong> uygulanır! Ve uzunluğu çift olan çevrim TEK permütasyondur, sakın karıştırma!`,
+    microQ:`${M('S_7')} simetrik grubunda ayrık çevrimlerle verilen ${M('\\sigma = (1\\;2\\;3)(4\\;5\\;6\\;7)')} permütasyonunun mertebesi kaçtır?`,
+    microOpts:['12  (ekok(3, 4))','7','6','4'], microAns:0
+  },
+  {
+    u:0, title:'4. Dihedral Gruplar (Dₙ), Merkez Z(G) & Matris Grupları', svg:'cayley_d3',
+    intuition:`Düzgün bir ${M('n')}-genin (üçgen, kare, altıgen) düzlemdeki tüm döndürme ve yansıtma simetrileri ${M('2n')} elemanlı <strong>Dihedral Grup ${M('D_n')}</strong>'i oluşturur.`,
+    def:`• <strong>Üreteç ve Bağıntılar:</strong> ${M('D_n = \\langle r, s \\mid r^n = e, \\; s^2 = e, \\; s r s^{-1} = r^{-1} \\rangle')} (${M('|D_n| = 2n')}).<br>• <strong>Grubun Merkezi:</strong> ${M('Z(G) = \\{z \\in G \\mid \\forall g\\in G, \\; zg = gz\\}')} (herkesle komüte edenler!).<br>• <strong>Klasik Lie / Matris Grupları:</strong><br>– ${M('O(n)')}: ${M('R^T R = I')} (${M('\\det = \\pm 1')}); &nbsp; – ${M('SO(n)')}: Saf dönmeler (${M('\\det = +1')});<br>– ${M('U(n), SU(n)')}: Üniter kompleks matrisler (Kuantum &amp; Standart Model!).`,
+    proof:`${M('D_n')} içinde ${M('n \\ge 3')} için ${M('rs \\neq sr')} olduğundan tüm ${M('D_n')} (${M('n\\ge 3')}) grupları <strong>Abelyen DEĞİLDİR</strong>! ${M('D_3')} (${M('|D_3| = 6')}) dünyadaki en küçük Abelyen olmayan gruptur ve ${M('S_3')}'e izomorfiktir.`,
+    example:`${M('D_4')} (karenin 8 simetrisi): Merkez ${M('Z(D_4) = \\{e, r^2\\}')} (180° döndürme tüm yansımalarla komüte eder!).`,
+    trap:`Bazı kitaplar karenin simetri grubuna ${M('D_4')}, bazıları eleman sayısıyla ${M('D_8')} yazar — İTÜ ve MIT'de standart notasyon <strong>${M('|D_n| = 2n')}</strong> (${M('D_4 = 8')} eleman)'dir!`,
+    microQ:`Düzgün bir beşgenin tüm dönme ve yansıtma simetrilerinden oluşan Dihedral grup ${M('D_5')}'in eleman sayısı kaçtır?`,
+    microOpts:['10  (2 × 5)','5','25','120'], microAns:0
+  },
+
+  // UNIT 2 (4..7)
+  {
+    u:1, title:'5. Yan Kümeler (Cosets) & Lagrange Teoremi', svg:'iso_theorem',
+    intuition:`Sonlu bir grubun altgrupları keyfi büyüklükte olabilir mi? 1771'de Joseph-Louis Lagrange, sonlu grup teorisinin en güçlü sayısal kısıtını ispatladı: <strong>Bir altgrubun boyutu ana grubun boyutunu TAM BÖLMEK ZORUNDADIR!</strong>`,
+    def:`• <strong>Sol Yan Küme:</strong> ${M('g H = \\{gh \\mid h\\in H\\}')}. Tüm sol yan kümeler aynı büyüklüktedir (${M('|gH| = |H|')}) ve ${M('G')}'yi ayrık parçalara böler!<br>• <strong>Lagrange Teoremi:</strong> Sonlu ${M('G')} ve ${M('H \\le G')} için:<br><strong>${M('|G| = [G : H] \\cdot |H| \\implies |H| \\mid |G|')}</strong>.<br>• <strong>Altın Sonuçlar:</strong> 1) Her ${M('g\\in G')} için ${M('|g| \\mid |G|')} ve ${M('g^{|G|} = e')}. 2) Asal ${M('p')} mertebeli her grup <strong>devirlidir (${M('\\cong \\mathbb{Z}_p')})</strong>!`,
+    proof:`${M('G = \\bigsqcup_{i=1}^k g_i H')} ayrık birleşiminde her parçanın eleman sayısı ${M('|H|')} olduğundan toplam ${M('|G| = k |H|')} 1 satırda ispatlanır! Sayılar teorisindeki <strong>Fermat Küçük Teoremi (${M('a^{p-1} \\equiv 1 \\pmod p')})</strong> doğrudan ${M('(\\mathbb{Z}_p^*, \\times)')} grubuna Lagrange uygulamaktır!`,
+    example:`13 elemanlı bir grup (13 asal!) kesinlikle ${M('\\mathbb{Z}_{13}')}'e izomorfiktir — başka 13 elemanlı grup evrende YOKTUR!`,
+    trap:`<strong>EN BÜYÜK VİZE TUZAĞI:</strong> Lagrange Teoremi'nin <strong>TERSİ YANLIŞTIR!</strong> ${M('d \\mid |G|')} olması ${M('d')} elemanlı altgrup varlığını GARANTİLEMEZ! Klasik karşı örnek: <strong>${M('|A_4| = 12')} ama ${M('A_4')}'ün 6 elemanlı altgrubu YOKTUR!</strong>`,
+    microQ:`Lagrange Teoremi'ne göre 24 elemanlı bir ${M('G')} grubunun aşağıdakilerden hangi boyutta bir altgrubu KESİNLİKLE OLAMAZ?`,
+    microOpts:['9  (9, 24’ü tam bölmez)','6','8','12'], microAns:0
+  },
+  {
+    u:1, title:'6. Normal Altgruplar (N ⊴ G) & Bölüm Grubu (G / N)', svg:'iso_theorem',
+    intuition:`Yan kümelerin kendisinden (${M('G / N')}) yeni bir grup inşa etmek istiyoruz: ${M('(aN)(bN) = (ab)N')}. Ama bu çarpım her altgrup ${M('N')} için iyi tanımlı değildir — ancak ${M('N')} <strong>Normal Altgrup</strong> ise çalışır!`,
+    def:`• <strong>Normal Altgrup (${M('N \\trianglelefteq G')}):</strong> ${M('\\forall g\\in G, \\; g N = N g \\iff \\forall g\\in G, \\forall n\\in N, \\; g n g^{-1} \\in N')}.<br>• <strong>Bölüm (Faktör) Grubu ${M('G / N')}:</strong> Elemanları sol yan kümeler, mertebesi ${M('|G/N| = |G|/|N|')}.<br>• <strong>Altın Kısayol:</strong> İndeksi 2 olan (${M('[G:N] = 2')}) her altgrup OTOMATİK OLARAK normaldir! (Örn: ${M('A_n \\trianglelefteq S_n')}, ${M('\\langle r \\rangle \\trianglelefteq D_n')})!`,
+    proof:`Abelyen bir grupta ${M('g n g^{-1} = g g^{-1} n = n \\in N')} olduğundan <strong>Abelyen grubun TÜM altgrupları normaldir</strong>!`,
+    example:`${M('G = (\\mathbb{Z}, +)')} ve ${M('N = 6\\mathbb{Z}')} için bölüm grubu ${M('\\mathbb{Z} / 6\\mathbb{Z} = \\{0+6\\mathbb{Z}, \\dots, 5+6\\mathbb{Z}\\} \\cong \\mathbb{Z}_6')} (modüler aritmetik!).`,
+    trap:`İçinde yalnızca ${M('\\{e\\}')} ve ${M('G')} normal altgrubu bulunan gruplara <strong>Basit Grup (Simple Group)</strong> denir — tıpkı asal sayılar gibi tüm sonlu grupların atomlarıdır! (${M('A_n')} her ${M('n \\ge 5')} için basittir ⇒ 5. derece denklemlerin kök formülü YOKTUR!).`,
+    microQ:`${M('G')} grubunun ${M('N')} altgrubunun indeksi ${M('[G : N] = 2')} ise ${M('N')} hakkında ne kesindir?`,
+    microOpts:['N kesinlikle G’nin normal altgrubudur (N ⊴ G)','G Abelyendir','N = {e}’dir','G devirlidir'], microAns:0
+  },
+  {
+    u:1, title:'7. Grup Homomorfizmi, Çekirdek & 1. İzomorfizm Teoremi', svg:'iso_theorem',
+    intuition:`İki grup farklı sembollerle yazılmış olsa bile (ör. ${M('(\\mathbb{R}, +)')} ile ${M('(\\mathbb{R}^+, \\times)')}, ${M('x \\mapsto e^x')}!) yapı olarak birbirinin tıpatıp aynısı olabilir! İşlemi koruyan köprülere <strong>Homomorfizm</strong> denir.`,
+    def:`• <strong>Homomorfizm:</strong> ${M('\\phi: G \\to H')}, ${M('\\phi(ab) = \\phi(a)\\phi(b)')}.<br>• <strong>Çekirdek (Kernel):</strong> ${M('\\ker(\\phi) = \\{g\\in G \\mid \\phi(g) = e_H\\} \\trianglelefteq G')} (daima normal!).<br>• <strong>Birebirlik Testi:</strong> ${M('\\phi')} birebirdir ${M('\\iff \\ker(\\phi) = \\{e_G\\}')}!<br>• <strong>Birinci İzomorfizm Teoremi:</strong><br><strong>${M('G / \\ker(\\phi) \\cong \\im(\\phi)')}</strong>!`,
+    proof:`${M('G = GL_n(\\mathbb{R})')} ve ${M('\\phi(A) = \\det(A) \\in \\mathbb{R}^*')} homomorfizmdir (${M('\\det(AB)=\\det(A)\\det(B)')}). Çekirdeği ${M('\\ker(\\det) = SL_n(\\mathbb{R})')} ⇒ 1. İzomorfizm Teoremi 1 satırda <strong>${M('GL_n(\\mathbb{R}) / SL_n(\\mathbb{R}) \\cong \\mathbb{R}^*')}</strong> sonucunu verir!`,
+    example:`${M('\\phi(x) = e^{2\\pi i x}: (\\mathbb{R}, +) \\to (S^1, \\times)')} örtendir ve ${M('\\ker(\\phi) = \\mathbb{Z}')} ⇒ ${M('\\mathbb{R} / \\mathbb{Z} \\cong S^1')} (reel doğruyu tam sayılara bölünce birim çember doğar!).`,
+    trap:`İzomorfizm grupların mertebesini, Abelyenliğini ve eleman mertebelerini korur: ${M('\\mathbb{Z}_4 \\not\\cong V_4')} çünkü ${M('\\mathbb{Z}_4')}'te 4 mertebeli eleman var ama ${M('V_4')}'te yok!`,
+    microQ:`${M('\\det: GL_n(\\mathbb{R}) \\to (\\mathbb{R}^*, \\times)')} homomorfizmine 1. İzomorfizm Teoremi uygulandığında ${M('GL_n(\\mathbb{R}) / SL_n(\\mathbb{R})')} hangi gruba izomorfiktir?`,
+    microOpts:['(ℝ*, ×)','ℤ','SO(n)','{1}'], microAns:0
+  },
+  {
+    u:1, title:'8. Grup Etkisi, Yörünge-Sabitleyici & Sylow Teoremleri', svg:'iso_theorem',
+    intuition:`Gruplar soyut kalmaz — geometrik cisimler, moleküller veya görüntüler üzerine <strong>etki eder (Group Action)</strong>! Bir küpü döndürdüğünde bir köşenin gezebileceği noktalar (Yörünge) ile onu sabit tutan dönmeler (Sabitleyici) çarpımı tam grubun boyutunu verir!`,
+    def:`• <strong>Yörünge (Orbit):</strong> ${M('\\mathcal{O}_x = \\{g\\cdot x \\mid g\\in G\\}')}; <strong>Sabitleyici (Stabilizer):</strong> ${M('G_x = \\{g\\in G \\mid g\\cdot x = x\\}')}.<br>• <strong>Yörünge-Sabitleyici Teoremi:</strong> <strong>${M('|G| = |\\mathcal{O}_x| \\cdot |G_x|')}</strong>!<br>• <strong>Burnside Lemması (Simetri Sayma):</strong> Farklı yörünge (boyama) sayısı ${M('|X/G| = \\frac{1}{|G|}\\sum_{g\\in G} |X^g|')}.<br>• <strong>1. Sylow Teoremi (Lagrange'ın Kısmi Tersi!):</strong> ${M('|G| = p^k m')} (${M('p')} asal, ${M('p \\nmid m')}) ise ${M('G')}'nin kesinlikle ${M('p^k')} elemanlı bir <strong>Sylow p-altgrubu</strong> vardır!`,
+    proof:`Küpün dönme grubu ${M('|G|')} hesabı: 1 yüz 6 farklı yüze gidebilir (${M('|\\mathcal{O}| = 6')}) ve o yüzü sabit tutan 4 dönme vardır (${M('|G_x| = 4')}) ⇒ ${M('|G| = 6 \\times 4 = 24')} (ve ${M('G \\cong S_4')})!`,
+    example:`6 elemanlı bir grupta (${M('6 = 2\\cdot 3')}) Sylow Teoremi hem 2 elemanlı hem 3 elemanlı altgrup varlığını kesin garantiler.`,
+    trap:`Sylow Teoremleri yalnızca <strong>asal kuvveti (${M('p^k')})</strong> boyutundaki altgrupları garantiler — 6 gibi iki farklı asalın çarpımı (${M('2\\cdot 3')}) için garanti vermez (${M('A_4')} örneği!).`,
+    microQ:`Küpün 3D dönme grubunun bir köşe üzerindeki yörüngesi 8 köşedir ve bir köşeyi sabit tutan 3 dönme vardır. Yörünge-Sabitleyici Teoremi'ne göre küpün dönme grubunun mertebesi kaçtır?`,
+    microOpts:['24  (8 × 3)','11','12','48'], microAns:0
+  },
+
+  // UNIT 3 (8..11)
+  {
+    u:2, title:'9. Halkalar, Tamlık Bölgeleri & İdealler', svg:'iso_theorem',
+    intuition:`Gruplarda yalnızca 1 işlem vardı. Şimdi bildiğimiz aritmetiğe (hem <strong>Toplama</strong> hem <strong>Çarpma</strong> + dağılma yasası) geçiyoruz: <strong>Halkalar (Rings)</strong>! Halkalarda normal altgrubun karşılığı <strong>İdeal</strong>'dir.`,
+    def:`• <strong>Halka ${M('(R, +, \\times)')}:</strong> ${M('(R,+)')} Abelyen grup, çarpma birleşmeli ve toplama üzerine dağılır.<br>• <strong>Sıfır Böleni:</strong> ${M('a, b \\neq 0')} ama ${M('ab = 0')} (Örn: ${M('\\mathbb{Z}_6')}'da ${M('2\\cdot 3 \\equiv 0')}).<br>• <strong>Tamlık Bölgesi (Integral Domain):</strong> Sıfır böleni olmayan birim değişmeli halka (Örn: ${M('\\mathbb{Z}, \\mathbb{R}[x]')}).<br>• <strong>İdeal ${M('I \\subseteq R')}:</strong> Toplamsal altgrup + <strong>yutma özelliği:</strong> ${M('\\forall r\\in R, \\forall x\\in I \\implies rx, xr \\in I')}!`,
+    proof:`${M('R / I')} bölüm halkasının tanımlı olması için ${M('I')}'nın yalnızca alt-halka olması yetmez — yutma özelliğine sahip bir <strong>İdeal</strong> olması şarttır!`,
+    example:`${M('\\mathbb{Z}')} içinde her ideal bir tam sayının katlarıdır: ${M('n\\mathbb{Z} = (n)')} (Esas İdeal Bölgesi — PID!).`,
+    trap:`Eğer bir ideal ${M('I')} birim elemanı ${M('1')} (veya herhangi bir tersinir birimi) içeriyorsa yutma özelliğinden tüm halkayı yutar: ${M('I = R')}!`,
+    microQ:`${M('\\mathbb{Z}_{10}')} halkasında sıfır bölenlerinin (kendisi 0 olmayıp sıfır olmayan başka bir elemanla çarpımı 0 olanlar) kümesi hangisidir?`,
+    microOpts:['{2, 4, 5, 6, 8}','{0}','{1, 3, 7, 9}','Sıfır böleni yoktur'], microAns:0
+  },
+  {
+    u:2, title:'10. Cisimler (Fields), Polinom Halkaları & Maksimal İdealler', svg:'iso_theorem',
+    intuition:`Sıfır hariç her elemanın çarpma tersinin bulunduğu (bölme yapılabilen!) değişmeli halkaya <strong>Cisim (Field)</strong> denir (${M('\\mathbb{Q}, \\mathbb{R}, \\mathbb{C}, \\mathbb{Z}_p')}). Polinomları indirgenemez bir polinoma böldüğümüzde yepyeni cisimler doğar!`,
+    def:`• <strong>${M('\\mathbb{Z}_n')} Cisimdir ${M('\\iff n')} Asaldır!</strong><br>• <strong>Asal ve Maksimal İdeal Teoremi (Değişmeli Birim ${M('R')}):</strong><br>1) ${M('R / P')} Tamlık Bölgesi ${M('\\iff P')} Asal İdeal.<br>2) <strong>${M('R / M')} Cisimdir ${M('\\iff M')} Maksimal İdeal!</strong><br>• <strong>Polinom Cisimi:</strong> ${M('F[x] / (p(x))')} bir cisimdir ${M('\\iff p(x)')} polinomu ${M('F')} üzerinde <strong>indirgenemez (irreducible)</strong>'dir!`,
+    proof:`Karmaşık sayılar ${M('\\mathbb{C}')} aslında bir bölüm halkasıdır! ${M('x^2 + 1')} polinomu ${M('\\mathbb{R}[x]')}'te indirgenemezdir ⇒ <strong>${M('\\mathbb{R}[x] / (x^2 + 1) \\cong \\mathbb{C}')}</strong> (burada ${M('x \\mapsto i')})!`,
+    example:`${M('\\mathbb{Z}_2[x]')} içinde ${M('x^2 + x + 1')} polinomunun ${M('\\mathbb{Z}_2 = \\{0, 1\\}')}'de kökü yoktur ⇒ indirgenemez ⇒ ${M('\\mathbb{Z}_2[x]/(x^2+x+1)')} tam <strong>4 elemanlı ${M('GF(4)')}</strong> cismidir!`,
+    trap:`4 elemanlı cisim ${M('GF(4)')} kesinlikle ${M('\\mathbb{Z}_4')} DEĞİLDİR! (${M('\\mathbb{Z}_4')}'te ${M('2\\cdot 2 = 0')} sıfır böleni var, cisim değildir!).`,
+    microQ:`${M('\\mathbb{R}[x] / (x^2 + 1)')} bölüm halkası aşağıdaki yapılardan hangisine izomorfiktir?`,
+    microOpts:['ℂ (Kompleks Sayılar Cismi)','ℝ²','ℤ₄','Tamlık bölgesi değildir'], microAns:0
+  },
+  {
+    u:2, title:'11. Sonlu Cisimler GF(pⁿ), Hata Düzeltme & Kriptografi', svg:'iso_theorem',
+    intuition:`İnternet bankacılığı (AES-256 şifreleme), QR kodları (Reed-Solomon hata düzeltme) ve blokzincir (Eliptik Eğri Kriptografisi) tamamen <strong>Sonlu Cisimler (Galois Fields)</strong> üzerine kuruludur!`,
+    def:`• <strong>Galois Sınıflandırma Teoremi:</strong> ${M('q')} elemanlı bir sonlu cisim vardır ${M('\\iff q = p^n')} bir <strong>asal kuvvetidir</strong>! Üstelik her ${M('p^n')} için izomorfizm farkıyla <strong>TEK</strong> bir ${M('GF(p^n)')} vardır!<br>• <strong>Çarpımsal Grup:</strong> ${M('GF(p^n)^*')} her zaman ${M('p^n - 1')} elemanlı <strong>devirli gruptur</strong>!<br>• <strong>AES Şifreleme:</strong> Her byte (8 bit) doğrudan <strong>${M('GF(2^8) = \\mathbb{Z}_2[x]/(x^8+x^4+x^3+x+1)')}</strong> cisminin bir elemanı olarak işlenir!`,
+    proof:`${M('GF(p^n)')} karakteristiği ${M('p')} olan ${M('\\mathbb{Z}_p')} üzerinde ${M('n')}-boyutlu bir vektör uzayıdır ⇒ eleman sayısı mutlaka ${M('p^n')} olmak zorundadır!`,
+    example:`${M('q = 2, 3, 4, 5, 7, 8, 9, 11, 13, 16')} elemanlı sonlu cisimler vardır; ama <strong>6, 10, 12, 14, 15</strong> elemanlı sonlu cisim evrende YOKTUR!`,
+    trap:`QR kodunun yarısı yırtıldığında bile telefonun okuyabilmesinin sebebi, verinin ${M('GF(2^8)')} üzerinde Reed-Solomon polinom değerlendirmesiyle kodlanmasıdır!`,
+    microQ:`Galois Sonlu Cisim Teoremi'ne göre aşağıdaki sayılardan hangisi bir sonlu cismin eleman sayısı OLAMAZ?`,
+    microOpts:['6  (asal kuvveti değil: 2 × 3)','8  (2³)','9  (3²)','25  (5²)'], microAns:0
+  },
+  {
+    u:2, title:'12. Hamilton Kuaterniyonları (ℍ) & 3D Döndürme (SLERP)', svg:'quat_3d',
+    intuition:`1843'te William Rowan Hamilton, Dublin'deki Brougham Köprüsü'nde yürürken 3D döndürmelerin sırrını bulup köprünün taşına kazıdı: <strong>${M('i^2 = j^2 = k^2 = ijk = -1')}</strong>! Bugün uzay araçları, dronlar, robot kolları ve 3D oyun motorları Euler açılarındaki <strong>Gimbal Lock</strong> kilidinden kaçmak için Kuaterniyon kullanır!`,
+    def:`• <strong>Kuaterniyon:</strong> ${M('q = w + xi + yj + zk = (w, \\mathbf{v}) \\in \\mathbb{H}')} (Değişmeli olmayan bölüm halkası!).<br>• <strong>Çarpım Kuralları:</strong> ${M('ij = k, \\; jk = i, \\; ki = j')} ama <strong>${M('ji = -k')}</strong>!<br>• <strong>Eşlenik &amp; Norm:</strong> ${M('q^* = w - xi - yj - zk')}, &nbsp; ${M('||q||^2 = q q^* = w^2+x^2+y^2+z^2')}.<br>• <strong>3D Döndürme (${M('\\hat{u}')} ekseninde ${M('\\theta')} açısı):</strong><br>Birim kuaterniyon ${M('q = \\cos(\\frac{\\theta}{2}) + \\hat{u}\\sin(\\frac{\\theta}{2})')} için saf vektör ${M('p = (0, \\mathbf{v})')}:<br><strong>${M('p\' = q\\, p\\, q^*')}</strong>!`,
+    proof:`Neden yarı-açı ${M('\\theta/2')}? Çünkü ${M('q\\, p\\, q^*')} işleminde hem soldan ${M('q')} hem sağdan ${M('q^*')} etki ederek açıyı ikiye katlar! Ayrıca ${M('q')} ve ${M('-q')} birebir aynı 3D döndürmeyi verir (${M('S^3 \\cong SU(2)')}, ${M('SO(3)')}'ün <strong>çift örtüsüdür</strong> — Kuantum Spin-1/2!).`,
+    example:`İki 3D yönelim ${M('q_1, q_2')} arasında sabit açısal hızla en kısa yayda pürüzsüz geçiş <strong>SLERP</strong> (Spherical Linear Interpolation) ile yapılır (Lab 2'de canlı izle!).`,
+    trap:`Kuaterniyon 3D döndürmede açı ${M('\\theta')} değil daima <strong>${M('\\theta/2')}</strong> yazılır! ${M('180^\\circ')} dönme için ${M('\\cos(90^\\circ)=0')} olduğundan saf sanal ${M('q = \\hat{u}')} olur!`,
+    microQ:`${M('\\hat{u} = k')} (z-ekseni) etrafında ${M('90^\\circ')} döndürme yapan birim kuaterniyon ${M('q')} hangisidir?`,
+    microOpts:['cos(45°) + k sin(45°) = (1 + k) / √2','cos(90°) + k sin(90°) = k','1 + 90k','cos(180°) + k sin(180°)'], microAns:0
+  },
+
+  // UNIT 4 (12..15)
+  {
+    u:3, title:'13. Einstein Toplam Konvansiyonu & İndis Kuralları', svg:'cov_contra',
+    intuition:`Genel Görelilik'te 4 boyutlu uzay-zamanda 6–7 katlı toplam işaretleri (${M('\\sum\\sum\\sum\\dots')}) sayfaları dolduruyordu. Albert Einstein 1916'da "en büyük matematiksel icadım" diye şaka yaptığı kuralı koydu: <strong>Aynı terimde bir üst, bir alt tekrarlanan indis üzerinden otomatik topla!</strong>`,
+    def:`• <strong>Kukla (Dummy) İndis:</strong> Bir kez üstte, bir kez altta görünür → toplanır (adı serbestçe değiştirilebilir!): ${M('a_i b^i \\equiv \\sum_{i=1}^n a_i b^i')}.<br>• <strong>Serbest (Free) İndis:</strong> Terimde yalnızca 1 kez görünür ve denklemin iki yanında birebir eşleşmelidir: ${M('y^i = A^i_{\\;j} x^j')}.<br>• <strong>Yasak Kural:</strong> Bir indis aynı terimde asla <strong>3 veya daha fazla</strong> kez görünemez!`,
+    proof:`Matris işlemleri tek satırda yazılır:<br>• Matris çarpımı: ${M('(AB)^i_{\\;k} = A^i_{\\;j} B^j_{\\;k}')}.<br>• Matris izi (Trace): ${M('\\tr(A) = A^i_{\\;i}')}.<br>• Frobenius iç çarpım: ${M('A_{ij} B^{ij}')}.`,
+    example:`${M('n')}-boyutlu uzayda ${M('\\delta^i_i = \\delta^1_1 + \\dots + \\delta^n_n = n')} (1 DEĞİL, uzayın boyutu ${M('n')}!).`,
+    trap:`<strong>EN SIK TENSÖR HATASI:</strong> 3D uzayda ${M('\\delta^i_i = 3')}, 4D uzay-zamanda ${M('\\delta^\\mu_\\mu = 4')} çıkar — sakın 1 yazma!`,
+    microQ:`4 boyutlu uzay-zamanda (${M('\\mu \\in \\{0, 1, 2, 3\\}')}) Einstein toplam konvansiyonuna göre ${M('\\delta^\\mu_\\mu')} ifadesinin değeri kaçtır?`,
+    microOpts:['4','1','0','16'], microAns:0
+  },
+  {
+    u:3, title:'14. Kronecker Deltası δⁱⱼ & Levi-Civita Sembolü εᵢⱼₖ', svg:'cov_contra',
+    intuition:`Vektör analizindeki karmaşık çapraz çarpım (${M('\\mathbf{a}\\times(\\mathbf{b}\\times\\mathbf{c})')}) ve rotasyonel özdeşliklerini ezberlemek yerine <strong>Kronecker</strong> ve <strong>Levi-Civita</strong> sembolleriyle 2 satırda mekanik olarak ispatlayabilirsin!`,
+    def:`• <strong>Kronecker Deltası:</strong> ${M('\\delta^i_j = 1')} (${M('i=j')}), ${M('0')} (${M('i\\neq j')}) — indis değiştirici (${M('\\delta^i_j v^j = v^i')}).<br>• <strong>Levi-Civita Sembolü (${M('\\varepsilon_{ijk}')}):</strong><br>+1 (çift permütasyon: 123, 231, 312); −1 (tek permütasyon: 132, 321, 213); 0 (tekrarlı indis).<br>• <strong>Çapraz Çarpım:</strong> ${M('(\\mathbf{a} \\times \\mathbf{b})_i = \\varepsilon_{ijk} a_j b_k')}.<br>• <strong>Altın Daraltma Özdeşliği (BAC-CAB):</strong><br><strong>${M('\\varepsilon_{ijk} \\varepsilon_{imn} = \\delta_{jm}\\delta_{kn} - \\delta_{jn}\\delta_{km}')}</strong>!`,
+    proof:`<strong>Simetrik × Antisimetrik = 0 Teoremi:</strong> Eğer ${M('S^{ij} = S^{ji}')} (simetrik) ve ${M('A_{ij} = -A_{ji}')} (antisimetrik) ise kukla indisleri yer değiştirerek: ${M('S^{ij}A_{ij} = S^{ji}A_{ji} = -S^{ij}A_{ij} \\implies S^{ij}A_{ij} = 0')} ✓! Buradan ${M('\\nabla\\times(\\nabla f) = 0')} tek satırda çıkar!`,
+    example:`${M('\\varepsilon_{ijk}\\varepsilon_{ijk} = 6')} (3D'de 3!=6 sıfırdan farklı terim, her biri ${M('1^2 = 1')})!`,
+    trap:`${M('\\varepsilon_{ijk}')} sabit değerleriyle yalnızca Kartezyen (ortonormal) koordinatlarda tensör gibi davranır; genel eğri uzayda gerçek Levi-Civita tensörü ${M('\\sqrt{|g|}\\,\\varepsilon_{ijk}')} hacim faktörüyle çarpılır!`,
+    microQ:`3D uzayda simetrik bir ${M('S^{ij}')} tensörü ile antisimetrik bir ${M('A_{ij}')} tensörünün tam daraltması ${M('S^{ij} A_{ij}')} her zaman kaça eşittir?`,
+    microOpts:['0','3','det(S)','tr(A)'], microAns:0
+  },
+  {
+    u:3, title:'15. Dual Uzay V*, Kovaryant & Kontravaryant Vektörler', svg:'cov_contra',
+    intuition:`Neden fizikte ve tensörlerde bazı indisler <strong>yukarıda (${M('v^i')})</strong> bazıları <strong>aşağıda (${M('\\omega_i')})</strong> yazılır? Çünkü cetvelini (baz vektörlerini) <strong>2 kat büyüttüğünde</strong>, bir okun (hız/konum) koordinat sayıları <strong>yarıya iner</strong> (ters = Kontravaryant), ama bir gradyanın (eğim/kovektör) bileşenleri <strong>2 katına çıkar</strong> (aynı yön = Kovaryant)!`,
+    def:`• <strong>Dual Uzay ${M('V^*')}:</strong> ${M('V')}'den ${M('\\mathbb{R}')}'ye giden tüm lineer fonksiyoneller (kovektörler / 1-formlar). Dual baz: ${M('\\mathbf{e}^i(\\mathbf{e}_j) = \\delta^i_j')}.<br>• <strong>Kontravaryant Dönüşüm (Üst İndis — Vektör ${M('dx^i')}):</strong><br><strong>${M('v\'^i = \\frac{\\partial x\'^i}{\\partial x^j} v^j')}</strong>.<br>• <strong>Kovaryant Dönüşüm (Alt İndis — Gradyan ${M('\\partial_i f')}):</strong><br><strong>${M('\\omega\'_i = \\frac{\\partial x^j}{\\partial x\'^i} \\omega_j')}</strong>.`,
+    proof:`İki dönüşüm matrisi birbirinin tam <strong>tersidir</strong> (${M('\\frac{\\partial x\'^i}{\\partial x^j}\\frac{\\partial x^k}{\\partial x\'^i} = \\delta^k_j')})! Bu yüzden bir üst ve bir alt indisin eşleştiği iç çarpım ${M('\\omega\'_i v\'^i = \\omega_j v^j')} koordinat sisteminden tamamen <strong>bağımsız (skaler değişmez)</strong> kalır!`,
+    example:`Eğik 2D bazda (Lab 3'te canlı oyna!): Kontravaryant bileşenler eksenlere <strong>paralel izdüşüm</strong>, kovaryant bileşenler ise eksenlere <strong>90° dik izdüşüm</strong>dür! Yalnızca ortonormal Kartezyen bazda ikisi birbirine eşit olur (${M('v^i = v_i')})!`,
+    trap:`Üst indis ${M('v^2')}, asla ${M('v')}'nin karesi DEĞİLDİR — vektörün 2. kontravaryant bileşenidir! Karesi gerekiyorsa parantez konur: ${M('(v^2)^2')}.`,
+    microQ:`Koordinat dönüşümü altında ${M('\\omega\'_i = \\frac{\\partial x^j}{\\partial x\'^i} \\omega_j')} kuralıyla dönüşen ve gradyan (${M('\\partial f / \\partial x^i')}) tarafından temsil edilen nesne hangisidir?`,
+    microOpts:['Kovaryant vektör (Kovektör / (0,1)-tensör)','Kontravaryant vektör ((1,0)-tensör)','Skaler ((0,0)-tensör)','Christoffel sembolü'], microAns:0
+  },
+  {
+    u:3, title:'16. Tensör Çarpımı (⊗), Tip (p, q) & Tensör Daraltması', svg:'cov_contra',
+    intuition:`Bir mühendislik sorusu: "Bir tensör sadece çok boyutlu bir NumPy/PyTorch dizisi midir?" <strong>HAYIR!</strong> Fizik ve matematikte bir dizinin gerçekten <strong>(p, q)-Tipi Tensör</strong> sayılması için koordinat değişiminde kesin çok-doğrusal dönüşüm yasasına uyması şarttır!`,
+    def:`• <strong>(p, q)-Tipi Tensör:</strong> ${M('p')} adet kovektör ve ${M('q')} adet vektör alıp tek bir reel sayı üreten çok-doğrusal gönderim (${M('T \\in V^{\\otimes p} \\otimes (V^*)^{\\otimes q}')}):<br>${M('T\'^{i_1\\dots i_p}_{\\;\\;\\;j_1\\dots j_q} = \\frac{\\partial x\'^{i_1}}{\\partial x^{a_1}}\\cdots \\frac{\\partial x^{b_q}}{\\partial x\'^{j_q}} T^{a_1\\dots a_p}_{\\;\\;\\;b_1\\dots b_q}')}.<br>• <strong>Dış / Tensör Çarpımı (${M('\\otimes')}):</strong> ${M('(p_1, q_1) \\otimes (p_2, q_2) \\to (p_1+p_2, \\; q_1+q_2)')}.<br>• <strong>Daraltma (Contraction):</strong> Bir üst indis ile bir alt indisi eşleyip toplamak dereceyi 2 azaltır: <strong>${M('(p, q) \\to (p-1, \\; q-1)')}</strong>!`,
+    proof:`<strong>Fizik Yasalarının Kovaryansı:</strong> Eğer bir tensör denklemi ${M('T^{ij} = 0')} bir koordinat sisteminde doğruysa, dönüşüm lineer ve homojen olduğundan <strong>evrendeki TÜM koordinat sistemlerinde doğrudur!</strong>`,
+    example:`Skaler = (0,0), Vektör = (1,0), Kovektör = (0,1), Lineer Operatör = (1,1), Metrik Tensör ${M('g_{ij}')} = (0,2), Riemann Eğrilik Tensörü ${M('R^\\rho_{\\;\\sigma\\mu\\nu}')} = (1,3)!`,
+    trap:`Metrik olmadan iki üst indisi (${M('T^{ii}')}) veya iki alt indisi (${M('T_{ii}')}) doğrudan daraltamazsın — koordinat bağımsız daraltma daima <strong>bir üst + bir alt</strong> arasında yapılır!`,
+    microQ:`(2, 3) tipindeki bir tensör üzerine 1 kez geçerli daraltma (contraction) uygulanırsa elde edilen yeni tensörün tipi ne olur?`,
+    microOpts:['(1, 2)','(2, 2)','(1, 3)','(0, 1)'], microAns:0
+  },
+
+  // UNIT 5 (16..19)
+  {
+    u:4, title:'17. Metrik Tensör gᵢⱼ, İndis Oynatma & Hacim Elemanı', svg:'cov_contra',
+    intuition:`Şimdi uzaya bir <strong>cetvel ve açıölçer</strong> veriyoruz! <strong>Metrik Tensör ${M('g_{ij}')}</strong>, teğet uzaydaki baz vektörlerinin ikili iç çarpım matrisidir ve üst indisleri alta, alt indisleri üste çeviren sihirli köprüdür.`,
+    def:`• <strong>Metrik Bileşenleri:</strong> ${M('g_{ij} = \\mathbf{e}_i \\cdot \\mathbf{e}_j')} (simetrik ${M('g_{ij} = g_{ji}')} ve tersinir ${M('g^{ik} g_{kj} = \\delta^i_j')}).<br>• <strong>Çizgi Elemanı (Yay Uzunluğu):</strong> <strong>${M('ds^2 = g_{ij}\\, dx^i dx^j')}</strong>.<br>• <strong>İndis İndirme &amp; Yükseltme (Müzikal İzomorfizm):</strong> ${M('v_i = g_{ij} v^j')}, &nbsp; ${M('v^i = g^{ij} v_j')}.<br>• <strong>Değişmez Hacim Elemanı:</strong> <strong>${M('dV = \\sqrt{|\\det(g_{ij})|}\\, d^n x')}</strong>!`,
+    proof:`Koordinat değişiminde ${M('\\det(g\') = (\\det J)^{-2} \\det(g)')} iken ${M('d^n x\' = |\\det J| d^n x')} olduğundan çarpımları ${M('\\sqrt{|g\'|} d^n x\' = \\sqrt{|g|} d^n x')} koordinat bağımsız kalır!`,
+    example:`Küresel koordinatlar ${M('(r, \\theta, \\phi)')}: ${M('g_{ij} = \\mathrm{diag}(1, r^2, r^2\\sin^2\\theta) \\implies \\sqrt{|g|} = r^2\\sin\\theta')} — Calculus'taki ünlü ${M('r^2\\sin\\theta\\,dr\\,d\\theta\\,d\\phi')} faktörü 1 satırda çıktı!`,
+    trap:`Ters metrik ${M('g^{ij}')}, eleman-eleman ${M('1/g_{ij}')} DEĞİLDİR (yalnızca köşegen metriklerde öyledir!); genel durumda ${M('g_{ij}')} matrisinin tam <strong>matris tersidir</strong>!`,
+    microQ:`Metrik tensör matrisi ${M('g_{ij} = \\mathrm{diag}(1, r^2, r^2\\sin^2\\theta)')} olan 3D küresel koordinatlarda değişmez hacim elemanı ${M('\\sqrt{|g|}\\,dr\\,d\\theta\\,d\\phi')} içindeki ${M('\\sqrt{|g|}')} faktörü nedir?`,
+    microOpts:['r² sin θ','r sin θ','r⁴ sin² θ','1'], microAns:0
+  },
+  {
+    u:4, title:'18. Eğrisel Koordinatlar & Yüzeylerde İndüklenmiş Metrik', svg:'cov_contra',
+    intuition:`3D düz Öklid uzayının içinde duran eğri bir yüzeyin (küre, paraboloid, silindir) kendi iç metriği ${M('g_{ab}')} nasıl bulunur? 3D mesafe formülünü (${M('dx^2 + dy^2 + dz^2')}) yüzeyin parametreleriyle yazarak (<strong>Pullback / İndüklenmiş Metrik</strong>)!`,
+    def:`Parametrik yüzey ${M('\\vec{r}(u^1, u^2) \\in \\mathbb{R}^3')}:<br>${M('g_{ab} = \\frac{\\partial \\vec{r}}{\\partial u^a} \\cdot \\frac{\\partial \\vec{r}}{\\partial u^b}')}.<br>• <strong>2D Kutupsal:</strong> ${M('ds^2 = dr^2 + r^2 d\\theta^2')}.<br>• <strong>R Yarıçaplı 2-Küre (${M('S^2')}):</strong> <strong>${M('ds^2 = R^2 d\\theta^2 + R^2 \\sin^2\\theta\\, d\\phi^2')}</strong>.`,
+    proof:`${M('d\\vec{r} = \\frac{\\partial\\vec{r}}{\\partial u^a} du^a \\implies ds^2 = d\\vec{r}\\cdot d\\vec{r} = (\\partial_a\\vec{r}\\cdot\\partial_b\\vec{r}) du^a du^b = g_{ab} du^a du^b')}!`,
+    example:`Silindir ${M('(R\\cos\\phi, R\\sin\\phi, z)')}: ${M('ds^2 = R^2 d\\phi^2 + dz^2')} — metrik bileşenleri sabit olduğundan düz kağıtla yerel olarak aynıdır (sıfır eğrilik!).`,
+    trap:`Kutupsal koordinatlarda ${M('g_{\\theta\\theta} = r^2')} koordinata bağlıdır diye uzay eğri SANMA! Kutupsal düzlem hâlâ tamamen düz Öklid düzlemidir (sadece koordinat çizgileri eğridir)!`,
+    microQ:`Yarıçapı ${M('R')} olan 2-küre (${M('S^2')}) yüzeyinde ${M('(\\theta, \\phi)')} küresel koordinatlarıyla indüklenmiş metrik tensör ${M('g_{ab}')} hangisidir?`,
+    microOpts:['diag(R², R² sin²θ)','diag(1, 1)','diag(R², R²)','diag(1, r²)'], microAns:0
+  },
+  {
+    u:4, title:'19. Minkowski Uzay-Zamanı η_μν & Lorentz Grubu SO⁺(1, 3)', svg:'minkowski_cone',
+    intuition:`1908'de Hermann Minkowski, Einstein'ın Özel Göreliliğini saf bir tensör geometrisine çevirdi: Uzay ve zaman ayrı değildir; tek bir 4D <strong>Sözde-Riemann</strong> manifoldudur ve metrikte zamanın işareti <strong>EKSİ</strong>'dir!`,
+    def:`• <strong>Minkowski Metriği:</strong> ${M('\\eta_{\\mu\\nu} = \\mathrm{diag}(-1, +1, +1, +1)')} (veya parçacık fiziğinde ${M('(+1,-1,-1,-1)')}).<br>• <strong>Değişmez Aralık:</strong> ${M('ds^2 = \\eta_{\\mu\\nu} dx^\\mu dx^\\nu = -c^2 dt^2 + dx^2 + dy^2 + dz^2')}.<br>• <strong>Lorentz Grubu:</strong> Minkowski metriğini koruyan tüm ${M('4\\times 4')} matrisler: <strong>${M('\\Lambda^T \\eta \\Lambda = \\eta')}</strong>!<br>• <strong>Öz-Zaman (Proper Time):</strong> ${M('d\\tau^2 = -ds^2 / c^2 = dt^2(1 - v^2/c^2)')} ⇒ Zaman genişlemesi ${M('dt = \\gamma\\, d\\tau')}!`,
+    proof:`${M('x^\\mu = (ct, x, y, z)')} iken alt indisli kovektör ${M('x_\\mu = \\eta_{\\mu\\nu} x^\\nu = (-ct, x, y, z)')} — zaman bileşeni işaret değiştirir! 4-momentum ${M('p^\\mu = (E/c, \\vec{p})')} için ${M('p_\\mu p^\\mu = -(E/c)^2 + |\\vec{p}|^2 = -m^2 c^2 \\implies E^2 = (pc)^2 + (mc^2)^2')}!`,
+    example:`Işık fotonu için ${M('ds^2 = 0')} (Işık Konisi üzerinde hareket eder — fotonun öz-zamanı ${M('d\\tau = 0')}'dır!).`,
+    trap:`Minkowski metriği Pozitif Tanımlı DEĞİLDİR (imzası ${M('(-, +, +, +)')} — Lorentzian)! Bu yüzden sıfır olmayan ışık vektörlerinin norm karesi 0 çıkabilir!`,
+    microQ:`Özel Görelilikte bir ${M('\\Lambda \\in \\mathbb{R}^{4\\times 4}')} matrisinin Lorentz dönüşümü olmasının tanımlayıcı tensör koşulu nedir?`,
+    microOpts:['Λᵀ η Λ = η','Λᵀ Λ = I','det(Λ) = 0','Λ + Λᵀ = η'], microAns:0
+  },
+  {
+    u:4, title:'20. Elektromanyetik Alan Tensörü F^μν & Enerji-Momentum T^μν', svg:'minkowski_cone',
+    intuition:`Elektrik alanı ${M('\\vec{E}')} ve Manyetik alan ${M('\\vec{B}')} aslında ayrı iki kuvvet değildir — bir gözlemcinin saf elektrik alanı gördüğü yerde hareketli başka bir gözlemci manyetik alan görür! İkisi tek bir <strong>Antisimetrik Rank-2 Tensörün (${M('F^{\\mu\\nu}')})</strong> bileşenleridir!`,
+    def:`• <strong>Maxwell Alan Tensörü (${M('F_{\\mu\\nu} = \\partial_\\mu A_\\nu - \\partial_\\nu A_\\mu')}):</strong> Antisimetrik (${M('F^{\\mu\\nu} = -F^{\\nu\\mu}')}), 6 bağımsız bileşen = ${M('(E_x, E_y, E_z, B_x, B_y, B_z)')}!<br>• <strong>4 Maxwell Denklemi = Yalnızca 2 Tensör Denklemi!</strong><br>1) ${M('\\partial_\\mu F^{\\mu\\nu} = \\mu_0 J^\\nu')} (Gauss + Ampère-Maxwell)<br>2) ${M('\\partial_{[\\lambda} F_{\\mu\\nu]} = 0')} (Faraday + Manyetik monopol yok!)<br>• <strong>Enerji-Momentum Tensörü ${M('T^{\\mu\\nu}')}:</strong> Simetrik (${M('T^{00}')}: enerji yoğunluğu, ${M('T^{0i}')}: akı, ${M('T^{ij}')}: basınç/gerilme) ve korunum: <strong>${M('\\partial_\\mu T^{\\mu\\nu} = 0')}</strong>!`,
+    proof:`${M('F^{\\mu\\nu}')} antisimetrik olduğundan ${M('\\partial_\\nu \\partial_\\mu F^{\\mu\\nu} = 0')} (simetrik × antisimetrik = 0!) ⇒ doğrudan <strong>Yük Korunumu</strong> ${M('\\partial_\\nu J^\\nu = 0')} 1 satırda ispatlanır!`,
+    example:`Lorentz-değişmez iki elektromanyetik skaler: ${M('F_{\\mu\\nu} F^{\\mu\\nu} = 2(B^2 - E^2/c^2)')} ve ${M('\\vec{E}\\cdot\\vec{B}')} — ışık hızına yakın gitsen bile değişmez!`,
+    trap:`4-potansiyel ${M('A_\\mu = (-\\phi/c, \\vec{A})')}'nın ayar dönüşümü ${M('A_\\mu \\to A_\\mu + \\partial_\\mu \\chi')}, ${M('F_{\\mu\\nu}')}'yi hiç değiştirmez (çünkü ${M('\\partial_\\mu\\partial_\\nu\\chi - \\partial_\\nu\\partial_\\mu\\chi = 0')})!`,
+    microQ:`4D uzay-zamanda antisimetrik Maxwell Alan Tensörü ${M('F^{\\mu\\nu} = -F^{\\nu\\mu}')} kaç tane bağımsız bileşene sahiptir?`,
+    microOpts:['6  (3 Elektrik + 3 Manyetik alan bileşeni)','16','10','4'], microAns:0
+  },
+
+  // UNIT 6 (20..23)
+  {
+    u:5, title:'21. Kısmi Türev Neden Tensör Değildir? & Christoffel Sembolü Γᵏᵢⱼ', svg:'holonomy',
+    intuition:`Eğri bir yüzeyde (hatta düz kutupsal koordinatlarda!) sabit bir vektörün bileşenleri noktadan noktaya değişir, çünkü <strong>baz vektörlerinin kendisi (${M('\\mathbf{e}_r, \\mathbf{e}_\\theta')}) dönüyor!</strong> Bu yüzden sıradan kısmi türev ${M('\\partial_i v^k')} bir tensör değildir!`,
+    def:`Baz vektörünün değişim oranı <strong>Christoffel Sembolü</strong>'nü tanımlar: ${M('\\frac{\\partial \\mathbf{e}_j}{\\partial x^i} = \\Gamma^k_{ij} \\mathbf{e}_k')}.<br>• <strong>Levi-Civita (Simetrik, Burulmasız) Bağlantı Formülü:</strong><br><strong>${M('\\Gamma^k_{ij} = \\frac{1}{2} g^{km} \\left( \\partial_i g_{mj} + \\partial_j g_{im} - \\partial_m g_{ij} \\right)')}</strong>.<br>• Alt indislerde simetrik: ${M('\\Gamma^k_{ij} = \\Gamma^k_{ji}')}.`,
+    proof:`${M('\\Gamma^k_{ij}')}'nin dönüşüm kuralında homojen olmayan bir <strong>2. türev terimi (${M('\\frac{\\partial^2 x^a}{\\partial x\'^i \\partial x\'^j}')})</strong> çıkar ⇒ bu yüzden <strong>Christoffel sembolü bir TENSÖR DEĞİLDİR!</strong> Düz uzayda Kartezyen'de hepsi 0'dır, ama kutupsalda ${M('\\Gamma^r_{\\theta\\theta} = -r \\neq 0')} olur!`,
+    example:`2D Kutupsal (${M('g_{rr}=1, g_{\\theta\\theta}=r^2')}): Yalnızca 3 sıfır-olmayan sembol vardır: ${M('\\Gamma^r_{\\theta\\theta} = -r')} ve ${M('\\Gamma^\\theta_{r\\theta} = \\Gamma^\\theta_{\\theta r} = \\frac{1}{r}')}!`,
+    trap:`<strong>EN KRİTİK FİNAL TUZAĞI:</strong> Bir koordinat sisteminde ${M('\\Gamma^k_{ij} \\neq 0')} çıkması uzayın eğri olduğu anlamına GELMEZ! (Kutupsal koordinatlar düzdür!). Eğriliği yalnızca <strong>Riemann Tensörü</strong> ölçer!`,
+    microQ:`Christoffel sembolü ${M('\\Gamma^k_{ij}')} hakkında aşağıdakilerden hangisi KESİNLİKLE DOĞRUDUR?`,
+    microOpts:['Bir tensör DEĞİLDİR (dönüşümünde homojen olmayan 2. türev terimi vardır) ve alt indislerde simetriktir','Her zaman (1,2) tipi tensördür','Düz uzayda tüm koordinatlarda 0’dır','Alt indislerde antisimetriktir'], microAns:0
+  },
+  {
+    u:5, title:'22. Kovaryant Türev ∇ᵢ & Metrik Uyumluluğu (∇g = 0)', svg:'holonomy',
+    intuition:`Kısmi türev ${M('\\partial_i v^k')} ve Christoffel ${M('\\Gamma^k_{ij} v^j')} tek başlarına tensör değildir — ama ikisini topladığımızda homojen olmayan bozuk 2. türev terimleri birbirini <strong>MUCİZEVİ BİÇİMDE İPTAL EDER</strong> ve gerçek bir tensör doğar: <strong>Kovaryant Türev ${M('\\nabla_i')}!</strong>`,
+    def:`• <strong>Skaler:</strong> ${M('\\nabla_i f = \\partial_i f')}.<br>• <strong>Kontravaryant Vektör (Üst İndis ⇒ +Γ):</strong> <strong>${M('\\nabla_i v^k = \\partial_i v^k + \\Gamma^k_{ij} v^j')}</strong>.<br>• <strong>Kovaryant Vektör (Alt İndis ⇒ −Γ):</strong> <strong>${M('\\nabla_i \\omega_k = \\partial_i \\omega_k - \\Gamma^j_{ik} \\omega_j')}</strong>.<br>• <strong>Genel Tensör:</strong> Her üst indis için bir <strong>+Γ</strong>, her alt indis için bir <strong>−Γ</strong> ekle!<br>• <strong>Metrik Uyumluluğu:</strong> Levi-Civita bağlantısı için daima <strong>${M('\\nabla_k g_{ij} = 0')}</strong> (vektör boyları ve açılar paralel taşımada korunur!).`,
+    proof:`${M('\\nabla_i(\\omega_k v^k) = \\partial_i(\\omega_k v^k)')} Leibniz kuralının sağlanması için alt indisteki ${M('-\\Gamma')} ile üst indisteki ${M('+\\Gamma')} tam olarak birbirini götürmek zorundadır!`,
+    example:`Eğri uzayda <strong>Kovaryant Diverjans (Voss-Weyl Formülü):</strong> ${M('\\nabla_i v^i = \\frac{1}{\\sqrt{|g|}} \\partial_i\\left(\\sqrt{|g|}\\, v^i\\right)')} — küresel/silindirik diverjans formülleri buradan 1 satırda gelir!`,
+    trap:`Kovaryant türev alırken işaretleri karıştırma: <strong>Üst indisler +Γ, Alt indisler −Γ</strong> alır!`,
+    microQ:`Kovaryant bir 1-formun (alt indisli ${M('\\omega_k')}) kovaryant türevi ${M('\\nabla_i \\omega_k')} hangisidir?`,
+    microOpts:['∂_i ω_k − Γ^j_{ik} ω_j','∂_i ω_k + Γ^j_{ik} ω_j','∂_i ω_k','Γ^j_{ik} ω_j'], microAns:0
+  },
+  {
+    u:5, title:'23. Paralel Taşıma & Jeodezik Denklemi', svg:'holonomy',
+    intuition:`Eğri bir yüzeyde "mümkün olan en düz yol" (uçakların kıtalararası rotası, serbest düşen gezegenlerin uzay-zaman yörüngesi) nedir? Hız vektörü ${M('\\dot{x}^k')} kendi yolu boyunca yön değiştirmeden (paralel) taşınan eğri: <strong>Jeodezik!</strong>`,
+    def:`• <strong>Paralel Taşıma (${M('x^i(\\tau)')} eğrisi boyunca):</strong> ${M('\\frac{D v^k}{d\\tau} = \\frac{dv^k}{d\\tau} + \\Gamma^k_{ij} \\dot{x}^i v^j = 0')}.<br>• <strong>Jeodezik Denklemi (${M('v^k = \\dot{x}^k')}):</strong><br><strong>${M('\\ddot{x}^k + \\Gamma^k_{ij}\\, \\dot{x}^i \\dot{x}^j = 0')}</strong>!`,
+    proof:`2D Kutupsalda ${M('\\Gamma^r_{\\theta\\theta} = -r, \\; \\Gamma^\\theta_{r\\theta} = 1/r')} koyunca: ${M('\\ddot{r} - r\\dot{\\theta}^2 = 0')} ve ${M('\\ddot{\\theta} + \\frac{2}{r}\\dot{r}\\dot{\\theta} = 0')} çıkar — klasik mekanikteki <strong>merkezkaç ve Coriolis ivmeleri</strong> saf geometriden kendiliğinden doğdu!`,
+    example:`Küre (${M('S^2')}) üzerinde tüm jeodezikler <strong>Büyük Çemberlerdir</strong> (ekvator ve meridyenler). Bir enlem dairesi (ör. 45° enlemi) jeodezik DEĞİLDİR!`,
+    trap:`Einstein'ın Genel Göreliliği'nde kütleçekimi bir "kuvvet" değildir! Dünya, Güneş'in büktüğü 4D uzay-zamanda yalnızca <strong>${M('\\ddot{x}^\\mu + \\Gamma^\\mu_{\\alpha\\beta}\\dot{x}^\\alpha\\dot{x}^\\beta = 0')} jeodeziğini</strong> izleyen serbest bir cisimdir!`,
+    microQ:`Serbest bir cismin eğri bir manifoldda (veya Genel Görelilik uzay-zamanında) izlediği en düz yol olan Jeodezik Denklemi hangisidir?`,
+    microOpts:['ẍᵏ + Γᵏᵢⱼ ẋⁱ ẋʲ = 0','ẍᵏ − Γᵏᵢⱼ = 0','∂ᵢ gⱼₖ = 0','gᵢⱼ ẋⁱ = 0'], microAns:0
+  },
+  {
+    u:5, title:'24. Euler-Lagrange Kısayolu ile Christoffel Sembolü Bulma', svg:'holonomy',
+    intuition:`4 boyutlu bir metrikte ${M('\\Gamma^k_{ij} = \\frac{1}{2}g^{km}(\\dots)')} formülüyle 40 tane Christoffel sembolünü tek tek hesaplamak sınavda 30 dakika sürer ve işaret hatası yaptırır! İşte MIT fizikçilerinin <strong>3 dakikalık gizli kısayolu</strong>:`,
+    def:`<strong>Lagrange Fonksiyonu:</strong> ${M('L = \\frac{1}{2} g_{ij}(x)\\, \\dot{x}^i \\dot{x}^j')}.<br>Her koordinat ${M('x^k')} için Euler-Lagrange denklemini yaz:<br><strong>${M('\\frac{d}{d\\tau}\\left(\\frac{\\partial L}{\\partial \\dot{x}^k}\\right) - \\frac{\\partial L}{\\partial x^k} = 0')}</strong><br>ve doğrudan ${M('\\ddot{x}^k + \\Gamma^k_{ij}\\dot{x}^i\\dot{x}^j = 0')} ile katsayıları eşleştir!`,
+    proof:`${M('\\delta \\int \\sqrt{g_{ij}\\dot{x}^i\\dot{x}^j}\\,d\\tau = 0')} (yay uzunluğu ekstremumu) ile ${M('\\delta \\int \\frac{1}{2}g_{ij}\\dot{x}^i\\dot{x}^j\\,d\\tau = 0')} (enerji ekstremumu), afin parametre ${M('\\tau')} için birebir aynı jeodezik denklemlerini verir!`,
+    example:`Birim küre ${M('L = \\frac{1}{2}(\\dot{\\theta}^2 + \\sin^2\\theta\\,\\dot{\\phi}^2)')}:<br>• ${M('\\theta')} denklemi: ${M('\\ddot{\\theta} - \\sin\\theta\\cos\\theta\\,\\dot{\\phi}^2 = 0 \\implies \\Gamma^\\theta_{\\phi\\phi} = -\\sin\\theta\\cos\\theta')} (10 saniye!).<br>• ${M('\\phi')} denklemi: ${M('\\ddot{\\phi} + 2\\cot\\theta\\,\\dot{\\theta}\\dot{\\phi} = 0 \\implies \\Gamma^\\phi_{\\theta\\phi} = \\Gamma^\\phi_{\\phi\\theta} = \\cot\\theta')}!`,
+    trap:`<strong>2 ÇARPANI TUZAĞI:</strong> ${M('i \\neq j')} çapraz terimlerde toplamda hem ${M('\\Gamma^k_{ij}\\dot{x}^i\\dot{x}^j')} hem ${M('\\Gamma^k_{ji}\\dot{x}^j\\dot{x}^i')} geldiği için (simetri!) denklemdeki ${M('2\\cot\\theta\\,\\dot{\\theta}\\dot{\\phi}')} katsayısını <strong>2'ye bölerek</strong> ${M('\\Gamma^\\phi_{\\theta\\phi} = \\cot\\theta')} oku!`,
+    microQ:`Euler-Lagrange kısayoluyla elde edilen jeodezik denkleminde ${M('\\ddot{\\phi} + 2\\cot\\theta\\,\\dot{\\theta}\\dot{\\phi} = 0')} çıktığında ${M('\\Gamma^\\phi_{\\theta\\phi}')} değeri nedir?`,
+    microOpts:['cot θ  (simetrik 2 terim olduğu için 2’ye bölünür!)','2 cot θ','−cot θ','sin θ cos θ'], microAns:0
+  },
+
+  // UNIT 7 (24..27)
+  {
+    u:6, title:'25. Riemann Eğrilik Tensörü (R^ρ_{σμν}) ve Holonomi', svg:'holonomy',
+    intuition:`Elinde bir metrik ${M('g_{ij}')} var. Bu metrik gerçekten eğri bir uzaya (küre gibi) mı ait, yoksa düz bir kağıdın tuhaf koordinatlarla yazılmış hali mi (silindir/kutupsal gibi)? Bunu kesin olarak ayırt eden tek dedektör: <strong>Riemann Eğrilik Tensörü!</strong>`,
+    def:`Kovaryant Türevlerin Komütatörü:<br><strong>${M('([\\nabla_\\mu, \\nabla_\\nu] V)^\\rho = R^\\rho_{\\;\\sigma\\mu\\nu} V^\\sigma')}</strong>.<br>Açık Formül: ${M('R^\\rho_{\\;\\sigma\\mu\\nu} = \\partial_\\mu \\Gamma^\\rho_{\\nu\\sigma} - \\partial_\\nu \\Gamma^\\rho_{\\mu\\sigma} + \\Gamma^\\rho_{\\mu\\lambda}\\Gamma^\\lambda_{\\nu\\sigma} - \\Gamma^\\rho_{\\nu\\lambda}\\Gamma^\\lambda_{\\mu\\sigma}')}.`,
+    proof:`Düz uzayda kısmi türevler komüte eder (${M('\\partial_x\\partial_y = \\partial_y\\partial_x')}) ⇒ ${M('R = 0')}. Eğri uzayda bir vektörü kapalı bir üçgen etrafında paralel taşıdığında başlangıca dönünce ${M('\\Delta\\alpha')} açısı kadar dönmüş olur (Lab 4'te gör!) ⇒ ${M('R \\neq 0')}!`,
+    example:`${M('R^\\rho_{\\;\\sigma\\mu\\nu} = 0')} (her bileşeni sıfır) ${M('\\iff')} uzay yerel olarak tamamen düzdür! Silindir için ${M('R = 0')} (düzleme yırtmadan açılabilir!), küre için ${M('R \\neq 0')} (harita çiziminde bozulma kaçınılmaz!).`,
+    trap:`4D uzay-zamanda ${M('4^4 = 256')} bileşen görünse de simetriler ve Bianchi özdeşlikleri yüzünden Riemann tensörünün yalnızca <strong>${M('\\frac{n^2(n^2-1)}{12} = 20')}</strong> bağımsız bileşeni vardır (2D'de yalnızca 1: Gauss eğriliği ${M('K')})!`,
+    microQ:`${M('n = 4')} boyutlu uzay-zamanda Riemann Eğrilik Tensörünün simetrilerden sonra kalan bağımsız bileşen sayısı ${M('n^2(n^2-1)/12')} kaçtır?`,
+    microOpts:['20','256','10','1'], microAns:0
+  },
+  {
+    u:6, title:'26. Ricci Tensörü, Skaler Eğrilik & Einstein Alan Denklemleri', svg:'holonomy',
+    intuition:`Riemann tensörü 20 bileşeniyle çok zengindir; Einstein 1915'te madde/enerji tensörü ${M('T_{\\mu\\nu}')} (10 bileşenli simetrik Rank-2!) ile eşleştirebilmek için Riemann'ı daraltıp <strong>Ricci Tensörünü</strong> ve <strong>Einstein Tensörünü</strong> kurdu!`,
+    def:`• <strong>Ricci Tensörü (Daraltma):</strong> ${M('R_{\\mu\\nu} = R^\\lambda_{\\;\\mu\\lambda\\nu}')} (simetrik, 10 bileşen!).<br>• <strong>Ricci Skaler Eğriliği:</strong> ${M('R = g^{\\mu\\nu} R_{\\mu\\nu}')}.<br>• <strong>Einstein Tensörü:</strong> ${M('G_{\\mu\\nu} = R_{\\mu\\nu} - \\frac{1}{2} R g_{\\mu\\nu}')} (Bianchi Özdeşliği gereği otomatik korunumlu: <strong>${M('\\nabla^\\mu G_{\\mu\\nu} = 0')}</strong>!).<br>• <strong>Einstein Alan Denklemleri (1915):</strong><br><strong>${M('R_{\\mu\\nu} - \\frac{1}{2} R g_{\\mu\\nu} + \\Lambda g_{\\mu\\nu} = \\frac{8\\pi G}{c^4} T_{\\mu\\nu}')}</strong>!`,
+    proof:`John Wheeler'ın ölümsüz özeti: <em>"Uzay-zaman maddeye nasıl hareket edeceğini söyler (Jeodezikler); madde uzay-zamana nasıl büküleceğini söyler (Einstein Denklemi)!"</em>`,
+    example:`Schwarzschild Kara Delik Çözümü (boş uzay ${M('T_{\\mu\\nu} = 0 \\implies R_{\\mu\\nu} = 0')}): ${M('ds^2 = -(1 - \\frac{r_s}{r})c^2 dt^2 + (1 - \\frac{r_s}{r})^{-1}dr^2 + r^2 d\\Omega^2')}, olay ufku ${M('r_s = \\frac{2GM}{c^2}')}!`,
+    trap:`<strong>KRİTİK FİNAL TUZAĞI:</strong> 4D boş uzayda ${M('R_{\\mu\\nu} = 0')} (Ricci-düz) olması uzayın düz (${M('R^\\rho_{\\;\\sigma\\mu\\nu} = 0')}) olduğu anlamına <strong>GELMEZ!</strong> Kara deliğin dışındaki boşlukta ${M('R_{\\mu\\nu} = 0')}'dır ama Weyl gelgit eğriliği yüzünden ${M('R^\\rho_{\\;\\sigma\\mu\\nu} \\neq 0')}'dır!`,
+    microQ:`Einstein Alan Denklemlerinin sol tarafındaki ${M('G_{\\mu\\nu} = R_{\\mu\\nu} - \\frac{1}{2}R g_{\\mu\\nu}')} tensörünün ${M('\\nabla^\\mu T_{\\mu\\nu} = 0')} enerji-momentum korunumuyla tam uyumlu olmasını sağlayan matematiksel özellik nedir?`,
+    microOpts:['Bianchi Özdeşliği gereği kovaryant diverjansının özdeş olarak sıfır olması (∇^μ G_μν ≡ 0)','Determinantının 1 olması','Antisimetrik olması','R = 0 olması'], microAns:0
+  },
+  {
+    u:6, title:'27. Çok-Doğrusal Tensör Ayrışımları: CP, Tucker & Tensor Networks', svg:'cov_contra',
+    intuition:`2D matrisler için SVD (Modül 1) vardı. Peki elimizde 3D video (${M('T\\times H\\times W')}) veya 4D sinir ağı ağırlık tensörü (${M('C_{\\text{out}}\\times C_{\\text{in}}\\times K\\times K')}) varsa? Yüksek boyutlu tensörleri sıkıştırmak için <strong>CP, Tucker ve Tensor Train</strong> ayrışımları kullanılır!`,
+    def:`• <strong>CP Ayrışımı (CANDECOMP/PARAFAC):</strong> ${M('\\mathcal{X} \\approx \\sum_{r=1}^{R} \\lambda_r\\, \\mathbf{a}_r \\otimes \\mathbf{b}_r \\otimes \\mathbf{c}_r')} (Rank-1 tensörlerin toplamı!).<br>• <strong>Tucker Ayrışımı (HOSVD):</strong> Küçük bir çekirdek tensör ${M('\\mathcal{G}')} ile faktör matrislerinin mod-çarpımları: ${M('\\mathcal{X} \\approx \\mathcal{G} \\times_1 U^{(1)} \\times_2 U^{(2)} \\times_3 U^{(3)}')}.<br>• <strong>Tensor Train (TT) / MPS:</strong> Kuantum çok-cisim fiziğinde (DMRG) ve dev LLM sıkıştırmada ${M('d^N')} üstel boyutu doğrusal ${M('\\mathcal{O}(N d r^2)')}'ye indiren zincir daraltma ağı!`,
+    proof:`Matriste Rank-1 SVD en iyi yaklaşımı Eckart-Young ile garantiler; 3D+ tensörlerde en küçük CP rankını bulmak ise genel durumda <strong>NP-Hard</strong>'dır!`,
+    example:`Mobil cihazlarda dev CNN/LLM ağırlık katmanları Tucker veya Tensor-Train (TT-Layer) ayrışımıyla 10–50× sıkıştırılabilir!`,
+    trap:`3. derece bir tensörün boyutu ${M('100\\times 100\\times 100 = 1.000.000')} iken, rank ${M('R=10')} CP ayrışımı yalnızca ${M('10 \\times (100+100+100) = 3.000')} sayı tutar (333× sıkıştırma!).`,
+    microQ:`${M('100\\times 100\\times 100')} boyutlu 3. derece bir tensöre rank ${M('R = 5')} CP ayrışımı yapıldığında (ölçekler vektörlere yedirilirse) saklanan toplam sayı adedi kaçtır?`,
+    microOpts:['1.500  (5 × (100 + 100 + 100))','1.000.000','500','15.000'], microAns:0
+  },
+  {
+    u:6, title:'28. YZ Köprüsü: PyTorch einsum & SE(3) Equivariant Sinir Ağları', svg:'quat_3d',
+    intuition:`Soyut Cebir (Grup Teorisi) ve Tensör Analizi (Einstein Toplamı), modern Yapay Zeka'nın iki en zarif aracıyla doğrudan koda dönüşür: <strong><code>torch.einsum</code></strong> ve <strong>Geometric Deep Learning (Eşdeğerli Ağlar)!</strong>`,
+    def:`• <strong><code>torch.einsum</code> = Saf Einstein Toplamı!</strong><br>– <code>'ij,jk->ik'</code>: Matris çarpımı | – <code>'ii->'</code>: İz (Trace)<br>– <code>'bhid,bhjd->bhij'</code>: Multi-Head Attention ${M('Q K^T')} (1 satırda, sıfır reshape bug'ı!).<br>• <strong>Grup Değişmezliği (Invariance):</strong> ${M('f(g\\cdot x) = f(x)')} (Örn: Molekül döndürülünce enerji aynı kalır!).<br>• <strong>Grup Eşdeğerliliği (Equivariance):</strong> <strong>${M('f(g\\cdot x) = g\\cdot f(x)')}</strong> (Örn: CNN ötelemeye, GNN permütasyona ${M('S_n')}, AlphaFold/EGNN 3D döndürmeye ${M('SE(3)')} eşdeğerlidir!).`,
+    proof:`<strong>Bronstein’ın 5G Geometrik Derin Öğrenme Blueprint’i:</strong> Tüm modern derin öğrenme mimarileri aslında simetri gruplarıyla sınıflandırılır: CNN = Öteleme grubu, GNN = Permütasyon grubu ${M('S_n')}, Moleküler/Fizik Ağları = ${M('E(3) / SE(3)')}, Genel Görelilik / Gauge CNN = Yerel Ayar Grubu!`,
+    example:`Lab 5'te <code>torch.einsum</code> daraltma motorunu canlı test et!`,
+    trap:`<code>einsum</code> kullanırken sol tarafta tekrarlanıp sağ tarafta (<code>-></code> sonrası) yazılmayan HER indis kukla indistir ve otomatik olarak toplanır (daraltılır)!`,
+    microQ:`PyTorch'ta Multi-Head Attention skor matrisi ${M('Q K^T')} (şekiller <code>[B, H, N, D]</code> ve <code>[B, H, M, D]</code>) için doğru <code>einsum</code> ifadesi hangisidir?`,
+    microOpts:["'bhnd,bhmd->bhnm'","'bhnd,bhmd->bhd'","'ij,jk->ik'","'bhnd->bhnm'"], microAns:0
+  }
+];
+
+// ============================================================================
+// 5. SEQUENTIAL QUESTION BANK (UNIT 1..7, EASY -> MEDIUM -> HARD)
+// ============================================================================
+function buildMCQ(unitIdx, diff, q, correct, distractors, hint, steps) {
+  const cStr = String(correct);
+  const set = new Set([cStr]);
+  for (const d of distractors) {
+    if (set.size >= 4) break;
+    const s = String(d);
+    if (s !== cStr && s !== 'NaN') set.add(s);
+  }
+  let k = 1;
+  while (set.size < 4) set.add(String(k++));
+  const opts = shuffle([...set]);
+  return { unitIdx, unitName: UNITS[unitIdx], diff, q, opts, ansIdx: opts.indexOf(cStr), hint, steps };
+}
+
+function generateQuestion(unitIdx, diff) {
+  // UNIT 1: Group Axioms, Cyclic, Permutations & Dn
+  if (unitIdx === 0) {
+    if (diff === 'Kolay') {
+      const n = pick([12, 15, 20]), k = n === 12 ? 4 : n === 15 ? 5 : 4;
+      const gcd = (a, b) => b === 0 ? a : gcd(b, a % b);
+      const ord = n / gcd(n, k);
+      return buildMCQ(0, diff,
+        `${M(`(\\mathbb{Z}_{${n}}, +)`)} devirli grubunda ${M(`k = ${k}`)} elemanının mertebesi ${M('|k|')} kaçtır?`,
+        ord, [k, n, n - k],
+        `Formül: ${M('|k| = n / \\gcd(n, k)')}.`,
+        `${M(`\\gcd(${n}, ${k}) = ${gcd(n, k)} \\implies |${k}| = ${n} / ${gcd(n, k)} = ${ord}`)}.`);
+    }
+    if (diff === 'Orta') {
+      return buildMCQ(0, diff,
+        `${M('S_6')} grubunda ayrık çevrimlerle verilen ${M('\\sigma = (1\\;2\\;3\\;4)(5\\;6)')} permütasyonunun mertebesi ve paritesi sırasıyla nedir?`,
+        'Mertebe 4, Çift permütasyon', ['Mertebe 6, Tek permütasyon', 'Mertebe 4, Tek permütasyon', 'Mertebe 8, Çift permütasyon'],
+        `Mertebe = EKOK(4, 2); parite = (4−1) + (2−1) = 4 transpozisyon!`,
+        `EKOK(4, 2) = 4; toplam transpozisyon 3 + 1 = 4 (çift) ⇒ Çift permütasyon!`);
+    }
+    const n = pick([6, 7, 8]);
+    return buildMCQ(0, diff,
+      `Düzgün ${n}-genin simetri grubu ${M(`D_${n}`)}'in eleman sayısı ve Abelyen olup olmadığı hakkında hangisi doğrudur?`,
+      `${2 * n} elemanlı, Abelyen DEĞİL`, [`${n} elemanlı, Abelyen`, `${2 * n} elemanlı, Abelyen`, `${n * n} elemanlı, Abelyen DEĞİL`],
+      `${M('|D_n| = 2n')} ve her ${M('n \\ge 3')} için ${M('rs \\neq sr')}.`,
+      `${M(`|D_${n}| = 2(${n}) = ${2 * n}`)} ve dönme-yansıtma değişmeli olmadığından Abelyen değildir.`);
+  }
+
+  // UNIT 2: Lagrange, Normal Subgroups & Isomorphism
+  if (unitIdx === 1) {
+    if (diff === 'Kolay') {
+      const g = pick([18, 24, 30]), bad = g === 18 ? 4 : g === 24 ? 5 : 7;
+      return buildMCQ(1, diff,
+        `Lagrange Teoremi'ne göre ${g} elemanlı bir sonlu grubun aşağıdakilerden hangi boyutta bir altgrubu OLAMAZ?`,
+        bad, [2, 3, 6],
+        `${M('|H|')} sayısı ${M('|G|')}'yi tam bölmelidir!`,
+        `${bad} sayısı ${g}'yi tam bölmediği için altgrup mertebesi olamaz.`);
+    }
+    if (diff === 'Orta') {
+      return buildMCQ(1, diff,
+        `Birinci İzomorfizm Teoremi'ne göre ${M('\\phi(n) = n \\pmod{6}')} örten homomorfizmi için ${M('\\mathbb{Z} / 6\\mathbb{Z}')} hangi gruba izomorfiktir?`,
+        M('\\mathbb{Z}_6'), [M('\\mathbb{Z}'), M('S_3'), M('6\\mathbb{Z}')],
+        `${M('G / \\ker(\\phi) \\cong \\im(\\phi)')}.`,
+        `${M('\\ker(\\phi) = 6\\mathbb{Z}')} ve ${M('\\im(\\phi) = \\mathbb{Z}_6')} ⇒ ${M('\\mathbb{Z}/6\\mathbb{Z} \\cong \\mathbb{Z}_6')}.`);
+    }
+    return buildMCQ(1, diff,
+      `Lagrange Teoremi'nin tersinin genel olarak YANLIŞ olduğunu gösteren en ünlü klasik karşı örnek hangisidir?`,
+      M('|A_4| = 12 \\text{ ama 6 elemanlı altgrubu yoktur}'),
+      [M('\\mathbb{Z}_6'), M('D_3'), M('S_3')],
+      `Alternatif grup ${M('A_4')} (12 eleman)!`,
+      `6 sayısı 12'yi böler ama ${M('A_4')}'ün 6 elemanlı hiçbir altgrubu yoktur.`);
+  }
+
+  // UNIT 3: Rings, Fields & Quaternions
+  if (unitIdx === 2) {
+    if (diff === 'Kolay') {
+      const p = pick([5, 7, 11, 13]);
+      return buildMCQ(2, diff,
+        `Aşağıdaki modüler halkalardan hangisi bir <strong>Cisim (Field)</strong> oluşturur?`,
+        M(`\\mathbb{Z}_{${p}}`), [M('\\mathbb{Z}_6'), M('\\mathbb{Z}_9'), M('\\mathbb{Z}_{10}')],
+        `${M('\\mathbb{Z}_n')} cisimdir ${M('\\iff n')} asaldır!`,
+        `${p} asal olduğu için ${M(`\\mathbb{Z}_{${p}}`)} cisimdir; diğerlerinde sıfır bölenleri vardır.`);
+    }
+    if (diff === 'Orta') {
+      return buildMCQ(2, diff,
+        `Hamilton Kuaterniyonlarında (${M('\\mathbb{H}')}) ${M('j \\cdot i')} ve ${M('i \\cdot j \\cdot k')} çarpımlarının sonuçları sırasıyla nedir?`,
+        M('-k \\text{ ve } -1'), [M('+k \\text{ ve } +1'), M('-k \\text{ ve } +1'), M('+k \\text{ ve } -1')],
+        `${M('ij = k \\implies ji = -k')} ve ${M('ijk = -1')}.`,
+        `Kuaterniyon çarpımı antisimetriktir: ${M('ji = -k')} ve temel kural ${M('ijk = -1')}.`);
+    }
+    return buildMCQ(2, diff,
+      `Değişmeli birim ${M('R')} halkasında ${M('R / M')} bölüm halkasının bir <strong>Cisim</strong> olması için ${M('M')} idealinin sağlaması gereken gerek ve yeter şart nedir?`,
+      'M bir Maksimal İdeal olmalıdır', ['M yalnızca alt-halka olmalıdır', 'M = R olmalıdır', 'M sıfır böleni içermelidir'],
+      `Maksimal İdeal ↔ Bölüm Cisim Teoremi!`,
+      `${M('R / M')} cisimdir ${M('\\iff M')} maksimal idealdir.`);
+  }
+
+  // UNIT 4: Einstein Summation & Tensor Algebra
+  if (unitIdx === 3) {
+    if (diff === 'Kolay') {
+      const n = pick([3, 4, 5]);
+      return buildMCQ(3, diff,
+        `${n}-boyutlu uzayda Einstein toplam konvansiyonuna göre ${M('\\delta^i_j \\delta^j_i')} daraltmasının değeri kaçtır?`,
+        n, [1, n * n, 0],
+        `${M('\\delta^i_j \\delta^j_i = \\delta^i_i = n')}.`,
+        `Önce ${M('j')} daralır: ${M('\\delta^i_i = 1 + 1 + \\dots + 1 = ' + n)}.`);
+    }
+    if (diff === 'Orta') {
+      return buildMCQ(3, diff,
+        `${M('(1, 2)')} tipi bir tensör ile ${M('(2, 0)')} tipi bir tensörün dış çarpımı (${M('\\otimes')}) sonucu oluşan tensörün tipi nedir?`,
+        '(3, 2)', ['(2, 0)', '(1, 2)', '(3, 0)'],
+        `Üst indisler toplanır, alt indisler toplanır: ${M('(p_1+p_2, \\; q_1+q_2)')}.`,
+        `${M('(1+2, \\; 2+0) = (3, 2)')}.`);
+    }
+    return buildMCQ(3, diff,
+      `3D Levi-Civita daraltması ${M('\\varepsilon_{ijk} \\varepsilon_{imn}')} aşağıdakilerden hangisine eşittir?`,
+      M('\\delta_{jm}\\delta_{kn} - \\delta_{jn}\\delta_{km}'),
+      [M('\\delta_{jm}\\delta_{kn} + \\delta_{jn}\\delta_{km}'), M('\\delta_{jk}\\delta_{mn}'), '0'],
+      `BAC-CAB vektör çarpım kuralının tensör hali!`,
+      `İki Levi-Civita'nın 1 indis üzerinden daraltması ${M('\\delta_{jm}\\delta_{kn} - \\delta_{jn}\\delta_{km}')} verir.`);
+  }
+
+  // UNIT 5: Metric Tensor & Minkowski
+  if (unitIdx === 4) {
+    if (diff === 'Kolay') {
+      const g11 = rInt(2, 5), g22 = rInt(2, 5), v1 = rInt(1, 3), v2 = rInt(1, 3);
+      const norm2 = g11 * v1 * v1 + g22 * v2 * v2;
+      return buildMCQ(4, diff,
+        `Metrik ${M('g_{ij} = ')} ${MAT([[g11, 0],[0, g22]])} ve ${M(`v^i = (${v1}, ${v2})`)} ise değişmez norm karesi ${M('g_{ij} v^i v^j')} kaçtır?`,
+        norm2, [v1*v1 + v2*v2, g11*v1 + g22*v2, norm2 + 4],
+        `${M('g_{11}(v^1)^2 + g_{22}(v^2)^2')}.`,
+        `${M(`${g11}(${v1}^2) + ${g22}(${v2}^2) = ${g11*v1*v1} + ${g22*v2*v2} = ${norm2}`)}.`);
+    }
+    if (diff === 'Orta') {
+      return buildMCQ(4, diff,
+        `Minkowski metriği ${M('\\eta_{\\mu\\nu} = \\mathrm{diag}(-1, +1, +1, +1)')} ile bir fotonun hareket aralığı ${M('ds^2')} hangi işareti alır?`,
+        'ds² = 0 (Işık-benzeri / Null)', ['ds² < 0 (Zaman-benzeri)', 'ds² > 0 (Uzay-benzeri)', 'ds² = −1'],
+        `Işık için ${M('dx = c\\,dt')}!`,
+        `${M('ds^2 = -c^2 dt^2 + (c\\,dt)^2 = 0')}.`);
+    }
+    return buildMCQ(4, diff,
+      `${M('g_{ij} = ')} ${MAT([[2, 1],[1, 3]])} metriğinde ${M('v^i = (1, 2)')} kontravaryant vektörünün kovaryant bileşenleri ${M('v_i = g_{ij} v^j')} nedir?`,
+      '(4, 7)', ['(1, 2)', '(3, 5)', '(5, 8)'],
+      `Matris-vektör çarpımı: ${M('v_1 = 2(1)+1(2), \\; v_2 = 1(1)+3(2)')}.`,
+      `${M('v_1 = 4, \\; v_2 = 7 \\implies v_i = (4, 7)')}.`);
+  }
+
+  // UNIT 6: Christoffel, Covariant Derivative & Geodesics
+  if (unitIdx === 5) {
+    if (diff === 'Kolay') {
+      return buildMCQ(5, diff,
+        `2D kutupsal koordinatlarda (${M('ds^2 = dr^2 + r^2 d\\theta^2')}) ${M('\\Gamma^r_{\\theta\\theta}')} Christoffel sembolü nedir?`,
+        M('-r'), [M('+r'), M('1/r'), '0'],
+        `${M('L = \\frac{1}{2}(\\dot{r}^2 + r^2\\dot{\\theta}^2) \\implies \\ddot{r} - r\\dot{\\theta}^2 = 0')}.`,
+        `Jeodezik denkleminden doğrudan ${M('\\Gamma^r_{\\theta\\theta} = -r')}.`);
+    }
+    if (diff === 'Orta') {
+      return buildMCQ(5, diff,
+        `Levi-Civita bağlantısının <strong>Metrik Uyumluluğu</strong> koşulu hangisidir?`,
+        M('\\nabla_k g_{ij} = 0'), [M('\\partial_k g_{ij} = 0'), M('g_{ij} = I'), M('\\Gamma^k_{ij} = 0')],
+        `Kovaryant türev altında metrik sabit kalır (paralel taşımada uzunluk korunur!).`,
+        `Levi-Civita bağlantısı burulmasız (${M('\\Gamma^k_{ij}=\\Gamma^k_{ji}')}) ve metrik uyumludur (${M('\\nabla_k g_{ij} = 0')}).`);
+    }
+    return buildMCQ(5, diff,
+      `(1, 1) tipi karışık bir tensör ${M('T^a_{\\;b}')}'nin kovaryant türevi ${M('\\nabla_c T^a_{\\;b}')} nasıl yazılır?`,
+      M('\\partial_c T^a_{\\;b} + \\Gamma^a_{cd} T^d_{\\;b} - \\Gamma^d_{cb} T^a_{\\;d}'),
+      [M('\\partial_c T^a_{\\;b} + \\Gamma^a_{cd} T^d_{\\;b} + \\Gamma^d_{cb} T^a_{\\;d}'), M('\\partial_c T^a_{\\;b}'), M('\\partial_c T^a_{\\;b} - \\Gamma^a_{cd} T^d_{\\;b}')],
+      `Üst indis ${M('a')} için (+Γ), alt indis ${M('b')} için (−Γ)!`,
+      `${M('\\nabla_c T^a_{\\;b} = \\partial_c T^a_{\\;b} + \\Gamma^a_{cd} T^d_{\\;b} - \\Gamma^d_{cb} T^a_{\\;d}')}.`);
+  }
+
+  // UNIT 7: Riemann Curvature, GR & Geometric DL
+  if (diff === 'Kolay') {
+    return buildMCQ(6, diff,
+      `PyTorch <code>torch.einsum('ij,ij->', A, B)</code> ifadesi hangi matris işlemini hesaplar?`,
+      'Frobenius iç çarpımı (∑ Aᵢⱼ Bᵢⱼ — tek skaler)', ['Matris çarpımı A·B', 'Dış çarpım A ⊗ B', 'Yalnızca köşegen toplamı'],
+      `Hem ${M('i')} hem ${M('j')} solda tekrarlanıp sağda yazılmamış ⇒ ikisi de toplanır!`,
+      `Eleman-eleman çarpıp tüm matris üzerinden toplar (0. derece tensör / skaler).`);
+  }
+  if (diff === 'Orta') {
+    return buildMCQ(6, diff,
+      `4D boş uzayda (${M('T_{\\mu\\nu} = 0 \\implies R_{\\mu\\nu} = 0')}) bir kara deliğin dışındaki uzay-zaman hakkında hangisi DOĞRUDUR?`,
+      'Ricci tensörü 0’dır ama tam Riemann eğrilik tensörü R^ρ_σμν ≠ 0’dır (gelgit kuvveti vardır!)',
+      ['Uzay-zaman tamamen düzdür (R^ρ_σμν = 0)', 'Christoffel sembolleri hep 0’dır', 'Işık bükülmez'],
+      `Ricci yalnızca Riemann'ın izidir (daraltması); iz 0 iken matrisin kendisi 0 olmak zorunda değildir!`,
+      `Boş uzayda ${M('R_{\\mu\\nu} = 0')} olsa da Weyl eğriliği yüzünden tam Riemann tensörü sıfırdan farklıdır.`);
+  }
+  return buildMCQ(6, diff,
+    `Bir sinir ağı ${M('f')}, bir simetri grubu ${M('G')} için <strong>${M('f(g \\cdot x) = g \\cdot f(x)')}</strong> şartını sağlıyorsa bu özelliğe ne ad verilir?`,
+    'Grup Eşdeğerliliği (Equivariance)', ['Grup Değişmezliği (Invariance)', 'İzomorfizm', 'Holonomi'],
+    `Girdi dönüştüğünde çıktı da aynı grup etkisiyle tutarlı biçimde dönüşüyor!`,
+    `${M('f(g\\cdot x) = f(x)')} Invariance, ${M('f(g\\cdot x) = g\\cdot f(x)')} ise <strong>Equivariance</strong>'dır.`);
+}
+
+// ============================================================================
+// 6. 14 CLASSIC WRITTEN EXAM ARCHIVE (İTÜ MAT 311E / 411E & MIT 18.701)
+// ============================================================================
+const CLASSIC_EXAMS = [
+  { id:'a1', unit:1, tag:'Vize • 12 Puan', q:`${M('G')} bir grup ve her ${M('g \\in G')} için ${M('g^2 = e')} ise ${M('G')}'nin kesinlikle Abelyen (değişmeli) olduğunu ispatlayın.`, hint:`Her eleman kendi tersine eşittir (${M('g = g^{-1}')}); bunu ${M('(ab)')} çarpımına uygula!`, sol:`${M('g^2 = e \\implies g = g^{-1}')}.<br>${M('ab = (ab)^{-1} = b^{-1}a^{-1} = ba')}! Dolayısıyla ${M('G')} Abelyendir ✓.` },
+  { id:'a2', unit:1, tag:'Vize • 12 Puan', q:`${M('S_6')} grubunda ${M('\\sigma = (1\\;3\\;5)(2\\;4\\;6)')} ve ${M('\\tau = (1\\;2)(3\\;4)')} için ${M('\\sigma \\circ \\tau')} çarpımını ayrık çevrimler halinde yazıp mertebesini bulun.`, hint:`Sağdan sola uygula: ör. 1 → 2 → 4.`, sol:`Adım adım (sağdan sola):<br>1→2→4, 4→3→5, 5→5→1 ⇒ (1 4 5); 2→1→3, 3→4→6, 6→6→2 ⇒ (2 3 6).<br>${M('\\sigma\\tau = (1\\;4\\;5)(2\\;3\\;6)')}, mertebe = EKOK(3, 3) = 3.` },
+  { id:'a3', unit:2, tag:'Vize • 15 Puan', q:`${M('H')} ve ${M('K')} bir ${M('G')} grubunun normal altgrupları ise ${M('H \\cap K')}'nin de normal altgrup olduğunu ispatlayın.`, hint:`${M('x \\in H\\cap K')} ve ${M('g \\in G')} için ${M('g x g^{-1}')}'in hem ${M('H')}'ye hem ${M('K')}'ye düştüğünü göster.`, sol:`1) ${M('H\\cap K')} iki altgrubun kesişimi olduğundan altgruptur.<br>2) ${M('x \\in H\\cap K \\implies x\\in H')} ve ${M('x\\in K')}.<br>3) Normal olduklarından ${M('gxg^{-1}\\in H')} ve ${M('gxg^{-1}\\in K \\implies gxg^{-1}\\in H\\cap K')}. ✓` },
+  { id:'a4', unit:2, tag:'Vize • 15 Puan', q:`${M('\\phi: (\\mathbb{C}^*, \\times) \\to (\\mathbb{R}^+, \\times), \\; \\phi(z) = |z|')} eşlemesinin homomorfizm olduğunu gösterip 1. İzomorfizm Teoremi'ni uygulayın.`, hint:`${M('|z_1 z_2| = |z_1||z_2|')} ve çekirdek ${M('|z| = 1')} (birim çember ${M('S^1')})!`, sol:`1) ${M('\\phi(z_1 z_2) = |z_1 z_2| = |z_1||z_2| = \\phi(z_1)\\phi(z_2)')} ve örten (${M('\\im(\\phi) = \\mathbb{R}^+')}).<br>2) ${M('\\ker(\\phi) = \\{z\\in\\mathbb{C}^* : |z| = 1\\} = S^1')}.<br>3) Sonuç: ${M('\\mathbb{C}^* / S^1 \\cong (\\mathbb{R}^+, \\times)')}.` },
+  { id:'a5', unit:3, tag:'Vize • 12 Puan', q:`${M('x^2 + x + 1')} polinomunun ${M('\\mathbb{Z}_2[x]')} içinde indirgenemez olduğunu gösterip ${M('GF(4) = \\mathbb{Z}_2[x]/(x^2+x+1)')} cisminin elemanlarını listeleyin.`, hint:`2. derece polinomun indirgenemez olması için ${M('\\mathbb{Z}_2 = \\{0, 1\\}')} içinde kökü olmaması yeterlidir!`, sol:`${M('f(0) = 1 \\neq 0')}, ${M('f(1) = 1+1+1 = 1 \\neq 0')} ⇒ Kök yok ⇒ İndirgenemez!<br>4 Eleman: ${M('\\{0, 1, \\alpha, \\alpha + 1\\}')} (${M('\\alpha^2 = \\alpha + 1')}).` },
+  { id:'a6', unit:3, tag:'Vize • 15 Puan', q:`${M('p = i')} (x-ekseni birim vektörü) noktasını ${M('\\hat{u} = \\frac{1}{\\sqrt{3}}(i+j+k)')} ekseni etrafında ${M('120^\\circ')} döndüren kuaterniyon işlemini (${M('qpq^*')}) hesaplayın.`, hint:`${M('q = \\frac{1}{2}(1 + i + j + k)')} ve ${M('q^* = \\frac{1}{2}(1 - i - j - k)')}.`, sol:`${M('q i = \\frac{1}{2}(i - 1 - k + j)')}.<br>${M('(qi)q^* = \\frac{1}{4}(i - 1 - k + j)(1 - i - j - k) = j')}! (Eksen simetrisinden ${M('i \\to j \\to k \\to i')} döner!).` },
+  { id:'a7', unit:4, tag:'Vize • 12 Puan', q:`Levi-Civita sembolü ile ${M('\\nabla \\times (\\nabla f) = 0')} özdeşliğini (gradyanın rotasyoneli sıfırdır) 2 satırda ispatlayın.`, hint:`${M('(\\nabla \\times \\nabla f)_i = \\varepsilon_{ijk} \\partial_j \\partial_k f')}.`, sol:`${M('\\partial_j \\partial_k f')} j ve k'ya göre <strong>simetrik</strong>, ${M('\\varepsilon_{ijk}')} ise <strong>antisimetrik</strong>tir.<br>Bir simetrik ile bir antisimetrik tensörün daraltması DAİMA 0'dır: ${M('\\varepsilon_{ijk}\\partial_j\\partial_k f = 0')} ✓.` },
+  { id:'a8', unit:4, tag:'Final • 14 Puan', q:`${M('T^{ij}')} simetrik ve ${M('A_{ij}')} antisimetrik iki tensör ise ${M('T^{ij} A_{ij} = 0')} olduğunu ispatlayın.`, hint:`Kukla indislerin adını değiştir (${M('i \\leftrightarrow j')}).`, sol:`${M('S = T^{ij}A_{ij} = T^{ji}A_{ji} = (T^{ij})(-A_{ij}) = -S \\implies 2S = 0 \\implies S = 0')} ✓.` },
+  { id:'a9', unit:5, tag:'Final • 15 Puan', q:`2D eğik koordinatlarda metrik ${M('g_{ij} = ')} ${MAT([[4, 2],[2, 5]])} veriliyor. Ters metrik ${M('g^{ij}')}'yi ve ${M('v^i = (1, 2)')} için ${M('v_i')} ile ${M('||v||^2')} değerlerini bulun.`, hint:`${M('\\det(g) = 20 - 4 = 16')}.`, sol:`1) ${M('g^{ij} = \\frac{1}{16}')} ${MAT([[5, -2],[-2, 4]])}.<br>2) ${M('v_1 = 4(1) + 2(2) = 8')}, ${M('v_2 = 2(1) + 5(2) = 12')}.<br>3) ${M('||v||^2 = v_i v^i = 8(1) + 12(2) = 32')}.` },
+  { id:'a10', unit:5, tag:'Final • 14 Puan', q:`2D paraboloid yüzeyi ${M('z = x^2 + y^2')} için kutupsal parametrelerle (${M('r, \\theta')}) indüklenmiş metrik tensörü ${M('g_{ij}')} bulun.`, hint:`${M('\\vec{r}(r,\\theta) = (r\\cos\\theta, r\\sin\\theta, r^2)')} için ${M('ds^2 = dx^2 + dy^2 + dz^2')}, ${M('dz = 2r\\,dr')}.`, sol:`${M('ds^2 = dr^2 + r^2 d\\theta^2 + (2r\\,dr)^2 = (1 + 4r^2)\\,dr^2 + r^2\\,d\\theta^2')}.<br>${M('g_{ij} = ')} ${MAT([['1+4r^2', 0],[0, 'r^2']])}.` },
+  { id:'a11', unit:6, tag:'Final • 16 Puan', q:`Birim 2-küre (${M('ds^2 = d\\theta^2 + \\sin^2\\theta\\,d\\phi^2')}) üzerinde Euler-Lagrange yöntemiyle tüm sıfırdan farklı Christoffel sembollerini bulun.`, hint:`${M('L = \\frac{1}{2}(\\dot{\\theta}^2 + \\sin^2\\theta\\,\\dot{\\phi}^2)')}.`, sol:`1) ${M('\\theta')} denklemi: ${M('\\ddot{\\theta} - \\sin\\theta\\cos\\theta\\,\\dot{\\phi}^2 = 0 \\implies \\Gamma^\\theta_{\\phi\\phi} = -\\sin\\theta\\cos\\theta')}.<br>2) ${M('\\phi')} denklemi: ${M('\\frac{d}{d\\tau}(\\sin^2\\theta\\,\\dot{\\phi}) = 0 \\implies \\ddot{\\phi} + 2\\cot\\theta\\,\\dot{\\theta}\\dot{\\phi} = 0 \\implies \\Gamma^\\phi_{\\theta\\phi} = \\Gamma^\\phi_{\\phi\\theta} = \\cot\\theta')}.` },
+  { id:'a12', unit:6, tag:'Final • 12 Puan', q:`Birim kürede ekvator (${M('\\theta = \\pi/2')}) bir jeodezik midir? Paralel bir enlem dairesi (${M('\\theta = \\pi/4')}) neden jeodezik DEĞİLDİR?`, hint:`${M('\\ddot{\\theta} - \\sin\\theta\\cos\\theta\\,\\dot{\\phi}^2 = 0')} denklemine sabit ${M('\\theta')} koy!`, sol:`Sabit ${M('\\theta')} için ${M('\\ddot{\\theta} = 0')} olduğundan şart ${M('\\sin\\theta\\cos\\theta = 0')} olur.<br>• ${M('\\theta = \\pi/2')}: ${M('\\cos(\\pi/2) = 0')} ✓ (Ekvator jeodeziktir!).<br>• ${M('\\theta = \\pi/4')}: ${M('\\sin\\frac{\\pi}{4}\\cos\\frac{\\pi}{4} = \\frac{1}{2} \\neq 0')} ✗ (Jeodezik değil!).` },
+  { id:'a13', unit:7, tag:'Final • 15 Puan', q:`Birim 2-kürenin Christoffel sembollerini kullanarak ${M('R^\\theta_{\\;\\phi\\theta\\phi}')} Riemann bileşenini ve Gauss eğriliğini hesaplayın.`, hint:`${M('R^\\theta_{\\;\\phi\\theta\\phi} = \\partial_\\theta \\Gamma^\\theta_{\\phi\\phi} - \\partial_\\phi \\Gamma^\\theta_{\\theta\\phi} + \\Gamma^\\theta_{\\theta\\lambda}\\Gamma^\\lambda_{\\phi\\phi} - \\Gamma^\\theta_{\\phi\\lambda}\\Gamma^\\lambda_{\\theta\\phi}')}.`, sol:`${M('\\partial_\\theta(-\\sin\\theta\\cos\\theta) - 0 + 0 - (-\\sin\\theta\\cos\\theta)(\\cot\\theta) = -\\cos^2\\theta + \\sin^2\\theta + \\cos^2\\theta = \\sin^2\\theta')}.<br>Gauss eğriliği: ${M('K = R^\\theta_{\\;\\phi\\theta\\phi} / g_{\\phi\\phi} = \\sin^2\\theta / \\sin^2\\theta = +1')} ✓!` },
+  { id:'a14', unit:7, tag:'Final • 14 Puan', q:`3D nokta bulutu (molekül) için ${M('f(\\mathbf{x}_1, \\dots, \\mathbf{x}_n) = \\sum_{i,j} \\phi(||\\mathbf{x}_i - \\mathbf{x}_j||)')} fonksiyonunun ${M('SE(3)')} (3D döndürme + öteleme) grubuna göre değişmez (invariant) olduğunu gösterin.`, hint:`${M('g\\cdot \\mathbf{x} = R\\mathbf{x} + \\mathbf{t}')} (${M('R^T R = I')}) uygula.`, sol:`${M('||(R\\mathbf{x}_i + \\mathbf{t}) - (R\\mathbf{x}_j + \\mathbf{t})|| = ||R(\\mathbf{x}_i - \\mathbf{x}_j)|| = ||\\mathbf{x}_i - \\mathbf{x}_j||')} (${M('R')} ortogonal olduğundan normu korur!). Dolayısıyla ${M('f(g\\cdot X) = f(X)')} ✓.` }
+];
+
+// ============================================================================
+// 7. MAIN TAB ROUTER & RENDERERS
+// ============================================================================
+function switchTab(t) {
+  stopTimer();
+  stopAnim();
+  activeTab = t;
+  document.querySelectorAll('.nav-tab').forEach(b => b.classList.toggle('active', b.dataset.tab === t));
+  if (t === 'quiz' && !quiz.active) startQuiz('unit', 0);
+  else renderWorkspace();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function renderWorkspace() {
+  const ws = document.getElementById('workspace');
+  if (!ws) return;
+  try {
+    if (activeTab === 'book') ws.innerHTML = renderBook();
+    else if (activeTab === 'labs') { ws.innerHTML = renderLabs(); setTimeout(() => initActiveLab(), 30); }
+    else if (activeTab === 'quiz') ws.innerHTML = renderQuiz();
+    else if (activeTab === 'classic') ws.innerHTML = renderClassic();
+    else if (activeTab === 'cheat') ws.innerHTML = renderCheat();
+  } catch (err) {
+    ws.innerHTML = `<div class="card"><div class="box-trap">Render hatası: ${err.message}</div></div>`;
+  }
+}
+
+// --- TAB 1: 28-PAGE TEXTBOOK ---
+function renderBook() {
+  const p = PAGES[currentPage];
+  const isRead = !!state.readPages[currentPage];
+  const readCount = Object.keys(state.readPages).length;
+  const pct = Math.round((readCount / PAGES.length) * 100);
+  const mDone = !!state.microDone[currentPage];
+
+  return `
+    <div class="book-layout">
+      <aside class="card toc-panel">
+        <div style="display:flex;justify-content:space-between;font-size:11.5px;color:var(--muted);margin-bottom:6px;">
+          <span>Kitap İlerlemesi</span><b style="color:var(--gold);">${readCount}/28 (%${pct})</b>
+        </div>
+        <div style="height:6px;background:var(--bg);border-radius:99px;overflow:hidden;margin-bottom:12px;">
+          <div style="height:100%;width:${pct}%;background:linear-gradient(90deg,var(--amber),var(--cyan),var(--emerald));transition:width 0.3s;"></div>
+        </div>
+        ${UNITS.map((uName, ui) => `
+          <div class="toc-unit">${uName}</div>
+          ${PAGES.map((pg, idx) => pg.u !== ui ? '' : `
+            <button class="toc-btn ${idx === currentPage ? 'active' : ''}" onclick="goPage(${idx})">
+              <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${pg.title}</span>
+              ${state.readPages[idx] ? '<span style="color:var(--emerald);font-weight:800;">✓</span>' : ''}
+            </button>
+          `).join('')}
+        `).join('')}
+      </aside>
+
+      <article class="card">
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;padding-bottom:12px;margin-bottom:16px;border-bottom:1px solid var(--border);">
+          <span class="badge b-amber">${UNITS[p.u]}</span>
+          <span class="mono" style="font-size:12px;color:var(--muted);">Sayfa ${currentPage + 1} / 28</span>
+        </div>
+
+        <h1 style="font-size:23px;font-weight:800;color:#fff;margin-bottom:12px;">${p.title}</h1>
+
+        <div class="sec-label" style="color:var(--gold);">1. Sezgisel &amp; Yapısal Mantık</div>
+        <p style="font-size:15px;color:var(--text);margin-bottom:10px;">${p.intuition}</p>
+        ${getSVG(p.svg)}
+
+        <div class="box-def">
+          <div class="sec-label" style="color:var(--gold);">2. Matematiksel Tanım &amp; Kilit Teoremler</div>
+          <div style="font-size:15px;line-height:1.85;">${p.def}</div>
+        </div>
+
+        <div class="box-proof">
+          <div class="sec-label" style="color:var(--cyan);">3. İspat / Türetme Mantığı</div>
+          <div style="font-size:14.5px;">${p.proof}</div>
+        </div>
+
+        <div class="box-ex">
+          <div class="sec-label" style="color:var(--emerald);">4. Sayısal &amp; Mühendislik Örneği</div>
+          <div style="font-size:14.5px;">${p.example}</div>
+        </div>
+
+        <div class="box-trap">
+          <div class="sec-label" style="color:var(--rose);">⚠️ İTÜ / MIT Vize-Final Tuzağı</div>
+          <div style="font-size:14.5px;">${p.trap}</div>
+        </div>
+
+        <div class="card-sub" style="margin-top:18px;">
+          <div class="sec-label" style="color:var(--gold);">🎯 Anladım mı? Mikro Kontrol (+15 XP)</div>
+          <p style="font-size:14.5px;font-weight:600;color:#fff;margin-bottom:12px;">${p.microQ}</p>
+          <div class="grid-2">
+            ${p.microOpts.map((opt, oi) => `
+              <button class="opt-btn ${mDone && oi === p.microAns ? 'correct' : ''}" onclick="checkMicro(${currentPage}, ${oi}, this)">
+                <span style="color:var(--muted);font-family:var(--font-mono);">${['A','B','C','D'][oi]})</span>
+                <span>${opt}</span>
+              </button>
+            `).join('')}
+          </div>
+        </div>
+
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-top:22px;padding-top:16px;border-top:1px solid var(--border);">
+          <button class="btn" ${currentPage === 0 ? 'disabled' : ''} onclick="goPage(${currentPage - 1})">← Önceki Sayfa</button>
+          <button class="btn ${isRead ? 'btn-emerald' : 'btn-cyan'}" onclick="markRead(${currentPage})">${isRead ? '✓ Sayfa Tamamlandı' : 'Sayfayı Okudum (+10 XP)'}</button>
+          <button class="btn btn-amber" ${currentPage === PAGES.length - 1 ? 'disabled' : ''} onclick="goPage(${currentPage + 1})">Sonraki Sayfa →</button>
+        </div>
+      </article>
+    </div>
+  `;
+}
+function goPage(i) { currentPage = Math.max(0, Math.min(PAGES.length - 1, i)); renderWorkspace(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+function markRead(i) {
+  if (!state.readPages[i]) { state.readPages[i] = true; state.xp += 10; saveState(); updateHUD(); showToast('Sayfa tamamlandı! +10 XP'); }
+  renderWorkspace();
+}
+function checkMicro(pageIdx, chosen, btn) {
+  const p = PAGES[pageIdx];
+  if (chosen === p.microAns) {
+    btn.classList.add('correct');
+    if (!state.microDone[pageIdx]) {
+      state.microDone[pageIdx] = true; state.xp += 15; saveState(); updateHUD();
+      showToast('Harika! Mikro Kontrol doğru (+15 XP)');
+    }
+  } else {
+    btn.classList.add('wrong');
+    setTimeout(() => btn.classList.remove('wrong'), 700);
+  }
+}
+
+// --- TAB 2: 5 INTERACTIVE ALGEBRA & TENSOR LABS ---
+function renderLabs() {
+  const labButtons = [
+    ['cayley', '1. Grup Cayley Tablosu & Simetri'],
+    ['quat', '2. 3D Kuaterniyon Döndürme Labı'],
+    ['metric', '3. 2D Metrik gᵢⱼ & Kovaryant/Kontravaryant'],
+    ['holonomy', '4. Küre (S²) Paralel Taşıma & Holonomi'],
+    ['einsum', '5. Einstein Toplamı (einsum) & Daraltma']
+  ];
+  let content = '';
+  if (activeLab === 'cayley') {
+    content = `
+      <div class="grid-2">
+        <div class="card-sub">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px;">
+            <h3 style="font-size:15px;color:#fff;">Grup Seçimi &amp; Cayley Tablosu</h3>
+            <select id="sl_grp">
+              <option value="z4">ℤ₄ (Mod 4 Toplama — Devirli)</option>
+              <option value="v4">V₄ (Klein 4-Grubu — Devirli Değil)</option>
+              <option value="d3" selected>D₃ ≅ S₃ (Eşkenar Üçgen — Abelyen Değil!)</option>
+              <option value="z6">ℤ₆ (Mod 6 Toplama — 6 Eleman)</option>
+            </select>
+          </div>
+          <div id="cayleyWrap" style="overflow-x:auto;"></div>
+          <div id="labReadout" class="box-def" style="margin:12px 0 0;font-size:13.5px;"></div>
+        </div>
+        <div class="card-sub">
+          <h3 style="font-size:15px;color:#fff;margin-bottom:8px;">Canlı Simetri Etkisi (D₃ Üçgeni)</h3>
+          <canvas id="labCanvas" class="lab-canvas" style="height:260px;"></canvas>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;">
+            <button class="btn btn-sm btn-amber" onclick="applySym('r')">↻ r (120° Döndür)</button>
+            <button class="btn btn-sm btn-cyan" onclick="applySym('s')">⇄ s (Yansıt)</button>
+            <button class="btn btn-sm" onclick="applySym('e')">↺ e (Sıfırla)</button>
+          </div>
+          <div id="symStateText" class="mono" style="font-size:12px;color:var(--gold);margin-top:8px;">Mevcut Durum: e = (1, 2, 3)</div>
+        </div>
+      </div>`;
+  } else if (activeLab === 'quat') {
+    content = `
+      <div class="grid-2">
+        <div><canvas id="labCanvas" class="lab-canvas"></canvas></div>
+        <div class="card-sub">
+          <h3 style="font-size:15px;color:#fff;margin-bottom:10px;">3D Kuaterniyon Döndürme (${M("p' = q p q^*")})</h3>
+          <div class="slider-row"><label>Döndürme Açısı θ <b id="v_qth">60°</b></label><input id="sl_qth" type="range" min="0" max="360" step="2" value="60"></div>
+          <div class="slider-row"><label>Eksen u_x <b id="v_qux">1.0</b></label><input id="sl_qux" type="range" min="-1" max="1" step="0.1" value="1"></div>
+          <div class="slider-row"><label>Eksen u_y <b id="v_quy">1.0</b></label><input id="sl_quy" type="range" min="-1" max="1" step="0.1" value="1"></div>
+          <div class="slider-row"><label>Eksen u_z <b id="v_quz">0.5</b></label><input id="sl_quz" type="range" min="-1" max="1" step="0.1" value="0.5"></div>
+          <div style="display:flex;gap:8px;margin:8px 0;">
+            <button class="btn btn-sm btn-amber" id="quatPlayBtn" onclick="toggleQuatSpin()">▶ Otomatik Döndür (SLERP)</button>
+            <button class="btn btn-sm" onclick="setQuat120()">120° (i→j→k)</button>
+          </div>
+          <div id="labReadout" class="box-def" style="margin:8px 0 0;font-size:13px;"></div>
+        </div>
+      </div>`;
+  } else if (activeLab === 'metric') {
+    content = `
+      <div class="grid-2">
+        <div><canvas id="labCanvas" class="lab-canvas"></canvas></div>
+        <div class="card-sub">
+          <h3 style="font-size:15px;color:#fff;margin-bottom:10px;">Eğik Baz, Metrik ${M('g_{ij}')} &amp; Dual Bileşenler</h3>
+          <div class="slider-row"><label>Baz Açısı θ (e₁, e₂ arası) <b id="v_mth">55°</b></label><input id="sl_mth" type="range" min="25" max="155" step="1" value="55"></div>
+          <div class="slider-row"><label>Baz Boyu |e₂| <b id="v_ml2">1.2</b></label><input id="sl_ml2" type="range" min="0.6" max="2.0" step="0.1" value="1.2"></div>
+          <div class="slider-row"><label>Vektör Bileşeni v¹ <b id="v_mv1">1.5</b></label><input id="sl_mv1" type="range" min="-2" max="2.5" step="0.1" value="1.5"></div>
+          <div class="slider-row"><label>Vektör Bileşeni v² <b id="v_mv2">1.2</b></label><input id="sl_mv2" type="range" min="-2" max="2.5" step="0.1" value="1.2"></div>
+          <div id="labReadout" class="box-def" style="margin:8px 0 0;font-size:13px;"></div>
+        </div>
+      </div>`;
+  } else if (activeLab === 'holonomy') {
+    content = `
+      <div class="grid-2">
+        <div><canvas id="labCanvas" class="lab-canvas"></canvas></div>
+        <div class="card-sub">
+          <h3 style="font-size:15px;color:#fff;margin-bottom:10px;">Küre (S²) Üzerinde Paralel Taşıma &amp; Eğrilik</h3>
+          <p style="font-size:12.5px;color:var(--muted);margin-bottom:10px;">Kuzey kutbundan ekvatora in, boylam boyunca ${M('\\Delta\\phi')} ilerle ve tekrar kuzey kutbuna dön. Vektör hiç döndürülmeden (paralel) taşındığı halde başa dönünce ${M('\\Delta\\alpha = \\Delta\\phi')} kadar sapar!</p>
+          <div class="slider-row"><label>Boylam Açısı Δφ <b id="v_hphi">90°</b></label><input id="sl_hphi" type="range" min="10" max="180" step="5" value="90"></div>
+          <div class="slider-row"><label>Yol İlerlemesi (s: 0 → 1) <b id="v_hs">100%</b></label><input id="sl_hs" type="range" min="0" max="100" step="1" value="100"></div>
+          <div style="display:flex;gap:8px;margin:8px 0;">
+            <button class="btn btn-sm btn-amber" onclick="animateHolonomy()">▶ Paralel Taşımayı Oynat</button>
+          </div>
+          <div id="labReadout" class="box-def" style="margin:8px 0 0;font-size:13.5px;"></div>
+        </div>
+      </div>`;
+  } else {
+    content = `
+      <div class="grid-2">
+        <div class="card-sub">
+          <h3 style="font-size:15px;color:#fff;margin-bottom:10px;">Einstein Toplamı (einsum) Seçici</h3>
+          <select id="sl_ein" style="width:100%;margin-bottom:12px;">
+            <option value="matmul">ij,jk -> ik   (Matris Çarpımı A · B)</option>
+            <option value="trace">ii ->         (Matris İzi / Trace)</option>
+            <option value="frob">ij,ij ->      (Frobenius İç Çarpım)</option>
+            <option value="outer">i,j -> ij     (Dış Çarpım u ⊗ v)</option>
+            <option value="quad">i,ij,j ->     (Metrik Norm vᵀ g v)</option>
+          </select>
+          <div id="einVisual" class="box-def" style="margin:0;font-size:13.5px;"></div>
+        </div>
+        <div class="card-sub">
+          <h3 style="font-size:15px;color:#fff;margin-bottom:10px;">Canlı Sayısal Daraltma Sonucu</h3>
+          <canvas id="labCanvas" class="lab-canvas" style="height:260px;"></canvas>
+          <div id="labReadout" class="box-ex" style="margin:10px 0 0;font-size:13.5px;"></div>
+        </div>
+      </div>`;
+  }
+
+  return `
+    <div class="card">
+      <div style="display:flex;flex-wrap:wrap;gap:7px;margin-bottom:16px;padding-bottom:12px;border-bottom:1px solid var(--border);">
+        ${labButtons.map(([id, lbl]) => `<button class="btn btn-sm ${activeLab === id ? 'btn-amber' : ''}" onclick="stopAnim();activeLab='${id}';renderWorkspace();">${lbl}</button>`).join('')}
+      </div>
+      ${content}
+    </div>
+  `;
+}
+
+function getCanvasCtx() {
+  const c = document.getElementById('labCanvas');
+  if (!c) return null;
+  const dpr = window.devicePixelRatio || 1;
+  const rect = c.getBoundingClientRect();
+  c.width = Math.max(280, rect.width) * dpr;
+  c.height = Math.max(220, rect.height) * dpr;
+  const ctx = c.getContext('2d');
+  ctx.scale(dpr, dpr);
+  return { canvas: c, ctx, W: rect.width, H: rect.height };
+}
+
+function drawArrow(ctx, x1, y1, x2, y2, color, lw = 2.8) {
+  const ang = Math.atan2(y2 - y1, x2 - x1);
+  ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = lw;
+  ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(x2, y2);
+  ctx.lineTo(x2 - 9 * Math.cos(ang - 0.35), y2 - 9 * Math.sin(ang - 0.35));
+  ctx.lineTo(x2 - 9 * Math.cos(ang + 0.35), y2 - 9 * Math.sin(ang + 0.35));
+  ctx.closePath(); ctx.fill();
+}
+
+let symVerts = [1, 2, 3];
+
+function initActiveLab() {
+  stopAnim();
+  const $ = id => document.getElementById(id);
+
+  // LAB 1: CAYLEY TABLE & D3 SYMMETRY
+  if (activeLab === 'cayley') {
+    const slGrp = $('sl_grp'), cayleyWrap = $('cayleyWrap'), labReadout = $('labReadout'), symStateText = $('symStateText');
+    if (!slGrp || !cayleyWrap || !labReadout) return;
+    const groups = {
+      z4: { elems:['0','1','2','3'], op:(i,j)=>(i+j)%4, ab:true, cyc:true, desc:'Devirli ve Abelyen. Üreteçler: 1, 3.' },
+      v4: { elems:['e','a','b','c'], op:(i,j)=>i^j, ab:true, cyc:false, desc:'Klein 4-Grubu (ℤ₂×ℤ₂): Abelyen ama devirli DEĞİL! Her eleman kendi tersi.' },
+      d3: { elems:['e','r','r²','s','sr','sr²'], op:(i,j)=>{
+        const r1=i%3, f1=Math.floor(i/3), r2=j%3, f2=Math.floor(j/3);
+        const nr = f2===0 ? (r1+r2)%3 : (r2-r1+3)%3;
+        return (f1^f2)*3 + nr;
+      }, ab:false, cyc:false, desc:'En küçük Abelyen olmayan grup (|D₃|=6). Köşegen simetrisi bozuk: r·s ≠ s·r!' },
+      z6: { elems:['0','1','2','3','4','5'], op:(i,j)=>(i+j)%6, ab:true, cyc:true, desc:'Mertebesi 6 olan devirli Abelyen grup (ℤ₂×ℤ₃ ≅ ℤ₆).' }
+    };
+    const renderCayley = () => {
+      const g = groups[slGrp.value];
+      let html = `<table class="cayley-tbl"><tr><th>★</th>${g.elems.map(e=>`<th>${e}</th>`).join('')}</tr>`;
+      g.elems.forEach((e1, i) => {
+        html += `<tr><th>${e1}</th>`;
+        g.elems.forEach((e2, j) => {
+          const resIdx = g.op(i, j);
+          html += `<td class="${resIdx===0?'id-cell':''}">${g.elems[resIdx]}</td>`;
+        });
+        html += `</tr>`;
+      });
+      html += `</table>`;
+      cayleyWrap.innerHTML = html;
+      labReadout.innerHTML = `<b>Mertebe:</b> |G| = ${g.elems.length} &nbsp;|&nbsp; ${g.ab?'<span class="badge b-emerald">Abelyen ✓</span>':'<span class="badge b-rose">Abelyen Değil ✗</span>'} &nbsp; ${g.cyc?'<span class="badge b-cyan">Devirli</span>':'<span class="badge b-amber">Devirli Değil</span>'}<br>${g.desc}`;
+    };
+    slGrp.onchange = renderCayley;
+    renderCayley();
+
+    const gCtx = getCanvasCtx();
+    const drawTri = () => {
+      if (!gCtx) return;
+      const { ctx, W, H } = gCtx;
+      ctx.clearRect(0, 0, W, H);
+      const cx = W/2, cy = H/2 + 12, R = Math.min(W, H) * 0.38;
+      const pts = [
+        [cx, cy - R],
+        [cx - R * Math.cos(Math.PI/6), cy + R * Math.sin(Math.PI/6)],
+        [cx + R * Math.cos(Math.PI/6), cy + R * Math.sin(Math.PI/6)]
+      ];
+      ctx.strokeStyle = 'rgba(56,189,248,0.4)'; ctx.setLineDash([4,4]); ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(cx, 16); ctx.lineTo(cx, H - 16); ctx.stroke(); ctx.setLineDash([]);
+      ctx.fillStyle = 'rgba(245,158,11,0.16)'; ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 2.6;
+      ctx.beginPath(); ctx.moveTo(pts[0][0],pts[0][1]); ctx.lineTo(pts[1][0],pts[1][1]); ctx.lineTo(pts[2][0],pts[2][1]); ctx.closePath(); ctx.fill(); ctx.stroke();
+      const cols = ['#fbbf24', '#38bdf8', '#10b981'];
+      pts.forEach(([x,y], idx) => {
+        const v = symVerts[idx];
+        ctx.fillStyle = cols[v-1]; ctx.beginPath(); ctx.arc(x, y, 16, 0, Math.PI*2); ctx.fill();
+        ctx.fillStyle = '#0b0a12'; ctx.font = 'bold 14px monospace'; ctx.textAlign = 'center'; ctx.fillText(String(v), x, y + 5);
+      });
+    };
+    window.applySym = op => {
+      if (op === 'e') symVerts = [1, 2, 3];
+      else if (op === 'r') symVerts = [symVerts[2], symVerts[0], symVerts[1]];
+      else if (op === 's') symVerts = [symVerts[0], symVerts[2], symVerts[1]];
+      if (symStateText) symStateText.textContent = `Köşe Permütasyonu: (${symVerts.join(', ')})`;
+      drawTri();
+    };
+    drawTri();
+    return;
+  }
+
+  const g = getCanvasCtx();
+  const labReadout = $('labReadout');
+  if (!g || !labReadout) return;
+  const { ctx, W, H } = g;
+
+  // LAB 2: 3D QUATERNION ROTATION
+  if (activeLab === 'quat') {
+    const slTh = $('sl_qth'), slUx = $('sl_qux'), slUy = $('sl_quy'), slUz = $('sl_quz');
+    let spinning = false;
+    window.toggleQuatSpin = () => {
+      spinning = !spinning;
+      const b = $('quatPlayBtn');
+      if (b) b.textContent = spinning ? '⏸ Durdur' : '▶ Otomatik Döndür (SLERP)';
+      if (spinning) loop();
+    };
+    window.setQuat120 = () => {
+      slTh.value = 120; slUx.value = 1; slUy.value = 1; slUz.value = 1;
+      draw();
+    };
+    const draw = () => {
+      const deg = +slTh.value, th = deg * Math.PI / 180;
+      let ux = +slUx.value, uy = +slUy.value, uz = +slUz.value;
+      const un = Math.hypot(ux, uy, uz) || 1; ux /= un; uy /= un; uz /= un;
+      $('v_qth').textContent = deg + '°'; $('v_qux').textContent = slUx.value; $('v_quy').textContent = slUy.value; $('v_quz').textContent = slUz.value;
+
+      const qw = Math.cos(th / 2), s = Math.sin(th / 2), qx = ux * s, qy = uy * s, qz = uz * s;
+      const rotQ = ([vx, vy, vz]) => {
+        const tx = 2 * (qy * vz - qz * vy), ty = 2 * (qz * vx - qx * vz), tz = 2 * (qx * vy - qy * vx);
+        return [vx + qw*tx + (qy*tz - qz*ty), vy + qw*ty + (qz*tx - qx*tz), vz + qw*tz + (qx*ty - qy*tx)];
+      };
+      const proj = ([x, y, z]) => {
+        const sc = Math.min(W, H) * 0.24;
+        return [W/2 + (x - 0.35*y)*sc, H/2 - (z - 0.28*y)*sc];
+      };
+
+      ctx.clearRect(0, 0, W, H);
+      const a1 = proj([-ux*1.7,-uy*1.7,-uz*1.7]), a2 = proj([ux*1.7,uy*1.7,uz*1.7]);
+      ctx.strokeStyle = 'rgba(245,158,11,0.55)'; ctx.setLineDash([5,4]); ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(a1[0],a1[1]); ctx.lineTo(a2[0],a2[1]); ctx.stroke(); ctx.setLineDash([]);
+
+      const verts = [];
+      for (let x of [-0.8, 0.8]) for (let y of [-0.8, 0.8]) for (let z of [-0.8, 0.8]) verts.push(proj(rotQ([x,y,z])));
+      const edges = [[0,1],[0,2],[0,4],[1,3],[1,5],[2,3],[2,6],[3,7],[4,5],[4,6],[5,7],[6,7]];
+      ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2;
+      edges.forEach(([i,j]) => { ctx.beginPath(); ctx.moveTo(verts[i][0],verts[i][1]); ctx.lineTo(verts[j][0],verts[j][1]); ctx.stroke(); });
+
+      const o = proj([0,0,0]);
+      const ri = rotQ([1.2,0,0]), rj = rotQ([0,1.2,0]), rk = rotQ([0,0,1.2]);
+      drawArrow(ctx, o[0], o[1], proj(ri)[0], proj(ri)[1], '#f43f5e', 3);
+      drawArrow(ctx, o[0], o[1], proj(rj)[0], proj(rj)[1], '#10b981', 3);
+      drawArrow(ctx, o[0], o[1], proj(rk)[0], proj(rk)[1], '#a78bfa', 3);
+
+      labReadout.innerHTML = `<b>Birim Kuaterniyon:</b> ${M(`q = ${qw.toFixed(2)} + (${qx.toFixed(2)})i + (${qy.toFixed(2)})j + (${qz.toFixed(2)})k`)}<br>
+        <b>Norm Kontrolü:</b> ${M(`||q|| = ${(Math.hypot(qw,qx,qy,qz)).toFixed(3)}`)} ✓ &nbsp;|&nbsp; <b>Dönen i-ekseni:</b> (${(ri[0]/1.2).toFixed(2)}, ${(ri[1]/1.2).toFixed(2)}, ${(ri[2]/1.2).toFixed(2)})`;
+    };
+    const loop = () => {
+      if (!spinning || activeTab !== 'labs' || activeLab !== 'quat') return;
+      slTh.value = ((+slTh.value) + 2) % 360;
+      draw();
+      animFrameId = requestAnimationFrame(loop);
+    };
+    [slTh, slUx, slUy, slUz].forEach(el => el.oninput = draw);
+    draw();
+  }
+
+  // LAB 3: 2D METRIC TENSOR & COVARIANT / CONTRAVARIANT COMPONENTS
+  else if (activeLab === 'metric') {
+    const slTh = $('sl_mth'), slL2 = $('sl_ml2'), slV1 = $('sl_mv1'), slV2 = $('sl_mv2');
+    const draw = () => {
+      const deg = +slTh.value, th = deg * Math.PI / 180, l2 = +slL2.value;
+      const v1 = +slV1.value, v2 = +slV2.value;
+      $('v_mth').textContent = deg + '°'; $('v_ml2').textContent = l2.toFixed(1);
+      $('v_mv1').textContent = v1.toFixed(1); $('v_mv2').textContent = v2.toFixed(1);
+
+      const e1 = [1, 0], e2 = [l2 * Math.cos(th), l2 * Math.sin(th)];
+      const g11 = 1, g12 = l2 * Math.cos(th), g22 = l2 * l2;
+      const detG = g11 * g22 - g12 * g12;
+      const vc1 = g11 * v1 + g12 * v2, vc2 = g12 * v1 + g22 * v2;
+      const norm2 = v1 * vc1 + v2 * vc2;
+
+      const ox = W * 0.36, oy = H * 0.72, sc = Math.min(W, H) * 0.24;
+      const vx = v1 * e1[0] + v2 * e2[0], vy = v1 * e1[1] + v2 * e2[1];
+
+      ctx.clearRect(0, 0, W, H);
+      ctx.strokeStyle = 'rgba(148,163,184,0.16)'; ctx.lineWidth = 1;
+      for (let i = -3; i <= 4; i++) {
+        ctx.beginPath(); ctx.moveTo(ox + (i*e1[0]-3*e2[0])*sc, oy - (i*e1[1]-3*e2[1])*sc); ctx.lineTo(ox + (i*e1[0]+4*e2[0])*sc, oy - (i*e1[1]+4*e2[1])*sc); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(ox + (-3*e1[0]+i*e2[0])*sc, oy - (-3*e1[1]+i*e2[1])*sc); ctx.lineTo(ox + (4*e1[0]+i*e2[0])*sc, oy - (4*e1[1]+i*e2[1])*sc); ctx.stroke();
+      }
+      drawArrow(ctx, ox, oy, ox + e1[0]*sc, oy - e1[1]*sc, '#38bdf8', 2.4);
+      drawArrow(ctx, ox, oy, ox + e2[0]*sc, oy - e2[1]*sc, '#38bdf8', 2.4);
+
+      ctx.strokeStyle = '#10b981'; ctx.setLineDash([5,3]); ctx.lineWidth = 1.8;
+      ctx.beginPath(); ctx.moveTo(ox + vx*sc, oy - vy*sc); ctx.lineTo(ox + v1*e1[0]*sc, oy - v1*e1[1]*sc); ctx.stroke();
+
+      ctx.strokeStyle = '#f43f5e'; ctx.setLineDash([3,3]); ctx.lineWidth = 1.8;
+      ctx.beginPath(); ctx.moveTo(ox + vx*sc, oy - vy*sc); ctx.lineTo(ox + vc1*sc, oy); ctx.stroke();
+      ctx.setLineDash([]);
+
+      drawArrow(ctx, ox, oy, ox + vx*sc, oy - vy*sc, '#fbbf24', 3.4);
+
+      labReadout.innerHTML = `<b>Metrik Tensör:</b> ${M('g_{ij} = ')} ${MAT([[g11.toFixed(2), g12.toFixed(2)],[g12.toFixed(2), g22.toFixed(2)]])} (${M(`\\det g = ${detG.toFixed(2)}`)})<br>
+        <b style="color:var(--emerald);">Kontravaryant (üst):</b> ${M(`v^i = (${v1.toFixed(1)}, ${v2.toFixed(1)})`)}<br>
+        <b style="color:var(--rose);">Kovaryant (alt, ${M('g_{ij}v^j')}):</b> ${M(`v_i = (${vc1.toFixed(2)}, ${vc2.toFixed(2)})`)}<br>
+        <b>Değişmez Norm Karesi:</b> ${M(`v_i v^i = ${norm2.toFixed(2)}`)} (${deg===90 && l2===1 ? 'Ortonormal → üst=alt!' : 'Eğik baz → üst ≠ alt!'})`;
+    };
+    [slTh, slL2, slV1, slV2].forEach(el => el.oninput = draw);
+    draw();
+  }
+
+  // LAB 4: PARALLEL TRANSPORT & HOLONOMY ON SPHERE S^2
+  else if (activeLab === 'holonomy') {
+    const slPhi = $('sl_hphi'), slHs = $('sl_hs');
+    const draw = () => {
+      const dphiDeg = +slPhi.value, dphi = dphiDeg * Math.PI / 180, s = (+slHs.value) / 100;
+      $('v_hphi').textContent = dphiDeg + '°'; $('v_hs').textContent = slHs.value + '%';
+      ctx.clearRect(0, 0, W, H);
+      const cx = W / 2, cy = H / 2, R = Math.min(W, H) * 0.40;
+
+      const proj = (x, y, z) => {
+        const tilt = 0.36;
+        const z1 = y * Math.sin(tilt) + z * Math.cos(tilt);
+        return [cx + x * R, cy - z1 * R];
+      };
+      const sph = (th, ph) => [Math.sin(th)*Math.sin(ph), Math.sin(th)*Math.cos(ph), Math.cos(th)];
+
+      ctx.fillStyle = 'rgba(56,189,248,0.06)'; ctx.strokeStyle = '#475569'; ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI*2); ctx.fill(); ctx.stroke();
+      ctx.strokeStyle = 'rgba(148,163,184,0.22)'; ctx.beginPath();
+      for (let ph = -Math.PI/2; ph <= Math.PI/2 + 0.05; ph += 0.08) {
+        const p = proj(...sph(Math.PI/2, ph)); ph === -Math.PI/2 ? ctx.moveTo(p[0],p[1]) : ctx.lineTo(p[0],p[1]);
+      }
+      ctx.stroke();
+
+      const phi0 = -dphi / 2, phi1 = dphi / 2;
+      const drawArc = (fn, col) => {
+        ctx.strokeStyle = col; ctx.lineWidth = 2.4; ctx.beginPath();
+        for (let u = 0; u <= 1.001; u += 0.04) { const p = proj(...fn(u)); u === 0 ? ctx.moveTo(p[0],p[1]) : ctx.lineTo(p[0],p[1]); }
+        ctx.stroke();
+      };
+      drawArc(u => sph(u * Math.PI/2, phi0), '#f59e0b');
+      drawArc(u => sph(Math.PI/2, phi0 + u * dphi), '#f59e0b');
+      drawArc(u => sph((1 - u) * Math.PI/2, phi1), '#f59e0b');
+
+      const pole = proj(0, 0, 1);
+      const initTip = proj(0.38*Math.sin(phi0), 0.38*Math.cos(phi0), 1);
+      drawArrow(ctx, pole[0], pole[1], initTip[0], initTip[1], '#10b981', 2.8);
+
+      let pos, vec3;
+      if (s <= 1/3) {
+        const u = s * 3, th = u * Math.PI/2;
+        pos = sph(th, phi0);
+        vec3 = [Math.cos(th)*Math.sin(phi0), Math.cos(th)*Math.cos(phi0), -Math.sin(th)];
+      } else if (s <= 2/3) {
+        const u = (s - 1/3) * 3, ph = phi0 + u * dphi;
+        pos = sph(Math.PI/2, ph);
+        vec3 = [0, 0, -1];
+      } else {
+        const u = (s - 2/3) * 3, th = (1 - u) * Math.PI/2;
+        pos = sph(th, phi1);
+        vec3 = [Math.cos(th)*Math.sin(phi1), Math.cos(th)*Math.cos(phi1), -Math.sin(th)];
+      }
+      const pPos = proj(...pos);
+      const pTip = proj(pos[0] + vec3[0]*0.38, pos[1] + vec3[1]*0.38, pos[2] + vec3[2]*0.38);
+      drawArrow(ctx, pPos[0], pPos[1], pTip[0], pTip[1], '#f43f5e', 3.2);
+
+      labReadout.innerHTML = `<b>Katı Açı / Üçgen Alanı (R=1):</b> ${M(`\\Omega = \\Delta\\phi = ${dphi.toFixed(2)}\\text{ rad}`)}<br>
+        <b>Holonomi Sapma Açısı:</b> <b style="color:var(--rose);">${dphiDeg}°</b> (Yeşil başlangıç vs Kırmızı dönüş!)<br>
+        <b>Sonuç:</b> ${M('\\Delta\\alpha = \\iint K\\,dA \\neq 0 \\implies R^\\rho_{\\;\\sigma\\mu\\nu} \\neq 0')} (İçsel Eğrilik Kanıtı!).`;
+    };
+    window.animateHolonomy = () => {
+      slHs.value = 0;
+      const step = () => {
+        if (activeTab !== 'labs' || activeLab !== 'holonomy') return;
+        const nv = (+slHs.value) + 1.5;
+        slHs.value = Math.min(100, nv);
+        draw();
+        if (nv < 100) animFrameId = requestAnimationFrame(step);
+      };
+      step();
+    };
+    slPhi.oninput = draw; slHs.oninput = draw;
+    draw();
+  }
+
+  // LAB 5: VISUAL EINSUM & CONTRACTION ENGINE
+  else {
+    const slEin = $('sl_ein'), einVisual = $('einVisual');
+    const A = [[2, 1], [0, 3]], B = [[1, 4], [2, -1]], u = [3, 2], v = [1, 4];
+    const renderEin = () => {
+      const m = slEin.value;
+      ctx.clearRect(0, 0, W, H);
+      let desc = '', resHTML = '', title = '';
+      if (m === 'matmul') {
+        title = 'ij,jk -> ik (j daraltılır)';
+        const C = [[A[0][0]*B[0][0]+A[0][1]*B[1][0], A[0][0]*B[0][1]+A[0][1]*B[1][1]], [A[1][0]*B[0][0]+A[1][1]*B[1][0], A[1][0]*B[0][1]+A[1][1]*B[1][1]]];
+        desc = `${M('A = ')} ${MAT(A)} &nbsp; ${M('B = ')} ${MAT(B)}<br>Kukla indis: <b>j</b> (toplanır), Serbest indisler: <b>i, k</b>.`;
+        resHTML = `${M('C_{ik} = A_{ij} B_{jk} = ')} ${MAT(C)}`;
+      } else if (m === 'trace') {
+        title = 'ii -> (Skaler İz)';
+        desc = `${M('A = ')} ${MAT(A)}<br>Tekrarlanan indis <b>i</b> köşegen boyunca toplanır.`;
+        resHTML = `${M('A_{ii} = A_{11} + A_{22} = 2 + 3 = 5')}`;
+      } else if (m === 'frob') {
+        title = 'ij,ij -> (Frobenius İç Çarpım)';
+        const s = A[0][0]*B[0][0] + A[0][1]*B[0][1] + A[1][0]*B[1][0] + A[1][1]*B[1][1];
+        desc = `${M('A = ')} ${MAT(A)}, ${M('B = ')} ${MAT(B)}<br>Hem <b>i</b> hem <b>j</b> daraltılır → 0. derece tensör (Skaler).`;
+        resHTML = `${M('A_{ij} B_{ij} = 2(1) + 1(4) + 0(2) + 3(-1) = ')} <b>${s}</b>`;
+      } else if (m === 'outer') {
+        title = 'i,j -> ij (Dış Çarpım u ⊗ v)';
+        const C = [[u[0]*v[0], u[0]*v[1]], [u[1]*v[0], u[1]*v[1]]];
+        desc = `${M('u = ')} ${VEC(u)}, ${M('v = ')} ${VEC(v)}<br>Hiçbir indis daraltılmaz; (1,0) ⊗ (1,0) → Rank-2 tensör!`;
+        resHTML = `${M('(u \\otimes v)_{ij} = u_i v_j = ')} ${MAT(C)}`;
+      } else {
+        title = 'i,ij,j -> (Kuadratik / Metrik Form)';
+        const s = u[0]*(A[0][0]*u[0]+A[0][1]*u[1]) + u[1]*(A[1][0]*u[0]+A[1][1]*u[1]);
+        desc = `${M('u = ')} ${VEC(u)}, ${M('g = ')} ${MAT(A)}<br>İki kez daraltma: ${M('u^i g_{ij} u^j')}.`;
+        resHTML = `${M('u^i g_{ij} u^j = ')} <b>${s}</b>`;
+      }
+      einVisual.innerHTML = desc;
+      labReadout.innerHTML = resHTML;
+
+      ctx.fillStyle = '#fbbf24'; ctx.font = 'bold 14px monospace'; ctx.textAlign = 'center';
+      ctx.fillText(`torch.einsum('${m==='matmul'?'ij,jk->ik':m==='trace'?'ii->':m==='frob'?'ij,ij->':m==='outer'?'i,j->ij':'i,ij,j->'}', ...)`, W/2, 42);
+      ctx.fillStyle = '#94a3b8'; ctx.font = '12px sans-serif';
+      ctx.fillText(title, W/2, 68);
+
+      const boxes = m === 'trace' ? [['A [i,i]', '#f59e0b']] : m === 'quad' ? [['u [i]', '#38bdf8'], ['g [i,j]', '#f59e0b'], ['u [j]', '#38bdf8']] : [['T₁', '#f59e0b'], ['T₂', '#38bdf8'], ['Çıktı', '#10b981']];
+      const bw = 90, gap = 28, startX = (W - (boxes.length*bw + (boxes.length-1)*gap))/2;
+      boxes.forEach(([lbl, col], idx) => {
+        const bx = startX + idx*(bw+gap), by = 110;
+        ctx.fillStyle = 'rgba(255,255,255,0.05)'; ctx.strokeStyle = col; ctx.lineWidth = 2.2;
+        ctx.fillRect(bx, by, bw, 68); ctx.strokeRect(bx, by, bw, 68);
+        ctx.fillStyle = '#fff'; ctx.font = 'bold 13px monospace'; ctx.fillText(lbl, bx + bw/2, by + 39);
+      });
+    };
+    slEin.onchange = renderEin;
+    renderEin();
+  }
+}
+
+// --- TAB 3: PEDAGOGICALLY ORDERED QUESTION BANK ---
+function startQuiz(mode, unitIdx = 0) {
+  stopTimer();
+  let qs = [], timer = 0;
+
+  if (mode === 'missed') {
+    qs = [...state.missed];
+    if (!qs.length) { showToast('Yanlışlarım defterin boş — harikasın!'); return; }
+  } else if (mode === 'unit') {
+    const plan = ['Kolay','Kolay','Kolay','Kolay','Orta','Orta','Orta','Zor','Zor','Zor'];
+    qs = plan.map(d => generateQuestion(unitIdx, d));
+  } else if (mode === 'midterm') {
+    timer = 40 * 60;
+    for (let u = 0; u < 4; u++) ['Kolay','Kolay','Orta','Orta','Zor','Zor'].forEach(d => qs.push(generateQuestion(u, d)));
+  } else {
+    timer = 60 * 60;
+    for (let u = 0; u < 7; u++) ['Kolay','Kolay','Orta','Orta','Zor'].forEach(d => qs.push(generateQuestion(u, d)));
+  }
+
+  quiz = { active: true, mode, unitIdx, questions: qs, idx: 0, correct: 0, answered: false, chosen: -1, showHint: false, finished: false, timerSec: timer, timerId: null };
+  if (timer > 0) {
+    quiz.timerId = setInterval(() => {
+      quiz.timerSec--;
+      const el = document.getElementById('qTimer');
+      if (el) el.textContent = fmtClock(quiz.timerSec);
+      if (quiz.timerSec <= 0) { stopTimer(); quiz.finished = true; renderWorkspace(); }
+    }, 1000);
+  }
+  renderWorkspace();
+}
+function fmtClock(s) { return `${String(Math.floor(s/60)).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`; }
+
+function answerQuiz(i) {
+  if (quiz.answered) return;
+  const q = quiz.questions[quiz.idx];
+  quiz.answered = true; quiz.chosen = i;
+  const ok = i === q.ansIdx;
+  state.solved++;
+  if (ok) {
+    quiz.correct++; state.correct++; state.streak++; state.xp += 15;
+    state.missed = state.missed.filter(m => m.q !== q.q);
+    showToast('Doğru! +15 XP');
+  } else {
+    state.streak = 0; state.xp += 3;
+    if (!state.missed.some(m => m.q === q.q)) state.missed.push(q);
+    showToast('Yanlış — Yanlışlarım Defterine eklendi (+3 XP)');
+  }
+  saveState(); updateHUD(); renderWorkspace();
+}
+function nextQuizQ() {
+  if (quiz.idx + 1 >= quiz.questions.length) { stopTimer(); quiz.finished = true; }
+  else { quiz.idx++; quiz.answered = false; quiz.chosen = -1; quiz.showHint = false; }
+  renderWorkspace();
+}
+function getGrade(pct) {
+  if (pct >= 90) return 'AA'; if (pct >= 85) return 'BA'; if (pct >= 80) return 'BB';
+  if (pct >= 75) return 'CB'; if (pct >= 70) return 'CC'; if (pct >= 60) return 'DC';
+  if (pct >= 50) return 'DD'; return 'FF';
+}
+
+function renderQuiz() {
+  const header = `
+    <div class="card" style="margin-bottom:16px;">
+      <div class="sec-label" style="color:var(--gold);">1. Ünite Bazlı Testler (10 Soru: 4 Kolay → 3 Orta → 3 Zor)</div>
+      <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px;">
+        ${UNITS.map((u, i) => `<button class="btn btn-sm ${quiz.mode==='unit'&&quiz.unitIdx===i?'btn-amber':''}" onclick="startQuiz('unit',${i})">${u}</button>`).join('')}
+      </div>
+      <div class="sec-label" style="color:var(--cyan);">2. Süreli İTÜ MAT 311E / 411E Sınav Simülasyonları</div>
+      <div style="display:flex;flex-wrap:wrap;gap:7px;">
+        <button class="btn btn-sm ${quiz.mode==='midterm'?'btn-amber':''}" onclick="startQuiz('midterm')">Vize Simülasyonu (Ünite 1-4 • 24 Soru • 40dk)</button>
+        <button class="btn btn-sm ${quiz.mode==='final'?'btn-emerald':''}" onclick="startQuiz('final')">Final Simülasyonu (Ünite 1-7 • 35 Soru • 60dk)</button>
+        <button class="btn btn-sm btn-rose" onclick="startQuiz('missed')">Yanlışlarım Defteri (${state.missed.length})</button>
+      </div>
+    </div>`;
+
+  if (quiz.finished) {
+    const pct = Math.round((quiz.correct / quiz.questions.length) * 100);
+    return header + `
+      <div class="card" style="text-align:center;padding:34px;">
+        <div style="font-size:44px;margin-bottom:8px;">${pct >= 75 ? '🏆' : '🌀'}</div>
+        <h2 style="font-size:22px;color:#fff;margin-bottom:6px;">Sınav Tamamlandı!</h2>
+        <p style="font-size:16px;margin-bottom:18px;">Doğru: <b style="color:var(--emerald);">${quiz.correct} / ${quiz.questions.length}</b> (%${pct}) • Harf Notu: <b style="color:var(--gold);">${getGrade(pct)}</b></p>
+        <button class="btn btn-amber" onclick="startQuiz('${quiz.mode}', ${quiz.unitIdx})">Yeni Sayılarla Tekrar Çöz</button>
+      </div>`;
+  }
+
+  const q = quiz.questions[quiz.idx];
+  if (!q) return header;
+  const dCls = q.diff === 'Kolay' ? 'b-emerald' : q.diff === 'Orta' ? 'b-amber' : 'b-rose';
+
+  return header + `
+    <div class="card">
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:14px;">
+        <div style="display:flex;gap:8px;align-items:center;">
+          <span class="badge ${dCls}">${q.diff}</span>
+          <span class="badge b-amber">${q.unitName}</span>
+        </div>
+        <div class="mono" style="font-size:12.5px;display:flex;gap:12px;">
+          ${quiz.timerSec > 0 ? `<span style="color:var(--gold);">⏱ <b id="qTimer">${fmtClock(quiz.timerSec)}</b></span>` : ''}
+          <span>Soru ${quiz.idx + 1} / ${quiz.questions.length} • Doğru: <b style="color:var(--emerald);">${quiz.correct}</b></span>
+        </div>
+      </div>
+
+      <div class="card-sub" style="font-size:15.5px;font-weight:600;color:#fff;margin-bottom:15px;">${q.q}</div>
+
+      <div class="grid-2" style="margin-bottom:14px;">
+        ${q.opts.map((o, i) => {
+          let cls = '';
+          if (quiz.answered) {
+            if (i === q.ansIdx) cls = 'correct';
+            else if (i === quiz.chosen) cls = 'wrong';
+          }
+          return `<button class="opt-btn ${cls}" ${quiz.answered ? 'disabled' : ''} onclick="answerQuiz(${i})">
+            <span class="mono" style="color:var(--muted);">${['A','B','C','D'][i]})</span><span>${o}</span>
+          </button>`;
+        }).join('')}
+      </div>
+
+      ${!quiz.answered ? `
+        <button class="btn btn-sm" onclick="quiz.showHint=!quiz.showHint;renderWorkspace();">💡 İpucu ${quiz.showHint ? 'Gizle' : 'Göster'}</button>
+        ${quiz.showHint ? `<div class="box-trap" style="margin-top:10px;font-size:13.5px;">${q.hint}</div>` : ''}
+      ` : `
+        <div class="box-def" style="margin-bottom:14px;">
+          <div class="sec-label" style="color:var(--gold);">Adım Adım Çözüm</div>
+          <div style="font-size:14.5px;">${q.steps}</div>
+        </div>
+        <button class="btn btn-amber" onclick="nextQuizQ()">${quiz.idx + 1 >= quiz.questions.length ? 'Sonucu Gör →' : 'Sonraki Soru →'}</button>
+      `}
+    </div>`;
+}
+
+// --- TAB 4: 14 CLASSIC WRITTEN EXAMS ---
+function renderClassic() {
+  return `
+    <div style="display:flex;flex-direction:column;gap:14px;">
+      <div class="card-sub" style="font-size:13.5px;color:var(--muted);">
+        Gerçek İTÜ MAT 311E / MAT 411E ve MIT 18.701 yazılı sınav standartlarında hazırlanmış 14 klasik ispat ve hesaplama sorusu. Önce kağıt-kalemle çözmeyi dene, ardından ipucu ve tam çözümü aç.
+      </div>
+      ${CLASSIC_EXAMS.map((ex, i) => `
+        <div class="card">
+          <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
+            <span class="badge b-amber">Soru ${i + 1}</span>
+            <span class="badge b-cyan">Ünite ${ex.unit}</span>
+            <span class="badge b-violet">${ex.tag}</span>
+          </div>
+          <div style="font-size:15px;font-weight:600;color:#fff;margin-bottom:12px;">${ex.q}</div>
+          <details style="margin-bottom:8px;">
+            <summary style="cursor:pointer;font-size:13px;font-weight:600;color:var(--gold);">💡 İpucu Aç</summary>
+            <div class="box-trap" style="margin-top:8px;font-size:14px;">${ex.hint}</div>
+          </details>
+          <details>
+            <summary style="cursor:pointer;font-size:13px;font-weight:600;color:var(--emerald);">✅ Tam Yazılı Çözümü Göster</summary>
+            <div class="box-ex" style="margin-top:8px;font-size:14px;line-height:1.75;">${ex.sol}</div>
+          </details>
+        </div>
+      `).join('')}
+    </div>`;
+}
+
+// --- TAB 5: PRINTABLE A4 SUMMARY ---
+function renderCheat() {
+  return `
+    <div class="card">
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:16px;padding-bottom:12px;border-bottom:1px solid var(--border);">
+        <div>
+          <h2 style="font-size:20px;font-weight:800;color:#fff;">📄 Soyut Cebir &amp; Tensör Analizi — A4 Sınav Özeti</h2>
+          <p style="font-size:12.5px;color:var(--muted);">Vize ve final öncesi tek sayfalık yazdırılabilir başvuru kartı.</p>
+        </div>
+        <button class="btn btn-amber no-print" onclick="window.print()">🖨️ A4 Yazdır / PDF</button>
+      </div>
+
+      <div class="grid-2" style="margin-bottom:16px;">
+        <div class="box-def" style="margin:0;">
+          <div class="sec-label" style="color:var(--gold);">1. Grup, Halka, Cisim &amp; Kuaterniyon</div>
+          <div style="font-size:13.5px;line-height:1.85;">
+            • Lagrange: ${M('|H| \\mid |G|')}, &nbsp; ${M('|k| = n / \\gcd(n,k)')}<br>
+            • 1. İzomorfizm: ${M('G / \\ker(\\phi) \\cong \\im(\\phi)')}<br>
+            • Maksimal İdeal: ${M('R/M')} Cisim; ${M('|GF(p^n)| = p^n')}<br>
+            • Kuaterniyon: ${M('i^2=j^2=k^2=ijk=-1')}, ${M("p' = q p q^*")} (${M('\\theta/2')})
+          </div>
+        </div>
+        <div class="box-def" style="margin:0;">
+          <div class="sec-label" style="color:var(--gold);">2. Einstein Toplamı &amp; Tensör Dönüşümü</div>
+          <div style="font-size:13.5px;line-height:1.85;">
+            • ${M('\\delta^i_i = n')}, &nbsp; ${M('\\varepsilon_{ijk}\\varepsilon_{imn} = \\delta_{jm}\\delta_{kn}-\\delta_{jn}\\delta_{km}')}<br>
+            • Kontravaryant: ${M("v'^i = \\frac{\\partial x'^i}{\\partial x^j}v^j")}<br>
+            • Kovaryant: ${M("\\omega'_i = \\frac{\\partial x^j}{\\partial x'^i}\\omega_j")}<br>
+            • Daraltma: ${M('(p,q) \\to (p-1, q-1)')} (1 üst + 1 alt)
+          </div>
+        </div>
+        <div class="box-def" style="margin:0;">
+          <div class="sec-label" style="color:var(--gold);">3. Metrik, Christoffel &amp; Jeodezikler</div>
+          <div style="font-size:13.5px;line-height:1.85;">
+            • ${M('ds^2 = g_{ij}dx^i dx^j')}, &nbsp; ${M('v_i = g_{ij}v^j')}, &nbsp; ${M('dV = \\sqrt{|g|}d^n x')}<br>
+            • ${M('\\Gamma^k_{ij} = \\frac{1}{2}g^{km}(\\partial_i g_{mj} + \\partial_j g_{im} - \\partial_m g_{ij})')}<br>
+            • ${M('\\nabla_i v^k = \\partial_i v^k + \\Gamma^k_{ij}v^j')}, &nbsp; ${M('\\nabla_i \\omega_k = \\partial_i \\omega_k - \\Gamma^j_{ik}\\omega_j')}<br>
+            • Jeodezik: ${M('\\ddot{x}^k + \\Gamma^k_{ij}\\dot{x}^i\\dot{x}^j = 0')}
+          </div>
+        </div>
+        <div class="box-def" style="margin:0;">
+          <div class="sec-label" style="color:var(--gold);">4. Eğrilik, GR &amp; Geometric Deep Learning</div>
+          <div style="font-size:13.5px;line-height:1.85;">
+            • ${M('([\\nabla_\\mu,\\nabla_\\nu]V)^\\rho = R^\\rho_{\\;\\sigma\\mu\\nu}V^\\sigma')}, &nbsp; ${M('R_{\\mu\\nu} = R^\\lambda_{\\;\\mu\\lambda\\nu}')}<br>
+            • Einstein: ${M('R_{\\mu\\nu} - \\frac{1}{2}R g_{\\mu\\nu} + \\Lambda g_{\\mu\\nu} = \\frac{8\\pi G}{c^4}T_{\\mu\\nu}')}<br>
+            • Equivariance: ${M('f(g\\cdot x) = g\\cdot f(x)')}<br>
+            • Invariance: ${M('f(g\\cdot x) = f(x)')}
+          </div>
+        </div>
+      </div>
+
+      <div class="box-trap" style="margin:0;">
+        <div class="sec-label" style="color:var(--rose);">⚠️ En Sık Düşülen 8 Soyut Cebir &amp; Tensör Tuzağı</div>
+        <ol style="padding-left:18px;font-size:13.5px;line-height:1.8;">
+          <li>Lagrange'ın tersi YANLIŞTIR (${M('|A_4|=12')} ama 6 elemanlı altgrubu yok!).</li>
+          <li>Uzunluğu çift olan permütasyon çevrimi TEK, uzunluğu tek olan çevrim ÇİFT permütasyondur!</li>
+          <li>Sonlu cisim boyutu mutlaka asal kuvveti (${M('p^n')}) olmalıdır (${M('6')} elemanlı cisim yok!).</li>
+          <li>Kuaterniyon 3D döndürmede açı ${M('\\theta')} değil <strong>${M('\\theta/2')}</strong> olarak yazılır.</li>
+          <li>Einstein toplamında bir indis aynı terimde asla 3 kez görünemez ve ${M('\\delta^i_i = n')} (1 değil!).</li>
+          <li>Christoffel sembolü ${M('\\Gamma^k_{ij}')} bir <strong>TENSÖR DEĞİLDİR</strong>!</li>
+          <li>Kovaryant türevde üst indisler <strong>+Γ</strong>, alt indisler <strong>−Γ</strong> işareti alır.</li>
+          <li>Boş uzayda ${M('R_{\\mu\\nu}=0')} olması uzayın düz (${M('R^\\rho_{\\;\\sigma\\mu\\nu}=0')}) olduğu anlamına GELMEZ!</li>
+        </ol>
+      </div>
+    </div>`;
+}
+
+// ============================================================================
+// 8. MODULE MANAGER MODAL
+// ============================================================================
+function openModuleModal() { document.getElementById('moduleModal').classList.add('open'); }
+function closeModuleModal() { document.getElementById('moduleModal').classList.remove('open'); }
+function importModuleJSON() {
+  const txt = document.getElementById('jsonImportArea').value.trim();
+  if (!txt) { showToast('Lütfen geçerli bir JSON modül paketi yapıştır.'); return; }
+  try {
+    const parsed = JSON.parse(txt);
+    if (!parsed.title) throw new Error('title alanı eksik');
+    localStorage.setItem('omega_custom_module_' + Date.now(), txt);
+    showToast(`"${parsed.title}" modülü doğrulandı ve yerel depoya kaydedildi!`);
+    closeModuleModal();
+  } catch (err) {
+    showToast('Geçersiz JSON formatı: ' + err.message);
+  }
+}
+function exportCurrentSummary() {
+  const el = document.createElement('textarea');
+  el.value = JSON.stringify(state, null, 2);
+  document.body.appendChild(el);
+  el.select();
+  try { document.execCommand('copy'); showToast('Modül 4 ilerleme JSON verisi panoya kopyalandı!'); }
+  catch (e) { showToast('Kopyalama desteklenmedi.'); }
+  document.body.removeChild(el);
+}
+
+// ============================================================================
+// 9. BOOT
+// ============================================================================
+window.onload = function () {
+  updateHUD();
+  renderWorkspace();
+  window.addEventListener('resize', () => {
+    if (activeTab === 'labs') initActiveLab();
+  });
+};
+</script>
+</body>
+</html>
