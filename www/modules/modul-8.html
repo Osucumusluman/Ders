@@ -1,0 +1,2013 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OMEGA Akademi — Modül 8: Nükleer Fizik &amp; Parçacık Fiziği (İTÜ FIZ 412E • MIT 8.701/22.01)</title>
+<style>
+  :root {
+    --bg: #070b0f;
+    --bg2: #0d141c;
+    --card: #121c27;
+    --elev: #192636;
+    --border: #24374d;
+    --border-hi: #375373;
+    --text: #e2e8f0;
+    --muted: #94a3b8;
+    --orange: #f97316;
+    --amber: #fbbf24;
+    --cyan: #38bdf8;
+    --lime: #22c55e;
+    --emerald: #10b981;
+    --magenta: #ec4899;
+    --rose: #f43f5e;
+    --violet: #a78bfa;
+    --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    --font-mono: 'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Consolas, monospace;
+    --font-math: 'Cambria Math', 'STIX Two Math', Georgia, 'Times New Roman', serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    min-height: 100%;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-sans);
+    line-height: 1.62;
+    overflow-x: hidden;
+  }
+  body {
+    background-image:
+      radial-gradient(circle at 12% 7%, rgba(249,115,22,0.12) 0%, transparent 38%),
+      radial-gradient(circle at 88% 12%, rgba(56,189,248,0.12) 0%, transparent 38%),
+      radial-gradient(circle at 50% 94%, rgba(34,197,94,0.08) 0%, transparent 40%);
+  }
+
+  ::-webkit-scrollbar { width: 7px; height: 7px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: #21344a; border-radius: 99px; }
+  ::-webkit-scrollbar-thumb:hover { background: #335173; }
+
+  /* Crisp Offline Nuclear & Particle Physics Math Engine */
+  .m { font-family: var(--font-math); font-style: italic; color: #f8fafc; font-size: 1.05em; }
+  .m .op { font-style: normal; font-family: var(--font-math); }
+  .m .bf { font-style: normal; font-weight: 700; font-family: var(--font-math); }
+  .m sub, .m sup { font-size: 0.72em; line-height: 0; position: relative; vertical-align: baseline; font-style: normal; }
+  .m sup { top: -0.48em; }
+  .m sub { bottom: -0.24em; }
+  .m .sqrt { display: inline-flex; align-items: baseline; margin: 0 2px; }
+  .m .sqrt-rad { font-style: normal; font-size: 1.12em; line-height: 1; margin-right: 1px; }
+  .m .sqrt-in { border-top: 1.4px solid #cbd5e1; padding: 0 3px; line-height: 1.25; }
+  .m .overbar { border-top: 1.3px solid #f8fafc; padding-top: 1px; display: inline-block; line-height: 1.05; }
+  .mono { font-family: var(--font-mono); }
+
+  /* Nuclear Isotope Notation: Mass A top-left, Atomic Z bottom-left */
+  .iso {
+    display: inline-flex; align-items: center; vertical-align: baseline;
+    font-family: var(--font-math); font-style: normal; color: #f8fafc; margin: 0 2px;
+  }
+  .iso-nums {
+    display: inline-flex; flex-direction: column; align-items: flex-end;
+    font-size: 0.66em; line-height: 1.02; margin-right: 1.5px; color: #cbd5e1;
+  }
+  .iso-sym { font-weight: 700; font-size: 1.02em; }
+
+  .frac {
+    display: inline-flex; flex-direction: column; align-items: center;
+    vertical-align: middle; margin: 0 3px; font-size: 0.92em; line-height: 1.15;
+    font-family: var(--font-math); font-style: italic;
+  }
+  .frac > span:first-child { border-bottom: 1.4px solid #cbd5e1; padding: 0 4px 1px; }
+  .frac > span:last-child { padding: 1px 4px 0; }
+
+  .vec {
+    display: inline-flex; flex-direction: column; align-items: center;
+    vertical-align: middle; padding: 2px 6px; margin: 0 3px;
+    border-left: 1.8px solid #94a3b8; border-right: 1.8px solid #94a3b8;
+    border-radius: 5px; font-family: var(--font-math); font-size: 0.92em; line-height: 1.25;
+    color: #f8fafc; background: rgba(13, 20, 28, 0.55);
+  }
+  .mat {
+    display: inline-grid; gap: 2px 10px; align-items: center; justify-items: center;
+    vertical-align: middle; padding: 4px 8px; margin: 2px 4px;
+    border-left: 2px solid #94a3b8; border-right: 2px solid #94a3b8;
+    border-radius: 6px; font-family: var(--font-math); font-size: 0.93em; line-height: 1.25;
+    color: #f8fafc; background: rgba(13, 20, 28, 0.55);
+  }
+
+  /* Top HUD */
+  .topbar {
+    position: sticky; top: 0; z-index: 40;
+    background: rgba(7, 11, 15, 0.93); backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+  }
+  .topbar-inner {
+    max-width: 1360px; margin: 0 auto; padding: 10px 18px;
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+  }
+  .brand { display: flex; align-items: center; gap: 11px; }
+  .logo {
+    width: 38px; height: 38px; border-radius: 11px; display: grid; place-items: center;
+    font-weight: 900; font-size: 20px; color: #170a02;
+    background: linear-gradient(135deg, var(--amber), var(--orange), var(--cyan));
+    box-shadow: 0 4px 16px rgba(249,115,22,0.36);
+  }
+  .hud-group { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .pill {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 5px 10px; border-radius: 9px; font-size: 12px; font-weight: 600;
+    background: var(--card); border: 1px solid var(--border);
+  }
+
+  /* Buttons */
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    padding: 8px 14px; border-radius: 10px; border: 1px solid var(--border-hi);
+    background: var(--elev); color: var(--text); font-size: 12.5px; font-weight: 600;
+    cursor: pointer; transition: all 0.16s ease; font-family: inherit;
+  }
+  .btn:hover:not(:disabled) { border-color: var(--orange); background: #21344a; transform: translateY(-1px); }
+  .btn:disabled { opacity: 0.42; cursor: not-allowed; }
+  .btn-sm { padding: 5px 10px; font-size: 11.5px; border-radius: 8px; }
+  .btn-orange { background: linear-gradient(135deg, #fb923c, #ea580c); border-color: transparent; color: #190902; font-weight: 700; }
+  .btn-cyan { background: linear-gradient(135deg, #38bdf8, #0284c7); border-color: transparent; color: #04131f; font-weight: 700; }
+  .btn-emerald { background: linear-gradient(135deg, #22c55e, #059669); border-color: transparent; color: #021a0d; font-weight: 700; }
+  .btn-amber { background: linear-gradient(135deg, #fbbf24, #d97706); border-color: transparent; color: #190f02; font-weight: 700; }
+  .btn-magenta { background: linear-gradient(135deg, #f472b6, #db2777); border-color: transparent; color: #fff; font-weight: 700; }
+  .btn-rose { background: rgba(244,63,94,0.14); border-color: rgba(244,63,94,0.45); color: #fda4af; }
+
+  /* Workspace & Tabs */
+  .container { max-width: 1360px; margin: 0 auto; padding: 18px; }
+  .nav-tabs {
+    display: flex; flex-wrap: wrap; gap: 7px;
+    margin-bottom: 18px; padding-bottom: 12px; border-bottom: 1px solid var(--border);
+  }
+  .nav-tab {
+    padding: 9px 15px; border-radius: 11px; border: 1px solid var(--border);
+    background: var(--card); color: var(--muted); font-size: 13px; font-weight: 600;
+    cursor: pointer; transition: all 0.15s;
+  }
+  .nav-tab:hover { color: #fff; border-color: var(--border-hi); }
+  .nav-tab.active {
+    background: linear-gradient(135deg, rgba(249,115,22,0.24), rgba(56,189,248,0.16));
+    border-color: var(--orange); color: #fff; box-shadow: 0 4px 16px rgba(249,115,22,0.18);
+  }
+
+  /* Cards & Grids */
+  .card {
+    background: rgba(18, 28, 39, 0.93); border: 1px solid var(--border);
+    border-radius: 16px; padding: 20px;
+  }
+  .card-sub {
+    background: var(--bg2); border: 1px solid var(--border);
+    border-radius: 12px; padding: 15px;
+  }
+  .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+
+  /* Textbook Layout */
+  .book-layout { display: grid; grid-template-columns: 295px minmax(0, 1fr); gap: 18px; align-items: start; }
+  .toc-panel { position: sticky; top: 74px; max-height: calc(100vh - 96px); overflow-y: auto; padding: 14px; }
+  .toc-unit {
+    font-size: 11px; font-weight: 800; color: var(--orange); text-transform: uppercase;
+    letter-spacing: 0.04em; margin: 12px 0 5px; padding: 0 6px;
+  }
+  .toc-unit:first-of-type { margin-top: 4px; }
+  .toc-btn {
+    width: 100%; text-align: left; display: flex; align-items: center; justify-content: space-between; gap: 6px;
+    padding: 6px 9px; border-radius: 8px; border: 1px solid transparent;
+    background: transparent; color: var(--muted); font-size: 12px; cursor: pointer;
+    margin-bottom: 2px; transition: all 0.14s; font-family: inherit;
+  }
+  .toc-btn:hover { background: var(--elev); color: var(--text); }
+  .toc-btn.active {
+    background: rgba(249,115,22,0.20); border-color: rgba(251,146,60,0.55);
+    color: #fff; font-weight: 600;
+  }
+
+  /* Pedagogical Callout Boxes */
+  .sec-label {
+    font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em;
+    margin-bottom: 6px; display: flex; align-items: center; gap: 6px;
+  }
+  .box-def {
+    background: #080d14; border: 1px solid rgba(249,115,22,0.36); border-left: 4px solid var(--orange);
+    border-radius: 12px; padding: 15px 17px; margin: 14px 0;
+  }
+  .box-proof {
+    background: rgba(56,189,248,0.08); border: 1px solid rgba(56,189,248,0.32); border-left: 4px solid var(--cyan);
+    border-radius: 12px; padding: 15px 17px; margin: 14px 0;
+  }
+  .box-ex {
+    background: rgba(34,197,94,0.08); border: 1px solid rgba(34,197,94,0.32); border-left: 4px solid var(--lime);
+    border-radius: 12px; padding: 15px 17px; margin: 14px 0;
+  }
+  .box-trap {
+    background: rgba(244,63,94,0.08); border: 1px solid rgba(244,63,94,0.38); border-left: 4px solid var(--rose);
+    border-radius: 12px; padding: 15px 17px; margin: 14px 0;
+  }
+  .svg-frame {
+    background: #060a0f; border: 1px solid var(--border); border-radius: 14px;
+    padding: 14px; margin: 14px 0; text-align: center;
+  }
+  .svg-frame figcaption { font-size: 11.5px; color: var(--muted); margin-top: 8px; }
+
+  /* Badges */
+  .badge {
+    display: inline-flex; align-items: center; padding: 2px 9px;
+    border-radius: 99px; font-size: 11px; font-weight: 700;
+  }
+  .b-orange { background: rgba(249,115,22,0.20); color: #fdba74; border: 1px solid rgba(251,146,60,0.45); }
+  .b-cyan { background: rgba(56,189,248,0.16); color: #7dd3fc; border: 1px solid rgba(56,189,248,0.35); }
+  .b-emerald { background: rgba(34,197,94,0.16); color: #86efac; border: 1px solid rgba(34,197,94,0.38); }
+  .b-amber { background: rgba(251,191,36,0.18); color: #fcd34d; border: 1px solid rgba(251,191,36,0.4); }
+  .b-rose { background: rgba(244,63,94,0.18); color: #fda4af; border: 1px solid rgba(244,63,94,0.42); }
+  .b-violet { background: rgba(167,139,250,0.18); color: #ddd6fe; border: 1px solid rgba(167,139,250,0.38); }
+
+  /* Quiz Options */
+  .opt-btn {
+    width: 100%; text-align: left; padding: 13px 15px; border-radius: 11px;
+    border: 1px solid var(--border-hi); background: var(--bg2); color: var(--text);
+    font-size: 14px; cursor: pointer; transition: all 0.15s;
+    display: flex; align-items: center; gap: 10px; font-family: inherit;
+  }
+  .opt-btn:hover:not(:disabled) { border-color: var(--orange); background: var(--elev); }
+  .opt-btn.correct { border-color: var(--lime); background: rgba(34,197,94,0.18); color: #dcfce7; font-weight: 700; }
+  .opt-btn.wrong { border-color: var(--rose); background: rgba(244,63,94,0.18); color: #ffe4e6; }
+
+  /* Canvas & Controls */
+  .lab-canvas {
+    width: 100%; height: 350px; background: #05090e; border: 1px solid var(--border-hi);
+    border-radius: 14px; display: block; touch-action: none;
+  }
+  .slider-row { margin-bottom: 11px; font-size: 12.5px; }
+  .slider-row label { display: flex; justify-content: space-between; color: var(--muted); margin-bottom: 3px; }
+  .slider-row b { color: #fff; font-family: var(--font-mono); }
+  input[type="range"] { width: 100%; accent-color: var(--orange); cursor: pointer; }
+  input[type="number"], input[type="text"], textarea, select {
+    background: var(--bg); border: 1px solid var(--border-hi); color: #fff;
+    border-radius: 8px; padding: 6px 9px; font-family: var(--font-mono); font-size: 13px; outline: none;
+  }
+  input:focus, textarea:focus, select:focus { border-color: var(--orange); }
+
+  /* Modal & Toast */
+  .modal-bg {
+    position: fixed; inset: 0; z-index: 60; background: rgba(4,7,12,0.82); backdrop-filter: blur(6px);
+    display: none; align-items: center; justify-content: center; padding: 16px;
+  }
+  .modal-bg.open { display: flex; }
+  .modal-box {
+    width: 100%; max-width: 780px; max-height: 88vh; overflow-y: auto;
+    background: var(--card); border: 1px solid var(--border-hi); border-radius: 16px; padding: 22px;
+  }
+  .toast {
+    position: fixed; bottom: 20px; right: 20px; z-index: 90;
+    background: #0d1621; border: 1px solid var(--orange); color: #fff;
+    padding: 11px 16px; border-radius: 12px; font-size: 13px; font-weight: 600;
+    box-shadow: 0 12px 30px rgba(0,0,0,0.55); transform: translateY(100px); opacity: 0;
+    transition: all 0.25s; pointer-events: none;
+  }
+  .toast.show { transform: translateY(0); opacity: 1; }
+
+  @media (max-width: 980px) {
+    .book-layout { grid-template-columns: 1fr; }
+    .toc-panel { position: static; max-height: 230px; }
+    .grid-2, .grid-3 { grid-template-columns: 1fr; }
+  }
+  @media print {
+    body { background: #fff !important; color: #000 !important; }
+    .topbar, .nav-tabs, .no-print { display: none !important; }
+    .card, .card-sub, .box-def, .box-trap, .box-ex, .box-proof {
+      background: #fff !important; color: #000 !important;
+      border-color: #999 !important; box-shadow: none !important;
+    }
+    .m, .vec, .mat, .iso, .iso-nums { color: #000 !important; border-color: #000 !important; background: transparent !important; }
+    .m .sqrt-in, .frac > span:first-child, .m .overbar { border-color: #000 !important; }
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <div class="logo">☢</div>
+      <div>
+        <div style="font-weight:800;font-size:15px;color:#fff;letter-spacing:-0.01em;">
+          OMEGA Akademi <span style="color:var(--orange);">• Modül 8: Nükleer Fizik &amp; Parçacık Fiziği</span>
+        </div>
+        <div style="font-size:11px;color:var(--muted);">Sıfırdan İTÜ FIZ 412E &amp; MIT 8.701 / 22.01 Seviyesine • %100 Çevrimdışı</div>
+      </div>
+    </div>
+    <div class="hud-group">
+      <button class="btn btn-sm btn-orange" onclick="openModuleModal()">📦 Modül Yöneticisi</button>
+      <div class="pill"><span style="color:var(--amber);">⚡</span><span class="mono" id="hudXP">0 XP</span><span style="color:var(--muted);">|</span><span id="hudLvl" style="color:var(--cyan);">Lv. 1</span></div>
+      <div class="pill" title="Doğru Serisi">🔥 <span class="mono" id="hudStreak" style="color:var(--amber);">0</span></div>
+      <div class="pill"><span style="color:var(--muted);">Çözülen:</span> <span class="mono" id="hudSolved">0</span> (<span class="mono" id="hudAcc" style="color:var(--lime);">0%</span>)</div>
+      <button class="btn btn-sm btn-rose" id="resetBtn" onclick="confirmReset()">Sıfırla</button>
+    </div>
+  </div>
+</header>
+
+<main class="container">
+  <nav class="nav-tabs">
+    <button class="nav-tab active" data-tab="book" onclick="switchTab('book')">📖 1. Ders Kitabı (7 Ünite • 28 Sayfa)</button>
+    <button class="nav-tab" data-tab="labs" onclick="switchTab('labs')">☢️ 2. Nükleer &amp; Parçacık Labları (5 Simülasyon)</button>
+    <button class="nav-tab" data-tab="quiz" onclick="switchTab('quiz')">🎯 3. Sıralı Soru Bankası (Kolay → Zor)</button>
+    <button class="nav-tab" data-tab="classic" onclick="switchTab('classic')">✍️ 4. Klasik Vize/Final Arşivi (14 Soru)</button>
+    <button class="nav-tab" data-tab="cheat" onclick="switchTab('cheat')">📄 5. A4 SEMF, Standart Model &amp; Tuzak Özeti</button>
+  </nav>
+
+  <section id="workspace"></section>
+</main>
+
+<!-- MODULE MANAGER MODAL -->
+<div id="moduleModal" class="modal-bg" onclick="if(event.target===this) closeModuleModal()">
+  <div class="modal-box">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;padding-bottom:10px;border-bottom:1px solid var(--border);">
+      <h2 style="font-size:18px;font-weight:800;color:#fff;">📦 OMEGA Modüler Ders Motoru</h2>
+      <button class="btn btn-sm" onclick="closeModuleModal()">✕ Kapat</button>
+    </div>
+    <p style="font-size:13.5px;color:var(--muted);margin-bottom:14px;">
+      Her dersi tek başına İTÜ &amp; MIT derinliğinde inşa ediyoruz. Bu dosyada tüm kapasite <strong>Modül 8: Nükleer Fizik &amp; Parçacık Fiziği</strong> (Krane / Griffiths) müfredatına ayrılmıştır.
+    </p>
+    <div class="grid-2" style="margin-bottom:16px;">
+      <div class="card-sub" style="border-color:var(--cyan);">
+        <span class="badge b-cyan" style="margin-bottom:6px;">✓ MODÜL 1–4</span>
+        <div style="font-weight:700;color:#fff;">Lineer Cebir • Kuantum • ODE • Cebir/Tensör</div>
+        <div style="font-size:12px;color:var(--muted);">112 Sayfa • 20 Lab • 56 Klasik Soru</div>
+      </div>
+      <div class="card-sub" style="border-color:var(--emerald);">
+        <span class="badge b-emerald" style="margin-bottom:6px;">✓ MODÜL 5–7</span>
+        <div style="font-weight:700;color:#fff;">Analiz • Topoloji • Olasılık &amp; Bilgi Teorisi</div>
+        <div style="font-size:12px;color:var(--muted);">84 Sayfa • 15 Lab • 42 Klasik Soru</div>
+      </div>
+      <div class="card-sub" style="border-color:var(--orange);">
+        <span class="badge b-orange" style="margin-bottom:6px;">● AKTİF MODÜL 8</span>
+        <div style="font-weight:700;color:#fff;">Nükleer Fizik &amp; Parçacık Fiziği</div>
+        <div style="font-size:12px;color:var(--muted);">28 Özgün Sayfa • 5 Reaktör/LHC Labı • 14 Klasik Soru</div>
+      </div>
+      <div class="card-sub">
+        <span class="badge b-amber" style="margin-bottom:6px;">SIRADAKİ MODÜLLER</span>
+        <div style="font-size:12px;color:var(--text);">• Modül 9: Makine Öğrenmesi &amp; Derin Öğrenme<br>• Modül 10: Python, Algoritmalar &amp; Sistem</div>
+      </div>
+    </div>
+    <div class="card-sub">
+      <div class="sec-label" style="color:var(--orange);">İlerleme Yedekleme &amp; JSON Modül İçe Aktar</div>
+      <textarea id="jsonImportArea" rows="3" style="width:100%;margin-bottom:10px;" placeholder='{"title":"Yeni Ders Modülü","units":[]}'></textarea>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="btn btn-orange btn-sm" onclick="importModuleJSON()">Modülü Doğrula &amp; Kaydet</button>
+        <button class="btn btn-sm" onclick="exportCurrentSummary()">Modül 8 İlerlemesini Kopyala</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script>
+// ============================================================================
+// 1. OFFLINE NUCLEAR & PARTICLE PHYSICS MATH ENGINE (ZERO RAW LATEX LEAKS)
+// ============================================================================
+const TEX_SYMS = {
+  '\\alpha':'α','\\beta':'β','\\gamma':'γ','\\delta':'δ','\\epsilon':'ε','\\varepsilon':'ε',
+  '\\zeta':'ζ','\\eta':'η','\\theta':'θ','\\iota':'ι','\\kappa':'κ','\\lambda':'λ',
+  '\\mu':'μ','\\nu':'ν','\\xi':'ξ','\\pi':'π','\\rho':'ρ','\\sigma':'σ',
+  '\\tau':'τ','\\upsilon':'υ','\\phi':'φ','\\varphi':'φ','\\chi':'χ','\\psi':'ψ','\\omega':'ω',
+  '\\Gamma':'Γ','\\Delta':'Δ','\\Theta':'Θ','\\Lambda':'Λ','\\Xi':'Ξ','\\Pi':'Π',
+  '\\Sigma':'Σ','\\Phi':'Φ','\\Psi':'Ψ','\\Omega':'Ω','\\hbar':'ℏ','\\ell':'ℓ',
+  '\\sim':' ~ ','\\propto':' ∝ ','\\perp':' ⊥ ','\\dagger':'†','\\odot':'☉',
+  '\\gg':' ≫ ','\\ll':' ≪ ','\\gtrsim':' ≳ ','\\lesssim':' ≲ ',
+  '\\iff':' ⇔ ','\\implies':' ⇒ ','\\to':' → ','\\rightarrow':' → ',
+  '\\leftarrow':' ← ','\\leftrightarrow':' ↔ ','\\mapsto':' ↦ ',
+  '\\le':' ≤ ','\\leq':' ≤ ','\\ge':' ≥ ','\\geq':' ≥ ','\\neq':' ≠ ','\\approx':' ≈ ','\\equiv':' ≡ ',
+  '\\pm':' ± ','\\mp':' ∓ ','\\infty':'∞','\\partial':'∂','\\nabla':'∇',
+  '\\in':' ∈ ','\\notin':' ∉ ','\\subset':' ⊂ ','\\subseteq':' ⊆ ','\\forall':'∀','\\exists':'∃',
+  '\\cdot':'·','\\times':'×','\\dots':'…','\\cdots':'⋯','\\ldots':'…','\\mid':' ∣ ',
+  '\\circ':' ∘ ','\\left':'','\\right':'','\\big':'','\\Big':'',
+  '\\sum':'∑','\\prod':'∏','\\int':'∫','\\iint':'∬',
+  '\\quad':'&emsp;','\\qquad':'&emsp;&emsp;',
+  '\\cos':'<span class="op">cos</span>','\\sin':'<span class="op">sin</span>','\\tan':'<span class="op">tan</span>',
+  '\\log':'<span class="op">log</span>','\\ln':'<span class="op">ln</span>','\\exp':'<span class="op">exp</span>',
+  '\\lim':'<span class="op">lim</span>','\\max':'<span class="op">max</span>','\\min':'<span class="op">min</span>',
+  '\\det':'<span class="op">det</span>'
+};
+const BB_MAP = { R:'ℝ', C:'ℂ', Z:'ℤ', N:'ℕ', E:'𝔼' };
+const CAL_MAP = { L:'ℒ', M:'ℳ', O:'𝒪' };
+
+function readBraceGroup(str, openIdx) {
+  if (str[openIdx] !== '{') return null;
+  let depth = 0;
+  for (let i = openIdx; i < str.length; i++) {
+    if (str[i] === '{') depth++;
+    else if (str[i] === '}') {
+      depth--;
+      if (depth === 0) return { content: str.slice(openIdx + 1, i), end: i + 1 };
+    }
+  }
+  return null;
+}
+function replaceTex1(str, cmd, renderFn) {
+  let out = str, idx;
+  while ((idx = out.indexOf(cmd + '{')) !== -1) {
+    const g = readBraceGroup(out, idx + cmd.length);
+    if (!g) break;
+    out = out.slice(0, idx) + renderFn(g.content) + out.slice(g.end);
+  }
+  return out;
+}
+function replaceTex2(str, cmd, renderFn) {
+  let out = str, idx;
+  while ((idx = out.indexOf(cmd + '{')) !== -1) {
+    const g1 = readBraceGroup(out, idx + cmd.length);
+    if (!g1) break;
+    let next = g1.end;
+    while (out[next] === ' ') next++;
+    const g2 = readBraceGroup(out, next);
+    if (!g2) break;
+    out = out.slice(0, idx) + renderFn(g1.content, g2.content) + out.slice(g2.end);
+  }
+  return out;
+}
+function replaceScriptGroup(str, sym, tag) {
+  let out = str, idx;
+  while ((idx = out.indexOf(sym + '{')) !== -1) {
+    const g = readBraceGroup(out, idx + 1);
+    if (!g) break;
+    out = out.slice(0, idx) + `<${tag}>${renderMathTex(g.content)}</${tag}>` + out.slice(g.end);
+  }
+  return out;
+}
+function renderMathTex(raw) {
+  let s = String(raw == null ? '' : raw);
+  s = s.replace(/\\\{/g, '&#123;').replace(/\\\}/g, '&#125;').replace(/\\\|/g, '‖');
+  s = replaceTex2(s, '\\frac', (a, b) => `<span class="frac"><span>${renderMathTex(a)}</span><span>${renderMathTex(b)}</span></span>`);
+  s = replaceTex1(s, '\\sqrt', a => `<span class="sqrt"><span class="sqrt-rad">√</span><span class="sqrt-in">${renderMathTex(a)}</span></span>`);
+  s = replaceTex1(s, '\\overline', a => `<span class="overbar">${renderMathTex(a)}</span>`);
+  s = replaceTex1(s, '\\bar', a => `<span class="overbar">${renderMathTex(a)}</span>`);
+  s = replaceTex1(s, '\\text', a => `<span class="op">${a}</span>`);
+  s = replaceTex1(s, '\\mathrm', a => `<span class="op">${a}</span>`);
+  s = replaceTex1(s, '\\mathbf', a => `<span class="bf">${renderMathTex(a)}</span>`);
+  s = replaceTex1(s, '\\vec', a => `${renderMathTex(a)}&#8407;`);
+  s = replaceTex1(s, '\\mathbb', a => `<span class="op">${BB_MAP[a.trim()] || a}</span>`);
+  s = replaceTex1(s, '\\mathcal', a => `<span class="op">${CAL_MAP[a.trim()] || a}</span>`);
+  s = replaceTex1(s, '\\underbrace', a => `(${renderMathTex(a)})`);
+  s = replaceScriptGroup(s, '^', 'sup');
+  s = replaceScriptGroup(s, '_', 'sub');
+  s = s.replace(/\\[a-zA-Z]+/g, m => (Object.prototype.hasOwnProperty.call(TEX_SYMS, m) ? TEX_SYMS[m] : m.slice(1)));
+  s = s.replace(/\\,/g, '&thinsp;').replace(/\\;/g, '&nbsp;').replace(/\\ /g, '&nbsp;').replace(/\\!/g, '');
+  s = s.replace(/\|\|/g, '‖');
+  s = s.replace(/\^([A-Za-z0-9α-ωΑ-Ω∞±\*+\-])/g, '<sup>$1</sup>');
+  s = s.replace(/_([A-Za-z0-9α-ωΑ-Ω])/g, '<sub>$1</sub>');
+  return s;
+}
+const M = s => `<span class="m">${renderMathTex(s)}</span>`;
+const ISO = (A, Z, sym) => `<span class="iso"><span class="iso-nums"><span>${A}</span><span>${Z}</span></span><span class="iso-sym">${sym}</span></span>`;
+const VEC = arr => `<span class="vec">${arr.map(x => `<span>${renderMathTex(x)}</span>`).join('')}</span>`;
+const MAT = rows => `<span class="mat" style="grid-template-columns:repeat(${rows[0].length},auto)">${rows.flat().map(x => `<span>${renderMathTex(x)}</span>`).join('')}</span>`;
+
+// ============================================================================
+// 2. STATE, STORAGE & UTILITIES
+// ============================================================================
+const STORE_KEY = 'omega_nuclear_particle_module8_v1';
+let state = loadState();
+let activeTab = 'book';
+let currentPage = 0; // 0..27
+let activeLab = 'semf';
+let resetArmed = false;
+let animFrameId = null;
+
+let quiz = {
+  active: false, mode: 'unit', unitIdx: 0, questions: [], idx: 0,
+  correct: 0, answered: false, chosen: -1, showHint: false, finished: false,
+  timerSec: 0, timerId: null
+};
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORE_KEY);
+    if (raw) return JSON.parse(raw);
+  } catch (e) {}
+  return { xp: 0, streak: 0, solved: 0, correct: 0, readPages: {}, microDone: {}, missed: [] };
+}
+function saveState() {
+  try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (e) {}
+}
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(window._tId);
+  window._tId = setTimeout(() => t.classList.remove('show'), 2500);
+}
+function updateHUD() {
+  const lvl = Math.floor(state.xp / 250) + 1;
+  const acc = state.solved > 0 ? Math.round((state.correct / state.solved) * 100) : 0;
+  document.getElementById('hudXP').textContent = state.xp + ' XP';
+  document.getElementById('hudLvl').textContent = 'Lv. ' + lvl;
+  document.getElementById('hudStreak').textContent = state.streak;
+  document.getElementById('hudSolved').textContent = state.solved;
+  document.getElementById('hudAcc').textContent = acc + '%';
+}
+function confirmReset() {
+  const btn = document.getElementById('resetBtn');
+  if (!resetArmed) {
+    resetArmed = true;
+    btn.textContent = 'Emin misin? (Tıkla)';
+    setTimeout(() => { resetArmed = false; btn.textContent = 'Sıfırla'; }, 3500);
+    return;
+  }
+  resetArmed = false;
+  btn.textContent = 'Sıfırla';
+  stopTimer();
+  stopAnim();
+  state = { xp: 0, streak: 0, solved: 0, correct: 0, readPages: {}, microDone: {}, missed: [] };
+  saveState(); updateHUD(); renderWorkspace();
+  showToast('Modül 8 ilerlemesi sıfırlandı.');
+}
+function stopTimer() { if (quiz.timerId) { clearInterval(quiz.timerId); quiz.timerId = null; } }
+function stopAnim() { if (animFrameId) { cancelAnimationFrame(animFrameId); animFrameId = null; } }
+const rInt = (a, b) => Math.floor(Math.random() * (b - a + 1)) + a;
+const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+const shuffle = arr => {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+};
+
+// ============================================================================
+// 3. INLINE SVG DIAGRAMS FOR NUCLEAR & PARTICLE PHYSICS
+// ============================================================================
+function getSVG(kind) {
+  const wrap = (inner, cap) => `<figure class="svg-frame"><svg viewBox="0 0 420 175" style="width:100%;max-width:460px;height:auto;">${inner}</svg><figcaption>${cap}</figcaption></figure>`;
+  switch (kind) {
+    case 'binding_curve':
+      return wrap(`
+        <line x1="38" y1="145" x2="395" y2="145" stroke="#475569" stroke-width="1.6"/>
+        <line x1="38" y1="18" x2="38" y2="145" stroke="#475569" stroke-width="1.6"/>
+        <path d="M 44 134 C 52 108 62 52 72 68 C 82 50 105 32 135 30 C 195 28 295 38 380 48" fill="none" stroke="#f97316" stroke-width="2.8"/>
+        <circle cx="135" cy="30" r="5" fill="#22c55e"/>
+        <circle cx="56" cy="54" r="4" fill="#38bdf8"/>
+        <circle cx="372" cy="47" r="4.5" fill="#f43f5e"/>
+        <text x="122" y="20" fill="#86efac" font-size="11" font-weight="bold">⁵⁶Fe (8.79 MeV)</text>
+        <text x="58" y="48" fill="#7dd3fc" font-size="10">⁴He</text>
+        <text x="342" y="38" fill="#fda4af" font-size="10.5">²³⁵U</text>
+        <text x="50" y="102" fill="#38bdf8" font-size="11" font-weight="bold">Füzyon ↑</text>
+        <text x="255" y="74" fill="#f43f5e" font-size="11" font-weight="bold">← Fisyon</text>
+        <text x="335" y="162" fill="#94a3b8" font-size="10.5">Kütle Numarası A</text>
+        <text x="6" y="30" fill="#94a3b8" font-size="10">B/A</text>
+      `, 'Şekil 1: Nükleon başına bağlanma enerjisi (B/A) — Demir-56 zirvesine doğru hem füzyon hem fisyon enerji açığa çıkarır.');
+    case 'decay_chain':
+      return wrap(`
+        <line x1="35" y1="145" x2="395" y2="145" stroke="#475569" stroke-width="1.5"/>
+        <line x1="35" y1="20" x2="35" y2="145" stroke="#475569" stroke-width="1.5"/>
+        <path d="M 35 28 Q 130 96 385 142" fill="none" stroke="#f97316" stroke-width="2.6"/>
+        <path d="M 35 145 C 85 70 155 74 385 138" fill="none" stroke="#38bdf8" stroke-width="2.6"/>
+        <path d="M 35 145 C 145 142 230 58 385 30" fill="none" stroke="#22c55e" stroke-width="2.6"/>
+        <text x="72" y="46" fill="#fdba74" font-size="11" font-weight="bold">N_A(t) (Ana)</text>
+        <text x="155" y="88" fill="#7dd3fc" font-size="11" font-weight="bold">N_B(t) (Ara Zirve)</text>
+        <text x="285" y="48" fill="#86efac" font-size="11" font-weight="bold">N_C(t) (Kararlı)</text>
+      `, 'Şekil 2: Ardışık radyoaktif bozunma zinciri (A → B → C) — Bateman denklemleri.');
+    case 'fission_chain':
+      return wrap(`
+        <circle cx="42" cy="88" r="6" fill="#38bdf8"/>
+        <line x1="48" y1="88" x2="108" y2="88" stroke="#38bdf8" stroke-width="2.2"/>
+        <circle cx="132" cy="88" r="24" fill="rgba(249,115,22,0.22)" stroke="#f97316" stroke-width="2.4"/>
+        <text x="118" y="92" fill="#fff" font-size="11.5" font-weight="bold">²³⁵U</text>
+        <line x1="156" y1="78" x2="235" y2="42" stroke="#22c55e" stroke-width="2.2"/>
+        <line x1="156" y1="98" x2="235" y2="134" stroke="#a78bfa" stroke-width="2.2"/>
+        <circle cx="255" cy="38" r="18" fill="rgba(34,197,94,0.22)" stroke="#22c55e" stroke-width="2"/>
+        <text x="242" y="42" fill="#86efac" font-size="10.5" font-weight="bold">¹⁴¹Ba</text>
+        <circle cx="255" cy="138" r="16" fill="rgba(167,139,250,0.22)" stroke="#a78bfa" stroke-width="2"/>
+        <text x="243" y="142" fill="#ddd6fe" font-size="10.5" font-weight="bold">⁹²Kr</text>
+        <line x1="156" y1="88" x2="345" y2="66" stroke="#38bdf8" stroke-width="1.8" stroke-dasharray="4,3"/>
+        <line x1="156" y1="88" x2="355" y2="88" stroke="#38bdf8" stroke-width="1.8" stroke-dasharray="4,3"/>
+        <line x1="156" y1="88" x2="345" y2="110" stroke="#38bdf8" stroke-width="1.8" stroke-dasharray="4,3"/>
+        <circle cx="355" cy="66" r="5" fill="#38bdf8"/><circle cx="365" cy="88" r="5" fill="#38bdf8"/><circle cx="355" cy="110" r="5" fill="#38bdf8"/>
+        <text x="292" y="158" fill="#fbbf24" font-size="11.5" font-weight="bold">+ 3 n + ~200 MeV!</text>
+      `, 'Şekil 3: Termal nötronla ²³⁵U fisyonu — ortalama 2.43 yeni nötron ve ~200 MeV enerji açığa çıkar.');
+    case 'fusion_gamow':
+      return wrap(`
+        <line x1="35" y1="145" x2="390" y2="145" stroke="#475569" stroke-width="1.5"/>
+        <line x1="35" y1="18" x2="35" y2="145" stroke="#475569" stroke-width="1.5"/>
+        <path d="M 40 30 Q 150 120 380 143" fill="none" stroke="#f43f5e" stroke-width="2.2" stroke-dasharray="5,3"/>
+        <path d="M 40 144 Q 210 142 380 30" fill="none" stroke="#38bdf8" stroke-width="2.2" stroke-dasharray="5,3"/>
+        <path d="M 100 144 C 155 144 180 56 210 56 C 240 56 265 144 320 144" fill="rgba(251,191,36,0.22)" stroke="#fbbf24" stroke-width="2.8"/>
+        <text x="52" y="42" fill="#fda4af" font-size="10.5">Maxwell-Boltzmann e^(−E/kT)</text>
+        <text x="242" y="42" fill="#7dd3fc" font-size="10.5">Tünelleme e^(−b/√E)</text>
+        <text x="166" y="122" fill="#fbbf24" font-size="11.5" font-weight="bold">Gamow Tepesi</text>
+      `, 'Şekil 4: Yıldız içi füzyon penceresi — Maxwell kuyruğu ile Kuantum Tünelleme çarpımı Gamow Tepesini oluşturur.');
+    case 'feynman_beta':
+      return wrap(`
+        <line x1="35" y1="138" x2="150" y2="95" stroke="#22c55e" stroke-width="2.8"/>
+        <line x1="150" y1="95" x2="365" y2="138" stroke="#38bdf8" stroke-width="2.8"/>
+        <path d="M 150 95 Q 168 78 184 88 T 218 76 T 252 64" fill="none" stroke="#f97316" stroke-width="2.6"/>
+        <line x1="252" y1="64" x2="365" y2="28" stroke="#ec4899" stroke-width="2.6"/>
+        <line x1="252" y1="64" x2="365" y2="84" stroke="#a78bfa" stroke-width="2.6"/>
+        <circle cx="150" cy="95" r="4.5" fill="#fff"/><circle cx="252" cy="64" r="4.5" fill="#fff"/>
+        <text x="40" y="126" fill="#86efac" font-size="12" font-weight="bold">d (kuark)</text>
+        <text x="310" y="152" fill="#7dd3fc" font-size="12" font-weight="bold">u (kuark)</text>
+        <text x="184" y="64" fill="#fdba74" font-size="12" font-weight="bold">W⁻ bozonu</text>
+        <text x="325" y="26" fill="#f472b6" font-size="12" font-weight="bold">e⁻</text>
+        <text x="325" y="80" fill="#ddd6fe" font-size="12" font-weight="bold">ν̄ₑ</text>
+        <text x="20" y="28" fill="#94a3b8" font-size="11">n (udd) → p (uud) + e⁻ + ν̄ₑ</text>
+      `, 'Şekil 5: Beta eksi (β⁻) bozunmasının Feynman diyagramı — bir d kuarkı W⁻ bozonu salarak u kuarkına dönüşür.');
+    case 'higgs_mexican':
+      return wrap(`
+        <line x1="25" y1="145" x2="395" y2="145" stroke="#475569" stroke-width="1.5"/>
+        <line x1="210" y1="18" x2="210" y2="155" stroke="#475569" stroke-width="1.4" stroke-dasharray="4,3"/>
+        <path d="M 65 25 Q 115 170 155 128 Q 185 95 210 95 Q 235 95 265 128 Q 305 170 355 25" fill="none" stroke="#ec4899" stroke-width="3"/>
+        <circle cx="136" cy="134" r="6" fill="#fbbf24"/>
+        <circle cx="284" cy="134" r="6" fill="#38bdf8"/>
+        <text x="166" y="84" fill="#fda4af" font-size="11">Kararsız Merkez (φ=0)</text>
+        <text x="95" y="162" fill="#fbbf24" font-size="11">−v</text>
+        <text x="275" y="162" fill="#38bdf8" font-size="11">+v (246 GeV)</text>
+        <text x="235" y="38" fill="#f472b6" font-size="11.5" font-family="Georgia">V(φ) = −μ²|φ|² + λ|φ|⁴</text>
+      `, 'Şekil 6: Higgs "Meksika Şapkası" Potansiyeli — boşlukta sıfırdan farklı vakum değeri v = 246 GeV parçacıklara kütle verir.');
+    default:
+      return '';
+  }
+}
+
+// ============================================================================
+// 4. TEXTBOOK DATA: 7 UNITS x 4 PAGES = 28 ORIGINAL PAGES
+// ============================================================================
+const UNITS = [
+  'Ünite 1: Çekirdek Yapısı & Güçlü Kuvvet',
+  'Ünite 2: Bağlanma Enerjisi, SEMF & Kabuk',
+  'Ünite 3: Radyoaktif Bozunma & α / β / γ',
+  'Ünite 4: Reaksiyonlar, Fisyon & Reaktörler',
+  'Ünite 5: Füzyon, Astrofizik & Radyasyon',
+  'Ünite 6: Standart Model, Kuarklar & Feynman',
+  'Ünite 7: 4-Momentum, Higgs & CERN YZ Köprüsü'
+];
+
+const PAGES = [
+  // UNIT 1 (0..3)
+  {
+    u:0, title:'1. Rutherford Saçılması & Çekirdek Yarıçapı', svg:'binding_curve',
+    intuition:`1911'de Ernest Rutherford ince altın folyoya alfa parçacıkları gönderdiğinde bazılarının neredeyse <strong>180° geri sektiğini</strong> gördü — "kağıt mendile top mermisi atıp geri sekmesi kadar şaşırtıcı" dedi! Atomun %99.999999999999'u boşluktur; neredeyse tüm kütle merkezde yalnızca birkaç femtometre (${M('1\\text{ fm} = 10^{-15}\\text{ m}')}) çapında sıkışmıştır!`,
+    def:`• <strong>Çekirdek Yarıçapı:</strong> ${M('R = R_0 A^{1/3}')} (${M('R_0 \\approx 1.2\\text{ fm}')}, ${M('A = Z + N')}: kütle numarası).<br>• <strong>Çekirdek Yoğunluğu:</strong> ${M('V = \\frac{4}{3}\\pi R^3 = \\frac{4}{3}\\pi R_0^3 A \\propto A')} ⇒ Tüm çekirdeklerin yoğunluğu ${M('A')}'dan bağımsız olarak <strong>sabit</strong>tir: ${M('\\rho \\approx 2.3 \\times 10^{17}\\text{ kg/m}^3')} (nötron yıldızı yoğunluğu!).<br>• <strong>Rutherford Diferansiyel Tesir Kesiti:</strong> ${M('\\frac{d\\sigma}{d\\Omega} \\propto \\frac{1}{\\sin^4(\\theta/2)}')}.`,
+    proof:`Hacim nükleon sayısı ${M('A')} ile doğrusal arttığından, nükleonlar sıkıştırılamaz bir sıvının (bilardo toplarının) damlacığı gibi paketlenirler — bu gözlem doğrudan 2. Ünitedeki Sıvı Damlası Modelini doğurur!`,
+    example:`${ISO(27,13,'Al')} ile ${ISO(216,84,'Po')} yarıçaplarının oranı: ${M('R_{216}/R_{27} = (216/27)^{1/3} = 8^{1/3} = 2')}! (8 kat ağır çekirdeğin yarıçapı yalnızca 2 kat büyür!).`,
+    trap:`Çekirdek kütlesi ${M('A')} ile artar ama yarıçapı ${M('A')} ile değil <strong>${M('A^{1/3}')}</strong> ile artar! En yakın yaklaşma mesafesi ise Coulomb enerjisini kinetik enerjiye eşitleyerek bulunur: ${M('d_{\\min} = \\frac{2 Z e^2}{4\\pi\\epsilon_0 K}')}.`,
+    microQ:`Kütle numarası ${M('A = 64')} olan çekirdeğin yarıçapı, ${M('A = 8')} olan çekirdeğin yarıçapının kaç katıdır?`,
+    microOpts:['2 katı ((64/8)^(1/3))','8 katı','4 katı','√8 katı'], microAns:0
+  },
+  {
+    u:0, title:'2. İzotoplar, İzobarlar, İzotonlar & Nükleer Spin/Parite', svg:'binding_curve',
+    intuition:`Kimyada elementi belirleyen yalnızca proton sayısı ${M('Z')}'dir. Nükleer fizikte ise nötron sayısı ${M('N')} her şeyi değiştirir: ${ISO(235,92,'U')} termal nötronla anında bölünürken, yalnızca 3 nötron fazlası olan ${ISO(238,92,'U')} bölünmez!`,
+    def:`• <strong>İzotop (Aynı ${M('Z')}):</strong> Aynı element, farklı ${M('N')} (Örn: ${ISO(12,6,'C')}, ${ISO(14,6,'C')}).<br>• <strong>İzobar (Aynı ${M('A')}):</strong> Aynı toplam nükleon, farklı ${M('Z')} (Örn: ${ISO(14,6,'C')}, ${ISO(14,7,'N')}).<br>• <strong>İzoton (Aynı ${M('N')}):</strong> Aynı nötron sayısı (Örn: ${ISO(14,6,'C')}, ${ISO(15,7,'N')}).<br>• <strong>Nükleer Magneton:</strong> ${M('\\mu_N = \\frac{e\\hbar}{2m_p} \\approx \\frac{\\mu_B}{1836}')} (Nükleer MR / MRI temeli!).`,
+    proof:`Protonun manyetik momenti ${M('+2.79\\,\\mu_N')} ve elektrik yükü 0 olan nötronun bile ${M('-1.91\\,\\mu_N')} manyetik momenti olması, proton ve nötronun temel nokta parçacık OLMADIĞINI (içlerinde yüklü kuarklar döndüğünü!) 1933'te kanıtladı!`,
+    example:`Çift-${M('Z')}, çift-${M('N')} (çift-çift) TÜM çekirdeklerin taban durumu spin ve paritesi istisnasız <strong>${M('0^+')}</strong>'dır (eşleşme kuvveti!).`,
+    trap:`İzomerler (ör. ${ISO('99m',43,'Tc')}) aynı ${M('Z')} ve aynı ${M('N')}'ye sahiptir ama uzun ömürlü uyarılmış enerji durumundadırlar (tıbbi görüntülemede kullanılır!).`,
+    microQ:`${ISO(14,6,'C')} ve ${ISO(14,7,'N')} çekirdekleri birbirinin nesidir?`,
+    microOpts:['İzobar (Aynı A = 14)','İzotop (Aynı Z)','İzoton (Aynı N)','İzomer'], microAns:0
+  },
+  {
+    u:0, title:'3. Güçlü Nükleer Kuvvet, Doygunluk & Yukawa Pion Değişimi', svg:'binding_curve',
+    intuition:`Bir çekirdekte onlarca artı yüklü proton birbirinden yalnızca 2 femtometre uzaktadır — aralarındaki elektrostatik itme kuvveti kilonewtonlar mertebesindedir! Çekirdeğin patlamamasını sağlayan kuvvet, elektrostatikten ~100 kat güçlü ama menzili çok kısa olan <strong>Güçlü Nükleer Kuvvettir</strong>.`,
+    def:`• <strong>Kısa Menzil &amp; Doygunluk:</strong> Bir nükleon yalnızca en yakın komşularıyla etkileşir (${M('r < 2\\text{ fm}')}); ${M('r < 0.5\\text{ fm}')}'de sert çekirdek itmesi vardır.<br>• <strong>Yükten Bağımsızlık:</strong> Nükleer kuvvet ${M('p-p, n-n, p-n')} çiftlerine neredeyse aynı davranır (İzospin simetrisi!).<br>• <strong>Yukawa Potansiyeli (1935):</strong> ${M('V(r) = -g^2 \\frac{e^{-r/R_0}}{r}')}, menzil: ${M('R_0 = \\frac{\\hbar}{m_\\pi c} \\approx 1.4\\text{ fm}')}!`,
+    proof:`Hideki Yukawa Heisenberg belirsizliğini (${M('\\Delta E \\cdot \\Delta t \\approx \\hbar')}) kullanarak sanal bir ${M('m_\\pi')} kütleli parçacığın en fazla ${M('R_0 \\approx c\\Delta t = \\frac{\\hbar}{m_\\pi c}')} gidebileceğini hesapladı ve ${M('m_\\pi c^2 \\approx 140\\text{ MeV}')} kütleli <strong>Pion (${M('\\pi')})</strong> parçacığını keşfinden 12 yıl önce tahmin edip Nobel aldı!`,
+    example:`${M('\\hbar c \\approx 197.3\\text{ MeV}\\cdot\\text{fm}')} ezberle! Pion kütlesi ${M('140\\text{ MeV}')} ise menzil ${M('197.3 / 140 \\approx 1.41\\text{ fm}')} (saniyede hesaplanır!).`,
+    trap:`Elektromanyetik kuvvetin menzili neden sonsuzdur? Çünkü taşıyıcı fotonun kütlesi ${M('m_\\gamma = 0 \\implies R_0 = \\infty')}! Zayıf kuvvetin menzili neden çok kısadır (${M('10^{-3}\\text{ fm}')})? Çünkü ${M('W^\\pm, Z^0')} bozonları çok ağırdır (~80–91 GeV)!`,
+    microQ:`Yukawa teorisine göre menzili ${M('R_0 \\approx 1.4\\text{ fm}')} olan artık güçlü nükleer kuvvetin taşıyıcı mezonu hangisidir?`,
+    microOpts:['Pion (π, ~140 MeV)','Foton (γ, 0 MeV)','Elektron (0.511 MeV)','Higgs (125 GeV)'], microAns:0
+  },
+  {
+    u:0, title:'4. Döteron (Deuteron) & Nükleer Potansiyel Kuyusu', svg:'binding_curve',
+    intuition:`Hidrojen atomu elektromanyetik kuvvet için neyse, 1 proton + 1 nötrondan oluşan <strong>Döteron (${ISO(2,1,'H')})</strong> de nükleer fizik için odur — doğadaki en basit bağlı çekirdek!`,
+    def:`Döteron Özellikleri:<br>• Bağlanma Enerjisi: ${M('B = 2.224\\text{ MeV}')} (çok zayıf bağlı!).<br>• Toplam Spin &amp; Parite: ${M('J^\\pi = 1^+')} (Spinler paralel ${M('S=1')}, çoğunlukla ${M('\\ell=0')} s-durumu + %4 ${M('\\ell=2')} d-durumu!).<br>• Uyarılmış bağlı durumu YOKTUR!`,
+    proof:`Döteronun sıfırdan farklı bir <strong>elektrik kuadrupol momentine (${M('Q > 0')})</strong> sahip olması (küresel değil, hafifçe Amerikan futbol topu gibi uzamış!), nükleer kuvvetin saf merkezi olmadığını, spin yönüne bağlı bir <strong>Tensör Kuvveti</strong> içerdiğini ispatladı!`,
+    example:`Neden diproton (${ISO(2,2,'He')}) veya dinötron (${ISO(2,0,'n')}) doğada bağlı değildir? Pauli İlkesi gereği iki özdeş proton paralel spinli (${M('S=1')}) s-durumuna giremez; anti-paralel (${M('S=0')}) durumdaki nükleer kuvvet ise bağlanmaya yetmeyecek kadar zayıftır!`,
+    trap:`Döteron o kadar zayıf bağlıdır ki dalga fonksiyonunun yarısından fazlası klasik potansiyel kuyusunun <strong>dışında</strong> (kuantum tünelleme kuyruğunda) yaşar!`,
+    microQ:`Döteronun (${ISO(2,1,'H')}) elektrik kuadrupol momentinin sıfırdan farklı olması nükleer kuvvet hakkında neyi kanıtlar?`,
+    microOpts:['Merkezi olmayan (spin-bağımlı tensör) bir bileşene sahip olduğunu','Menzilinin sonsuz olduğunu','Yalnızca elektromanyetik olduğunu','Nötronun pozitif yüklü olduğunu'], microAns:0
+  },
+
+  // UNIT 2 (4..7)
+  {
+    u:1, title:'5. Kütle Kusuru (Δm), Bağlanma Enerjisi & Demir-56 Zirvesi', svg:'binding_curve',
+    intuition:`2 proton ve 2 nötronu hassas bir terazide ayrı ayrı tart, sonra onları birleştirip bir Helyum-4 çekirdeği yap ve tekrar tart: <strong>Helyum çekirdeği, parçalarının toplamından DAHA HAFİFTİR!</strong> Kaybolan kütle ${M('E = \\Delta m c^2')} ile bağlanma enerjisi olarak dışarı salınmıştır!`,
+    def:`• <strong>Bağlanma Enerjisi ${M('B(A, Z)')}:</strong><br>${M('B(A, Z) = [Z m_H + N m_n - M({}^A_Z X)]\\, c^2')} (${M('1\\text{ u} = 931.494\\text{ MeV}/c^2')}).<br>• <strong>Nükleon Başına Bağlanma Enerjisi:</strong> ${M('B / A')} — ${ISO(56,26,'Fe')} ve ${ISO(62,28,'Ni')} civarında <strong>~8.79 MeV</strong> zirvesine ulaşır!`,
+    proof:`${M('B/A')} eğrisi evrendeki tüm nükleer enerjinin haritasıdır: Hafif çekirdekler birleşerek (<strong>Füzyon</strong>) tepeye tırmanır, ağır çekirdekler (${ISO(235,92,'U')}) bölünerek (<strong>Fisyon</strong>) tepeye tırmanır — her iki yönde de bağlanma enerjisi arttığı için dev enerji açığa çıkar!`,
+    example:`${ISO(4,2,'He')} için ${M('B \\approx 28.3\\text{ MeV} \\implies B/A \\approx 7.07\\text{ MeV}')} (komşularına göre olağanüstü yüksek — bu yüzden alfa parçacıkları çok kararlıdır!).`,
+    trap:`Sınavda nötral atom kütleleri (${M('M_{\\text{atom}}')}) verildiğinde elektron kütlelerinin tam iptal olması için formülde çıplak proton kütlesi ${M('m_p')} yerine <strong>Hidrojen atom kütlesi ${M('m_H')}</strong> kullan!`,
+    microQ:`Atom kütle birimi ${M('1\\text{ u}')} (Dalton) yaklaşık kaç ${M('\\text{MeV}/c^2')} enerji eşdeğerine sahiptir?`,
+    microOpts:['931.5 MeV/c²','0.511 MeV/c²','13.6 eV','140 MeV/c²'], microAns:0
+  },
+  {
+    u:1, title:'6. Sıvı Damlası Modeli & Bethe-Weizsäcker SEMF Formülü', svg:'binding_curve',
+    intuition:`Nükleer kuvvet doygun ve yoğunluk sabit olduğundan çekirdeği elektrik yüklü minik bir <strong>sıvı damlasına</strong> benzetebiliriz! 1935'te Weizsäcker ve Bethe, sadece 5 fiziksel terimle tüm periyodik tablodaki 3000 izotopun kütlesini %1 hassasiyetle veren <strong>Yarı-Ampirik Kütle Formülü (SEMF)</strong>'nü kurdu!`,
+    def:`<strong>SEMF Bağlanma Enerjisi:</strong><br>${M('B(A, Z) = a_V A - a_S A^{2/3} - a_C \\frac{Z(Z-1)}{A^{1/3}} - a_A \\frac{(A - 2Z)^2}{A} + \\delta(A, Z)')}<br>• Hacim (${M('a_V \\approx 15.8')}): Her nükleon sabit bağ yapar (+).<br>• Yüzey (${M('a_S \\approx 18.3')}): Yüzeydekilerin komşusu eksiktir (−).<br>• Coulomb (${M('a_C \\approx 0.714')}): Protonların elektrostatik itmesi (−).<br>• Asimetri (${M('a_A \\approx 23.2')}): Pauli ilkesi ${M('N = Z')} ister (−).<br>• Çiftlenme (${M('\\delta')}): Çift-çift ${M('+a_P A^{-1/2}')}, tek-tek ${M('-a_P A^{-1/2}')}, tek-${M('A')} için 0!`,
+    proof:`${M('B/A')} oranına bakınca: küçük ${M('A')}'da yüzey terimi (${M('-a_S A^{-1/3}')}), büyük ${M('A')}'da ise Coulomb itmesi (${M('-a_C Z^2 A^{-4/3}')}) baskın çıkıp eğriyi aşağı çeker — işte ${ISO(56,26,'Fe')} zirvesinin tam matematiksel sebebi!`,
+    example:`Çiftlenme terimi yüzünden tek-tek çekirdeklerin neredeyse tamamı kararsızdır (doğada yalnızca 4 kararlı tek-tek hafif çekirdek vardır: ${ISO(2,1,'H')}, ${ISO(6,3,'Li')}, ${ISO(10,5,'B')}, ${ISO(14,7,'N')})!`,
+    trap:`SEMF formülünde <strong>yalnızca 1. terim (Hacim)</strong> ve çift-çift durumda <strong>5. terim (Çiftlenme)</strong> pozitiftir; Yüzey, Coulomb ve Asimetri daima bağlanmayı AZALTIR (−)!`,
+    microQ:`Bethe-Weizsäcker SEMF formülünde protonlar arasındaki elektrostatik itmeyi modelleyen Coulomb terimi hangi ölçeklemeye sahiptir?`,
+    microOpts:['−a_C · Z(Z−1) / A^(1/3)','−a_S · A^(2/3)','+a_V · A','−a_A · (N−Z)² / A'], microAns:0
+  },
+  {
+    u:1, title:'7. Kararlılık Vadisi (N−Z Diyagramı) & Kütle Parabolleri', svg:'binding_curve',
+    intuition:`Hafif çekirdekler (${ISO(12,6,'C')}, ${ISO(16,8,'O')}) ${M('N = Z')} ister. Ama ağırlaştıkça (${ISO(208,82,'Pb')}: 82 proton, 126 nötron!) neden nötron sayısı protonun 1.5 katına çıkar? Çünkü Coulomb itmesini seyreltip azaltmak için fazladan nötron gerekir!`,
+    def:`Sabit ${M('A')} için kütle ${M('M(A, Z)')} ifadesini ${M('Z')}'ye göre minimize et (${M('\\partial M / \\partial Z = 0')}):<br><strong>En Kararlı İzobar:</strong> ${M('Z_{\\text{min}} \\approx \\frac{A}{2 + 0.015\\, A^{2/3}}')}.<br>• ${M('Z < Z_{\\text{min}}')} (nötronca zengin) ⇒ ${M('\\beta^-')} bozunması (${M('Z \\to Z+1')}).<br>• ${M('Z > Z_{\\text{min}}')} (protonca zengin) ⇒ ${M('\\beta^+')} veya Elektron Yakalama (${M('Z \\to Z-1')}).`,
+    proof:`Sabit tek ${M('A')} için kütle tek bir parabol oluşturur (1 kararlı izobar!). Çift ${M('A')} için ise çiftlenme terimi ${M('\\pm\\delta')} yüzünden <strong>iki paralel parabol</strong> (üstte tek-tek, altta çift-çift) oluşur — bu sayede çift ${M('A')}'da 2 hatta 3 kararlı izobar bulunabilir!`,
+    example:`${M('A = 200')} için ${M('Z_{\\text{min}} \\approx \\frac{200}{2 + 0.015(34.2)} \\approx 79.6')} ⇒ ${ISO(200,80,'Hg')} (Cıva-200) tam kararlılık vadisinin dibindedir!`,
+    trap:`Nötron veya proton ekleme sınırına (ayırma enerjisi ${M('S_n = 0')} veya ${M('S_p = 0')}) <strong>Damla Çizgisi (Drip Line)</strong> denir; bunun ötesinde çekirdek nükleon tutamaz!`,
+    microQ:`Ağır kararlı çekirdeklerde neden nötron sayısı proton sayısından belirgin biçimde fazladır (${M('N > Z')})?`,
+    microOpts:['Protonlar arası uzun menzilli Coulomb itmesini dengelemek için','Nötronlar protonlardan çok daha hafif olduğu için','Pauli ilkesi protonları yasakladığı için','Zayıf kuvvet yüzünden'], microAns:0
+  },
+  {
+    u:1, title:'8. Nükleer Kabuk Modeli, Spin-Yörünge & Sihirli Sayılar', svg:'binding_curve',
+    intuition:`Sıvı Damlası pürüzsüz bir eğri verir; ama deneyde ${M('Z')} veya ${M('N')} belirli sayılara (<strong>2, 8, 20, 28, 50, 82, 126</strong>) ulaştığında çekirdekler tıpkı kimyadaki soygazlar (He, Ne, Ar) gibi olağanüstü kararlı sıçramalar yapar!`,
+    def:`<strong>Sihirli Sayılar (Magic Numbers):</strong> ${M('2, 8, 20, 28, 50, 82, 126')}.<br><strong>Çift Sihirli Çekirdekler:</strong> ${ISO(4,2,'He')}, ${ISO(16,8,'O')}, ${ISO(40,20,'Ca')}, ${ISO(48,20,'Ca')}, ${ISO(208,82,'Pb')}!<br><strong>Maria Goeppert Mayer &amp; Jensen (1963 Nobel):</strong> Harmonik salınıcı/Woods-Saxon potansiyeline güçlü bir <strong>Spin-Yörünge Eşleşmesi (${M('-f(r)\\,\\vec{L}\\cdot\\vec{S}')})</strong> ekleyerek tüm sihirli sayıları tam türettiler!`,
+    proof:`${M('j = \\ell + \\frac{1}{2}')} seviyesi güçlü biçimde <strong>aşağı</strong>, ${M('j = \\ell - \\frac{1}{2}')} ise <strong>yukarı</strong> itilir (atomdaki spin-yörüngenin TERS işareti!). Böylece büyük ${M('\\ell')} kabukları (ör. ${M('1f_{7/2}, 1g_{9/2}, 1h_{11/2}')}) alt kabuğa düşerek 28, 50, 82, 126 boşluklarını yaratır!`,
+    example:`Her ${M('j')} alt-kabuğu ${M('2j + 1')} özdeş nükleon alır: ${M('1s_{1/2}')}(2) + ${M('1p_{3/2}')}(4) + ${M('1p_{1/2}')}(2) = 8 (ikinci sihirli sayı!).`,
+    trap:`Tek-${M('A')} bir çekirdeğin toplam spin ve paritesi (${M('J^\\pi')}), tüm çiftlenmiş nükleonlar 0'a toplandığı için yalnızca <strong>en son tek kalan eşleşmemiş nükleonun</strong> ${M('j')} ve ${M('(-1)^\\ell')} değeridir!`,
+    microQ:`Nükleer Kabuk Modelinde 28, 50, 82 ve 126 sihirli sayılarını açıklamak için merkezi potansiyele eklenen kritik etkileşim hangisidir?`,
+    microOpts:['Güçlü Spin-Yörünge (L·S) eşleşmesi','Elektrostatik Coulomb itmesi','Kütleçekim','Higgs etkileşimi'], microAns:0
+  },
+
+  // UNIT 3 (8..11)
+  {
+    u:2, title:'9. Üstel Bozunma Yasası, Yarı Ömür & Aktivite', svg:'decay_chain',
+    intuition:`Tek bir radyoaktif çekirdeğin tam hangi saniyede bozunacağını asla bilemezsin (tamamen kuantum şansı ve hafızasız Üstel dağılım — Modül 7!). Ama milyarlarca çekirdek bir aradayken bozunma hızı şaşmaz bir üstel yasaya uyar.`,
+    def:`• <strong>Bozunma Denklemi:</strong> ${M('\\frac{dN}{dt} = -\\lambda N \\implies N(t) = N_0 e^{-\\lambda t} = N_0 \\left(\\frac{1}{2}\\right)^{t / T_{1/2}}')}.<br>• <strong>Yarı Ömür &amp; Ortalama Ömür:</strong> ${M('T_{1/2} = \\frac{\\ln 2}{\\lambda} \\approx \\frac{0.693}{\\lambda}')}, &nbsp; ${M('\\tau = \\frac{1}{\\lambda} = \\frac{T_{1/2}}{\\ln 2}')}.<br>• <strong>Aktivite:</strong> ${M('A(t) = \\lambda N(t)')} (Birim: ${M('1\\text{ Bq} = 1\\text{ bozunma/s}')}, ${M('1\\text{ Ci} = 3.7 \\times 10^{10}\\text{ Bq}')}).`,
+    proof:`Eğer bir çekirdek birden fazla kanalla (ör. %70 ${M('\\alpha')}, %30 ${M('\\beta')}) bozunabiliyorsa bozunma sabitleri <strong>toplanır</strong>: ${M('\\lambda_{\\text{top}} = \\lambda_1 + \\lambda_2 \\implies \\frac{1}{T_{\\text{top}}} = \\frac{1}{T_1} + \\frac{1}{T_2}')}!`,
+    example:`<strong>Karbon-14 Tarihlemesi:</strong> ${ISO(14,6,'C')} yarı ömrü ${M('5730\\text{ yıl}')}. Bir fosildeki ${ISO(14,6,'C')} aktivitesi canlı bir ağacın 1/8'ine (${M('(1/2)^3')}) düştüyse yaşı ${M('3 \\times 5730 = 17.190\\text{ yıl}')}'dır!`,
+    trap:`Ortalama ömür ${M('\\tau = 1/\\lambda')} yarı ömürden ${M('T_{1/2}')} DAİMA <strong>daha büyüktür</strong> (${M('\\tau \\approx 1.443\\, T_{1/2}')})!`,
+    microQ:`Başlangıç aktivitesi ${M('1600\\text{ Bq}')} olan bir izotopun yarı ömrü 4 saat ise 12 saat sonra aktivitesi kaç Bq olur?`,
+    microOpts:['200 Bq','400 Bq','533 Bq','100 Bq'], microAns:0
+  },
+  {
+    u:2, title:'10. Ardışık Bozunma Zincirleri, Bateman & Seküler Denge', svg:'decay_chain',
+    intuition:`Doğada bir izotop bozunduğunda (${M('A \\to B \\to C')}) ortaya çıkan kız çekirdek ${M('B')} de çoğu zaman radyoaktiftir! ${M('B')}'nin sayısı önce sıfırdan yükselir, bir tepe yapar, sonra azalır (Modül 3: Lineer 1. Mertebe ODE!).`,
+    def:`${M('\\frac{dN_B}{dt} = \\lambda_A N_A - \\lambda_B N_B')}, başlangıçta ${M('N_B(0) = 0')}:<br><strong>Bateman Çözümü:</strong> ${M('N_B(t) = N_A(0) \\frac{\\lambda_A}{\\lambda_B - \\lambda_A}\\left(e^{-\\lambda_A t} - e^{-\\lambda_B t}\\right)')}.<br><strong>Seküler Denge (${M('T_A \\gg T_B')}, yani ${M('\\lambda_A \\ll \\lambda_B')}):</strong> Uzun sürede kızın aktivitesi ananın aktivitesine tam eşitlenir: <strong>${M('\\lambda_A N_A \\approx \\lambda_B N_B')}</strong>!`,
+    proof:`${M('dN_B / dt = 0')} anında ${M('B')} maksimuma ulaşır: ${M('t_{\\max} = \\frac{\\ln(\\lambda_B / \\lambda_A)}{\\lambda_B - \\lambda_A}')}. (Lab 2'de canlı incele!)`,
+    example:`${ISO(238,92,'U')} (${M('T = 4.5\\times 10^9\\text{ yıl}')}) ile kız ürünü ${ISO(226,88,'Ra')} (${M('T = 1600\\text{ yıl}')}) jeolojik kayalarda Seküler Dengededir: ${M('A_{\\text{Ra}} = A_{\\text{U}}')}!`,
+    trap:`Geçici Denge (${M('\\lambda_A < \\lambda_B')}, ama çok küçük değil) durumunda kız aktivitesi ana aktiviteden biraz <strong>büyük</strong> olur: ${M('A_B / A_A = \\frac{\\lambda_B}{\\lambda_B - \\lambda_A} > 1')}!`,
+    microQ:`Seküler Denge (${M('T_A \\gg T_B')}) kurulmuş bir ${M('A \\to B \\to C')} zincirinde ana ve kız aktiviteleri (${M('A_A, A_B')}) arasındaki ilişki nedir?`,
+    microOpts:['A_B ≈ A_A (Eşitlenir)','A_B = 0','N_A = N_B','A_B = 2 A_A'], microAns:0
+  },
+  {
+    u:2, title:'11. Alfa Bozunması, Q-Değeri & Gamow Tünellemesi', svg:'fusion_gamow',
+    intuition:`Uranyum-238'in içindeki bir alfa parçacığı (~4.2 MeV), ~30 MeV yüksekliğindeki Coulomb duvarını klasik fizikte ASLA aşamazdı! 1928'de George Gamow bunun Modül 2'de öğrendiğimiz <strong>Kuantum Tünellemesi</strong> olduğunu kanıtlayarak yarı ömürlerin ${M('10^{-7}\\text{ s}')}'den ${M('10^{10}\\text{ yıl}')}'a kadar neden 24 mertebe değiştiğini tek formülle açıkladı!`,
+    def:`Tepkime: ${ISO('A','Z','X')} ${M('\\to')} ${ISO('A-4','Z-2','Y')} + ${ISO(4,2,'He')}.<br><strong>Q-Değeri:</strong> ${M('Q_\\alpha = (M_X - M_Y - M_\\alpha)c^2 > 0')}.<br><strong>Kinetik Enerji Paylaşımı (Momentum Korunumu):</strong><br>${M('K_\\alpha = \\frac{A - 4}{A}\\, Q_\\alpha')} (neredeyse tüm enerjiyi hafif alfa alır!).<br><strong>Geiger-Nuttall Yasası:</strong> ${M('\\ln \\lambda \\approx -2\\pi \\frac{2 Z_Y e^2}{4\\pi\\epsilon_0 \\hbar v_\\alpha} + C')}.`,
+    proof:`Durgun ${M('X')} bozunduğunda ${M('p_\\alpha = p_Y \\implies \\frac{K_Y}{K_\\alpha} = \\frac{m_\\alpha}{m_Y} \\approx \\frac{4}{A-4}')}. ${M('K_\\alpha + K_Y = Q_\\alpha')} içine koyunca ${M('K_\\alpha = \\frac{A-4}{A}Q_\\alpha')} 2 satırda çıkar!`,
+    example:`${ISO(226,88,'Ra')} (${M('Q_\\alpha = 4.87\\text{ MeV}')}): ${M('K_\\alpha = \\frac{222}{226}(4.87) = 4.78\\text{ MeV}')}; ağır Radon geri tepmesi yalnızca ${M('0.09\\text{ MeV}')}!`,
+    trap:`Alfa enerjisindeki yalnızca 2 katlık bir artış, üstel Gamow faktörü yüzünden yarı ömrü <strong>milyarlarca kat</strong> kısaltır!`,
+    microQ:`${M('A = 204')} kütle numaralı bir çekirdeğin alfa bozunmasında ${M('Q_\\alpha = 5.10\\text{ MeV}')} ise alfa parçacığının kinetik enerjisi ${M('K_\\alpha')} kaç MeV'dir?`,
+    microOpts:['5.00 MeV ((200/204)·5.10)','5.10 MeV','2.55 MeV','0.10 MeV'], microAns:0
+  },
+  {
+    u:2, title:'12. Beta Bozunması, Nötrino Hipotezi & Gama Geçişleri', svg:'feynman_beta',
+    intuition:`Alfa parçacıkları tek bir keskin enerjiyle çıkarken, Beta elektronları 0'dan ${M('Q_\\beta')}'ya kadar <strong>sürekli bir enerji spektrumu</strong>yla çıkıyordu! Enerji nereye kayboluyordu? 1930'da Wolfgang Pauli "görünmez, yüksüz bir parçacık enerjiyi çalıyor!" diyerek <strong>Nötrino</strong>'yu öngördü!`,
+    def:`• <strong>${M('\\beta^-')} Bozunması:</strong> ${M('n \\to p + e^- + \\bar{\\nu}_e')} (${M('Z \\to Z+1, \\; A')} sabit).<br>• <strong>${M('\\beta^+')} Bozunması:</strong> ${M('p \\to n + e^+ + \\nu_e')} (${M('Z \\to Z-1')}; atomik kütle farkı <strong>${M('> 2 m_e c^2 = 1.022\\text{ MeV}')}</strong> şart!).<br>• <strong>Elektron Yakalama (EC):</strong> ${M('p + e^- \\to n + \\nu_e')} (eşiksiz, tek enerjili nötrino!).<br>• <strong>Gama (${M('\\gamma')}):</strong> Uyarılmış çekirdekten yüksek enerjili foton salımı (${M('Z, A')} değişmez; seçim kuralları ${M('E\\ell, M\\ell')}; ${M('0 \\to 0')} tek-foton yasak!).`,
+    proof:`${M('\\beta^+')} bozunmasında atomik kütleler yazılırken kız çekirdek 1 elektron kaybeder, üstüne 1 pozitron yaratılır ⇒ toplam ${M('2 m_e c^2 = 1.022\\text{ MeV}')} kütle eşiği doğar! Eğer ${M('Q < 1.022\\text{ MeV}')} ise ${M('\\beta^+')} imkansızdır, sadece Elektron Yakalama gerçekleşebilir!`,
+    example:`Serbest bir nötronun yarı ömrü yaklaşık <strong>10.2 dakika</strong>dır (${M('m_n > m_p + m_e')}); ama kararlı çekirdek içindeki nötronlar bağlanma enerjisi yüzünden bozunmaz!`,
+    trap:`Beta bozunması 3 cisimli son durum (${M('Y + e + \\nu')}) olduğundan elektron enerjisi süreklidir; Elektron Yakalama ise 2 cisimli olduğundan nötrino tek enerjili çıkar!`,
+    microQ:`Atomik kütleler kullanıldığında ${M('\\beta^+')} (pozitron) bozunmasının gerçekleşebilmesi için ana-kız atom kütle farkı en az ne olmalıdır?`,
+    microOpts:['2 mₑ c² = 1.022 MeV','0 MeV','mₑ c² = 0.511 MeV','13.6 eV'], microAns:0
+  },
+
+  // UNIT 4 (12..15)
+  {
+    u:3, title:'13. Nükleer Reaksiyon Kinematiği, Q-Değeri & Eşik Enerjisi', svg:'fission_chain',
+    intuition:`Bir çekirdeği başka bir parçacıkla bombalayarak yeni elementler üretebiliriz: ${M('a + X \\to Y + b')} (kısaca ${M('X(a, b)Y')}). Reaksiyon dışarı enerji veriyorsa <strong>Ekzotermik (${M('Q > 0')})</strong>, enerji yutuyorsa <strong>Endotermik (${M('Q < 0')})</strong>'tir.`,
+    def:`• <strong>Q-Değeri:</strong> ${M('Q = (m_a + m_X - m_Y - m_b)c^2 = (K_Y + K_b) - (K_a + K_X)')}.<br>• <strong>Endotermik (${M('Q < 0')}) Eşik Kinetik Enerjisi (Durgun Hedef ${M('X')}):</strong><br>${M('K_{\\text{th}} = |Q|\\left(1 + \\frac{m_a}{m_X}\\right)')} (klasik yaklaşım)!`,
+    proof:`Neden ${M('K_{\\text{th}}')} basitçe ${M('|Q|')} değildir? Çünkü başlangıçta mermi ${M('a')}'nın momentumu vardır! Momentum korunumu gereği son ürünler duramaz, kütle merkezi hareket etmek zorundadır — o fazladan kinetik enerji ${M('\\frac{m_a}{m_X}|Q|')}'dır!`,
+    example:`Rutherford'un ilk yapay dönüşümü ${ISO(14,7,'N')}${M('(\\alpha, p)')}${ISO(17,8,'O')}: ${M('Q = -1.19\\text{ MeV}')} ⇒ ${M('K_{\\text{th}} = 1.19(1 + 4/14) = 1.53\\text{ MeV}')}!`,
+    trap:`Endotermik bir reaksiyonda ${M('K_a = |Q|')} enerjisi YETMEZ! Mutlaka ${M('(1 + m_a/m_X)')} (göreli durumda ${M('\\frac{m_a+m_X+m_Y+m_b}{2m_X}|Q|')}) çarpanıyla eşiği aşmalısın!`,
+    microQ:`${M('Q = -2.0\\text{ MeV}')} olan endotermik bir reaksiyonda ${M('m_a = 4\\text{ u}')} mermi durgun ${M('m_X = 16\\text{ u}')} hedefe çarpıyorsa eşik enerjisi ${M('K_{\\text{th}}')} kaç MeV'dir?`,
+    microOpts:['2.5 MeV','2.0 MeV','8.0 MeV','1.6 MeV'], microAns:0
+  },
+  {
+    u:3, title:'14. Tesir Kesiti (σ, Barn) & Nötron Zayıflaması', svg:'fission_chain',
+    intuition:`Nükleer reaksiyon olasılığı, hedefin mermiye sunduğu "etkin hedef tahtası alanı" yani <strong>Tesir Kesiti (${M('\\sigma')})</strong> ile ölçülür. Manhattan Projesi fizikçileri bu alanı "ahır kapısı kadar büyük" şakasıyla <strong>Barn</strong> diye adlandırdılar!`,
+    def:`• <strong>Birim:</strong> ${M('1\\text{ barn (b)} = 10^{-28}\\text{ m}^2 = 100\\text{ fm}^2')}.<br>• <strong>Makroskopik Tesir Kesiti:</strong> ${M('\\Sigma = n \\sigma')} (birim: ${M('\\text{cm}^{-1}')}; ortalama serbest yol ${M('\\ell = 1/\\Sigma')}).<br>• <strong>Işın Zayıflaması:</strong> ${M('I(x) = I_0 e^{-\\Sigma x}')}.<br>• <strong>1/v Yasası:</strong> Düşük enerjili (termal) nötronların yakalanma kesiti hızla ters orantılı büyür: ${M('\\sigma \\propto \\frac{1}{v}')} (yavaş nötron çekirdeğin yanında daha uzun kalır!).`,
+    proof:`${ISO(235,92,'U')} için termal nötron (${M('0.025\\text{ eV}')}) fisyon tesir kesiti <strong>585 barn</strong> iken, hızlı nötron (~2 MeV) için yalnızca ~1.2 barn'dır! İşte bu yüzden nükleer reaktörlerde nötronları yavaşlatmak (moderatör) hayati önem taşır!`,
+    example:`${ISO(135,54,'Xe')} (Ksenon-135) fisyon ürünü tam <strong>2.6 milyon barn</strong> nötron yutma kesitine sahiptir (reaktör zehirlenmesi!).`,
+    trap:`Tesir kesiti ${M('\\sigma')}, çekirdeğin gerçek geometrik alanı (${M('\\pi R^2 \\approx 1\\text{–}2\\text{ barn}')}) olmak zorunda DEĞİLDİR — kuantum rezonanslarında milyonlarca barn olabilir!`,
+    microQ:`Nükleer fizikte 1 barn (b) alanı kaç metrekareye eşittir?`,
+    microOpts:['10⁻²⁸ m² (100 fm²)','10⁻¹⁵ m²','10⁻²⁰ m²','10⁻³⁴ m²'], microAns:0
+  },
+  {
+    u:3, title:'15. Nükleer Fisyon, Bölünme Parametresi & Gecikmeli Nötronlar', svg:'fission_chain',
+    intuition:`1938'de Hahn, Strassmann, Meitner ve Frisch ağır bir çekirdeğin bir nötron yutup iki orta boy çekirdeğe bölündüğünü keşfetti! Tek bir ${ISO(235,92,'U')} fisyonu kimyasal bir kömür yanmasından <strong>50 milyon kat</strong> fazla enerji (~200 MeV) açığa çıkarır!`,
+    def:`• <strong>Tipik Fisyon:</strong> ${M('n + ')}${ISO(235,92,'U')}${M(' \\to ')}${ISO(141,56,'Ba')}${M(' + ')}${ISO(92,36,'Kr')}${M(' + 3n + \\sim 200\\text{ MeV}')}.<br>• <strong>Bohr-Wheeler Bölünme Parametresi:</strong> Yüzey gerilimi çekirdeği yuvarlak tutar, Coulomb itmesi ayırır ⇒ ${M('\\frac{Z^2}{A} \\gtrsim 47')} ise çekirdek kendiliğinden bölünür!<br>• <strong>Gecikmeli Nötronlar (~%0.65):</strong> Fisyon ürünlerinin beta bozunmasından saniyeler sonra çıkan nötronlar!`,
+    proof:`<strong>Reaktör Güvenliğinin Sırrı:</strong> Anlık (prompt) nötronlar ${M('10^{-4}\\text{ s}')}'de doğar — sadece onlarla çalışsaydı hiçbir mekanik kontrol çubuğu reaktörü kontrol edemezdi! <strong>%0.65 oranındaki gecikmeli nötronlar</strong> ortalama nesil süresini ~0.1 saniyeye çıkararak reaktörlerin güvenli kontrolünü mümkün kılar!`,
+    example:`${ISO(235,92,'U')} (tek-${M('N')}) bir nötron yutunca çift-çift ${ISO(236,92,'U')}'ya döner; çiftlenme enerjisi ekstra uyarma verip fisyon bariyerini aşar! Oysa ${ISO(238,92,'U')} (çift-${M('N')}) termal nötronla bariyeri aşamaz (yalnızca >1 MeV hızlı nötronla bölünür).`,
+    trap:`200 MeV fisyon enerjisinin en büyük kısmı (~168 MeV, %84) gama ışınlarına değil, iki ağır fisyon parçasının <strong>kinetik enerjisine</strong> (Coulomb itmesiyle fırlarlar!) gider.`,
+    microQ:`Nükleer reaktörlerin mekanik kontrol çubuklarıyla güvenli biçimde kontrol edilebilmesini sağlayan kritik fiziksel olgu hangisidir?`,
+    microOpts:['Gecikmeli nötronlar (~%0.65, saniyeler sonra salınır)','Gama ışınları','Nötrinolar','Alfa parçacıkları'], microAns:0
+  },
+  {
+    u:3, title:'16. Reaktör Fiziği: k_eff, 4-Faktör Formülü & Moderatör', svg:'fission_chain',
+    intuition:`Bir nesildeki nötron sayısının bir önceki nesle oranı <strong>Etkin Çoğalma Faktörü (${M('k_{\\text{eff}}')})</strong>'dir. Reaktör mühendisliğinin tüm sanatı bu sayıyı tam <strong>1.000</strong> dengesinde tutmaktır!`,
+    def:`• ${M('k_{\\text{eff}} < 1')}: Alt-kritik (söner). &nbsp; • ${M('k_{\\text{eff}} = 1')}: Kritik (sabit güç!). &nbsp; • ${M('k_{\\text{eff}} > 1')}: Üst-kritik (güç artar).<br>• <strong>4-Faktör Formülü (Sonsuz Ortam):</strong> ${M('k_\\infty = \\eta \\, \\varepsilon \\, p \\, f')}<br>(${M('\\eta')}: yutulan nötron başı yeni nötron, ${M('\\varepsilon')}: hızlı fisyon, ${M('p')}: rezonans kaçış, ${M('f')}: termal kullanım).<br>• Sonlu reaktör: ${M('k_{\\text{eff}} = k_\\infty P_{\\text{NL}}')} (sızıntı olmama olasılığı).`,
+    proof:`Moderatör neden hafif çekirdek (${M('\\mathrm{H}_2\\mathrm{O}')}, ${M('\\mathrm{D}_2\\mathrm{O}')} ağır su, Grafit ${ISO(12,6,'C')}) seçilir? Elastik bilardo çarpışmasında nötron kendi kütlesine en yakın çekirdeğe (Hidrojen!) çarptığında enerjisini en hızlı aktarır!`,
+    example:`Kontrol çubukları (Bor-10, Kadmiyum, Hafniyum) çok yüksek nötron yutma kesitine sahiptir; içeri itildikçe ${M('f')} ve ${M('k_{\\text{eff}}')} anında düşer (Lab 3'te canlı kontrol et!).`,
+    trap:`<strong>Reaktivite:</strong> ${M('\\rho = \\frac{k_{\\text{eff}} - 1}{k_{\\text{eff}}}')}. Eğer ${M('\\rho > \\beta')} (gecikmeli nötron kesri ~0.0065) olursa reaktör gecikmeli nötronları beklemeden <strong>Anlık Kritik (Prompt Critical)</strong> hale geçer — tehlikeli bölge!`,
+    microQ:`Bir nükleer reaktörde kararlı ve sabit güçte enerji üretimi için etkin çoğalma faktörü ${M('k_{\\text{eff}}')} kaç olmalıdır?`,
+    microOpts:['k_eff = 1','k_eff = 0','k_eff = 2.43','k_eff > 1'], microAns:0
+  },
+
+  // UNIT 5 (16..19)
+  {
+    u:4, title:'17. Nükleer Füzyon, Coulomb Bariyeri & Gamow Tepesi', svg:'fusion_gamow',
+    intuition:`İki hafif çekirdeği birleştirip enerji almak harika bir fikir ama büyük bir engel var: İkisi de artı yüklü olduğu için birbirini şiddetle iter! Güneş'in merkezindeki sıcaklık (${M('1.5 \\times 10^7\\text{ K} \\approx 1.3\\text{ keV}')}) klasik Coulomb bariyerinin (~1 MeV) binde biri kadardır — Güneş yalnızca <strong>Kuantum Tünellemesi</strong> sayesinde parlar!`,
+    def:`• <strong>Maxwell-Boltzmann Dağılımı:</strong> ${M('\\propto e^{-E / (k_B T)}')} (yüksek enerjide hızla düşer).<br>• <strong>Gamow Tünelleme Olasılığı:</strong> ${M('\\propto e^{-\\sqrt{E_G / E}}')} (yüksek enerjide hızla artar).<br>• <strong>Gamow Tepesi:</strong> Bu iki üstel fonksiyonun çarpımı ${M('E_0 = (\\frac{1}{4} E_G (k_B T)^2)^{1/3}')} enerjisinde dar bir füzyon penceresi oluşturur!`,
+    proof:`Tünelleme ${M('e^{-b/\\sqrt{E}}')} düşük enerjide 0'a yakın, Maxwell ${M('e^{-E/kT}')} yüksek enerjide 0'a yakındır; maksimumu türev=0 ile tam ${M('E_0')} Gamow penceresinde yakalanır!`,
+    example:`Güneş'te ortalama termal enerji 1.3 keV iken füzyonun büyük kısmı Gamow Tepesi olan ~6 keV civarındaki hızlı protonlar tarafından gerçekleştirilir.`,
+    trap:`İki protonu birleştirmek, proton-döteryum birleştirmekten katrilyonlarca kat zordur; çünkü ${M('p+p')} füzyonu aynı anda bir protonun zayıf kuvvetle nötrona (${M('\\beta^+')}) dönüşmesini gerektirir — Güneş'in milyarlarca yıl yavaş yanmasının sebebi budur!`,
+    microQ:`Yıldızların çekirdeğinde klasik Coulomb bariyerinin çok altındaki sıcaklıklarda füzyonun gerçekleşebilmesini sağlayan iki etkinin birleşimine ne denir?`,
+    microOpts:['Gamow Tepesi (Maxwell-Boltzmann × Kuantum Tünelleme)','Compton Kayması','Seküler Denge','Bragg Tepesi'], microAns:0
+  },
+  {
+    u:4, title:'18. Proton-Proton Zinciri, CNO & Yıldız Nükleosentezi', svg:'fusion_gamow',
+    intuition:`Vücudundaki karbon, oksijen ve kanındaki demir nereden geldi? Carl Sagan'ın dediği gibi: <em>"Hepimiz yıldız tozuyuz!"</em> Büyük Patlama yalnızca Hidrojen ve Helyum üretti; tüm ağır elementler yıldızların fırınında pişirildi!`,
+    def:`• <strong>Güneş'te p-p Zinciri Net Tepkimesi:</strong><br>${M('4p \\to ')}${ISO(4,2,'He')}${M(' + 2e^+ + 2\\nu_e + 26.73\\text{ MeV}')} (yüzde 2'si nötrinolarla kaçar!).<br>• <strong>Üçlü-Alfa Süreci (Kırmızı Devler):</strong> ${M('3\\,')}${ISO(4,2,'He')}${M(' \\to ')}${ISO(12,6,'C')} (Hoyle rezonansı!).<br>• <strong>Demir Sonrası:</strong> ${ISO(56,26,'Fe')}'den ağır elementler (Altın, Uranyum) süpernova ve nötron yıldızı çarpışmalarındaki hızlı nötron yakalama (<strong>r-process</strong>) ile oluşur!`,
+    proof:`Güneş her saniye ~600 milyon ton Hidrojeni 596 milyon ton Helyuma çevirir; kaybolan saniyede 4 milyon ton kütle ${M('E=mc^2')} ile Güneş ışığına dönüşür!`,
+    example:`Güneş'ten daha ağır yıldızlarda (${M('> 1.3 M_\\odot')}) sıcaklık daha yüksek olduğundan Karbon-Azot-Oksijen katalizörlü <strong>CNO Döngüsü</strong> baskın olur.`,
+    trap:`Demir-56 zirvesine ulaşıldığında artık füzyon enerji ÜRETMEZ, aksine enerji YUTAR! Bu yüzden dev yıldızların demir çekirdeği saniyeler içinde çöküp Süpernova patlamasını tetikler.`,
+    microQ:`Demirden (${ISO(56,26,'Fe')}) daha ağır olan Altın ve Uranyum gibi elementler evrende temel olarak nasıl sentezlenir?`,
+    microOpts:['Süpernova ve nötron yıldızı çarpışmalarında hızlı nötron yakalamayla (r-process)','Güneş’in normal p-p zinciriyle','Büyük Patlama’nın ilk 3 dakikasında','Kimyasal tepkimelerle'], microAns:0
+  },
+  {
+    u:4, title:'19. D-T Füzyonu, Tokamak & Lawson Kriteri (n T τ_E)', svg:'fusion_gamow',
+    intuition:`Dünya'da yapay bir güneş (ITER Tokamak, NIF Lazer Füzyonu) kurmak için en düşük Coulomb bariyerine ve en yüksek tesir kesitine sahip tepkime <strong>Döteryum + Trityum (D-T)</strong> füzyonudur!`,
+    def:`• <strong>D-T Tepkimesi:</strong> ${ISO(2,1,'H')} + ${ISO(3,1,'H')} ${M('\\to')} ${ISO(4,2,'He')}${M('(3.5\\text{ MeV}) + n(14.1\\text{ MeV})')} (${M('Q = 17.6\\text{ MeV}')}!).<br>• <strong>Lawson Üçlü Çarpım Kriteri (Ateşleme / Ignition):</strong><br>${M('n \\, T \\, \\tau_E \\ge 3 \\times 10^{21}\\text{ keV}\\cdot\\text{s}\\cdot\\text{m}^{-3}')}<br>(${M('n')}: plazma yoğunluğu, ${M('T')}: sıcaklık ~15 keV, ${M('\\tau_E')}: enerji hapis süresi).`,
+    proof:`Momentum korunumundan 17.6 MeV'in %80'i (14.1 MeV) hafif nötrona, %20'si (3.5 MeV) alfa parçacığına gider! Alfa yüklü olduğundan manyetik alanda hapsolup plazmayı ısıtır; yüksüz nötron ise duvarı geçip elektrik türbinini döndürür ve Lityum battaniyesinden yeni Trityum (${ISO(6,3,'Li')}${M('+n \\to T + \\alpha')}) üretir!`,
+    example:`${M('Q_{\\text{plazma}} = P_{\\text{füzyon}} / P_{\\text{ısıtma}}')}: ${M('Q = 1')} başabaş (breakeven), ${M('Q \\to \\infty')} kendi kendini besleyen ateşleme (ignition)!`,
+    trap:`D-T füzyonunda 150 milyon °C (${M('\\sim 15\\text{ keV}')}) sıcaklığa ihtiyaç vardır — Güneş merkezinden 10 kat sıcak! Çünkü Dünya'daki reaktör Güneş kadar yüksek basınca sahip olamaz.`,
+    microQ:`Döteryum-Trityum (D-T) füzyonunda açığa çıkan 17.6 MeV enerjinin büyük kısmı (~14.1 MeV) hangi parçacık tarafından taşınır?`,
+    microOpts:['Nötron (n)','Alfa parçacığı (⁴He)','Foton (γ)','Elektron'], microAns:0
+  },
+  {
+    u:4, title:'20. Radyasyon-Madde Etkileşimi, Bethe-Bloch & Dozimetri', svg:'decay_chain',
+    intuition:`Radyasyon maddeye girdiğinde nasıl durur ve dokuya ne kadar hasar verir? Ağır yüklü parçacıklar (proton, alfa) neredeyse düz bir çizgide gidip durmadan hemen önce enerjisinin çoğunu tek bir noktaya boşaltır: <strong>Bragg Tepesi</strong> (kanser proton tedavisinin sırrı!).`,
+    def:`• <strong>Yüklü Parçacıklar (Bethe-Bloch):</strong> ${M('-\\frac{dE}{dx} \\propto \\frac{z^2}{v^2}')} (yavaşladıkça iyonlaşma artar ⇒ <strong>Bragg Tepesi</strong>!).<br>• <strong>Foton (Gama) Etkileşimleri:</strong> Düşük enerji → <strong>Fotoelektrik</strong> (${M('\\propto Z^5/E^{3.5}')}); Orta enerji → <strong>Compton</strong>; Yüksek enerji (${M('> 1.022\\text{ MeV}')}) → <strong>Çift Oluşumu (${M('\\gamma \\to e^- + e^+')})</strong>!<br>• <strong>Dozimetri:</strong> Soğurulan Doz = <strong>Gray (${M('1\\text{ Gy} = 1\\text{ J/kg}')})</strong>; Biyolojik Eşdeğer Doz = <strong>Sievert (${M('H = w_R \\cdot D')}</strong>; gama için ${M('w_R = 1')}, alfa için ${M('w_R = 20')}!).`,
+    proof:`Aynı 1 Gray enerjiyi soğursan bile alfa parçacığı çok kısa mesafede yoğun DNA çift-sarmal kırığı yarattığı için biyolojik hasarı (${M('w_R = 20')}) gama ışınından 20 kat fazladır!`,
+    example:`Çift oluşumu (${M('\\gamma \\to e^- + e^+')}) boşlukta tek başına gerçekleşemez (momentum korunmaz!); mutlaka bir çekirdeğin elektrik alanında gerçekleşir ve eşik enerjisi tam ${M('2 m_e c^2 = 1.022\\text{ MeV}')}'dir.`,
+    trap:`<strong>Gray (Gy)</strong> fiziksel enerjiyi, <strong>Sievert (Sv)</strong> biyolojik hasarı ölçer! Doğal arka plan radyasyonu yılda ortalama ~2.4 mSv'dir.`,
+    microQ:`Gama ışınının madde içinde elektron-pozitron çifti oluşturması (${M('\\gamma \\to e^- + e^+')}) için gereken minimum foton enerjisi kaçtır?`,
+    microOpts:['1.022 MeV (2 mₑc²)','0.511 MeV','13.6 eV','938 MeV'], microAns:0
+  },
+
+  // UNIT 6 (20..23)
+  {
+    u:5, title:'21. Standart Model: Kuarklar, Leptonlar & Ayar Bozonları', svg:'feynman_beta',
+    intuition:`Şimdi çekirdeğin içine, doğanın en temel yapı taşlarına iniyoruz! Evrendeki bildiğimiz TÜM normal madde (sen, yıldızlar, atomlar) 3 nesilde dizilen <strong>12 Fermiyon</strong> (6 Kuark + 6 Lepton) ve kuvvetleri taşıyan <strong>4 Ayar Bozonu + 1 Higgs Bozonu</strong>'ndan oluşur!`,
+    def:`• <strong>6 Kuark (Spin 1/2, kesirli yük!):</strong> Yukarı tip (${M('+\\frac{2}{3}e')}): ${M('u, c, t')}; Aşağı tip (${M('-\\frac{1}{3}e')}): ${M('d, s, b')}.<br>• <strong>6 Lepton (Spin 1/2, güçlü kuvvete duyarsız!):</strong> Yüklü (${M('-1e')}): ${M('e^-, \\mu^-, \\tau^-' )}; Nötrinolar (${M('0')}): ${M('\\nu_e, \\nu_\\mu, \\nu_\\tau')}.<br>• <strong>Ayar Bozonları (Spin 1):</strong> Foton ${M('\\gamma')} (EM), 8 Gluon ${M('g')} (Güçlü), ${M('W^\\pm, Z^0')} (Zayıf).<br>• <strong>Higgs Bozonu (Spin 0):</strong> Kütle mekanizması (${M('125.1\\text{ GeV}')}).`,
+    proof:`Modül 4 (Soyut Cebir) burada evrenin temel yasasıdır! Standart Model'in simetri grubu tam olarak <strong>${M('SU(3)_C \\times SU(2)_L \\times U(1)_Y')}</strong> ayar grubudur!`,
+    example:`Gündelik evren yalnızca 1. nesilden (${M('u, d, e^-, \\nu_e')}) oluşur! 2. ve 3. nesil (ör. müon, üst kuark ${M('t \\approx 173\\text{ GeV}')}) hızlandırıcılarda ve kozmik ışınlarda üretilip hızla 1. nesle bozunur.`,
+    trap:`Leptonlar güçlü nükleer kuvveti HİSSETMEZ (renk yükleri yoktur)! Kuarklar ise tüm 4 temel kuvveti hisseder!`,
+    microQ:`Standart Model'de elektrik yükü ${M('+\\frac{2}{3}e')} olan kuark ailesi hangisidir?`,
+    microOpts:['u, c, t (up, charm, top)','d, s, b (down, strange, bottom)','e, μ, τ','γ, g, Z⁰'], microAns:0
+  },
+  {
+    u:5, title:'22. Parçacık Reaksiyonları & Korunum Yasaları (Q, B, L, S)', svg:'feynman_beta',
+    intuition:`Bir parçacık tepkimesi veya bozunması doğada gerçekleşebilir mi? Parçacık fiziğinin 1 numaralı sınav sorusu! Enerji/momentum yanında <strong>Yük (${M('Q')}), Baryon (${M('B')}), Lepton aile sayıları (${M('L_e, L_\\mu, L_\\tau')}) ve Gariplik (${M('S')})</strong> kontrol edilir!`,
+    def:`• <strong>Baryon Sayısı (${M('B')}):</strong> Her kuark ${M('+1/3')}, antikuark ${M('-1/3')} ⇒ Baryon (${M('p, n')}): ${M('B=+1')}, Mezon: ${M('B=0')}, Lepton: ${M('B=0')} — <strong>Daima korunur!</strong><br>• <strong>Lepton Sayıları (${M('L_e, L_\\mu, L_\\tau')}):</strong> Parçacık ${M('+1')}, antiparçacık ${M('-1')}.<br>• <strong>Gariplik (${M('S')}):</strong> ${M('s')} kuarkı ${M('S = -1')}, ${M('\\bar{s}')} ise ${M('S = +1')}! Güçlü ve EM etkileşimde <strong>korunur (${M('\\Delta S = 0')})</strong>; Zayıf etkileşimde <strong>${M('\\Delta S = \\pm 1')} değişebilir!</strong>`,
+    proof:`Proton neden kararlıdır (yarı ömrü ${M('> 10^{34}\\text{ yıl}')})? Çünkü ${M('B = +1')} olan EN HAFİF baryondur — Baryon sayısı korunumu yüzünden daha hafif bir şeye bozunamaz!`,
+    example:`${M('\\mu^- \\to e^- + \\gamma')} neden YASAKTIR? ${M('Q')} korunur ama ${M('L_\\mu: 1 \\to 0')} ve ${M('L_e: 0 \\to 1')} bozulur! Doğrusu: ${M('\\mu^- \\to e^- + \\bar{\\nu}_e + \\nu_\\mu')} (${M('L_\\mu=1, L_e=0')} ✓!).`,
+    trap:`EN SIK TUZAK: ${M('s')} (garip) kuarkının gariplik sayısı +1 DEĞİL, tarihsel sebeple <strong>${M('S = -1')}</strong>'dir!`,
+    microQ:`${M('\\Lambda^0 \\to p + \\pi^-')} bozunmasında ${M('\\Delta S = +1')} değişimi olmaktadır. Bu bozunmayı hangi temel kuvvet yönetir?`,
+    microOpts:['Zayıf Nükleer Kuvvet (kuark çeşnisi değiştirebilen tek kuvvet!)','Güçlü Nükleer Kuvvet','Elektromanyetik Kuvvet','Kütleçekim'], microAns:0
+  },
+  {
+    u:5, title:'23. Kuark Modeli, Hadronlar & QCD Renk Hapsi', svg:'feynman_beta',
+    intuition:`Kuarklar doğada asla tek başına serbest bulunamaz! İki kuarkı birbirinden ayırmaya çalıştığında aralarındaki gluon tüpünün enerjisi mesafeyle büyür ve kopma anında boşluktan yeni bir ${M('q\\bar{q}')} çifti yaratır: buna <strong>Renk Hapsi (Color Confinement)</strong> denir!`,
+    def:`• <strong>Baryonlar (${M('qqq')}, Fermiyon):</strong> Proton = ${M('uud')} (${M('+1')}), Nötron = ${M('udd')} (${M('0')}), ${M('\\Delta^{++} = uuu')} (${M('+2')}), ${M('\\Omega^- = sss')} (${M('-1, S=-3')}).<br>• <strong>Mezonlar (${M('q\\bar{q}')}, Bozon):</strong> ${M('\\pi^+ = u\\bar{d}')}, ${M('\\pi^- = d\\bar{u}')}, ${M('K^+ = u\\bar{s}')}.<br>• <strong>Renk Nötrlüğü (${M('SU(3)_C')}):</strong> Gözlenen her hadron "beyaz" olmalıdır: Baryon = Kırmızı+Yeşil+Mavi; Mezon = Renk+Antirenk!`,
+    proof:`${M('\\Delta^{++} = u^\\uparrow u^\\uparrow u^\\uparrow')} parçacığında 3 özdeş ${M('u')} kuarkı aynı uzay ve spin durumundaydı — Pauli İlkesi çöküyor gibi görünüyordu! 1964'te 3 yeni kuantum sayısı (<strong>Renk: R, G, B</strong>) eklenerek dalga fonksiyonu antisimetrik yapıldı ve QCD doğdu!`,
+    example:`<strong>Asimptotik Serbestlik (2004 Nobel):</strong> Yüksek enerjide (çok kısa mesafede) QCD bağlaşım sabiti ${M('\\alpha_s(Q^2) \\to 0')} küçülür — kuarklar çarpıştırıcılarda neredeyse serbest davranır!`,
+    trap:`Protonun kütlesi 938 MeV'dir; ama içindeki 3 kuarkın (${M('uud')}) çıplak kütleleri toplamı yalnızca ~9 MeV'dir! Kütlenin %99'u Higgs'ten değil, içindeki <strong>kuark-gluon kinetik/bağlanma enerjisinden (${M('E/c^2')})</strong> gelir!`,
+    microQ:`Protonun 938 MeV'lik kütlesinin yaklaşık %99'unun temel kaynağı nedir?`,
+    microOpts:['İçindeki güçlü etkileşim (QCD) gluon/kuark bağlanma enerjisi','Yalnızca 3 kuarkın Higgs kütleleri toplamı','Elektron bulutu','Zayıf kuvvet'], microAns:0
+  },
+  {
+    u:5, title:'24. Feynman Diyagramları & C, P, T Simetrileri (Wu Deneyi)', svg:'feynman_beta',
+    intuition:`Richard Feynman kuantum alan teorisinin sayfalarca süren pertürbasyon integrallerini sezgisel çizimlere dönüştürdü! Her köşe (vertex) bağlaşım sabitiyle çarpılır ve her iç çizgi (sanal parçacık) bir propagatör taşır.`,
+    def:`• <strong>QED Köşesi:</strong> Yüklü fermiyon + foton (${M('\\propto e')}, olasılık ${M('\\propto \\alpha \\approx 1/137')}).<br>• <strong>Zayıf Yüklü Köşe (${M('W^\\pm')}):</strong> Yalnızca sol-elli parçacıklara bağlanır ve kuark çeşnisini değiştirir (${M('d \\to u + W^-')}).<br>• <strong>Ayrık Simetriler:</strong> <strong>C</strong> (Yük eşleniği), <strong>P</strong> (Ayna / Parite: ${M('\\vec{r}\\to -\\vec{r}')}), <strong>T</strong> (Zaman tersine çevirme).<br>• <strong>CPT Teoremi:</strong> Her yerel Lorentz-değişmez alan teorisi ortak <strong>CPT</strong> altında kesin değişmezdir!`,
+    proof:`<strong>1957 Wu Deneyi (Parite İhlali!):</strong> Chien-Shiung Wu soğutulmuş ${ISO(60,27,'Co')} çekirdeklerinin beta bozunmasında elektronların neredeyse yalnızca spinin TERS yönünde fırladığını gösterdi! Ayna görüntüsü doğada gerçekleşmiyor — <strong>Zayıf kuvvet P ve C simetrisini maksimum ihlal eder!</strong>`,
+    example:`Nötr Kaon (${M('K^0')}) ve B-mezonlarında küçük de olsa <strong>CP ihlali</strong> gözlenmiştir — bu ihlal, Büyük Patlama'da maddenin antimaddeye galip gelmesinin (Sakharov şartları) anahtarlarından biridir!`,
+    trap:`Feynman diyagramında zaman okuna TERS çizilen ok bir <strong>antiparçacığı</strong> temsil eder ve her köşede enerji, momentum, yük ve baryon/lepton sayısı KESİN korunur!`,
+    microQ:`Doğadaki dört temel kuvvetten hangisi ayna simetrisini (Parite, P) ihlal eder ve kuark türünü (ör. d → u) değiştirebilir?`,
+    microOpts:['Zayıf Nükleer Kuvvet','Elektromanyetik Kuvvet (QED)','Güçlü Nükleer Kuvvet (QCD)','Hepsi'], microAns:0
+  },
+
+  // UNIT 7 (24..27)
+  {
+    u:6, title:'25. Göreli 4-Momentum Kinematiği & Değişmez Kütle M_inv', svg:'higgs_mexican',
+    intuition:`CERN LHC'de protonlar ışık hızının %99.999999'unda çarpışır; burada klasik ${M('\\frac{1}{2}mv^2')} tamamen çöker! Modül 4'te öğrendiğimiz Minkowski 4-vektörleriyle yeni ağır parçacıkları (Higgs, Z⁰) enkazdan nasıl buluruz? Cevap: <strong>Değişmez Kütle (${M('M_{\\text{inv}}')})</strong>!`,
+    def:`4-Momentum: ${M('p^\\mu = (E/c, \\vec{p})')}, &nbsp; ${M('p_\\mu p^\\mu = (E/c)^2 - |\\vec{p}|^2 = (mc)^2')} (doğal birimlerde ${M('c=1: E^2 - p^2 = m^2')}).<br><strong>İki Parçacığın Değişmez Kütlesi (${M('1 + 2')}):</strong><br>${M('M_{\\text{inv}}^2 = (E_1 + E_2)^2 - ||\\vec{p}_1 + \\vec{p}_2||^2')}.<br>İki kütlesiz foton (${M('E_1, E_2')}, aralarındaki açı ${M('\\theta')}) için: <strong>${M('M_{\\text{inv}} = \\sqrt{2 E_1 E_2 (1 - \\cos\\theta)}')}</strong>!`,
+    proof:`${M('H^0 \\to \\gamma + \\gamma')} bozunmasında dedektörler yalnızca iki fotonun enerjisini ve açısını ölçer. Milyonlarca olayın ${M('M_{\\text{inv}}')} histogramını çizdiğinde, tam <strong>125.1 GeV</strong> noktasında keskin bir tepe (Higgs Bozonu!) fışkırır!`,
+    example:`LHC'de neden iki ışın kafa kafaya çarpıştırılır (Collider) da durgun hedefe vurulmaz? Kafa kafaya çarpışmada kütle merkezi enerjisi ${M('\\sqrt{s} = 2E')} doğrusal büyürken, durgun hedefte yalnızca ${M('\\sqrt{2 m E}')} (karekök!) büyür!`,
+    trap:`İki fotonun her birinin kütlesi 0'dır (${M('m_1 = m_2 = 0')}), ama zıt yönlerde giderlerse sistemin toplam değişmez kütlesi 0 DEĞİL, ${M('2E')} olur! Kütle toplanabilir bir büyüklük değildir!`,
+    microQ:`Her biri ${M('E = 62.5\\text{ GeV}')} enerjili iki foton tam zıt yönlerde (${M('\\theta = 180^\\circ')}) yayılıyorsa oluşturdukları değişmez kütle ${M('M_{\\text{inv}}')} kaç GeV'dir?`,
+    microOpts:['125 GeV (Higgs Bozonu!)','0 GeV','62.5 GeV','88.4 GeV'], microAns:0
+  },
+  {
+    u:6, title:'26. Elektrozayıf Birleşme & Higgs Mekanizması', svg:'higgs_mexican',
+    intuition:`Ayar simetrisi (${M('SU(2)_L \\times U(1)_Y')}) matematiksel olarak tüm bozonların ve fermiyonların <strong>kütlesiz</strong> olmasını zorunlu kılar! Oysa ${M('W^\\pm')} (80.4 GeV) ve ${M('Z^0')} (91.2 GeV) çok ağırdır. 1964'te Brout, Englert ve Higgs bu paradoksu <strong>Kendiliğinden Simetri Kırılması</strong> ile çözdü; 2012'de CERN bunu keşfetti!`,
+    def:`<strong>Higgs Potansiyeli (Meksika Şapkası):</strong> ${M('V(\\phi) = -\\mu^2|\\phi|^2 + \\lambda|\\phi|^4')}.<br>Minimum ${M('\\phi = 0')}'da değil, sıfırdan farklı bir çemberdedir: ${M('|\\phi| = \\frac{v}{\\sqrt{2}}')}, vakum beklenti değeri <strong>${M('v \\approx 246\\text{ GeV}')}</strong>!<br>• Bozon Kütleleri: ${M('M_W = \\frac{1}{2} g v')}, &nbsp; ${M('M_Z = \\frac{M_W}{\\cos\\theta_W}')}, &nbsp; ${M('M_\\gamma = 0')}.<br>• Fermiyon Kütlesi: ${M('m_f = \\frac{y_f v}{\\sqrt{2}}')} (Yukawa bağlaşımı ${M('y_f')}).`,
+    proof:`Simetrik bir Meksika şapkasının tepesine konan top kararsızdır ve vadideki bir yöne yuvarlanınca simetri kendiliğinden kırılır! ${M('W^\\pm')} ve ${M('Z^0')} üç Goldstone modunu "yutarak" kütle kazanır, foton ise kırılmamış ${M('U(1)_{\\text{EM}}')} simetrisine bağlı kaldığı için kütlesiz kalır!`,
+    example:`Üst kuark (${M('m_t \\approx 173\\text{ GeV}')}) Higgs alanıyla çok güçlü etkileşir (${M('y_t \\approx 1')}); elektron (${M('0.511\\text{ MeV}')}) ise çok zayıf etkileşir (${M('y_e \\approx 3\\times 10^{-6}')}).`,
+    trap:`Higgs alanı evreni dolduran bir "pekmez" sürtünmesi değildir (sürtünme olsaydı sabit hızla giden parçacıklar yavaşlardı!); kütle, durgun enerjiye (ivmelenmeye dirence) katkı yapan Lorentz-değişmez bir vakum etkileşimidir!`,
+    microQ:`Elektrozayıf teoride ${M('W^\\pm')} ve ${M('Z^0')} bozonları Higgs mekanizmasıyla kütle kazanırken foton (${M('\\gamma')}) neden kütlesiz kalır?`,
+    microOpts:['Elektromanyetik U(1)_EM simetrisi vakumda kırılmadan kaldığı için','Foton çok hızlı olduğu için','Fotonun yükü negatif olduğu için','Higgs bozonu kütlesiz olduğu için'], microAns:0
+  },
+  {
+    u:6, title:'27. Nötrino Salınımları, Karanlık Madde & Standart Model Ötesi', svg:'higgs_mexican',
+    intuition:`Standart Model insanlık tarihinin en hassas teorisidir — ama eksiktir! 1) Güneş'ten beklenen elektron nötrinolarının üçte ikisi yolda "kayboluyordu"! 2) Galaksiler görünür maddenin çekimiyle dağılması gerekirken bir arada duruyor (<strong>Karanlık Madde</strong>)!`,
+    def:`• <strong>Nötrino Salınımı (2015 Nobel):</strong> Çeşni öz-durumları (${M('\\nu_e, \\nu_\\mu, \\nu_\\tau')}), kütle öz-durumlarının (${M('\\nu_1, \\nu_2, \\nu_3')}) PMNS matrisiyle süperpozisyonudur!<br>İki-çeşni geçiş olasılığı:<br>${M('P(\\nu_e \\to \\nu_\\mu) = \\sin^2(2\\theta)\\, \\sin^2\\left(1.27\\, \\frac{\\Delta m^2\\,[\\text{eV}^2]\\, L\\,[\\text{km}]}{E\\,[\\text{GeV}]}\\right)')}.`,
+    proof:`Eğer nötrinolar kütlesiz olsaydı ${M('\\Delta m^2 = m_2^2 - m_1^2 = 0')} olur ve salınım ASLA gerçekleşmezdi! Salınımın deneysel gözlemi, <strong>nötrinoların kesinlikle sıfırdan farklı (minik) kütleye sahip olduğunu</strong> kanıtladı!`,
+    example:`Evrenin enerji bütçesi: Yalnızca <strong>%5 Normal (Baryonik) Madde</strong>, <strong>%27 Karanlık Madde</strong> (WIMP, Aksiyon adayları) ve <strong>%68 Karanlık Enerji</strong>!`,
+    trap:`Standart Model'de ayrıca Kütleçekim (Kuantum Gravitasyon) ve Madde-Antimadde asimetrisinin tam miktarı hâlâ açık Nobel sorularıdır!`,
+    microQ:`Güneş ve atmosferik nötrinoların uçuş sırasında çeşni değiştirmesi (nötrino salınımı) hangi temel gerçeği kesinleştirmiştir?`,
+    microOpts:['Nötrinoların sıfırdan farklı kütleye sahip olduğunu (Δm² ≠ 0)','Nötrinoların ışıktan hızlı gittiğini','Enerjinin korunmadığını','Nötrinoların elektrik yüklü olduğunu'], microAns:0
+  },
+  {
+    u:6, title:'28. CERN LHC & Yapay Zeka Köprüsü: Jet Tagging, GNN & Anomali', svg:'feynman_beta',
+    intuition:`CERN Büyük Hadron Çarpıştırıcısı (LHC) her saniye <strong>40 milyon</strong> proton çarpışması üretir (~1 Petabyte/saniye veri!). Bu dev veri selinin içinden 10 milyar olayda 1 kez çıkan Higgs bozonunu veya yeni bir karanlık madde parçacığını yakalamak artık <strong>Yapay Zeka ve Veri Mühendisliği</strong> olmadan İMKANSIZDIR!`,
+    def:`• <strong>L1 Trigger (FPGA Üzerinde Derin Öğrenme):</strong> 25 nanosaniye içinde hangi çarpışmanın kaydedilip hangisinin çöpe atılacağına karar verir!<br>• <strong>Jet Sınıflandırma (ParticleNet / ParT):</strong> Kuark ve gluonların oluşturduğu parçacık demetlerini (Jet) <strong>Graph Neural Networks (GNN)</strong> ve <strong>Lorentz-Equivariant Transformer</strong> (Modül 4 &amp; 6!) ile sınıflandırır.<br>• <strong>Gözetimsiz Anomali Tespiti (VAE / Normalizing Flows):</strong> Yeni fiziğin neye benzeyeceğini bilmediğimiz için Standart Model arka planını öğrenip ondan sapan (yüksek rekonstrüksiyon hatası / düşük olasılık) gizli tepecikleri arar!`,
+    proof:`LHC'de bir jet nokta bulutu olarak temsil edilir: düğümler parçacıkların 4-momentumları, kenarlar ise ${M('\\Delta R = \\sqrt{(\\Delta\\eta)^2 + (\\Delta\\phi)^2}')} açısal mesafeleridir — doğrudan Permütasyon ve Lorentz Eşdeğerli Derin Öğrenme!`,
+    example:`2012 Higgs keşfinde Boosted Decision Trees (BDT) kritik rol oynamıştı; bugün HL-LHC'de (Yüksek Parlaklıklı LHC) iz yeniden oluşturma (Track Reconstruction) için GNN'ler ve gerçek zamanlı simülasyon için Diffusion/GAN kalorimetre modelleri kullanılıyor!`,
+    trap:`Fizikte YZ kullanırken en büyük tehlike "simülasyon sapmasıdır": Monte Carlo simülasyonunun kusurlarını öğrenen bir sinir ağı gerçek veride sahte keşif üretebilir — bu yüzden <strong>Belirsizlik Kestirimi (Bayesyen YZ)</strong> şarttır!`,
+    microQ:`CERN LHC'de yeni ve bilinmeyen fizik sinyallerini (Standart Model ötesi) aramak için hangi Yapay Zeka yaklaşımı özellikle kullanılır?`,
+    microOpts:['Gözetimsiz Anomali Tespiti (Autoencoder / VAE / Flow)','Yalnızca Lineer Regresyon','Klasik Bubble Sort','Sabit kural tablosu'], microAns:0
+  }
+];
+
+// ============================================================================
+// 5. SEQUENTIAL QUESTION BANK (UNIT 1..7, EASY -> MEDIUM -> HARD)
+// ============================================================================
+function buildMCQ(unitIdx, diff, q, correct, distractors, hint, steps) {
+  const cStr = String(correct);
+  const set = new Set([cStr]);
+  for (const d of distractors) {
+    if (set.size >= 4) break;
+    const s = String(d);
+    if (s !== cStr && s !== 'NaN') set.add(s);
+  }
+  let k = 1;
+  while (set.size < 4) set.add(String(k++));
+  const opts = shuffle([...set]);
+  return { unitIdx, unitName: UNITS[unitIdx], diff, q, opts, ansIdx: opts.indexOf(cStr), hint, steps };
+}
+
+function generateQuestion(unitIdx, diff) {
+  // UNIT 1: Nuclear Structure & Strong Force
+  if (unitIdx === 0) {
+    if (diff === 'Kolay') {
+      const k = pick([2, 3, 4]), A1 = pick([8, 27]);
+      const A2 = A1 * k * k * k;
+      return buildMCQ(0, diff,
+        `Çekirdek yarıçapı ${M('R = R_0 A^{1/3}')} yasasına göre ${M(`A = ${A2}`)} olan çekirdeğin yarıçapı, ${M(`A = ${A1}`)} olan çekirdeğin yarıçapının kaç katıdır?`,
+        `${k} katı`, [`${k*k} katı`, `${k*k*k} katı`, `${k+1} katı`],
+        `${M('R_2 / R_1 = (A_2 / A_1)^{1/3}')}.`,
+        `${M(`(${A2}/${A1})^{1/3} = (${k*k*k})^{1/3} = ${k}`)} katı.`);
+    }
+    if (diff === 'Orta') {
+      const m = pick([100, 140, 200]), r = Number((197.3 / m).toFixed(2));
+      return buildMCQ(0, diff,
+        `Yukawa bağıntısına göre taşıyıcı parçacığının kütlesi ${M(`${m}\\text{ MeV}/c^2`)} ise kuvvetin karakteristik menzili ${M('R_0 = \\hbar c / (mc^2)')} yaklaşık kaç fm'dir? (${M('\\hbar c \\approx 197.3\\text{ MeV}\\cdot\\text{fm}')})`,
+        `${r} fm`, [`${(r*2).toFixed(2)} fm`, `${(r/2).toFixed(2)} fm`, `${(m/100).toFixed(2)} fm`],
+        `${M('R_0 \\approx 197.3 / m')}.`,
+        `${M(`R_0 = \\frac{197.3}{${m}} \\approx ${r}\\text{ fm}`)}.`);
+    }
+    return buildMCQ(0, diff,
+      `Tüm ağır ve orta boy çekirdeklerin kütle yoğunluğunun (${M('\\rho \\approx 2.3\\times 10^{17}\\text{ kg/m}^3')}) kütle numarası ${M('A')}'dan neredeyse bağımsız (sabit) çıkmasının geometrik sebebi nedir?`,
+      M('R \\propto A^{1/3} \\implies V \\propto A \\text{ ve } \\rho = M/V \\approx \\text{sabit}'),
+      [M('R \\propto A'), M('V \\propto A^3'), 'Protonların kütlesi sıfırdır'],
+      `Kütle ${M('\\propto A')}, hacim ${M('V \\propto R^3')}.`,
+      `${M('R = R_0 A^{1/3} \\implies V = \\frac{4}{3}\\pi R_0^3 A')}; yoğunlukta ${M('A')}'lar birbirini götürür!`);
+  }
+
+  // UNIT 2: SEMF & Shell Model
+  if (unitIdx === 1) {
+    if (diff === 'Kolay') {
+      const dm = pick([0.01, 0.02, 0.03, 0.05]);
+      const E = Number((dm * 931.5).toFixed(1));
+      return buildMCQ(1, diff,
+        `Bir çekirdeğin kütle kusuru ${M(`\\Delta m = ${dm}\\text{ u}`)} ise toplam bağlanma enerjisi yaklaşık kaç MeV'dir? (${M('1\\text{ u} \\approx 931.5\\text{ MeV}/c^2')})`,
+        `${E} MeV`, [`${(E*2).toFixed(1)} MeV`, `${(E/2).toFixed(1)} MeV`, `${(dm*1000).toFixed(1)} MeV`],
+        `${M('B = \\Delta m \\times 931.5\\text{ MeV}')}.`,
+        `${M(`${dm} \\times 931.5 = ${E}\\text{ MeV}`)}.`);
+    }
+    if (diff === 'Orta') {
+      return buildMCQ(1, diff,
+        `Bethe-Weizsäcker SEMF formülünde ${ISO(16,8,'O')} (çift-çift) ve ${ISO(14,7,'N')} (tek-tek) çekirdekleri için çiftlenme terimi ${M('\\delta(A, Z)')} işaretleri sırasıyla nasıldır?`,
+        'Pozitif (+) ve Negatif (−)', ['Negatif (−) ve Pozitif (+)', 'İkisi de 0', 'İkisi de Pozitif (+)'],
+        `Çift-çift en kararlı (+), tek-tek en kararsız (−), tek-A ise 0!`,
+        `${ISO(16,8,'O')} (${M('Z=8, N=8')}): ${M('+a_P A^{-1/2}')}; ${ISO(14,7,'N')} (${M('Z=7, N=7')}): ${M('-a_P A^{-1/2}')}.`);
+    }
+    return buildMCQ(1, diff,
+      `Nükleer Kabuk Modelinde aşağıdaki çekirdeklerden hangisi hem ${M('Z')} hem ${M('N')} bakımından <strong>Çift Sihirli (Doubly Magic)</strong>'dir?`,
+      ISO(208, 82, 'Pb'), [ISO(235, 92, 'U'), ISO(56, 26, 'Fe'), ISO(14, 6, 'C')],
+      `Sihirli sayılar: 2, 8, 20, 28, 50, 82, 126.`,
+      `${ISO(208,82,'Pb')} için ${M('Z = 82')} (sihirli!) ve ${M('N = 208 - 82 = 126')} (sihirli!).`);
+  }
+
+  // UNIT 3: Radioactive Decay & Alpha/Beta/Gamma
+  if (unitIdx === 2) {
+    if (diff === 'Kolay') {
+      const n0 = pick([160, 320, 640]), k = rInt(2, 4), rem = n0 / Math.pow(2, k);
+      const th = pick([5, 10]);
+      return buildMCQ(2, diff,
+        `Yarı ömrü ${th} gün olan ${n0} g radyoaktif izotoptan ${k * th} gün sonra kaç gram kalır?`,
+        `${rem} g`, [`${rem * 2} g`, `${n0 / k} g`, `${rem / 2} g`],
+        `Geçen yarı ömür sayısı ${M(`k = ${k*th}/${th} = ${k}`)}; ${M('N = N_0 (1/2)^k')}.`,
+        `${M(`${n0} \\cdot (1/2)^${k} = ${rem}\\text{ g}`)}.`);
+    }
+    if (diff === 'Orta') {
+      const A = pick([204, 212, 220]), Q = pick([4.0, 5.0, 6.0]);
+      const ka = Number((((A - 4) / A) * Q).toFixed(2));
+      return buildMCQ(2, diff,
+        `Kütle numarası ${M(`A = ${A}`)} olan durgun bir çekirdeğin alfa bozunmasında ${M(`Q_\\alpha = ${Q.toFixed(1)}\\text{ MeV}`)} ise alfa parçacığının kinetik enerjisi ${M('K_\\alpha')} yaklaşık kaç MeV'dir?`,
+        `${ka} MeV`, [`${Q.toFixed(2)} MeV`, `${(Q/2).toFixed(2)} MeV`, `${Number((Q - ka).toFixed(2))} MeV`],
+        `${M('K_\\alpha = \\frac{A-4}{A} Q_\\alpha')}.`,
+        `${M(`K_\\alpha = \\frac{${A-4}}{${A}}(${Q.toFixed(1)}) \\approx ${ka}\\text{ MeV}`)}.`);
+    }
+    const z = pick([88, 90, 92]), a = pick([226, 232, 238]);
+    return buildMCQ(2, diff,
+      `${ISO(a, z, 'X')} çekirdeği ardışık olarak <strong>2 alfa (${M('\\alpha')})</strong> ve <strong>1 beta-eksi (${M('\\beta^-')})</strong> bozunması geçirirse oluşan son çekirdeğin (${M('A\' , Z\'')}) değerleri nedir?`,
+      `A' = ${a - 8}, Z' = ${z - 3}`,
+      [`A' = ${a - 8}, Z' = ${z - 4}`, `A' = ${a - 4}, Z' = ${z - 3}`, `A' = ${a - 8}, Z' = ${z - 5}`],
+      `Her ${M('\\alpha')}: ${M('\\Delta A = -4, \\Delta Z = -2')}; her ${M('\\beta^-')}: ${M('\\Delta A = 0, \\Delta Z = +1')}.`,
+      `${M(`A' = ${a} - 8 = ${a-8}`)}, ${M(`Z' = ${z} - 4 + 1 = ${z-3}`)}.`);
+  }
+
+  // UNIT 4: Nuclear Reactions, Fission & Reactors
+  if (unitIdx === 3) {
+    if (diff === 'Kolay') {
+      return buildMCQ(3, diff,
+        `Bir nükleer reaktörde ${M('k_{\\text{eff}} = 1.005')} ise reaktörün durumu nedir?`,
+        'Üst-kritik (Supercritical — güç üstel artar)', ['Alt-kritik (söner)', 'Tam Kritik (sabit güç)', 'Seküler Denge'],
+        `${M('k_{\\text{eff}} > 1')} ise her nesilde nötron sayısı artar.`,
+        `${M('1.005 > 1')} olduğundan sistem üst-kritiktir.`);
+    }
+    if (diff === 'Orta') {
+      const Q = pick([2, 3, 4]), ma = 4, mX = pick([8, 12, 16]);
+      const kth = Number((Q * (1 + ma / mX)).toFixed(2));
+      return buildMCQ(3, diff,
+        `${M(`Q = -${Q}\\text{ MeV}`)} endotermik reaksiyonunda ${M(`m_a = ${ma}\\text{ u}`)} mermi durgun ${M(`m_X = ${mX}\\text{ u}`)} hedefe gönderiliyorsa klasik eşik enerjisi ${M('K_{\\text{th}}')} kaç MeV'dir?`,
+        `${kth} MeV`, [`${Q} MeV`, `${(Q * mX / ma).toFixed(2)} MeV`, `${Number((Q * (1 - ma/mX)).toFixed(2))} MeV`],
+        `${M('K_{\\text{th}} = |Q|(1 + m_a / m_X)')}.`,
+        `${M(`${Q}(1 + ${ma}/${mX}) = ${kth}\\text{ MeV}`)}.`);
+    }
+    return buildMCQ(3, diff,
+      `Termal reaktörlerde nötronları yavaşlatmak (moderatör) neden ${ISO(235,92,'U')} fisyon olasılığını yüzlerce kat artırır?`,
+      '1/v yasası gereği yavaş termal nötronların fisyon tesir kesiti çok daha büyüktür (~585 b)',
+      ['Yavaş nötronların enerjisi daha yüksektir', 'Hızlı nötronlar protona dönüşür', 'Moderatör fisyon yapar'],
+      `Termal nötron (${M('0.025\\text{ eV}')}) çekirdeğin yakınında daha uzun süre kalır.`,
+      `${M('\\sigma_f \\propto 1/v')} yasası yüzünden termal bölgede ${ISO(235,92,'U')} fisyon kesiti ~585 barn'a fırlar!`);
+  }
+
+  // UNIT 5: Fusion, Astrophysics & Radiation
+  if (unitIdx === 4) {
+    if (diff === 'Kolay') {
+      const dGy = pick([0.5, 1.0, 2.0]);
+      return buildMCQ(4, diff,
+        `Bir doku ${M(`${dGy}\\text{ Gy}`)} alfa radyasyonu (${M('w_R = 20')}) soğurursa biyolojik eşdeğer dozu kaç Sievert (Sv) olur?`,
+        `${dGy * 20} Sv`, [`${dGy} Sv`, `${dGy * 2} Sv`, `${dGy / 20} Sv`],
+        `${M('H\\,[\\text{Sv}] = w_R \\cdot D\\,[\\text{Gy}]')}.`,
+        `${M(`20 \\times ${dGy} = ${dGy * 20}\\text{ Sv}`)}.`);
+    }
+    if (diff === 'Orta') {
+      return buildMCQ(4, diff,
+        `Ağır yüklü parçacıkların (ör. kanser tedavisinde proton demeti) doku içinde durmadan hemen önce enerjilerinin çoğunu keskin bir zirvede bırakmasına ne ad verilir?`,
+        'Bragg Tepesi (Bragg Peak)', ['Gamow Tepesi', 'Compton Kenarı', 'Higgs Zirvesi'],
+        `Bethe-Bloch: ${M('-dE/dx \\propto 1/v^2')}, hız 0'a inerken kayıp zirve yapar!`,
+        `Bu keskin enerji boşalması <strong>Bragg Tepesi</strong> olup tümörü sağlıklı dokuya zarar vermeden vurmayı sağlar.`);
+    }
+    return buildMCQ(4, diff,
+      `D-T füzyon reaktöründe ateşleme (ignition) için gereken Lawson Üçlü Çarpımı hangi üç plazma parametresinin çarpımıdır?`,
+      M('n \\cdot T \\cdot \\tau_E \\text{ (Yoğunluk × Sıcaklık × Hapis Süresi)}'),
+      [M('P \\cdot V \\cdot T'), M('Z \\cdot A \\cdot \\lambda'), M('m \\cdot c \\cdot \\gamma')],
+      `Plazmanın yoğun, yeterince sıcak ve enerjisini yeterince uzun süre tutuyor olması gerekir.`,
+      `Lawson Kriteri: ${M('n\\, T\\, \\tau_E \\ge 3\\times 10^{21}\\text{ keV}\\cdot\\text{s}\\cdot\\text{m}^{-3}')}.`);
+  }
+
+  // UNIT 6: Standard Model, Quarks & Feynman
+  if (unitIdx === 5) {
+    if (diff === 'Kolay') {
+      const hads = [
+        { name:'Proton (uud)', q:'+1', d:['0','−1','+2'] },
+        { name:'Nötron (udd)', q:'0', d:['+1','−1','+2'] },
+        { name:'Δ++ (uuu)', q:'+2', d:['+1','0','−1'] },
+        { name:'Ω⁻ (sss)', q:'−1', d:['0','+1','−3'] }
+      ];
+      const h = pick(hads);
+      return buildMCQ(5, diff,
+        `Kuark içerikleriyle verilen <strong>${h.name}</strong> baryonunun toplam elektrik yükü ${M('Q')} kaç ${M('e')}'dir? (${M('u=+2/3, \\; d=s=-1/3')})`,
+        h.q, h.d,
+        `3 kuarkın yüklerini topla.`,
+        `${h.name} yük toplamı = ${h.q}e.`);
+    }
+    if (diff === 'Orta') {
+      return buildMCQ(5, diff,
+        `Aşağıdaki bozunmalardan hangisi Lepton Sayısı korunumu yüzünden KESİNLİKLE YASAKTIR?`,
+        M('\\mu^- \\to e^- + \\gamma'),
+        [M('n \\to p + e^- + \\bar{\\nu}_e'), M('\\mu^- \\to e^- + \\bar{\\nu}_e + \\nu_\\mu'), M('\\pi^+ \\to \\mu^+ + \\nu_\\mu')],
+        `Her lepton ailesini (${M('L_e, L_\\mu')}) ayrı ayrı say!`,
+        `${M('\\mu^- \\to e^- + \\gamma')} tepkimesinde ${M('L_\\mu: 1 \\to 0')} ve ${M('L_e: 0 \\to 1')} ihlal edilir!`);
+    }
+    return buildMCQ(5, diff,
+      `1957'de Chien-Shiung Wu'nun ${ISO(60,27,'Co')} beta bozunması deneyi fizikte hangi büyük devrimi kanıtlamıştır?`,
+      'Zayıf nükleer kuvvetin Parite (ayna) simetrisini ihlal ettiğini',
+      ['Işık hızının sabit olduğunu', 'Protonun 3 kuarktan oluştuğunu', 'Higgs bozonunun 125 GeV olduğunu'],
+      `Elektronlar spinin tercihli olarak tek bir yönünde (ters yönde) fırladı!`,
+      `Wu deneyi, doğanın sol-sağ ayna simetrisinin (P) zayıf etkileşimlerde bozulduğunu deneysel olarak ispatladı.`);
+  }
+
+  // UNIT 7: 4-Momentum, Higgs & CERN AI Bridge
+  if (diff === 'Kolay') {
+    const E = pick([40, 45.6, 50, 62.5]);
+    return buildMCQ(6, diff,
+      `Bir bozunmadan çıkan her biri ${M(`${E}\\text{ GeV}`)} enerjili iki foton tam zıt yönlerde (${M('\\theta = 180^\\circ')}) gidiyorsa ana parçacığın değişmez kütlesi ${M('M_{\\text{inv}}')} kaç GeV'dir?`,
+      `${2 * E} GeV`, [`${E} GeV`, '0 GeV', `${Number((Math.sqrt(2)*E).toFixed(1))} GeV`],
+      `${M('M_{\\text{inv}} = \\sqrt{2E_1 E_2(1 - \\cos 180^\\circ)} = 2E')}.`,
+      `${M(`\\cos 180^\\circ = -1 \\implies M_{\\text{inv}} = \\sqrt{4E^2} = 2(${E}) = ${2*E}\\text{ GeV}`)}.`);
+  }
+  if (diff === 'Orta') {
+    const E = pick([30, 50, 80]);
+    const inv = Number((Math.sqrt(2) * E).toFixed(1));
+    return buildMCQ(6, diff,
+      `Her biri ${M(`${E}\\text{ GeV}`)} enerjili iki kütlesiz foton aralarında ${M('\\theta = 90^\\circ')} açıyla çıkıyorsa değişmez kütleleri ${M('M_{\\text{inv}}')} kaç GeV'dir?`,
+      `${inv} GeV`, [`${2 * E} GeV`, `${E} GeV`, '0 GeV'],
+      `${M('M_{\\text{inv}} = \\sqrt{2 E^2 (1 - \\cos 90^\\circ)} = \\sqrt{2}\\,E')}.`,
+      `${M(`\\cos 90^\\circ = 0 \\implies M_{\\text{inv}} = \\sqrt{2} \\cdot ${E} \\approx ${inv}\\text{ GeV}`)}.`);
+  }
+  return buildMCQ(6, diff,
+    `Standart Model'de Higgs alanının boşluktaki sıfırdan farklı vakum beklenti değeri ${M('v')} ve Higgs bozonunun keşfedilen kütlesi sırasıyla yaklaşık kaç GeV'dir?`,
+    'v ≈ 246 GeV ve M_H ≈ 125 GeV', ['v ≈ 125 GeV ve M_H ≈ 246 GeV', 'v = 0 GeV ve M_H ≈ 91 GeV', 'v ≈ 1000 GeV ve M_H ≈ 173 GeV'],
+    `Vakum değeri Fermi sabitinden (${M('v = (\\sqrt{2} G_F)^{-1/2}')}), kütle ise 2012 CERN ATLAS/CMS keşfinden gelir.`,
+    `Higgs vakum beklenti değeri ${M('v \\approx 246\\text{ GeV}')}, Higgs bozonu kütlesi ise ${M('125.1\\text{ GeV}')}'dir.`);
+}
+
+// ============================================================================
+// 6. 14 CLASSIC WRITTEN EXAM ARCHIVE (İTÜ FIZ 412E / MIT 8.701 & 22.01)
+// ============================================================================
+const CLASSIC_EXAMS = [
+  { id:'n1', unit:1, tag:'Vize • 12 Puan', q:`${M('5.0\\text{ MeV}')} kinetik enerjili bir alfa parçacığı durgun altın çekirdeğine (${ISO(197,79,'Au')}) tam kafa kafaya çarpıyor. En yakın yaklaşma mesafesi ${M('d_{\\min}')} kaç fm'dir? (${M('e^2/(4\\pi\\epsilon_0) = 1.44\\text{ MeV}\\cdot\\text{fm}')})`, hint:`Dönüş noktasında tüm kinetik enerji Coulomb potansiyel enerjisine dönüşür: ${M('K = \\frac{2 Z e^2}{4\\pi\\epsilon_0 d_{\\min}}')}.`, sol:`${M('d_{\\min} = \\frac{2(79)(1.44\\text{ MeV}\\cdot\\text{fm})}{5.0\\text{ MeV}} = \\frac{227.52}{5.0} \\approx 45.5\\text{ fm}')}.<br>Altın yarıçapı ${M('1.2(197)^{1/3} \\approx 7.0\\text{ fm} < 45.5\\text{ fm}')} ⇒ Saf Rutherford saçılması!` },
+  { id:'n2', unit:2, tag:'Vize • 14 Puan', q:`${ISO(4,2,'He')} atom kütlesi ${M('4.002603\\text{ u}')}, ${M('m_H = 1.007825\\text{ u}')} ve ${M('m_n = 1.008665\\text{ u}')} veriliyor. ${ISO(4,2,'He')} için toplam bağlanma enerjisini ${M('B')} ve ${M('B/A')} değerini hesaplayın.`, hint:`${M('\\Delta m = 2 m_H + 2 m_n - M(\\text{He})')}, sonra ${M('931.5\\text{ MeV/u}')} ile çarp.`, sol:`1) ${M('\\Delta m = 2(1.007825) + 2(1.008665) - 4.002603 = 0.030377\\text{ u}')}.<br>2) ${M('B = 0.030377 \\times 931.5 = 28.30\\text{ MeV}')}.<br>3) ${M('B/A = 28.30 / 4 = 7.07\\text{ MeV/nükleon}')} ✓.` },
+  { id:'n3', unit:2, tag:'Vize • 14 Puan', q:`Nükleer Kabuk Modelini kullanarak ${ISO(17,8,'O')} çekirdeğinin taban durumu spin ve paritesini (${M('J^\\pi')}) belirleyin.`, hint:`8 proton tam kapalı kabuk (sihirli!). 9. nötron ${M('1s_{1/2}(2), 1p_{3/2}(4), 1p_{1/2}(2)')} sonrası hangi alt-kabuğa girer?`, sol:`İlk 8 nötron ${M('1s_{1/2}, 1p_{3/2}, 1p_{1/2}')} kabuklarını doldurur.<br>9. (tek kalan) nötron ${M('1d_{5/2}')} (${M('\\ell = 2, \\; j = 5/2')}) kabuğuna yerleşir.<br>Parite: ${M('(-1)^\\ell = (-1)^2 = +1')} ⇒ <strong>${M('J^\\pi = \\frac{5}{2}^+')}</strong> ✓ (deneyle %100 uyumlu!).` },
+  { id:'n4', unit:3, tag:'Vize • 12 Puan', q:`Başlangıçta saf ${M('N_0')} çekirdekli ${M('A \\to B \\to C')} zincirinde ${M('\\lambda_B = 2\\lambda_A')} veriliyor. Kız çekirdek ${M('N_B(t)')}'nin maksimuma ulaştığı ${M('t_{\\max}')} anını ${M('\\lambda_A')} cinsinden bulun.`, hint:`${M('t_{\\max} = \\frac{\\ln(\\lambda_B/\\lambda_A)}{\\lambda_B - \\lambda_A}')}.`, sol:`${M('t_{\\max} = \\frac{\\ln(2\\lambda_A / \\lambda_A)}{2\\lambda_A - \\lambda_A} = \\frac{\\ln 2}{\\lambda_A} = T_{1/2}(A)')}! (Tam ana izotopun 1 yarı ömründe zirve yapar!).` },
+  { id:'n5', unit:3, tag:'Vize • 14 Puan', q:`${ISO(14,6,'C')} (${M('M = 14.003242\\text{ u}')}) → ${ISO(14,7,'N')} (${M('M = 14.003074\\text{ u}')}) + ${M('e^- + \\bar{\\nu}_e')} bozunmasının ${M('Q_{\\beta^-}')} değerini keV cinsinden hesaplayın.`, hint:`${M('\\beta^-')} bozunmasında atomik kütleler kullanılırken elektron kütleleri tam iptal olur: ${M('Q = (M_X - M_Y)c^2')}.`, sol:`${M('\\Delta m = 14.003242 - 14.003074 = 0.000168\\text{ u}')}.<br>${M('Q = 0.000168 \\times 931.5\\text{ MeV} = 0.1565\\text{ MeV} = 156.5\\text{ keV}')}.` },
+  { id:'n6', unit:4, tag:'Vize • 14 Puan', q:`1000 MW elektrik gücü (ısıl verim %33 ⇒ 3000 MW termal güç) üreten bir nükleer santralde saniyede kaç ${ISO(235,92,'U')} fisyonu gerçekleşir ve günde kaç kg ${ISO(235,92,'U')} tüketilir? (${M('200\\text{ MeV/fisyon}')})`, hint:`${M('200\\text{ MeV} = 3.2 \\times 10^{-11}\\text{ J}')}.`, sol:`1) Fisyon hızı: ${M('R = \\frac{3\\times 10^9\\text{ J/s}}{3.2\\times 10^{-11}\\text{ J}} \\approx 9.38 \\times 10^{19}\\text{ fisyon/s}')}.<br>2) Günlük tüketim: ${M('9.38\\times 10^{19} \\times 86400 \\times \\frac{0.235\\text{ kg}}{6.02\\times 10^{23}} \\approx 3.16\\text{ kg/gün}')}! (Aynı güçte kömür santrali günde 9.000 TON kömür yakar!).` },
+  { id:'n7', unit:4, tag:'Vize • 12 Puan', q:`Bir nötronun durgun ${ISO(1,1,'H')} (proton) çekirdeğiyle kafa kafaya tam elastik çarpışmasında enerjisinin ne kadarını kaybettiğini gösterip ${ISO(12,6,'C')} ile karşılaştırın.`, hint:`Kafa kafaya elastik çarpışmada kalan minimum enerji kesri ${M('\\left(\\frac{A-1}{A+1}\\right)^2')}.`, sol:`• Hidrojen (${M('A=1')}): ${M('((1-1)/2)^2 = 0')} ⇒ Tek çarpışmada <strong>%100</strong> enerjisini aktarabilir!<br>• Karbon (${M('A=12')}): ${M('(11/13)^2 = 0.716')} ⇒ En fazla %28.4'ünü aktarır (bu yüzden su çok etkili bir moderatördür!).` },
+  { id:'n8', unit:5, tag:'Final • 14 Puan', q:`${ISO(2,1,'H')} + ${ISO(3,1,'H')} → ${ISO(4,2,'He')} + ${M('n')} füzyonunda (${M('Q = 17.6\\text{ MeV}')}) başlangıç enerjisi ihmal edildiğinde nötronun ve alfa parçacığının kinetik enerjilerini momentum korunumuyla türetin.`, hint:`${M('p_n = p_\\alpha \\implies K_n / K_\\alpha = m_\\alpha / m_n \\approx 4/1')}.`, sol:`${M('K_n = \\frac{4}{5}(17.6) = 14.08\\text{ MeV}')} ve ${M('K_\\alpha = \\frac{1}{5}(17.6) = 3.52\\text{ MeV}')} ✓.` },
+  { id:'n9', unit:5, tag:'Final • 12 Puan', q:`Bir gama ışını demetinin kurşun içinde yarı değer kalınlığı (HVL) ${M('1.2\\text{ cm}')}'dir. Demet şiddetini 1/16'sına düşürmek için kaç cm kurşun gerekir ve lineer zayıflama katsayısı ${M('\\mu')} nedir?`, hint:`${M('1/16 = (1/2)^4')} ve ${M('\\mu = \\ln 2 / \\text{HVL}')}.`, sol:`1) 4 adet yarı değer kalınlığı gerekir: ${M('x = 4 \\times 1.2 = 4.8\\text{ cm}')}.<br>2) ${M('\\mu = \\frac{0.693}{1.2} \\approx 0.578\\text{ cm}^{-1}')}.` },
+  { id:'n10', unit:6, tag:'Final • 15 Puan', q:`Aşağıdaki 3 tepkimenin mümkün olup olmadığını (ve mümkünse hangi kuvvetle gerçekleştiğini) korunum yasalarıyla inceleyin:<br>a) ${M('p + \\bar{p} \\to \\pi^+ + \\pi^-')}, &nbsp; b) ${M('p \\to e^+ + \\gamma')}, &nbsp; c) ${M('\\pi^- + p \\to K^0 + \\Lambda^0')}.`, hint:`${M('Q, B, L_e, S')} sayılarını sol ve sağda tek tek tablo yap! (${M('K^0 = d\\bar{s}: S=+1')}, ${M('\\Lambda^0 = uds: S=-1')}).`, sol:`a) ${M('Q:0=0, B:0=0, S:0=0')} ⇒ <strong>İzinli (Güçlü Kuvvet!)</strong>.<br>b) ${M('B: +1 \\to 0')}, ${M('L_e: 0 \\to -1')} ⇒ <strong>YASAK!</strong><br>c) ${M('Q:0=0, B:1=1, S: 0 \\to (+1)+(-1)=0')} ⇒ <strong>İzinli (Güçlü Kuvvet — Çiftli Gariplik Üretimi!)</strong>.` },
+  { id:'n11', unit:6, tag:'Final • 14 Puan', q:`Müon bozunması ${M('\\mu^- \\to e^- + \\bar{\\nu}_e + \\nu_\\mu')} için temel Feynman diyagramını tarif edip hangi ayar bozonunun aracılık ettiğini ve yük/lepton korunumunu her iki köşede doğrulayın.`, hint:`1. köşede ${M('\\mu^- \\to \\nu_\\mu + W^-')}, 2. köşede ${M('W^- \\to e^- + \\bar{\\nu}_e')}.`, sol:`• Aracı bozon: <strong>${M('W^-')}</strong> (Zayıf yüklü akım).<br>• Köşe 1: ${M('Q: -1 = 0 + (-1)')}, ${M('L_\\mu: +1 = +1 + 0')} ✓.<br>• Köşe 2: ${M('Q: -1 = -1 + 0')}, ${M('L_e: 0 = (+1) + (-1)')} ✓.` },
+  { id:'n12', unit:7, tag:'Final • 16 Puan', q:`Durgun bir protona (${M('m_p c^2 \\approx 0.938\\text{ GeV}')}) hızlandırılmış bir proton çarpıp ${M('p + p \\to p + p + p + \\bar{p}')} (antiproton üretimi) yapmak istiyor. 4-momentum değişmezliğiyle gelen protonun minimum toplam enerjisini (${M('E_{\\text{th}}')}) ve kinetik enerjisini (${M('K_{\\text{th}}')}) bulun!`, hint:`Eşikte 4 parçacık kütle merkezinde durgundur (${M('s_{\\text{son}} = (4m_p)^2 = 16 m_p^2')}); lab'da ${M('s_{\\text{baş}} = (E + m_p)^2 - p^2 = 2 m_p^2 + 2 m_p E')}!`, sol:`${M('2 m_p^2 + 2 m_p E = 16 m_p^2 \\implies 2 m_p E = 14 m_p^2 \\implies E_{\\text{th}} = 7 m_p c^2')}.<br>Kinetik enerji: ${M('K_{\\text{th}} = E_{\\text{th}} - m_p c^2 = 6 m_p c^2 \\approx 5.63\\text{ GeV}')}! (Sadece ${M('2 m_p')} değil, tam ${M('6 m_p')} gerekir — Bevatron bu yüzden 6 GeV olarak inşa edildi!).` },
+  { id:'n13', unit:7, tag:'Final • 14 Puan', q:`${M('V(\\phi) = -\\mu^2|\\phi|^2 + \\lambda|\\phi|^4')} Higgs potansiyelinin minimumunu bulup ${M('\\phi(x) = \\frac{v + h(x)}{\\sqrt{2}}')} kaydırmasıyla fiziksel Higgs bozonu kütlesinin ${M('m_H = \\sqrt{2\\lambda}\\,v = \\sqrt{2}\\,\\mu')} olduğunu gösterin.`, hint:`${M('dV/d|\\phi| = 0 \\implies |\\phi|_{\\min}^2 = \\frac{\\mu^2}{2\\lambda} = \\frac{v^2}{2}')}, sonra ${M('h^2')} katsayısını oku!`, sol:`1) ${M('-2\\mu^2|\\phi| + 4\\lambda|\\phi|^3 = 0 \\implies v = \\frac{\\mu}{\\sqrt{\\lambda}}')}.<br>2) ${M('V(h)')} içinde ${M('h^2')} terimi: ${M('\\frac{1}{2}(2\\mu^2) h^2 = \\frac{1}{2} m_H^2 h^2 \\implies m_H = \\sqrt{2}\\,\\mu = \\sqrt{2\\lambda}\\,v')} ✓.` },
+  { id:'n14', unit:7, tag:'Final • 14 Puan', q:`Enerjisi ${M('E = 1.0\\text{ GeV}')} olan müon nötrinosu demeti (${M('\\Delta m^2 = 2.5 \\times 10^{-3}\\text{ eV}^2')}, ${M('\\sin^2(2\\theta) \\approx 1')}) üretiliyor. İlk maksimum salınım (kaybolma) mesafesi ${M('L')} kaç km'dir?`, hint:`${M('1.27 \\frac{\\Delta m^2 L}{E} = \\frac{\\pi}{2}')} şartını çöz!`, sol:`${M('L = \\frac{\\pi / 2 \\cdot 1.0}{1.27 \\times 2.5\\times 10^{-3}} \\approx \\frac{1.571}{0.003175} \\approx 495\\text{ km}')}! (T2K ve NOvA uzun tabanlı nötrino deneylerinin mesafesi tam bu yüzlerce km ölçeğindedir!).` }
+];
+
+// ============================================================================
+// 7. MAIN TAB ROUTER & RENDERERS
+// ============================================================================
+function switchTab(t) {
+  stopTimer();
+  stopAnim();
+  activeTab = t;
+  document.querySelectorAll('.nav-tab').forEach(b => b.classList.toggle('active', b.dataset.tab === t));
+  if (t === 'quiz' && !quiz.active) startQuiz('unit', 0);
+  else renderWorkspace();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function renderWorkspace() {
+  const ws = document.getElementById('workspace');
+  if (activeTab === 'book') ws.innerHTML = renderBook();
+  else if (activeTab === 'labs') { ws.innerHTML = renderLabs(); setTimeout(() => initActiveLab(), 30); }
+  else if (activeTab === 'quiz') ws.innerHTML = renderQuiz();
+  else if (activeTab === 'classic') ws.innerHTML = renderClassic();
+  else if (activeTab === 'cheat') ws.innerHTML = renderCheat();
+}
+
+// --- TAB 1: 28-PAGE TEXTBOOK ---
+function renderBook() {
+  const p = PAGES[currentPage];
+  const isRead = !!state.readPages[currentPage];
+  const readCount = Object.keys(state.readPages).length;
+  const pct = Math.round((readCount / PAGES.length) * 100);
+  const mDone = !!state.microDone[currentPage];
+
+  return `
+    <div class="book-layout">
+      <aside class="card toc-panel">
+        <div style="display:flex;justify-content:space-between;font-size:11.5px;color:var(--muted);margin-bottom:6px;">
+          <span>Kitap İlerlemesi</span><b style="color:var(--orange);">${readCount}/28 (%${pct})</b>
+        </div>
+        <div style="height:6px;background:var(--bg);border-radius:99px;overflow:hidden;margin-bottom:12px;">
+          <div style="height:100%;width:${pct}%;background:linear-gradient(90deg,var(--amber),var(--orange),var(--cyan));transition:width 0.3s;"></div>
+        </div>
+        ${UNITS.map((uName, ui) => `
+          <div class="toc-unit">${uName}</div>
+          ${PAGES.map((pg, idx) => pg.u !== ui ? '' : `
+            <button class="toc-btn ${idx === currentPage ? 'active' : ''}" onclick="goPage(${idx})">
+              <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${pg.title}</span>
+              ${state.readPages[idx] ? '<span style="color:var(--lime);font-weight:800;">✓</span>' : ''}
+            </button>
+          `).join('')}
+        `).join('')}
+      </aside>
+
+      <article class="card">
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;padding-bottom:12px;margin-bottom:16px;border-bottom:1px solid var(--border);">
+          <span class="badge b-orange">${UNITS[p.u]}</span>
+          <span class="mono" style="font-size:12px;color:var(--muted);">Sayfa ${currentPage + 1} / 28</span>
+        </div>
+
+        <h1 style="font-size:23px;font-weight:800;color:#fff;margin-bottom:12px;">${p.title}</h1>
+
+        <div class="sec-label" style="color:var(--orange);">1. Fiziksel Sezgi &amp; Deneysel Temel</div>
+        <p style="font-size:15px;color:var(--text);margin-bottom:10px;">${p.intuition}</p>
+        ${getSVG(p.svg)}
+
+        <div class="box-def">
+          <div class="sec-label" style="color:var(--orange);">2. Kesin Tanım &amp; Kilit Denklemler</div>
+          <div style="font-size:15px;line-height:1.85;">${p.def}</div>
+        </div>
+
+        <div class="box-proof">
+          <div class="sec-label" style="color:var(--cyan);">3. İspat / Fiziksel Türetme</div>
+          <div style="font-size:14.5px;">${p.proof}</div>
+        </div>
+
+        <div class="box-ex">
+          <div class="sec-label" style="color:var(--lime);">4. Örnek &amp; Mühendislik / CERN Uygulaması</div>
+          <div style="font-size:14.5px;">${p.example}</div>
+        </div>
+
+        <div class="box-trap">
+          <div class="sec-label" style="color:var(--rose);">⚠️ İTÜ / MIT Vize-Final Tuzağı</div>
+          <div style="font-size:14.5px;">${p.trap}</div>
+        </div>
+
+        <div class="card-sub" style="margin-top:18px;">
+          <div class="sec-label" style="color:var(--orange);">🎯 Anladım mı? Mikro Kontrol (+15 XP)</div>
+          <p style="font-size:14.5px;font-weight:600;color:#fff;margin-bottom:12px;">${p.microQ}</p>
+          <div class="grid-2">
+            ${p.microOpts.map((opt, oi) => `
+              <button class="opt-btn ${mDone && oi === p.microAns ? 'correct' : ''}" onclick="checkMicro(${currentPage}, ${oi}, this)">
+                <span style="color:var(--muted);font-family:var(--font-mono);">${['A','B','C','D'][oi]})</span>
+                <span>${opt}</span>
+              </button>
+            `).join('')}
+          </div>
+        </div>
+
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-top:22px;padding-top:16px;border-top:1px solid var(--border);">
+          <button class="btn" ${currentPage === 0 ? 'disabled' : ''} onclick="goPage(${currentPage - 1})">← Önceki Sayfa</button>
+          <button class="btn ${isRead ? 'btn-emerald' : 'btn-cyan'}" onclick="markRead(${currentPage})">${isRead ? '✓ Sayfa Tamamlandı' : 'Sayfayı Okudum (+10 XP)'}</button>
+          <button class="btn btn-orange" ${currentPage === PAGES.length - 1 ? 'disabled' : ''} onclick="goPage(${currentPage + 1})">Sonraki Sayfa →</button>
+        </div>
+      </article>
+    </div>
+  `;
+}
+function goPage(i) { currentPage = Math.max(0, Math.min(PAGES.length - 1, i)); renderWorkspace(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+function markRead(i) {
+  if (!state.readPages[i]) { state.readPages[i] = true; state.xp += 10; saveState(); updateHUD(); showToast('Sayfa tamamlandı! +10 XP'); }
+  renderWorkspace();
+}
+function checkMicro(pageIdx, chosen, btn) {
+  const p = PAGES[pageIdx];
+  if (chosen === p.microAns) {
+    btn.classList.add('correct');
+    if (!state.microDone[pageIdx]) {
+      state.microDone[pageIdx] = true; state.xp += 15; saveState(); updateHUD();
+      showToast('Harika! Mikro Kontrol doğru (+15 XP)');
+    }
+  } else {
+    btn.classList.add('wrong');
+    setTimeout(() => btn.classList.remove('wrong'), 700);
+  }
+}
+
+// --- TAB 2: 5 INTERACTIVE NUCLEAR & PARTICLE PHYSICS LABS ---
+function renderLabs() {
+  const labButtons = [
+    ['semf', '1. SEMF Bağlanma Enerjisi (B/A)'],
+    ['bateman', '2. Bozunma Zinciri (A → B → C)'],
+    ['reactor', '3. Canlı Fisyon Reaktörü (k_eff)'],
+    ['quarks', '4. Kuark & Hadron İnşaatçısı'],
+    ['collider', '5. LHC 4-Momentum & M_inv']
+  ];
+  let content = '';
+  if (activeLab === 'semf') {
+    content = `
+      <div class="grid-2">
+        <div><canvas id="labCanvas" class="lab-canvas"></canvas></div>
+        <div class="card-sub">
+          <h3 style="font-size:15px;color:#fff;margin-bottom:10px;">Bethe-Weizsäcker SEMF Analizörü</h3>
+          <div class="slider-row"><label>Kütle Numarası A <b id="v_sa">56</b></label><input id="sl_sa" type="range" min="4" max="240" step="1" value="56"></div>
+          <div class="slider-row"><label>Proton Sayısı Z <b id="v_sz">26</b></label><input id="sl_sz" type="range" min="2" max="96" step="1" value="26"></div>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;margin:8px 0;">
+            <button class="btn btn-sm btn-cyan" onclick="setIso(4,2)">⁴He</button>
+            <button class="btn btn-sm btn-emerald" onclick="setIso(56,26)">⁵⁶Fe (Zirve!)</button>
+            <button class="btn btn-sm btn-amber" onclick="setIso(208,82)">²⁰⁸Pb (Çift Sihirli)</button>
+            <button class="btn btn-sm btn-rose" onclick="setIso(235,92)">²³⁵U (Fisyon)</button>
+          </div>
+          <div id="labReadout" class="box-def" style="margin:8px 0 0;font-size:13px;"></div>
+        </div>
+      </div>`;
+  } else if (activeLab === 'bateman') {
+    content = `
+      <div class="grid-2">
+        <div><canvas id="labCanvas" class="lab-canvas"></canvas></div>
+        <div class="card-sub">
+          <h3 style="font-size:15px;color:#fff;margin-bottom:10px;">Bateman Ardışık Bozunma (${M('A \\to B \\to C')})</h3>
+          <div class="slider-row"><label>Ana Bozunma Sabiti λ_A <b id="v_la">0.15</b></label><input id="sl_la" type="range" min="0.02" max="1.0" step="0.02" value="0.15"></div>
+          <div class="slider-row"><label>Kız Bozunma Sabiti λ_B <b id="v_lb">0.60</b></label><input id="sl_lb" type="range" min="0.05" max="2.5" step="0.05" value="0.60"></div>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;margin:8px 0;">
+            <button class="btn btn-sm btn-emerald" onclick="sl_la.value=0.04;sl_lb.value=1.5;sl_la.dispatchEvent(new Event('input'))">Seküler Denge (λ_A ≪ λ_B)</button>
+            <button class="btn btn-sm btn-cyan" onclick="sl_la.value=0.20;sl_lb.value=0.60;sl_la.dispatchEvent(new Event('input'))">Geçici Denge</button>
+            <button class="btn btn-sm btn-amber" onclick="sl_la.value=0.80;sl_lb.value=0.15;sl_la.dispatchEvent(new Event('input'))">Dengesiz (λ_A &gt; λ_B)</button>
+          </div>
+          <div id="labReadout" class="box-def" style="margin:8px 0 0;font-size:13.5px;"></div>
+        </div>
+      </div>`;
+  } else if (activeLab === 'reactor') {
+    content = `
+      <div class="grid-2">
+        <div><canvas id="labCanvas" class="lab-canvas"></canvas></div>
+        <div class="card-sub">
+          <h3 style="font-size:15px;color:#fff;margin-bottom:10px;">Canlı ²³⁵U Fisyon Reaktörü &amp; Kontrol Çubukları</h3>
+          <div class="slider-row"><label>Bor Kontrol Çubuğu Derinliği <b id="v_rod">55%</b></label><input id="sl_rod" type="range" min="0" max="100" step="5" value="55"></div>
+          <div class="slider-row"><label>Zenginleştirme / Yakıt Yoğunluğu <b id="v_fuel">65%</b></label><input id="sl_fuel" type="range" min="20" max="100" step="5" value="65"></div>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0;">
+            <button class="btn btn-sm btn-orange" onclick="reactorFire()">⚡ +3 Termal Nötron Ateşle</button>
+            <button class="btn btn-sm btn-rose" onclick="sl_rod.value=100;sl_rod.dispatchEvent(new Event('input'))">🛑 SCRAM (Acil Durdurma)</button>
+            <button class="btn btn-sm" onclick="reactorReset()">↺ Çekirdeği Yenile</button>
+          </div>
+          <div id="labReadout" class="box-def" style="margin:8px 0 0;font-size:13.5px;"></div>
+        </div>
+      </div>`;
+  } else if (activeLab === 'quarks') {
+    content = `
+      <div class="grid-2">
+        <div><canvas id="labCanvas" class="lab-canvas"></canvas></div>
+        <div class="card-sub">
+          <h3 style="font-size:15px;color:#fff;margin-bottom:10px;">Kuark &amp; Hadron İnşaatçısı (QCD)</h3>
+          <div style="display:flex;gap:8px;margin-bottom:10px;">
+            <select id="sl_htype" style="flex:1;">
+              <option value="baryon">Baryon (q₁ q₂ q₃ — B = +1)</option>
+              <option value="meson">Mezon (q₁ q̄₂ — B = 0)</option>
+            </select>
+          </div>
+          <div class="grid-3" style="gap:8px;margin-bottom:10px;">
+            <select id="sl_q1"><option value="u" selected>u (+2/3)</option><option value="d">d (−1/3)</option><option value="s">s (−1/3, S=−1)</option></select>
+            <select id="sl_q2"><option value="u" selected>u (+2/3)</option><option value="d">d (−1/3)</option><option value="s">s (−1/3, S=−1)</option></select>
+            <select id="sl_q3"><option value="u">u (+2/3)</option><option value="d" selected>d (−1/3)</option><option value="s">s (−1/3, S=−1)</option></select>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;">
+            <button class="btn btn-sm btn-cyan" onclick="setHadron('baryon','u','u','d')">Proton</button>
+            <button class="btn btn-sm" onclick="setHadron('baryon','u','d','d')">Nötron</button>
+            <button class="btn btn-sm btn-amber" onclick="setHadron('baryon','u','u','u')">Δ++</button>
+            <button class="btn btn-sm btn-magenta" onclick="setHadron('baryon','s','s','s')">Ω⁻</button>
+            <button class="btn btn-sm btn-emerald" onclick="setHadron('meson','u','d','d')">π⁺ (u d̄)</button>
+            <button class="btn btn-sm btn-orange" onclick="setHadron('meson','u','s','d')">K⁺ (u s̄)</button>
+          </div>
+          <div id="labReadout" class="box-def" style="margin:0;font-size:13.5px;"></div>
+        </div>
+      </div>`;
+  } else {
+    content = `
+      <div class="grid-2">
+        <div><canvas id="labCanvas" class="lab-canvas"></canvas></div>
+        <div class="card-sub">
+          <h3 style="font-size:15px;color:#fff;margin-bottom:10px;">CERN LHC Çarpıştırıcı &amp; ${M('M_{\\text{inv}}')} Dedektörü</h3>
+          <div class="slider-row"><label>1. Foton Enerjisi E₁ (GeV) <b id="v_ce1">62.5</b></label><input id="sl_ce1" type="range" min="10" max="120" step="0.5" value="62.5"></div>
+          <div class="slider-row"><label>2. Foton Enerjisi E₂ (GeV) <b id="v_ce2">62.5</b></label><input id="sl_ce2" type="range" min="10" max="120" step="0.5" value="62.5"></div>
+          <div class="slider-row"><label>Aralarındaki Açı θ <b id="v_cth">180°</b></label><input id="sl_cth" type="range" min="10" max="180" step="2" value="180"></div>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;margin:8px 0;">
+            <button class="btn btn-sm btn-magenta" onclick="sl_ce1.value=62.5;sl_ce2.value=62.5;sl_cth.value=180;sl_ce1.dispatchEvent(new Event('input'))">✨ Higgs (125 GeV)</button>
+            <button class="btn btn-sm btn-cyan" onclick="sl_ce1.value=45.6;sl_ce2.value=45.6;sl_cth.value=180;sl_ce1.dispatchEvent(new Event('input'))">Z⁰ Bozonu (91.2 GeV)</button>
+          </div>
+          <div id="labReadout" class="box-def" style="margin:8px 0 0;font-size:13.5px;"></div>
+        </div>
+      </div>`;
+  }
+
+  return `
+    <div class="card">
+      <div style="display:flex;flex-wrap:wrap;gap:7px;margin-bottom:16px;padding-bottom:12px;border-bottom:1px solid var(--border);">
+        ${labButtons.map(([id, lbl]) => `<button class="btn btn-sm ${activeLab === id ? 'btn-orange' : ''}" onclick="stopAnim();activeLab='${id}';renderWorkspace();">${lbl}</button>`).join('')}
+      </div>
+      ${content}
+    </div>
+  `;
+}
+
+function getCanvasCtx() {
+  const c = document.getElementById('labCanvas');
+  if (!c) return null;
+  const dpr = window.devicePixelRatio || 1;
+  const rect = c.getBoundingClientRect();
+  c.width = Math.max(300, rect.width) * dpr;
+  c.height = Math.max(240, rect.height) * dpr;
+  const ctx = c.getContext('2d');
+  ctx.scale(dpr, dpr);
+  return { canvas: c, ctx, W: rect.width, H: rect.height };
+}
+
+function semfTerms(A, Z) {
+  const N = A - Z;
+  const vol = 15.8 * A;
+  const surf = -18.3 * Math.pow(A, 2 / 3);
+  const coul = -0.714 * Z * (Z - 1) / Math.pow(A, 1 / 3);
+  const asym = -23.2 * Math.pow(A - 2 * Z, 2) / A;
+  let pair = 0;
+  if (A % 2 === 0) pair = (Z % 2 === 0 ? 1 : -1) * 12.0 / Math.sqrt(A);
+  const B = vol + surf + coul + asym + pair;
+  return { vol, surf, coul, asym, pair, B, BA: B / A };
+}
+
+function initActiveLab() {
+  stopAnim();
+  const g = getCanvasCtx();
+  if (!g) return;
+  const { ctx, W, H } = g;
+
+  // LAB 1: SEMF BINDING ENERGY CURVE & 5-TERM DECOMPOSITION
+  if (activeLab === 'semf') {
+    const draw = () => {
+      const A = +sl_sa.value;
+      if (+sl_sz.value >= A) sl_sz.value = Math.max(1, Math.floor(A / 2));
+      const Z = +sl_sz.value, N = A - Z;
+      v_sa.textContent = A; v_sz.textContent = Z;
+      const res = semfTerms(A, Z);
+
+      ctx.clearRect(0, 0, W, H);
+      const padL = 38, padB = 34, pw = W - 60, ph = H - 62;
+      ctx.strokeStyle = '#334155'; ctx.lineWidth = 1.4;
+      ctx.beginPath(); ctx.moveTo(padL, H - padB); ctx.lineTo(W - 20, H - padB); ctx.moveTo(padL, 18); ctx.lineTo(padL, H - padB); ctx.stroke();
+
+      // Plot optimal valley of stability B/A(A)
+      ctx.strokeStyle = '#f97316'; ctx.lineWidth = 2.6; ctx.beginPath();
+      for (let a = 4; a <= 240; a += 2) {
+        const zOpt = Math.round(a / (2 + 0.015 * Math.pow(a, 2/3)));
+        const ba = Math.max(0, semfTerms(a, zOpt).BA);
+        const px = padL + (a / 245) * pw, py = H - padB - (ba / 10) * ph;
+        a === 4 ? ctx.moveTo(px, py) : ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+
+      // Mark Fe-56 peak
+      const feX = padL + (56 / 245) * pw, feY = H - padB - (semfTerms(56, 26).BA / 10) * ph;
+      ctx.fillStyle = '#22c55e'; ctx.beginPath(); ctx.arc(feX, feY, 5, 0, Math.PI*2); ctx.fill();
+      ctx.fillStyle = '#86efac'; ctx.font = '11px monospace'; ctx.fillText('⁵⁶Fe', feX - 10, feY - 10);
+
+      // Mark selected (A, Z)
+      const selX = padL + (A / 245) * pw, selY = H - padB - (Math.max(0, Math.min(9.8, res.BA)) / 10) * ph;
+      ctx.fillStyle = '#38bdf8'; ctx.beginPath(); ctx.arc(selX, selY, 7, 0, Math.PI*2); ctx.fill();
+      ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.stroke();
+
+      const zBest = Math.round(A / (2 + 0.015 * Math.pow(A, 2/3)));
+      const decayHint = Z < zBest - 1 ? 'Nötronca zengin → β⁻ eğilimli' : Z > zBest + 1 ? 'Protonca zengin → β⁺/EC eğilimli' : 'Kararlılık vadisinde!';
+      labReadout.innerHTML = `<b>Çekirdek:</b> A=${A}, Z=${Z}, N=${N} &nbsp;|&nbsp; <b style="color:var(--amber);">B/A = ${res.BA.toFixed(2)} MeV/nükleon</b> (Toplam B = ${res.B.toFixed(1)} MeV)<br>
+        <b>5 Terim (MeV):</b> Hacim <b style="color:var(--lime);">+${res.vol.toFixed(0)}</b>, Yüzey <b style="color:var(--rose);">${res.surf.toFixed(0)}</b>, Coulomb <b style="color:var(--rose);">${res.coul.toFixed(0)}</b>, Asimetri <b style="color:var(--amber);">${res.asym.toFixed(0)}</b>, Çiftlenme <b>${res.pair>=0?'+':''}${res.pair.toFixed(1)}</b><br>
+        <b>Durum:</b> <span class="badge b-cyan">${decayHint}</span>`;
+    };
+    window.setIso = (a, z) => { sl_sa.value = a; sl_sz.value = z; draw(); };
+    sl_sa.oninput = draw; sl_sz.oninput = draw;
+    draw();
+  }
+
+  // LAB 2: BATEMAN DECAY CHAIN (A -> B -> C)
+  else if (activeLab === 'bateman') {
+    const draw = () => {
+      const lA = +sl_la.value, lB = +sl_lb.value;
+      v_la.textContent = lA.toFixed(2); v_lb.textContent = lB.toFixed(2);
+      const tMaxPlot = 20;
+
+      ctx.clearRect(0, 0, W, H);
+      const padL = 35, padB = 32, pw = W - 55, ph = H - 55;
+      ctx.strokeStyle = '#334155'; ctx.lineWidth = 1.4;
+      ctx.beginPath(); ctx.moveTo(padL, H - padB); ctx.lineTo(W - 20, H - padB); ctx.moveTo(padL, 18); ctx.lineTo(padL, H - padB); ctx.stroke();
+
+      const evalChain = t => {
+        const na = Math.exp(-lA * t);
+        const nb = Math.abs(lB - lA) < 1e-4 ? lA * t * Math.exp(-lA * t) : (lA / (lB - lA)) * (Math.exp(-lA * t) - Math.exp(-lB * t));
+        const nc = Math.max(0, 1 - na - nb);
+        return [na, Math.max(0, nb), nc];
+      };
+
+      const plot = (idx, col) => {
+        ctx.strokeStyle = col; ctx.lineWidth = 2.6; ctx.beginPath();
+        for (let i = 0; i <= 180; i++) {
+          const t = (i / 180) * tMaxPlot;
+          const v = evalChain(t)[idx];
+          const px = padL + (i / 180) * pw, py = H - padB - v * ph;
+          i === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+      };
+      plot(0, '#f97316'); // N_A
+      plot(1, '#38bdf8'); // N_B
+      plot(2, '#22c55e'); // N_C
+
+      const tPeak = Math.abs(lB - lA) < 1e-4 ? 1 / lA : Math.log(lB / lA) / (lB - lA);
+      if (tPeak > 0 && tPeak < tMaxPlot) {
+        const ptx = padL + (tPeak / tMaxPlot) * pw;
+        ctx.strokeStyle = '#fbbf24'; ctx.setLineDash([4,4]); ctx.lineWidth = 1.4;
+        ctx.beginPath(); ctx.moveTo(ptx, 20); ctx.lineTo(ptx, H - padB); ctx.stroke(); ctx.setLineDash([]);
+      }
+
+      const regime = lB > lA * 8 ? 'Seküler Denge (A_B ≈ A_A)' : lB > lA ? 'Geçici Denge (A_B > A_A)' : 'Dengesiz (Kız Birikir)';
+      labReadout.innerHTML = `<b style="color:var(--orange);">● N_A(t)</b> &nbsp; <b style="color:var(--cyan);">● N_B(t)</b> &nbsp; <b style="color:var(--lime);">● N_C(t)</b><br>
+        <b>Yarı Ömürler:</b> ${M(`T_A = ${(0.693/lA).toFixed(2)}`)} s | ${M(`T_B = ${(0.693/lB).toFixed(2)}`)} s | <b>Kız Zirve Anı:</b> ${M(`t_{\\max} = ${tPeak.toFixed(2)}`)} s<br>
+        <b>Rejim:</b> <span class="badge b-emerald">${regime}</span>`;
+    };
+    sl_la.oninput = draw; sl_lb.oninput = draw;
+    draw();
+  }
+
+  // LAB 3: LIVE NUCLEAR FISSION REACTOR & CONTROL RODS
+  else if (activeLab === 'reactor') {
+    let atoms = [], neutrons = [], fissions = 0;
+    const initAtoms = () => {
+      atoms = []; neutrons = []; fissions = 0;
+      const density = (+sl_fuel.value) / 100;
+      const cols = 10, rows = 6;
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          if (Math.random() < density) {
+            atoms.push({ x: 38 + c * ((W - 76) / (cols - 1)), y: 38 + r * ((H - 76) / (rows - 1)), alive: true });
+          }
+        }
+      }
+      reactorFire();
+    };
+    window.reactorFire = () => {
+      for (let i = 0; i < 3; i++) {
+        const ang = Math.random() * Math.PI * 2;
+        neutrons.push({ x: W * 0.5, y: H * 0.5, vx: Math.cos(ang) * 2.4, vy: Math.sin(ang) * 2.4 });
+      }
+    };
+    window.reactorReset = initAtoms;
+    sl_fuel.onchange = initAtoms;
+
+    const loop = () => {
+      if (activeTab !== 'labs' || activeLab !== 'reactor') return;
+      const rodPct = (+sl_rod.value) / 100;
+      v_rod.textContent = sl_rod.value + '%'; v_fuel.textContent = sl_fuel.value + '%';
+      const rodY = rodPct * (H - 16);
+      const rodXs = [W * 0.28, W * 0.50, W * 0.72];
+
+      ctx.clearRect(0, 0, W, H);
+      // Draw fuel atoms (U-235)
+      let aliveCount = 0;
+      atoms.forEach(a => {
+        if (!a.alive) return;
+        aliveCount++;
+        ctx.fillStyle = 'rgba(249,115,22,0.85)';
+        ctx.beginPath(); ctx.arc(a.x, a.y, 7.5, 0, Math.PI * 2); ctx.fill();
+      });
+
+      // Draw Boron Control Rods
+      ctx.fillStyle = 'rgba(148,163,184,0.85)'; ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 1.5;
+      rodXs.forEach(rx => { ctx.fillRect(rx - 5, 0, 10, rodY); ctx.strokeRect(rx - 5, 0, 10, rodY); });
+
+      // Update & draw neutrons
+      const nextN = [];
+      neutrons.forEach(n => {
+        n.x += n.vx; n.y += n.vy;
+        if (n.x < 4 || n.x > W - 4 || n.y < 4 || n.y > H - 4) return; // escaped!
+        // Absorbed by Boron control rod?
+        if (n.y < rodY && rodXs.some(rx => Math.abs(n.x - rx) < 9)) return;
+        // Collide with U-235?
+        let hit = false;
+        for (let a of atoms) {
+          if (a.alive && Math.hypot(n.x - a.x, n.y - a.y) < 11) {
+            a.alive = false; hit = true; fissions++;
+            const spawn = Math.random() < 0.55 ? 2 : 3;
+            for (let k = 0; k < spawn; k++) {
+              if (nextN.length < 75) {
+                const ang = Math.random() * Math.PI * 2;
+                nextN.push({ x: a.x, y: a.y, vx: Math.cos(ang) * 2.5, vy: Math.sin(ang) * 2.5 });
+              }
+            }
+            // Refuel slowly to simulate continuous core
+            setTimeout(() => { a.alive = true; }, 2200);
+            break;
+          }
+        }
+        if (!hit) {
+          nextN.push(n);
+          ctx.fillStyle = '#38bdf8'; ctx.beginPath(); ctx.arc(n.x, n.y, 3.8, 0, Math.PI * 2); ctx.fill();
+        }
+      });
+      neutrons = nextN;
+
+      const keffEst = Math.max(0.1, ((+sl_fuel.value) / 55) * (1.25 - rodPct * 0.95));
+      const status = keffEst < 0.92 ? '<span class="badge b-cyan">ALT-KRİTİK (Sönüyor)</span>' : keffEst <= 1.08 ? '<span class="badge b-emerald">KRİTİK (Kararlı Güç!)</span>' : '<span class="badge b-rose">ÜST-KRİTİK (Çubukları İndir!)</span>';
+      labReadout.innerHTML = `<b>Aktif Nötronlar:</b> ${neutrons.length} &nbsp;|&nbsp; <b>Toplam Fisyon:</b> ${fissions} (~${(fissions*0.2).toFixed(1)} GeV)<br>
+        <b>Tahmini ${M('k_{\\text{eff}}')}:</b> <b>${keffEst.toFixed(2)}</b> &nbsp; ${status}`;
+
+      animFrameId = requestAnimationFrame(loop);
+    };
+    initAtoms();
+    loop();
+  }
+
+  // LAB 4: QUARK & HADRON BUILDER
+  else if (activeLab === 'quarks') {
+    const qInfo = {
+      u: { q: 2/3, s: 0, col: '#38bdf8' },
+      d: { q: -1/3, s: 0, col: '#22c55e' },
+      s: { q: -1/3, s: -1, col: '#ec4899' }
+    };
+    const identifyBaryon = arr => {
+      const key = [...arr].sort().join('');
+      const map = {
+        duu: 'Proton (p⁺) — En hafif kararlı baryon (938 MeV)',
+        ddu: 'Nötron (n⁰) — 939.6 MeV (serbest yarı ömür ~10 dk)',
+        uuu: 'Delta++ (Δ⁺⁺) — 1232 MeV (Renk yükünü kanıtlayan baryon!)',
+        ddd: 'Delta− (Δ⁻) — 1232 MeV',
+        dsu: 'Lambda (Λ⁰) veya Sigma (Σ⁰) — Garip baryon (S = −1)',
+        suu: 'Sigma+ (Σ⁺) — 1189 MeV (S = −1)',
+        dds: 'Sigma− (Σ⁻) — 1197 MeV (S = −1)',
+        ssu: 'Xi0 (Ξ⁰) — Kaskad baryonu (S = −2)',
+        dss: 'Xi− (Ξ⁻) — Kaskad baryonu (S = −2)',
+        sss: 'Omega− (Ω⁻) — 1672 MeV (S = −3, Gell-Mann zaferi!)'
+      };
+      return map[key] || 'Baryon Rezonansı';
+    };
+    const identifyMeson = (q1, q2) => {
+      const k = q1 + '_' + q2;
+      const map = {
+        u_d: 'Pozitif Pion (π⁺) — 139.6 MeV (Yukawa kuvvet taşıyıcısı!)',
+        d_u: 'Negatif Pion (π⁻) — 139.6 MeV',
+        u_s: 'Pozitif Kaon (K⁺) — 494 MeV (S = +1)',
+        s_u: 'Negatif Kaon (K⁻) — 494 MeV (S = −1)',
+        d_s: 'Nötr Kaon (K⁰) — 498 MeV (CP ihlali!)',
+        s_d: 'Anti-Kaon (K̄⁰) — 498 MeV (S = −1)'
+      };
+      return map[k] || 'Nötr Mezon (π⁰ / η / φ karışımı)';
+    };
+    const draw = () => {
+      const tp = sl_htype.value, q1 = sl_q1.value, q2 = sl_q2.value, q3 = sl_q3.value;
+      sl_q3.style.display = tp === 'baryon' ? 'block' : 'none';
+
+      ctx.clearRect(0, 0, W, H);
+      const cx = W / 2, cy = H / 2, R = Math.min(W, H) * 0.34;
+      // Hadron bag
+      ctx.fillStyle = 'rgba(56,189,248,0.08)'; ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2.4; ctx.setLineDash([6,4]);
+      ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); ctx.setLineDash([]);
+
+      let Q = 0, B = 0, S = 0, name = '';
+      if (tp === 'baryon') {
+        const list = [q1, q2, q3];
+        Q = Math.round(list.reduce((acc, q) => acc + qInfo[q].q, 0));
+        B = 1; S = list.reduce((acc, q) => acc + qInfo[q].s, 0);
+        name = identifyBaryon(list);
+        const cols = ['#ef4444', '#22c55e', '#3b82f6']; // R, G, B -> White!
+        const pts = [[cx, cy - R*0.48], [cx - R*0.45, cy + R*0.36], [cx + R*0.45, cy + R*0.36]];
+        // Gluon springs
+        ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 2;
+        [[0,1],[1,2],[2,0]].forEach(([a,b]) => { ctx.beginPath(); ctx.moveTo(pts[a][0],pts[a][1]); ctx.lineTo(pts[b][0],pts[b][1]); ctx.stroke(); });
+        pts.forEach(([x, y], i) => {
+          ctx.fillStyle = cols[i]; ctx.beginPath(); ctx.arc(x, y, 22, 0, Math.PI*2); ctx.fill();
+          ctx.fillStyle = '#fff'; ctx.font = 'bold 16px Georgia'; ctx.textAlign = 'center'; ctx.fillText(list[i], x, y + 6);
+        });
+      } else {
+        Q = Math.round(qInfo[q1].q - qInfo[q2].q);
+        B = 0; S = qInfo[q1].s - qInfo[q2].s;
+        name = identifyMeson(q1, q2);
+        const pts = [[cx - R*0.45, cy], [cx + R*0.45, cy]];
+        ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(pts[0][0],pts[0][1]); ctx.lineTo(pts[1][0],pts[1][1]); ctx.stroke();
+        ctx.fillStyle = '#ef4444'; ctx.beginPath(); ctx.arc(pts[0][0], pts[0][1], 24, 0, Math.PI*2); ctx.fill();
+        ctx.fillStyle = '#06b6d4'; ctx.beginPath(); ctx.arc(pts[1][0], pts[1][1], 24, 0, Math.PI*2); ctx.fill();
+        ctx.fillStyle = '#fff'; ctx.font = 'bold 16px Georgia'; ctx.textAlign = 'center';
+        ctx.fillText(q1, pts[0][0], pts[0][1] + 6);
+        ctx.fillText(q2 + '̄', pts[1][0], pts[1][1] + 6);
+      }
+
+      labReadout.innerHTML = `<b style="color:var(--amber);font-size:14.5px;">${name}</b><br>
+        <b>Elektrik Yükü:</b> ${M(`Q = ${Q > 0 ? '+' : ''}${Q}e`)} &nbsp;|&nbsp; <b>Baryon:</b> ${M(`B = ${B}`)} &nbsp;|&nbsp; <b>Gariplik:</b> ${M(`S = ${S}`)}<br>
+        <b>QCD Renk Durumu:</b> <span class="badge b-emerald">${tp==='baryon'?'Kırmızı + Yeşil + Mavi = BEYAZ ✓':'Renk + Anti-Renk = BEYAZ ✓'}</span>`;
+    };
+    window.setHadron = (t, a, b, c) => { sl_htype.value = t; sl_q1.value = a; sl_q2.value = b; sl_q3.value = c; draw(); };
+    [sl_htype, sl_q1, sl_q2, sl_q3].forEach(el => el.onchange = draw);
+    draw();
+  }
+
+  // LAB 5: LHC 4-MOMENTUM COLLIDER & INVARIANT MASS
+  else {
+    const draw = () => {
+      const E1 = +sl_ce1.value, E2 = +sl_ce2.value, deg = +sl_cth.value, th = deg * Math.PI / 180;
+      v_ce1.textContent = E1.toFixed(1); v_ce2.textContent = E2.toFixed(1); v_cth.textContent = deg + '°';
+      const minv = Math.sqrt(Math.max(0, 2 * E1 * E2 * (1 - Math.cos(th))));
+      const Etot = E1 + E2;
+      const ptot = Math.sqrt(E1*E1 + E2*E2 + 2*E1*E2*Math.cos(th));
+      const gamma = minv > 0.1 ? Etot / minv : 999;
+
+      ctx.clearRect(0, 0, W, H);
+      const cx = W * 0.42, cy = H / 2, R = Math.min(W, H) * 0.38;
+      // Detector rings (Tracker + ECAL + HCAL)
+      ctx.strokeStyle = 'rgba(56,189,248,0.25)'; ctx.lineWidth = 1.5;
+      [0.45, 0.75, 1.0].forEach(f => { ctx.beginPath(); ctx.arc(cx, cy, R*f, 0, Math.PI*2); ctx.stroke(); });
+
+      // Photon 1 along angle 0, Photon 2 along angle th
+      const len1 = Math.min(R, (E1 / 120) * R * 1.15), len2 = Math.min(R, (E2 / 120) * R * 1.15);
+      ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + len1, cy); ctx.stroke();
+      ctx.strokeStyle = '#ec4899'; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + len2*Math.cos(th), cy - len2*Math.sin(th)); ctx.stroke();
+
+      // Invariant Mass Peak Bar on right
+      const bx = W * 0.84, by = H - 35, bh = H - 70;
+      ctx.strokeStyle = '#334155'; ctx.strokeRect(bx - 16, 35, 32, bh);
+      const fillH = Math.min(bh, (minv / 200) * bh);
+      ctx.fillStyle = Math.abs(minv - 125) < 4 ? '#ec4899' : Math.abs(minv - 91.2) < 4 ? '#38bdf8' : '#22c55e';
+      ctx.fillRect(bx - 14, by - fillH, 28, fillH);
+      ctx.fillStyle = '#fff'; ctx.font = 'bold 11px monospace'; ctx.textAlign = 'center';
+      ctx.fillText(minv.toFixed(1), bx, 26);
+      ctx.fillStyle = '#94a3b8'; ctx.fillText('M_inv (GeV)', bx, H - 14);
+
+      let tag = '';
+      if (Math.abs(minv - 125.1) < 3.5) tag = '<span class="badge b-rose">✨ HIGGS BOZONU ADAYI (125 GeV)!</span>';
+      else if (Math.abs(minv - 91.2) < 3.5) tag = '<span class="badge b-cyan">⚡ Z⁰ BOZONU ADAYI (91.2 GeV)!</span>';
+      labReadout.innerHTML = `<b>Değişmez Kütle ${M('M_{\\text{inv}} = \\sqrt{2E_1 E_2(1-\\cos\\theta)}')}:</b> <b style="color:var(--amber);font-size:15px;">${minv.toFixed(2)} GeV/c²</b> ${tag}<br>
+        <b>Toplam Enerji:</b> ${Etot.toFixed(1)} GeV &nbsp;|&nbsp; <b>Net Momentum:</b> ${ptot.toFixed(1)} GeV/c &nbsp;|&nbsp; <b>Lorentz ${M('\\gamma')}:</b> ${gamma > 100 ? '∞' : gamma.toFixed(2)}`;
+    };
+    [sl_ce1, sl_ce2, sl_cth].forEach(el => el.oninput = draw);
+    draw();
+  }
+}
+
+// --- TAB 3: PEDAGOGICALLY ORDERED QUESTION BANK ---
+function startQuiz(mode, unitIdx = 0) {
+  stopTimer();
+  let qs = [], timer = 0;
+
+  if (mode === 'missed') {
+    qs = [...state.missed];
+    if (!qs.length) { showToast('Yanlışlarım defterin boş — harikasın!'); return; }
+  } else if (mode === 'unit') {
+    const plan = ['Kolay','Kolay','Kolay','Kolay','Orta','Orta','Orta','Zor','Zor','Zor'];
+    qs = plan.map(d => generateQuestion(unitIdx, d));
+  } else if (mode === 'midterm') {
+    timer = 40 * 60;
+    for (let u = 0; u < 4; u++) ['Kolay','Kolay','Orta','Orta','Zor','Zor'].forEach(d => qs.push(generateQuestion(u, d)));
+  } else {
+    timer = 60 * 60;
+    for (let u = 0; u < 7; u++) ['Kolay','Kolay','Orta','Orta','Zor'].forEach(d => qs.push(generateQuestion(u, d)));
+  }
+
+  quiz = { active: true, mode, unitIdx, questions: qs, idx: 0, correct: 0, answered: false, chosen: -1, showHint: false, finished: false, timerSec: timer, timerId: null };
+  if (timer > 0) {
+    quiz.timerId = setInterval(() => {
+      quiz.timerSec--;
+      const el = document.getElementById('qTimer');
+      if (el) el.textContent = fmtClock(quiz.timerSec);
+      if (quiz.timerSec <= 0) { stopTimer(); quiz.finished = true; renderWorkspace(); }
+    }, 1000);
+  }
+  renderWorkspace();
+}
+function fmtClock(s) { return `${String(Math.floor(s/60)).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`; }
+
+function answerQuiz(i) {
+  if (quiz.answered) return;
+  const q = quiz.questions[quiz.idx];
+  quiz.answered = true; quiz.chosen = i;
+  const ok = i === q.ansIdx;
+  state.solved++;
+  if (ok) {
+    quiz.correct++; state.correct++; state.streak++; state.xp += 15;
+    state.missed = state.missed.filter(m => m.q !== q.q);
+    showToast('Doğru! +15 XP');
+  } else {
+    state.streak = 0; state.xp += 3;
+    if (!state.missed.some(m => m.q === q.q)) state.missed.push(q);
+    showToast('Yanlış — Yanlışlarım Defterine eklendi (+3 XP)');
+  }
+  saveState(); updateHUD(); renderWorkspace();
+}
+function nextQuizQ() {
+  if (quiz.idx + 1 >= quiz.questions.length) { stopTimer(); quiz.finished = true; }
+  else { quiz.idx++; quiz.answered = false; quiz.chosen = -1; quiz.showHint = false; }
+  renderWorkspace();
+}
+function getGrade(pct) {
+  if (pct >= 90) return 'AA'; if (pct >= 85) return 'BA'; if (pct >= 80) return 'BB';
+  if (pct >= 75) return 'CB'; if (pct >= 70) return 'CC'; if (pct >= 60) return 'DC';
+  if (pct >= 50) return 'DD'; return 'FF';
+}
+
+function renderQuiz() {
+  const header = `
+    <div class="card" style="margin-bottom:16px;">
+      <div class="sec-label" style="color:var(--orange);">1. Ünite Bazlı Testler (10 Soru: 4 Kolay → 3 Orta → 3 Zor)</div>
+      <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px;">
+        ${UNITS.map((u, i) => `<button class="btn btn-sm ${quiz.mode==='unit'&&quiz.unitIdx===i?'btn-orange':''}" onclick="startQuiz('unit',${i})">${u}</button>`).join('')}
+      </div>
+      <div class="sec-label" style="color:var(--cyan);">2. Süreli İTÜ FIZ 412E / MIT 8.701 Sınav Simülasyonları</div>
+      <div style="display:flex;flex-wrap:wrap;gap:7px;">
+        <button class="btn btn-sm ${quiz.mode==='midterm'?'btn-amber':''}" onclick="startQuiz('midterm')">Vize Simülasyonu (Ünite 1-4 • 24 Soru • 40dk)</button>
+        <button class="btn btn-sm ${quiz.mode==='final'?'btn-emerald':''}" onclick="startQuiz('final')">Final Simülasyonu (Ünite 1-7 • 35 Soru • 60dk)</button>
+        <button class="btn btn-sm btn-rose" onclick="startQuiz('missed')">Yanlışlarım Defteri (${state.missed.length})</button>
+      </div>
+    </div>`;
+
+  if (quiz.finished) {
+    const pct = Math.round((quiz.correct / quiz.questions.length) * 100);
+    return header + `
+      <div class="card" style="text-align:center;padding:34px;">
+        <div style="font-size:44px;margin-bottom:8px;">${pct >= 75 ? '🏆' : '☢️'}</div>
+        <h2 style="font-size:22px;color:#fff;margin-bottom:6px;">Sınav Tamamlandı!</h2>
+        <p style="font-size:16px;margin-bottom:18px;">Doğru: <b style="color:var(--lime);">${quiz.correct} / ${quiz.questions.length}</b> (%${pct}) • Harf Notu: <b style="color:var(--orange);">${getGrade(pct)}</b></p>
+        <button class="btn btn-orange" onclick="startQuiz('${quiz.mode}', ${quiz.unitIdx})">Yeni Sayılarla Tekrar Çöz</button>
+      </div>`;
+  }
+
+  const q = quiz.questions[quiz.idx];
+  if (!q) return header;
+  const dCls = q.diff === 'Kolay' ? 'b-emerald' : q.diff === 'Orta' ? 'b-amber' : 'b-rose';
+
+  return header + `
+    <div class="card">
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:14px;">
+        <div style="display:flex;gap:8px;align-items:center;">
+          <span class="badge ${dCls}">${q.diff}</span>
+          <span class="badge b-orange">${q.unitName}</span>
+        </div>
+        <div class="mono" style="font-size:12.5px;display:flex;gap:12px;">
+          ${quiz.timerSec > 0 ? `<span style="color:var(--amber);">⏱ <b id="qTimer">${fmtClock(quiz.timerSec)}</b></span>` : ''}
+          <span>Soru ${quiz.idx + 1} / ${quiz.questions.length} • Doğru: <b style="color:var(--lime);">${quiz.correct}</b></span>
+        </div>
+      </div>
+
+      <div class="card-sub" style="font-size:15.5px;font-weight:600;color:#fff;margin-bottom:15px;">${q.q}</div>
+
+      <div class="grid-2" style="margin-bottom:14px;">
+        ${q.opts.map((o, i) => {
+          let cls = '';
+          if (quiz.answered) {
+            if (i === q.ansIdx) cls = 'correct';
+            else if (i === quiz.chosen) cls = 'wrong';
+          }
+          return `<button class="opt-btn ${cls}" ${quiz.answered ? 'disabled' : ''} onclick="answerQuiz(${i})">
+            <span class="mono" style="color:var(--muted);">${['A','B','C','D'][i]})</span><span>${o}</span>
+          </button>`;
+        }).join('')}
+      </div>
+
+      ${!quiz.answered ? `
+        <button class="btn btn-sm" onclick="quiz.showHint=!quiz.showHint;renderWorkspace();">💡 İpucu ${quiz.showHint ? 'Gizle' : 'Göster'}</button>
+        ${quiz.showHint ? `<div class="box-trap" style="margin-top:10px;font-size:13.5px;">${q.hint}</div>` : ''}
+      ` : `
+        <div class="box-def" style="margin-bottom:14px;">
+          <div class="sec-label" style="color:var(--orange);">Adım Adım Çözüm</div>
+          <div style="font-size:14.5px;">${q.steps}</div>
+        </div>
+        <button class="btn btn-orange" onclick="nextQuizQ()">${quiz.idx + 1 >= quiz.questions.length ? 'Sonucu Gör →' : 'Sonraki Soru →'}</button>
+      `}
+    </div>`;
+}
+
+// --- TAB 4: 14 CLASSIC WRITTEN EXAMS ---
+function renderClassic() {
+  return `
+    <div style="display:flex;flex-direction:column;gap:14px;">
+      <div class="card-sub" style="font-size:13.5px;color:var(--muted);">
+        Gerçek İTÜ FIZ 412E ve MIT 8.701 / 22.01 yazılı sınav standartlarında hazırlanmış 14 klasik hesaplama ve analiz sorusu. Önce kağıt-kalemle çözmeyi dene, ardından ipucu ve tam çözümü aç.
+      </div>
+      ${CLASSIC_EXAMS.map((ex, i) => `
+        <div class="card">
+          <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
+            <span class="badge b-orange">Soru ${i + 1}</span>
+            <span class="badge b-cyan">Ünite ${ex.unit}</span>
+            <span class="badge b-amber">${ex.tag}</span>
+          </div>
+          <div style="font-size:15px;font-weight:600;color:#fff;margin-bottom:12px;">${ex.q}</div>
+          <details style="margin-bottom:8px;">
+            <summary style="cursor:pointer;font-size:13px;font-weight:600;color:var(--amber);">💡 İpucu Aç</summary>
+            <div class="box-trap" style="margin-top:8px;font-size:14px;">${ex.hint}</div>
+          </details>
+          <details>
+            <summary style="cursor:pointer;font-size:13px;font-weight:600;color:var(--lime);">✅ Tam Yazılı Çözümü Göster</summary>
+            <div class="box-ex" style="margin-top:8px;font-size:14px;line-height:1.75;">${ex.sol}</div>
+          </details>
+        </div>
+      `).join('')}
+    </div>`;
+}
+
+// --- TAB 5: PRINTABLE A4 SUMMARY ---
+function renderCheat() {
+  return `
+    <div class="card">
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:16px;padding-bottom:12px;border-bottom:1px solid var(--border);">
+        <div>
+          <h2 style="font-size:20px;font-weight:800;color:#fff;">📄 Nükleer Fizik &amp; Parçacık Fiziği — A4 Özeti</h2>
+          <p style="font-size:12.5px;color:var(--muted);">Vize ve final öncesi tek sayfalık yazdırılabilir başvuru kartı.</p>
+        </div>
+        <button class="btn btn-orange no-print" onclick="window.print()">🖨️ A4 Yazdır / PDF</button>
+      </div>
+
+      <div class="grid-2" style="margin-bottom:16px;">
+        <div class="box-def" style="margin:0;">
+          <div class="sec-label" style="color:var(--orange);">1. Çekirdek, SEMF &amp; Kabuk Modeli</div>
+          <div style="font-size:13.5px;line-height:1.85;">
+            • ${M('R = 1.2 A^{1/3}\\text{ fm}')}, &nbsp; ${M('1\\text{ u} = 931.5\\text{ MeV}/c^2')}, &nbsp; ${M('\\hbar c = 197.3\\text{ MeV}\\cdot\\text{fm}')}<br>
+            • SEMF: ${M('a_V A - a_S A^{2/3} - a_C\\frac{Z(Z-1)}{A^{1/3}} - a_A\\frac{(A-2Z)^2}{A} + \\delta')}<br>
+            • Sihirli Sayılar: <strong>2, 8, 20, 28, 50, 82, 126</strong> (Spin-Yörünge!)<br>
+            • Zirve: ${ISO(56,26,'Fe')} (~8.79 MeV/nükleon)
+          </div>
+        </div>
+        <div class="box-def" style="margin:0;">
+          <div class="sec-label" style="color:var(--orange);">2. Radyoaktif Bozunma &amp; Reaktör / Füzyon</div>
+          <div style="font-size:13.5px;line-height:1.85;">
+            • ${M('N(t) = N_0 e^{-\\lambda t}')}, ${M('T_{1/2} = \\frac{\\ln 2}{\\lambda}')}, Seküler Denge: ${M('A_A \\approx A_B')}<br>
+            • Alfa: ${M('K_\\alpha = \\frac{A-4}{A} Q_\\alpha')}; &nbsp; ${M('\\beta^+')} eşiği: ${M('2 m_e c^2 = 1.022\\text{ MeV}')}<br>
+            • Fisyon: ${M('k_\\infty = \\eta\\varepsilon p f')}, kritik ${M('k_{\\text{eff}} = 1')} (gecikmeli nötron!)<br>
+            • Füzyon D-T: 17.6 MeV; Lawson: ${M('n\\,T\\,\\tau_E \\ge 3\\times 10^{21}')}
+          </div>
+        </div>
+        <div class="box-def" style="margin:0;">
+          <div class="sec-label" style="color:var(--orange);">3. Standart Model &amp; Korunum Yasaları</div>
+          <div style="font-size:13.5px;line-height:1.85;">
+            • Kuarklar: ${M('u,c,t (+\\frac{2}{3})')}; ${M('d,s,b (-\\frac{1}{3})')}; ${M('s')}'nin garipliği ${M('S = -1')}!<br>
+            • Baryon (${M('qqq, B=1')}): ${M('p=uud, n=udd')}; Mezon (${M('q\\bar{q}, B=0')})<br>
+            • Ayar Grubu: ${M('SU(3)_C \\times SU(2)_L \\times U(1)_Y')}<br>
+            • Zayıf Kuvvet: ${M('\\Delta S = \\pm 1')} izinli ve P/C simetrisini ihlal eder!
+          </div>
+        </div>
+        <div class="box-def" style="margin:0;">
+          <div class="sec-label" style="color:var(--orange);">4. Göreli 4-Momentum, Higgs &amp; Dozimetri</div>
+          <div style="font-size:13.5px;line-height:1.85;">
+            • ${M('E^2 - (pc)^2 = (mc^2)^2')}; İki foton: ${M('M_{\\text{inv}} = \\sqrt{2E_1 E_2(1-\\cos\\theta)}')}<br>
+            • Higgs: ${M('v \\approx 246\\text{ GeV}')}, ${M('M_H \\approx 125.1\\text{ GeV}')}<br>
+            • Nötrino salınımı ⇒ ${M('\\Delta m^2 \\neq 0')} (nötrinolar kütleli!)<br>
+            • Doz: ${M('1\\text{ Gy} = 1\\text{ J/kg}')}, ${M('H\\,[\\text{Sv}] = w_R \\cdot D')} (alfa ${M('w_R=20')})
+          </div>
+        </div>
+      </div>
+
+      <div class="box-trap" style="margin:0;">
+        <div class="sec-label" style="color:var(--rose);">⚠️ En Sık Düşülen 8 Nükleer &amp; Parçacık Fiziği Tuzağı</div>
+        <ol style="padding-left:18px;font-size:13.5px;line-height:1.8;">
+          <li>Çekirdek yarıçapı ${M('A')} ile değil <strong>${M('A^{1/3}')}</strong> ile ölçeklenir; yoğunluk sabittir!</li>
+          <li>Bağlanma enerjisinde nötral atom kütleleri verildiyse ${M('m_p')} yerine <strong>${M('m_H')}</strong> kullan!</li>
+          <li>${M('\\beta^+')} bozunmasında atomik kütle farkı ${M('0')} değil en az <strong>${M('1.022\\text{ MeV}')}</strong> olmalıdır!</li>
+          <li>Endotermik reaksiyonda eşik enerjisi ${M('|Q|')} değil <strong>${M('|Q|(1 + m_a/m_X)')}</strong>'dir!</li>
+          <li>Reaktör kontrolü anlık nötronlarla değil <strong>%0.65 gecikmeli nötronlar</strong> sayesinde mümkündür!</li>
+          <li>Garip kuark ${M('s')}'nin gariplik sayısı +1 değil <strong>${M('S = -1')}</strong>'dir!</li>
+          <li>Proton kütlesinin %99'u kuarkların Higgs kütlesi değil, <strong>QCD bağlanma enerjisidir</strong>!</li>
+          <li>İki kütlesiz fotonun toplam değişmez kütlesi 0 olmak zorunda DEĞİLDİR (${M('M_{\\text{inv}} = \\sqrt{2E_1 E_2(1-\\cos\\theta)}')})!</li>
+        </ol>
+      </div>
+    </div>`;
+}
+
+// ============================================================================
+// 8. MODULE MANAGER MODAL
+// ============================================================================
+function openModuleModal() { document.getElementById('moduleModal').classList.add('open'); }
+function closeModuleModal() { document.getElementById('moduleModal').classList.remove('open'); }
+function importModuleJSON() {
+  const txt = document.getElementById('jsonImportArea').value.trim();
+  if (!txt) { showToast('Lütfen geçerli bir JSON modül paketi yapıştır.'); return; }
+  try {
+    const parsed = JSON.parse(txt);
+    if (!parsed.title) throw new Error('title alanı eksik');
+    localStorage.setItem('omega_custom_module_' + Date.now(), txt);
+    showToast(`"${parsed.title}" modülü doğrulandı ve yerel depoya kaydedildi!`);
+    closeModuleModal();
+  } catch (err) {
+    showToast('Geçersiz JSON formatı: ' + err.message);
+  }
+}
+function exportCurrentSummary() {
+  const el = document.createElement('textarea');
+  el.value = JSON.stringify(state, null, 2);
+  document.body.appendChild(el);
+  el.select();
+  try { document.execCommand('copy'); showToast('Modül 8 ilerleme JSON verisi panoya kopyalandı!'); }
+  catch (e) { showToast('Kopyalama desteklenmedi.'); }
+  document.body.removeChild(el);
+}
+
+// ============================================================================
+// 9. BOOT
+// ============================================================================
+window.onload = function () {
+  updateHUD();
+  renderWorkspace();
+  window.addEventListener('resize', () => {
+    if (activeTab === 'labs') initActiveLab();
+  });
+};
+</script>
+</body>
+</html>

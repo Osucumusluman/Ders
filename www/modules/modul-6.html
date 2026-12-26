@@ -1,0 +1,2061 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OMEGA Akademi — Modül 6: Topoloji &amp; Diferansiyel Geometri (İTÜ MAT 412E • MIT 18.901/18.965)</title>
+<style>
+  :root {
+    --bg: #070d12;
+    --bg2: #0c161e;
+    --card: #101f2b;
+    --elev: #162a3b;
+    --border: #1f3a52;
+    --border-hi: #2f5678;
+    --text: #e2e8f0;
+    --muted: #94a3b8;
+    --teal: #14b8a6;
+    --aqua: #2dd4bf;
+    --cyan: #38bdf8;
+    --emerald: #10b981;
+    --violet: #a78bfa;
+    --amber: #f59e0b;
+    --rose: #f43f5e;
+    --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    --font-mono: 'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Consolas, monospace;
+    --font-math: 'Cambria Math', 'STIX Two Math', Georgia, 'Times New Roman', serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    min-height: 100%;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-sans);
+    line-height: 1.62;
+    overflow-x: hidden;
+  }
+  body {
+    background-image:
+      radial-gradient(circle at 12% 7%, rgba(20,184,166,0.12) 0%, transparent 38%),
+      radial-gradient(circle at 88% 12%, rgba(56,189,248,0.10) 0%, transparent 38%),
+      radial-gradient(circle at 50% 94%, rgba(167,139,250,0.08) 0%, transparent 40%);
+  }
+
+  ::-webkit-scrollbar { width: 7px; height: 7px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: #1d364a; border-radius: 99px; }
+  ::-webkit-scrollbar-thumb:hover { background: #2c5170; }
+
+  /* Offline Crisp Topology & Differential Geometry Math Engine */
+  .m { font-family: var(--font-math); font-style: italic; color: #f8fafc; font-size: 1.05em; }
+  .m .op { font-style: normal; font-family: var(--font-math); }
+  .m .bf { font-style: normal; font-weight: 700; font-family: var(--font-math); }
+  .m sub, .m sup { font-size: 0.72em; line-height: 0; position: relative; vertical-align: baseline; font-style: normal; }
+  .m sup { top: -0.48em; }
+  .m sub { bottom: -0.24em; }
+  .m .sqrt { display: inline-flex; align-items: baseline; margin: 0 2px; }
+  .m .sqrt-rad { font-style: normal; font-size: 1.12em; line-height: 1; margin-right: 1px; }
+  .m .sqrt-in { border-top: 1.4px solid #cbd5e1; padding: 0 3px; line-height: 1.25; }
+  .m .overbar { border-top: 1.3px solid #f8fafc; padding-top: 1px; display: inline-block; line-height: 1.05; }
+  .mono { font-family: var(--font-mono); }
+
+  .frac {
+    display: inline-flex; flex-direction: column; align-items: center;
+    vertical-align: middle; margin: 0 3px; font-size: 0.92em; line-height: 1.15;
+    font-family: var(--font-math); font-style: italic;
+  }
+  .frac > span:first-child { border-bottom: 1.4px solid #cbd5e1; padding: 0 4px 1px; }
+  .frac > span:last-child { padding: 1px 4px 0; }
+
+  .vec {
+    display: inline-flex; flex-direction: column; align-items: center;
+    vertical-align: middle; padding: 2px 6px; margin: 0 3px;
+    border-left: 1.8px solid #94a3b8; border-right: 1.8px solid #94a3b8;
+    border-radius: 5px; font-family: var(--font-math); font-size: 0.92em; line-height: 1.25;
+    color: #f8fafc; background: rgba(12, 22, 30, 0.55);
+  }
+  .mat {
+    display: inline-grid; gap: 2px 10px; align-items: center; justify-items: center;
+    vertical-align: middle; padding: 4px 8px; margin: 2px 4px;
+    border-left: 2px solid #94a3b8; border-right: 2px solid #94a3b8;
+    border-radius: 6px; font-family: var(--font-math); font-size: 0.93em; line-height: 1.25;
+    color: #f8fafc; background: rgba(12, 22, 30, 0.55);
+  }
+
+  /* Top HUD */
+  .topbar {
+    position: sticky; top: 0; z-index: 40;
+    background: rgba(7, 13, 18, 0.93); backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+  }
+  .topbar-inner {
+    max-width: 1360px; margin: 0 auto; padding: 10px 18px;
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+  }
+  .brand { display: flex; align-items: center; gap: 11px; }
+  .logo {
+    width: 38px; height: 38px; border-radius: 11px; display: grid; place-items: center;
+    font-weight: 900; font-size: 20px; color: #041917;
+    background: linear-gradient(135deg, var(--aqua), var(--teal), var(--cyan));
+    box-shadow: 0 4px 16px rgba(20,184,166,0.34);
+  }
+  .hud-group { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .pill {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 5px 10px; border-radius: 9px; font-size: 12px; font-weight: 600;
+    background: var(--card); border: 1px solid var(--border);
+  }
+
+  /* Buttons */
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    padding: 8px 14px; border-radius: 10px; border: 1px solid var(--border-hi);
+    background: var(--elev); color: var(--text); font-size: 12.5px; font-weight: 600;
+    cursor: pointer; transition: all 0.16s ease; font-family: inherit;
+  }
+  .btn:hover:not(:disabled) { border-color: var(--aqua); background: #1c364c; transform: translateY(-1px); }
+  .btn:disabled { opacity: 0.42; cursor: not-allowed; }
+  .btn-sm { padding: 5px 10px; font-size: 11.5px; border-radius: 8px; }
+  .btn-teal { background: linear-gradient(135deg, #2dd4bf, #0d9488); border-color: transparent; color: #031917; font-weight: 700; }
+  .btn-cyan { background: linear-gradient(135deg, #38bdf8, #0284c7); border-color: transparent; color: #04131f; font-weight: 700; }
+  .btn-emerald { background: linear-gradient(135deg, #10b981, #059669); border-color: transparent; color: #021a11; font-weight: 700; }
+  .btn-violet { background: linear-gradient(135deg, #a78bfa, #7c3aed); border-color: transparent; color: #fff; font-weight: 700; }
+  .btn-amber { background: linear-gradient(135deg, #fbbf24, #d97706); border-color: transparent; color: #190f02; font-weight: 700; }
+  .btn-rose { background: rgba(244,63,94,0.14); border-color: rgba(244,63,94,0.45); color: #fda4af; }
+
+  /* Workspace & Tabs */
+  .container { max-width: 1360px; margin: 0 auto; padding: 18px; }
+  .nav-tabs {
+    display: flex; flex-wrap: wrap; gap: 7px;
+    margin-bottom: 18px; padding-bottom: 12px; border-bottom: 1px solid var(--border);
+  }
+  .nav-tab {
+    padding: 9px 15px; border-radius: 11px; border: 1px solid var(--border);
+    background: var(--card); color: var(--muted); font-size: 13px; font-weight: 600;
+    cursor: pointer; transition: all 0.15s;
+  }
+  .nav-tab:hover { color: #fff; border-color: var(--border-hi); }
+  .nav-tab.active {
+    background: linear-gradient(135deg, rgba(20,184,166,0.22), rgba(56,189,248,0.15));
+    border-color: var(--teal); color: #fff; box-shadow: 0 4px 16px rgba(20,184,166,0.16);
+  }
+
+  /* Cards & Grids */
+  .card {
+    background: rgba(16, 31, 43, 0.93); border: 1px solid var(--border);
+    border-radius: 16px; padding: 20px;
+  }
+  .card-sub {
+    background: var(--bg2); border: 1px solid var(--border);
+    border-radius: 12px; padding: 15px;
+  }
+  .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+
+  /* Textbook Layout */
+  .book-layout { display: grid; grid-template-columns: 295px minmax(0, 1fr); gap: 18px; align-items: start; }
+  .toc-panel { position: sticky; top: 74px; max-height: calc(100vh - 96px); overflow-y: auto; padding: 14px; }
+  .toc-unit {
+    font-size: 11px; font-weight: 800; color: var(--aqua); text-transform: uppercase;
+    letter-spacing: 0.04em; margin: 12px 0 5px; padding: 0 6px;
+  }
+  .toc-unit:first-of-type { margin-top: 4px; }
+  .toc-btn {
+    width: 100%; text-align: left; display: flex; align-items: center; justify-content: space-between; gap: 6px;
+    padding: 6px 9px; border-radius: 8px; border: 1px solid transparent;
+    background: transparent; color: var(--muted); font-size: 12px; cursor: pointer;
+    margin-bottom: 2px; transition: all 0.14s; font-family: inherit;
+  }
+  .toc-btn:hover { background: var(--elev); color: var(--text); }
+  .toc-btn.active {
+    background: rgba(20,184,166,0.18); border-color: rgba(45,212,191,0.52);
+    color: #fff; font-weight: 600;
+  }
+
+  /* Pedagogical Callout Boxes */
+  .sec-label {
+    font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em;
+    margin-bottom: 6px; display: flex; align-items: center; gap: 6px;
+  }
+  .box-def {
+    background: #071017; border: 1px solid rgba(20,184,166,0.34); border-left: 4px solid var(--teal);
+    border-radius: 12px; padding: 15px 17px; margin: 14px 0;
+  }
+  .box-proof {
+    background: rgba(56,189,248,0.08); border: 1px solid rgba(56,189,248,0.32); border-left: 4px solid var(--cyan);
+    border-radius: 12px; padding: 15px 17px; margin: 14px 0;
+  }
+  .box-ex {
+    background: rgba(167,139,250,0.08); border: 1px solid rgba(167,139,250,0.32); border-left: 4px solid var(--violet);
+    border-radius: 12px; padding: 15px 17px; margin: 14px 0;
+  }
+  .box-trap {
+    background: rgba(245,158,11,0.08); border: 1px solid rgba(245,158,11,0.38); border-left: 4px solid var(--amber);
+    border-radius: 12px; padding: 15px 17px; margin: 14px 0;
+  }
+  .svg-frame {
+    background: #050c12; border: 1px solid var(--border); border-radius: 14px;
+    padding: 14px; margin: 14px 0; text-align: center;
+  }
+  .svg-frame figcaption { font-size: 11.5px; color: var(--muted); margin-top: 8px; }
+
+  /* Badges */
+  .badge {
+    display: inline-flex; align-items: center; padding: 2px 9px;
+    border-radius: 99px; font-size: 11px; font-weight: 700;
+  }
+  .b-teal { background: rgba(20,184,166,0.18); color: #5eead4; border: 1px solid rgba(45,212,191,0.42); }
+  .b-cyan { background: rgba(56,189,248,0.16); color: #7dd3fc; border: 1px solid rgba(56,189,248,0.35); }
+  .b-emerald { background: rgba(16,185,129,0.16); color: #6ee7b7; border: 1px solid rgba(16,185,129,0.38); }
+  .b-amber { background: rgba(245,158,11,0.18); color: #fcd34d; border: 1px solid rgba(245,158,11,0.4); }
+  .b-rose { background: rgba(244,63,94,0.18); color: #fda4af; border: 1px solid rgba(244,63,94,0.42); }
+  .b-violet { background: rgba(167,139,250,0.18); color: #ddd6fe; border: 1px solid rgba(167,139,250,0.38); }
+
+  /* Quiz Options */
+  .opt-btn {
+    width: 100%; text-align: left; padding: 13px 15px; border-radius: 11px;
+    border: 1px solid var(--border-hi); background: var(--bg2); color: var(--text);
+    font-size: 14px; cursor: pointer; transition: all 0.15s;
+    display: flex; align-items: center; gap: 10px; font-family: inherit;
+  }
+  .opt-btn:hover:not(:disabled) { border-color: var(--aqua); background: var(--elev); }
+  .opt-btn.correct { border-color: var(--emerald); background: rgba(16,185,129,0.18); color: #d1fae5; font-weight: 700; }
+  .opt-btn.wrong { border-color: var(--rose); background: rgba(244,63,94,0.18); color: #ffe4e6; }
+
+  /* Canvas & Controls */
+  .lab-canvas {
+    width: 100%; height: 350px; background: #04090e; border: 1px solid var(--border-hi);
+    border-radius: 14px; display: block; touch-action: none;
+  }
+  .slider-row { margin-bottom: 11px; font-size: 12.5px; }
+  .slider-row label { display: flex; justify-content: space-between; color: var(--muted); margin-bottom: 3px; }
+  .slider-row b { color: #fff; font-family: var(--font-mono); }
+  input[type="range"] { width: 100%; accent-color: var(--teal); cursor: pointer; }
+  input[type="number"], input[type="text"], textarea, select {
+    background: var(--bg); border: 1px solid var(--border-hi); color: #fff;
+    border-radius: 8px; padding: 6px 9px; font-family: var(--font-mono); font-size: 13px; outline: none;
+  }
+  input:focus, textarea:focus, select:focus { border-color: var(--aqua); }
+
+  /* Modal & Toast */
+  .modal-bg {
+    position: fixed; inset: 0; z-index: 60; background: rgba(3,8,12,0.82); backdrop-filter: blur(6px);
+    display: none; align-items: center; justify-content: center; padding: 16px;
+  }
+  .modal-bg.open { display: flex; }
+  .modal-box {
+    width: 100%; max-width: 780px; max-height: 88vh; overflow-y: auto;
+    background: var(--card); border: 1px solid var(--border-hi); border-radius: 16px; padding: 22px;
+  }
+  .toast {
+    position: fixed; bottom: 20px; right: 20px; z-index: 90;
+    background: #0b1822; border: 1px solid var(--teal); color: #fff;
+    padding: 11px 16px; border-radius: 12px; font-size: 13px; font-weight: 600;
+    box-shadow: 0 12px 30px rgba(0,0,0,0.55); transform: translateY(100px); opacity: 0;
+    transition: all 0.25s; pointer-events: none;
+  }
+  .toast.show { transform: translateY(0); opacity: 1; }
+
+  @media (max-width: 980px) {
+    .book-layout { grid-template-columns: 1fr; }
+    .toc-panel { position: static; max-height: 230px; }
+    .grid-2, .grid-3 { grid-template-columns: 1fr; }
+  }
+  @media print {
+    body { background: #fff !important; color: #000 !important; }
+    .topbar, .nav-tabs, .no-print { display: none !important; }
+    .card, .card-sub, .box-def, .box-trap, .box-ex, .box-proof {
+      background: #fff !important; color: #000 !important;
+      border-color: #999 !important; box-shadow: none !important;
+    }
+    .m, .vec, .mat { color: #000 !important; border-color: #000 !important; background: transparent !important; }
+    .m .sqrt-in, .frac > span:first-child, .m .overbar { border-color: #000 !important; }
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <div class="logo">χ</div>
+      <div>
+        <div style="font-weight:800;font-size:15px;color:#fff;letter-spacing:-0.01em;">
+          OMEGA Akademi <span style="color:var(--aqua);">• Modül 6: Topoloji &amp; Diferansiyel Geometri</span>
+        </div>
+        <div style="font-size:11px;color:var(--muted);">Sıfırdan İTÜ MAT 412E &amp; MIT 18.901 / 18.965 Seviyesine • %100 Çevrimdışı</div>
+      </div>
+    </div>
+    <div class="hud-group">
+      <button class="btn btn-sm btn-teal" onclick="openModuleModal()">📦 Modül Yöneticisi</button>
+      <div class="pill"><span style="color:var(--amber);">⚡</span><span class="mono" id="hudXP">0 XP</span><span style="color:var(--muted);">|</span><span id="hudLvl" style="color:var(--cyan);">Lv. 1</span></div>
+      <div class="pill" title="Doğru Serisi">🔥 <span class="mono" id="hudStreak" style="color:var(--amber);">0</span></div>
+      <div class="pill"><span style="color:var(--muted);">Çözülen:</span> <span class="mono" id="hudSolved">0</span> (<span class="mono" id="hudAcc" style="color:var(--emerald);">0%</span>)</div>
+      <button class="btn btn-sm btn-rose" id="resetBtn" onclick="confirmReset()">Sıfırla</button>
+    </div>
+  </div>
+</header>
+
+<main class="container">
+  <nav class="nav-tabs">
+    <button class="nav-tab active" data-tab="book" onclick="switchTab('book')">📖 1. Ders Kitabı (7 Ünite • 28 Sayfa)</button>
+    <button class="nav-tab" data-tab="labs" onclick="switchTab('labs')">🌐 2. Geometri &amp; Topoloji Labları (5 Simülasyon)</button>
+    <button class="nav-tab" data-tab="quiz" onclick="switchTab('quiz')">🎯 3. Sıralı Soru Bankası (Kolay → Zor)</button>
+    <button class="nav-tab" data-tab="classic" onclick="switchTab('classic')">✍️ 4. Klasik Vize/Final Arşivi (14 Soru)</button>
+    <button class="nav-tab" data-tab="cheat" onclick="switchTab('cheat')">📄 5. A4 Topoloji, Gauss-Bonnet &amp; Tuzak Özeti</button>
+  </nav>
+
+  <section id="workspace"></section>
+</main>
+
+<!-- MODULE MANAGER MODAL -->
+<div id="moduleModal" class="modal-bg" onclick="if(event.target===this) closeModuleModal()">
+  <div class="modal-box">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;padding-bottom:10px;border-bottom:1px solid var(--border);">
+      <h2 style="font-size:18px;font-weight:800;color:#fff;">📦 OMEGA Modüler Ders Motoru</h2>
+      <button class="btn btn-sm" onclick="closeModuleModal()">✕ Kapat</button>
+    </div>
+    <p style="font-size:13.5px;color:var(--muted);margin-bottom:14px;">
+      Her dersi tek başına İTÜ &amp; MIT derinliğinde inşa ediyoruz. Bu dosyada tüm kapasite <strong>Modül 6: Topoloji &amp; Diferansiyel Geometri</strong> (Munkres / do Carmo / Lee) müfredatına ayrılmıştır.
+    </p>
+    <div class="grid-2" style="margin-bottom:16px;">
+      <div class="card-sub" style="border-color:var(--cyan);">
+        <span class="badge b-cyan" style="margin-bottom:6px;">✓ MODÜL 1–3</span>
+        <div style="font-weight:700;color:#fff;">Lineer Cebir • Kuantum • ODE/PDE</div>
+        <div style="font-size:12px;color:var(--muted);">84 Sayfa • 15 Lab • 42 Klasik Soru</div>
+      </div>
+      <div class="card-sub" style="border-color:var(--rose);">
+        <span class="badge b-rose" style="margin-bottom:6px;">✓ MODÜL 4–5</span>
+        <div style="font-weight:700;color:#fff;">Soyut Cebir/Tensör • Reel/Kompleks</div>
+        <div style="font-size:12px;color:var(--muted);">56 Sayfa • 10 Lab • 28 Klasik Soru</div>
+      </div>
+      <div class="card-sub" style="border-color:var(--teal);">
+        <span class="badge b-teal" style="margin-bottom:6px;">● AKTİF MODÜL 6</span>
+        <div style="font-weight:700;color:#fff;">Topoloji &amp; Diferansiyel Geometri</div>
+        <div style="font-size:12px;color:var(--muted);">28 Özgün Sayfa • 5 Geometri/TDA Labı • 14 Klasik Soru</div>
+      </div>
+      <div class="card-sub">
+        <span class="badge b-violet" style="margin-bottom:6px;">SIRADAKİ MODÜLLER</span>
+        <div style="font-size:12px;color:var(--text);">• Modül 7: Olasılık, İstatistik &amp; Bilgi Teorisi<br>• Modül 8: Nükleer Fizik &amp; Parçacık Fiziği<br>• Modül 9: Makine Öğrenmesi &amp; Derin Öğrenme</div>
+      </div>
+    </div>
+    <div class="card-sub">
+      <div class="sec-label" style="color:var(--aqua);">İlerleme Yedekleme &amp; JSON Modül İçe Aktar</div>
+      <textarea id="jsonImportArea" rows="3" style="width:100%;margin-bottom:10px;" placeholder='{"title":"Yeni Ders Modülü","units":[]}'></textarea>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="btn btn-teal btn-sm" onclick="importModuleJSON()">Modülü Doğrula &amp; Kaydet</button>
+        <button class="btn btn-sm" onclick="exportCurrentSummary()">Modül 6 İlerlemesini Kopyala</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script>
+// ============================================================================
+// 1. OFFLINE TOPOLOGY & DIFFERENTIAL GEOMETRY MATH ENGINE (ZERO RAW LATEX)
+// ============================================================================
+const TEX_SYMS = {
+  '\\alpha':'α','\\beta':'β','\\gamma':'γ','\\delta':'δ','\\epsilon':'ε','\\varepsilon':'ε',
+  '\\zeta':'ζ','\\eta':'η','\\theta':'θ','\\iota':'ι','\\kappa':'κ','\\lambda':'λ',
+  '\\mu':'μ','\\nu':'ν','\\xi':'ξ','\\pi':'π','\\rho':'ρ','\\sigma':'σ',
+  '\\tau':'τ','\\upsilon':'υ','\\phi':'φ','\\varphi':'φ','\\chi':'χ','\\psi':'ψ','\\omega':'ω',
+  '\\Gamma':'Γ','\\Delta':'Δ','\\Theta':'Θ','\\Lambda':'Λ','\\Xi':'Ξ','\\Pi':'Π',
+  '\\Sigma':'Σ','\\Phi':'Φ','\\Psi':'Ψ','\\Omega':'Ω',
+  '\\cong':' ≅ ','\\simeq':' ≃ ','\\sim':' ~ ','\\vee':' ∨ ','\\wedge':' ∧ ','\\circ':' ∘ ',
+  '\\iff':' ⇔ ','\\implies':' ⇒ ','\\to':' → ','\\rightarrow':' → ',
+  '\\leftarrow':' ← ','\\leftrightarrow':' ↔ ','\\mapsto':' ↦ ','\\hookrightarrow':' ↪ ',
+  '\\le':' ≤ ','\\leq':' ≤ ','\\ge':' ≥ ','\\geq':' ≥ ','\\neq':' ≠ ','\\approx':' ≈ ','\\equiv':' ≡ ',
+  '\\perp':' ⊥ ','\\pm':' ± ','\\mp':' ∓ ','\\infty':'∞','\\partial':'∂','\\nabla':'∇',
+  '\\in':' ∈ ','\\notin':' ∉ ','\\subset':' ⊂ ','\\subseteq':' ⊆ ','\\cup':' ∪ ','\\cap':' ∩ ',
+  '\\bigcup':'⋃','\\bigcap':'⋂','\\setminus':' ∖ ','\\emptyset':'∅','\\forall':'∀','\\exists':'∃',
+  '\\cdot':'·','\\times':'×','\\dots':'…','\\cdots':'⋯','\\ldots':'…','\\mid':' ∣ ',
+  '\\sum':'∑','\\prod':'∏','\\int':'∫','\\iint':'∬','\\oint':'∮',
+  '\\quad':'&emsp;','\\qquad':'&emsp;&emsp;',
+  '\\det':'<span class="op">det</span>','\\dim':'<span class="op">dim</span>',
+  '\\tr':'<span class="op">tr</span>','\\ker':'<span class="op">ker</span>',
+  '\\im':'<span class="op">Im</span>','\\Im':'<span class="op">Im</span>',
+  '\\cos':'<span class="op">cos</span>','\\sin':'<span class="op">sin</span>','\\tan':'<span class="op">tan</span>',
+  '\\sec':'<span class="op">sec</span>','\\cot':'<span class="op">cot</span>',
+  '\\cosh':'<span class="op">cosh</span>','\\sinh':'<span class="op">sinh</span>','\\tanh':'<span class="op">tanh</span>',
+  '\\log':'<span class="op">log</span>','\\ln':'<span class="op">ln</span>','\\exp':'<span class="op">exp</span>',
+  '\\lim':'<span class="op">lim</span>','\\max':'<span class="op">max</span>','\\min':'<span class="op">min</span>',
+  '\\sup':'<span class="op">sup</span>','\\inf':'<span class="op">inf</span>'
+};
+const BB_MAP = { R:'ℝ', C:'ℂ', Z:'ℤ', N:'ℕ', Q:'ℚ', S:'𝕊', T:'𝕋', P:'ℙ', H:'ℍ', E:'𝔼' };
+const CAL_MAP = { T:'𝒯', B:'ℬ', A:'𝒜', F:'ℱ', M:'ℳ', L:'ℒ', P:'𝒫', N:'𝒩' };
+
+function readBraceGroup(str, openIdx) {
+  if (str[openIdx] !== '{') return null;
+  let depth = 0;
+  for (let i = openIdx; i < str.length; i++) {
+    if (str[i] === '{') depth++;
+    else if (str[i] === '}') {
+      depth--;
+      if (depth === 0) return { content: str.slice(openIdx + 1, i), end: i + 1 };
+    }
+  }
+  return null;
+}
+function replaceTex1(str, cmd, renderFn) {
+  let out = str, idx;
+  while ((idx = out.indexOf(cmd + '{')) !== -1) {
+    const g = readBraceGroup(out, idx + cmd.length);
+    if (!g) break;
+    out = out.slice(0, idx) + renderFn(g.content) + out.slice(g.end);
+  }
+  return out;
+}
+function replaceTex2(str, cmd, renderFn) {
+  let out = str, idx;
+  while ((idx = out.indexOf(cmd + '{')) !== -1) {
+    const g1 = readBraceGroup(out, idx + cmd.length);
+    if (!g1) break;
+    let next = g1.end;
+    while (out[next] === ' ') next++;
+    const g2 = readBraceGroup(out, next);
+    if (!g2) break;
+    out = out.slice(0, idx) + renderFn(g1.content, g2.content) + out.slice(g2.end);
+  }
+  return out;
+}
+function replaceScriptGroup(str, sym, tag) {
+  let out = str, idx;
+  while ((idx = out.indexOf(sym + '{')) !== -1) {
+    const g = readBraceGroup(out, idx + 1);
+    if (!g) break;
+    out = out.slice(0, idx) + `<${tag}>${renderMathTex(g.content)}</${tag}>` + out.slice(g.end);
+  }
+  return out;
+}
+function renderMathTex(raw) {
+  let s = String(raw == null ? '' : raw);
+  s = s.replace(/\\\{/g, '&#123;').replace(/\\\}/g, '&#125;').replace(/\\\|/g, '‖');
+  s = replaceTex2(s, '\\frac', (a, b) => `<span class="frac"><span>${renderMathTex(a)}</span><span>${renderMathTex(b)}</span></span>`);
+  s = replaceTex1(s, '\\sqrt', a => `<span class="sqrt"><span class="sqrt-rad">√</span><span class="sqrt-in">${renderMathTex(a)}</span></span>`);
+  s = replaceTex1(s, '\\overline', a => `<span class="overbar">${renderMathTex(a)}</span>`);
+  s = replaceTex1(s, '\\bar', a => `<span class="overbar">${renderMathTex(a)}</span>`);
+  s = replaceTex1(s, '\\text', a => `<span class="op">${a}</span>`);
+  s = replaceTex1(s, '\\mathrm', a => `<span class="op">${a}</span>`);
+  s = replaceTex1(s, '\\mathfrak', a => `<span class="op">${a}</span>`);
+  s = replaceTex1(s, '\\xrightarrow', a => `&thinsp;<sup>${renderMathTex(a)}</sup>→&thinsp;`);
+  s = replaceTex1(s, '\\mathbf', a => `<span class="bf">${renderMathTex(a)}</span>`);
+  s = replaceTex1(s, '\\mathbb', a => `<span class="op">${BB_MAP[a.trim()] || a}</span>`);
+  s = replaceTex1(s, '\\mathcal', a => `<span class="op">${CAL_MAP[a.trim()] || a}</span>`);
+  s = replaceTex1(s, '\\vec', a => `${renderMathTex(a)}&#8407;`);
+  s = replaceTex1(s, '\\hat', a => `${renderMathTex(a)}&#770;`);
+  s = replaceScriptGroup(s, '^', 'sup');
+  s = replaceScriptGroup(s, '_', 'sub');
+  s = s.replace(/\\[a-zA-Z]+/g, m => (Object.prototype.hasOwnProperty.call(TEX_SYMS, m) ? TEX_SYMS[m] : m.slice(1)));
+  s = s.replace(/\\,/g, '&thinsp;').replace(/\\;/g, '&nbsp;').replace(/\\ /g, '&nbsp;').replace(/\\!/g, '');
+  s = s.replace(/\|\|/g, '‖');
+  s = s.replace(/\^([A-Za-z0-9α-ωΑ-Ω∞±\*+'])/g, '<sup>$1</sup>');
+  s = s.replace(/_([A-Za-z0-9α-ωΑ-Ω])/g, '<sub>$1</sub>');
+  return s;
+}
+const M = s => `<span class="m">${renderMathTex(s)}</span>`;
+const VEC = arr => `<span class="vec">${arr.map(x => `<span>${renderMathTex(x)}</span>`).join('')}</span>`;
+const MAT = rows => `<span class="mat" style="grid-template-columns:repeat(${rows[0].length},auto)">${rows.flat().map(x => `<span>${renderMathTex(x)}</span>`).join('')}</span>`;
+
+// ============================================================================
+// 2. STATE, STORAGE & UTILITIES
+// ============================================================================
+const STORE_KEY = 'omega_topo_diffgeom_module6_v1';
+let state = loadState();
+let activeTab = 'book';
+let currentPage = 0; // 0..27
+let activeLab = 'polyhedra';
+let resetArmed = false;
+let animFrameId = null;
+
+let quiz = {
+  active: false, mode: 'unit', unitIdx: 0, questions: [], idx: 0,
+  correct: 0, answered: false, chosen: -1, showHint: false, finished: false,
+  timerSec: 0, timerId: null
+};
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORE_KEY);
+    if (raw) return JSON.parse(raw);
+  } catch (e) {}
+  return { xp: 0, streak: 0, solved: 0, correct: 0, readPages: {}, microDone: {}, missed: [] };
+}
+function saveState() {
+  try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (e) {}
+}
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(window._tId);
+  window._tId = setTimeout(() => t.classList.remove('show'), 2500);
+}
+function updateHUD() {
+  const lvl = Math.floor(state.xp / 250) + 1;
+  const acc = state.solved > 0 ? Math.round((state.correct / state.solved) * 100) : 0;
+  document.getElementById('hudXP').textContent = state.xp + ' XP';
+  document.getElementById('hudLvl').textContent = 'Lv. ' + lvl;
+  document.getElementById('hudStreak').textContent = state.streak;
+  document.getElementById('hudSolved').textContent = state.solved;
+  document.getElementById('hudAcc').textContent = acc + '%';
+}
+function confirmReset() {
+  const btn = document.getElementById('resetBtn');
+  if (!resetArmed) {
+    resetArmed = true;
+    btn.textContent = 'Emin misin? (Tıkla)';
+    setTimeout(() => { resetArmed = false; btn.textContent = 'Sıfırla'; }, 3500);
+    return;
+  }
+  resetArmed = false;
+  btn.textContent = 'Sıfırla';
+  stopTimer();
+  stopAnim();
+  state = { xp: 0, streak: 0, solved: 0, correct: 0, readPages: {}, microDone: {}, missed: [] };
+  saveState(); updateHUD(); renderWorkspace();
+  showToast('Modül 6 ilerlemesi sıfırlandı.');
+}
+function stopTimer() { if (quiz.timerId) { clearInterval(quiz.timerId); quiz.timerId = null; } }
+function stopAnim() { if (animFrameId) { cancelAnimationFrame(animFrameId); animFrameId = null; } }
+const rInt = (a, b) => Math.floor(Math.random() * (b - a + 1)) + a;
+const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+const shuffle = arr => {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+};
+
+// ============================================================================
+// 3. INLINE SVG DIAGRAMS FOR TOPOLOGY & DIFFERENTIAL GEOMETRY
+// ============================================================================
+function getSVG(kind) {
+  const wrap = (inner, cap) => `<figure class="svg-frame"><svg viewBox="0 0 420 175" style="width:100%;max-width:460px;height:auto;">${inner}</svg><figcaption>${cap}</figcaption></figure>`;
+  switch (kind) {
+    case 'quotient_torus':
+      return wrap(`
+        <rect x="42" y="34" width="102" height="102" fill="rgba(20,184,166,0.14)" stroke="#475569" stroke-width="1.5"/>
+        <line x1="42" y1="34" x2="144" y2="34" stroke="#38bdf8" stroke-width="3"/>
+        <line x1="42" y1="136" x2="144" y2="136" stroke="#38bdf8" stroke-width="3"/>
+        <line x1="42" y1="34" x2="42" y2="136" stroke="#f59e0b" stroke-width="3"/>
+        <line x1="144" y1="34" x2="144" y2="136" stroke="#f59e0b" stroke-width="3"/>
+        <text x="86" y="26" fill="#38bdf8" font-size="12" font-weight="bold">a →</text>
+        <text x="86" y="152" fill="#38bdf8" font-size="12" font-weight="bold">a →</text>
+        <text x="20" y="90" fill="#f59e0b" font-size="12" font-weight="bold">b ↑</text>
+        <text x="150" y="90" fill="#f59e0b" font-size="12" font-weight="bold">b ↑</text>
+        <text x="182" y="92" fill="#94a3b8" font-size="20">⇒</text>
+        <ellipse cx="305" cy="88" rx="82" ry="48" fill="rgba(45,212,191,0.14)" stroke="#2dd4bf" stroke-width="2.5"/>
+        <ellipse cx="305" cy="88" rx="34" ry="15" fill="#050c12" stroke="#2dd4bf" stroke-width="2"/>
+        <path d="M 271 88 Q 305 104 339 88" fill="none" stroke="#38bdf8" stroke-width="2" stroke-dasharray="4,3"/>
+        <ellipse cx="305" cy="118" rx="14" ry="18" fill="none" stroke="#f59e0b" stroke-width="2" stroke-dasharray="4,3"/>
+        <text x="260" y="156" fill="#5eead4" font-size="11.5" font-family="Georgia">Torus T² = S¹ × S¹ (g=1, χ=0)</text>
+      `, 'Şekil 1: Bölüm Topolojisi — karenin karşılıklı kenarları aynı yönde yapıştırılarak Torus elde edilir.');
+    case 'pi1_loops':
+      return wrap(`
+        <circle cx="115" cy="88" r="56" fill="rgba(56,189,248,0.10)" stroke="#38bdf8" stroke-width="2"/>
+        <path d="M 115 48 C 145 48 152 88 115 95 C 88 98 85 52 115 48 Z" fill="none" stroke="#10b981" stroke-width="2.4"/>
+        <circle cx="115" cy="48" r="4" fill="#fbbf24"/>
+        <text x="72" y="162" fill="#7dd3fc" font-size="11">Küre S²: π₁(S²) = {0} (büzülür)</text>
+        <ellipse cx="305" cy="88" rx="76" ry="46" fill="rgba(167,139,250,0.10)" stroke="#a78bfa" stroke-width="2"/>
+        <ellipse cx="305" cy="88" rx="28" ry="12" fill="#050c12" stroke="#a78bfa" stroke-width="2"/>
+        <ellipse cx="305" cy="88" rx="52" ry="28" fill="none" stroke="#f43f5e" stroke-width="2.5"/>
+        <text x="235" y="162" fill="#fda4af" font-size="11">Torus T²: π₁(T²) = ℤ×ℤ (deliğe takılır!)</text>
+      `, 'Şekil 2: Küredeki her kapalı ilmek tek noktaya büzülebilir; Torustaki ilmek delik yüzünden büzülemez.');
+    case 'frenet_frame':
+      return wrap(`
+        <path d="M 45 142 C 95 45 165 25 225 85 C 285 145 345 110 380 35" fill="none" stroke="#2dd4bf" stroke-width="3"/>
+        <circle cx="178" cy="54" r="5" fill="#fff"/>
+        <line x1="178" y1="54" x2="242" y2="70" stroke="#10b981" stroke-width="2.8"/>
+        <line x1="178" y1="54" x2="162" y2="115" stroke="#f59e0b" stroke-width="2.8"/>
+        <line x1="178" y1="54" x2="132" y2="24" stroke="#f43f5e" stroke-width="2.8"/>
+        <text x="248" y="74" fill="#10b981" font-size="12" font-weight="bold">T (Teğet)</text>
+        <text x="118" y="130" fill="#f59e0b" font-size="12" font-weight="bold">N (Normal)</text>
+        <text x="58" y="26" fill="#f43f5e" font-size="12" font-weight="bold">B = T × N</text>
+        <text x="245" y="156" fill="#94a3b8" font-size="11" font-family="Georgia">T' = κN,  N' = −κT + τB,  B' = −τN</text>
+      `, 'Şekil 3: Hareketli Frenet-Serret ortonormal çatısı (T, N, B) — eğrilik κ ve burulma τ.');
+    case 'gauss_curv':
+      return wrap(`
+        <g transform="translate(72,88)">
+          <circle cx="0" cy="0" r="42" fill="rgba(16,185,129,0.16)" stroke="#10b981" stroke-width="2"/>
+          <ellipse cx="0" cy="0" rx="42" ry="14" fill="none" stroke="#10b981" stroke-dasharray="3,3"/>
+          <text x="-38" y="64" fill="#6ee7b7" font-size="11" font-weight="bold">K &gt; 0 (Küre)</text>
+        </g>
+        <g transform="translate(210,88)">
+          <rect x="-36" y="-38" width="72" height="76" rx="10" fill="rgba(56,189,248,0.14)" stroke="#38bdf8" stroke-width="2"/>
+          <ellipse cx="0" cy="-38" rx="36" ry="10" fill="#0c161e" stroke="#38bdf8" stroke-width="1.8"/>
+          <text x="-44" y="64" fill="#7dd3fc" font-size="11" font-weight="bold">K = 0 (Silindir)</text>
+        </g>
+        <g transform="translate(345,88)">
+          <path d="M -42 -22 Q 0 28 42 -22 Q 20 12 42 32 Q 0 -16 -42 32 Q -20 12 -42 -22 Z" fill="rgba(244,63,94,0.16)" stroke="#f43f5e" stroke-width="2"/>
+          <text x="-40" y="64" fill="#fda4af" font-size="11" font-weight="bold">K &lt; 0 (Eyer)</text>
+        </g>
+      `, 'Şekil 4: Gauss Eğriliği K = k₁·k₂ sınıflandırması — Eliptik (K>0), Parabolik (K=0) ve Hiperbolik (K<0).');
+    case 'manifold_charts':
+      return wrap(`
+        <ellipse cx="210" cy="52" rx="110" ry="34" fill="rgba(45,212,191,0.12)" stroke="#2dd4bf" stroke-width="2"/>
+        <ellipse cx="172" cy="52" rx="48" ry="22" fill="rgba(56,189,248,0.18)" stroke="#38bdf8" stroke-width="1.8"/>
+        <ellipse cx="242" cy="52" rx="48" ry="22" fill="rgba(167,139,250,0.18)" stroke="#a78bfa" stroke-width="1.8"/>
+        <text x="148" y="55" fill="#7dd3fc" font-size="11">U</text>
+        <text x="262" y="55" fill="#ddd6fe" font-size="11">V</text>
+        <text x="196" y="55" fill="#fff" font-size="10">U∩V</text>
+        <rect x="45" y="114" width="110" height="44" rx="8" fill="#0c161e" stroke="#38bdf8" stroke-width="1.8"/>
+        <text x="72" y="140" fill="#7dd3fc" font-size="12">φ(U) ⊂ ℝⁿ</text>
+        <rect x="265" y="114" width="110" height="44" rx="8" fill="#0c161e" stroke="#a78bfa" stroke-width="1.8"/>
+        <text x="292" y="140" fill="#ddd6fe" font-size="12">ψ(V) ⊂ ℝⁿ</text>
+        <line x1="150" y1="72" x2="108" y2="114" stroke="#38bdf8" stroke-width="1.8"/>
+        <line x1="265" y1="72" x2="305" y2="114" stroke="#a78bfa" stroke-width="1.8"/>
+        <line x1="155" y1="136" x2="265" y2="136" stroke="#f59e0b" stroke-width="2.2"/>
+        <text x="174" y="128" fill="#fcd34d" font-size="11.5" font-family="Georgia">ψ ∘ φ⁻¹ (C^∞)</text>
+      `, 'Şekil 5: Türevlenebilir Manifold Atlası — çakışan haritalar arasındaki geçiş haritası ψ∘φ⁻¹ sonsuz türevlidir.');
+    case 'poincare_tda':
+      return wrap(`
+        <circle cx="115" cy="88" r="62" fill="rgba(20,184,166,0.08)" stroke="#2dd4bf" stroke-width="2"/>
+        <path d="M 65 51 Q 115 92 165 51" fill="none" stroke="#f59e0b" stroke-width="2.4"/>
+        <path d="M 60 116 Q 115 86 170 116" fill="none" stroke="#38bdf8" stroke-width="2.4"/>
+        <path d="M 115 26 L 115 150" fill="none" stroke="#a78bfa" stroke-width="2"/>
+        <text x="48" y="165" fill="#5eead4" font-size="11">Poincaré Diski (K = −1)</text>
+        <circle cx="305" cy="88" r="46" fill="none" stroke="#475569" stroke-dasharray="4,3"/>
+        <circle cx="305" cy="42" r="14" fill="rgba(56,189,248,0.18)" stroke="#38bdf8"/>
+        <circle cx="348" cy="72" r="14" fill="rgba(56,189,248,0.18)" stroke="#38bdf8"/>
+        <circle cx="332" cy="126" r="14" fill="rgba(56,189,248,0.18)" stroke="#38bdf8"/>
+        <circle cx="278" cy="126" r="14" fill="rgba(56,189,248,0.18)" stroke="#38bdf8"/>
+        <circle cx="262" cy="72" r="14" fill="rgba(56,189,248,0.18)" stroke="#38bdf8"/>
+        <polygon points="305,42 348,72 332,126 278,126 262,72" fill="none" stroke="#10b981" stroke-width="2.2"/>
+        <text x="236" y="165" fill="#6ee7b7" font-size="11">TDA: Vietoris-Rips (b₁ = 1 delik)</text>
+      `, 'Şekil 6: Hiperbolik Poincaré Diski (solda) ve Topolojik Veri Analizinde 1-delik (döngü) yakalama (sağda).');
+    default:
+      return '';
+  }
+}
+
+// ============================================================================
+// 4. TEXTBOOK DATA: 7 UNITS x 4 PAGES = 28 ORIGINAL PAGES
+// ============================================================================
+const UNITS = [
+  'Ünite 1: Nokta-Küme Topolojisi',
+  'Ünite 2: Homotopi, Temel Grup π₁ & Euler',
+  'Ünite 3: Uzayda Eğriler & Frenet-Serret',
+  'Ünite 4: Yüzeyler, 1. ve 2. Temel Formlar',
+  'Ünite 5: Theorema Egregium & Gauss-Bonnet',
+  'Ünite 6: Manifoldlar, Formlar & Stokes',
+  'Ünite 7: TDA, Bilgi Geometrisi & YZ Köprüsü'
+];
+
+const PAGES = [
+  // UNIT 1 (0..3)
+  {
+    u:0, title:'1. Topolojik Uzaylar, Açık Kümeler & Bazlar', svg:'quotient_torus',
+    intuition:`Metrik uzaylarda "yakınlık" kavramını mesafe (${M('d(x,y)')}) ile tanımlamıştık. Topoloji daha da soyut ve radikal bir soru sorar: <strong>Hiç cetvel (metrik) olmadan, yalnızca hangi kümelerin "açık" olduğunu ilan ederek sürekliliği ve yakınsamayı tanımlayabilir miyiz?</strong> Cevap: EVET!`,
+    def:`Boş olmayan ${M('X')} kümesi üzerinde ${M('\\tau \\subseteq \\mathcal{P}(X)')} ailesi bir <strong>Topoloji</strong>dir ${M('\\iff')}:<br>1) ${M('\\emptyset \\in \\tau')} ve ${M('X \\in \\tau')}.<br>2) <strong>Keyfi birleşim:</strong> ${M('\\{U_\\alpha\\} \\subseteq \\tau \\implies \\bigcup_\\alpha U_\\alpha \\in \\tau')}.<br>3) <strong>Sonlu kesişim:</strong> ${M('U_1, \\dots, U_n \\in \\tau \\implies \\bigcap_{i=1}^n U_i \\in \\tau')}.<br>Bir <strong>Baz ${M('\\mathcal{B}')}</strong>: her açık kümenin baz elemanlarının birleşimi olarak yazılabildiği alt-ailedir.`,
+    proof:`İki uç örnek: 1) <strong>Ayrık (Discrete) Topoloji</strong> ${M('\\tau = \\mathcal{P}(X)')} (her altküme açık — en ince topoloji). 2) <strong>Ayrık-Olmayan (Indiscrete) Topoloji</strong> ${M('\\tau = \\{\\emptyset, X\\}')} (en kaba topoloji).`,
+    example:`${M('\\mathbb{R}')} üzerindeki Standart (Öklid) Topolojinin bazı tüm açık aralıklar ${M('\\{(a,b) \\mid a < b\\}')}'dır. Kofinit (sonlu tümleyen) topoloji ise tümleyeni sonlu olan kümeleri açık ilan eder.`,
+    trap:`Sonsuz sayıda açık kümenin kesişimi açık olmak zorunda DEĞİLDİR! Örn: ${M('\\bigcap_{n=1}^\\infty (-1/n, 1/n) = \\{0\\}')} standart topolojide açık değildir.`,
+    microQ:`Aşağıdakilerden hangisi bir topolojik uzay ${M('(X, \\tau)')} aksiyomu DEĞİLDİR?`,
+    microOpts:['Sonsuz sayıda açık kümenin kesişimi açıktır','∅ ve X açıktır','Keyfi sayıda açık kümenin birleşimi açıktır','Sonlu sayıda açık kümenin kesişimi açıktır'], microAns:0
+  },
+  {
+    u:0, title:'2. İç, Kapanış, Sınır ve Topolojik Süreklilik', svg:'quotient_torus',
+    intuition:`Metrik yoksa ${M('\\varepsilon')}-${M('\\delta')} da yok! Peki topolojide süreklilik nasıl tanımlanır? Olağanüstü zarif tek bir cümleyle: <strong>Her açık kümenin ters görüntüsü açıktır!</strong>`,
+    def:`• <strong>İç (${M('\\mathrm{int}(A)')}):</strong> A içinde kalan en büyük açık küme.<br>• <strong>Kapanış (${M('\\overline{A}')}):</strong> A'yı kapsayan en küçük kapalı küme.<br>• <strong>Sınır (${M('\\partial A')}):</strong> ${M('\\overline{A} \\setminus \\mathrm{int}(A)')}.<br>• <strong>Süreklilik:</strong> ${M('f: (X,\\tau_X) \\to (Y,\\tau_Y)')} süreklidir ${M('\\iff \\forall V \\in \\tau_Y, \\; f^{-1}(V) \\in \\tau_X')}.`,
+    proof:`Metrik uzaylarda ${M('f^{-1}(V)')} açık olması, birebir ${M('\\varepsilon')}-${M('\\delta')} tanımına denktir! Dikkat: Sürekli bir fonksiyon açık kümeleri açık kümelere götürmek zorunda DEĞİLDİR (${M('f(x) = x^2')} fonksiyonu ${M('(-1,1)')} açık aralığını ${M('[0,1)')} yarı-açık aralığına götürür!).`,
+    example:`${M('\\mathbb{R}')}'de rasyonel sayılar ${M('\\mathbb{Q}')} için: ${M('\\mathrm{int}(\\mathbb{Q}) = \\emptyset')}, ${M('\\overline{\\mathbb{Q}} = \\mathbb{R}')} (yani ${M('\\mathbb{Q}')} yoğundur!), sınır ${M('\\partial \\mathbb{Q} = \\mathbb{R}')}!`,
+    trap:`Süreklilik tanımında İLERİ görüntü ${M('f(U)')} değil, her zaman <strong>TERS GÖRÜNTÜ ${M('f^{-1}(V)')}</strong> kullanılır!`,
+    microQ:`Topolojik uzaylarda ${M('f: X \\to Y')} fonksiyonunun sürekli olmasının gerek ve yeter şartı nedir?`,
+    microOpts:['Y’deki her açık kümenin ters görüntüsü f⁻¹(V), X’te açıktır','X’teki her açık kümenin görüntüsü f(U), Y’de açıktır','f birebir ve örtendir','f türevlenebilirdir'], microAns:0
+  },
+  {
+    u:0, title:'3. Homeomorfizm ve Bölüm Topolojisi (Torus, Möbius, Klein)', svg:'quotient_torus',
+    intuition:`Topolojinin en meşhur şakası: <em>"Bir topolog kahve fincanıyla simidi (Torus) birbirinden ayırt edemez!"</em> Çünkü yırtmadan ve yeni yerden yapıştırmadan birini diğerine sürekli olarak yoğurabilirsin: işte buna <strong>Homeomorfizm (${M('X \\cong Y')})</strong> denir!`,
+    def:`${M('f: X \\to Y')} bir <strong>Homeomorfizm</strong>dir ${M('\\iff')} 1) Birebir ve örten, 2) ${M('f')} sürekli, 3) <strong>${M('f^{-1}')} de sürekli!</strong><br><strong>Bölüm Topolojisi (${M('X / \\sim')}):</strong> Kenarları/noktaları yapıştırarak yeni uzaylar inşa eder:<br>• ${M('[0,1] / (0\\sim 1) \\cong S^1')} (Çember)<br>• Karenin zıt kenarları aynı yön → <strong>Torus ${M('T^2')}</strong><br>• Şeridin uçları ters yön → <strong>Möbius Şeridi</strong> (tek yüzlü, yönlendirilemez!).`,
+    proof:`${M('f(t) = e^{2\\pi i t}')} fonksiyonu ${M('[0, 1) \\to S^1')} birebir, örten ve süreklidir; AMA homeomorfizm DEĞİLDİR! Çünkü ${M('S^1')} kompakttır, ${M('[0,1)')} değildir — ${M('f^{-1}')} noktası ${M('(1,0)')}'da yırtılır (süreksiz)!`,
+    example:`Açık aralık ${M('(-1, 1)')} ile tüm reel doğru ${M('\\mathbb{R}')} homeomorfiktir (${M('f(x) = \\tan(\\frac{\\pi x}{2})')})! Yani <strong>sınırlılık ve uzunluk topolojik değişmez DEĞİLDİR!</strong>`,
+    trap:`Altın Kural: Kompakt bir uzaydan Hausdorff bir uzaya giden sürekli, birebir ve örten her fonksiyon otomatik olarak <strong>Homeomorfizmdir</strong> (${M('f^{-1}')} sürekliliği bedava gelir)!`,
+    microQ:`Aşağıdakilerden hangisi bir TOPOLOJİK DEĞİŞMEZ (homeomorfizm altında korunan özellik) DEĞİLDİR?`,
+    microOpts:['Sınırlılık / Çap (Öklid uzunluğu)','Kompaktlık','Bağlantılılık','Temel Grup π₁'], microAns:0
+  },
+  {
+    u:0, title:'4. Hausdorff (T₂) Aksiyomu, Kompaktlık & Bağlantılılık', svg:'quotient_torus',
+    intuition:`Keyfi topolojilerde bir dizi aynı anda iki farklı limite yakınsayabilir! Bunu engellemek ve mantıklı bir geometri kurmak için her iki farklı noktayı iki ayrık açık balonun içine koyabilmeliyiz: <strong>Hausdorff (${M('T_2')}) şartı</strong>.`,
+    def:`• <strong>Hausdorff (${M('T_2')}):</strong> ${M('\\forall x \\neq y, \\; \\exists U, V \\in \\tau: x\\in U, y\\in V, U\\cap V = \\emptyset')}.<br>• <strong>Bağlantılılık:</strong> ${M('X')}, iki boş-olmayan ayrık açık kümenin birleşimi olarak yazılamaz.<br>• <strong>Yol-Bağlantılılık:</strong> Her iki nokta sürekli bir ${M('\\gamma: [0,1]\\to X')} yoluyla bağlanır (Yol-Bağlantılı ⇒ Bağlantılı!).`,
+    proof:`Hausdorff uzayda her kompakt altküme kapalıdır ve her yakınsak dizinin limiti <strong>tektir</strong>! Ayrıca <strong>Tychonoff Teoremi</strong>: Keyfi sayıda kompakt uzayın çarpımı da kompakttır!`,
+    example:`Bağlantılı ama yol-bağlantılı OLMAYAN klasik canavar: <strong>Topologun Sinüs Eğrisi</strong> ${M('\\{(x, \\sin(1/x)) : x > 0\\} \\cup \\{(0, y) : -1 \\le y \\le 1\\}')}.`,
+    trap:`Sürekli görüntüler kompaktlığı ve bağlantılılığı KORUR; ama Hausdorff olma özelliğini korumak zorunda DEĞİLDİR!`,
+    microQ:`Aşağıdaki içerme ilişkilerinden hangisi tüm topolojik uzaylar için DAİMA doğrudur?`,
+    microOpts:['Yol-bağlantılı ⇒ Bağlantılı','Bağlantılı ⇒ Yol-bağlantılı','Kapalı ve Sınırlı ⇒ Kompakt (her uzayda)','Açık ⇒ Bağlantılı'], microAns:0
+  },
+
+  // UNIT 2 (4..7)
+  {
+    u:1, title:'5. Homotopi ve Deformasyon Çekilmesi (Retraction)', svg:'pi1_loops',
+    intuition:`Homeomorfizm iki uzayın birebir aynı boyutta olmasını ister (çember ${M('S^1')} ile silindir ${M('S^1 \\times [0,1]')} homeomorfik değildir). Ama ikisinin de tam <strong>1 tane deliği</strong> vardır! <strong>Homotopi Denkliği (${M('X \\simeq Y')})</strong> uzayları kalınlaştırıp incelterek aynı delik yapısını yakalar!`,
+    def:`${M('f, g: X \\to Y')} <strong>Homotopiktir (${M('f \\simeq g')})</strong> ${M('\\iff \\exists')} sürekli ${M('H: X \\times [0,1] \\to Y')}: ${M('H(x,0) = f(x), \\; H(x,1) = g(x)')}.<br><strong>Büzülebilir (Contractible):</strong> Bir noktaya homotopi denk olan uzay (Örn: ${M('\\mathbb{R}^n')}, konveks kümeler).`,
+    proof:`Delinmiş düzlem ${M('\\mathbb{R}^2 \\setminus \\{0\\}')} birim çember ${M('S^1')} üzerine ${M('H(x, t) = (1-t)x + t\\frac{x}{||x||}')} ile deformasyon çekilir ⇒ ${M('\\mathbb{R}^2 \\setminus \\{0\\} \\simeq S^1')}!`,
+    example:`Möbius şeridi ortasındaki merkez çemberine (${M('S^1')}) deformasyon çekilir — yani homotopi olarak bir çembere denktir!`,
+    trap:`Homeomorfik ⇒ Homotopi denk, ama tersi YANLIŞTIR! ${M('\\mathbb{R}^2')} ile tek bir nokta ${M('\\{p\\}')} homotopi denktir ama homeomorfik değildir!`,
+    microQ:`Orijini çıkarılmış düzlem ${M('\\mathbb{R}^2 \\setminus \\{(0,0)\\}')} hangi temel uzaya homotopi denktir?`,
+    microOpts:['Birim çember S¹','Tek bir nokta {p}','Küre S²','Torus T²'], microAns:0
+  },
+  {
+    u:1, title:'6. Temel Grup π₁(X, x₀) ve Brouwer Sabit Nokta Teoremi', svg:'pi1_loops',
+    intuition:`Bir uzaydaki delikleri cebirle (Modül 4: Grup Teorisi!) nasıl sayarız? Bir ${M('x_0')} noktasından başlayıp aynı noktada biten lastik ilmekleri (loops) uc uca ekleyerek bir <strong>Grup</strong> kurarız: <strong>Temel Grup ${M('\\pi_1(X, x_0)')}</strong>!`,
+    def:`${M('\\pi_1(X, x_0)')}: ${M('x_0')} tabanlı ilmeklerin homotopi sınıfları grubu; çarpma = ilmekleri ardışık birleştirme.<br>• <strong>Basit Bağlantılı:</strong> Yol-bağlantılı ve ${M('\\pi_1(X) = \\{0\\}')} (her ilmek büzülür).<br>• <strong>Çember:</strong> ${M('\\pi_1(S^1) \\cong (\\mathbb{Z}, +)')} (tam sayı = <strong>sarım sayısı / winding number</strong>!).`,
+    proof:`<strong>Brouwer Sabit Nokta Teoremi (2D İspatı!):</strong> Eğer ${M('f: D^2 \\to D^2')} sürekli fonksiyonunun hiç sabit noktası (${M('f(x) \\neq x')}) olmasaydı, ${M('f(x)')}'ten ${M('x')}'e uzanan ışınla diski sınırına (${M('S^1')}) sürekli çeker (retraction) olurduk. Ama bu ${M('\\pi_1(S^1) = \\mathbb{Z}')}'nin ${M('\\pi_1(D^2) = \\{0\\}')} içinden birebir geçmesini gerektirir — İMKANSIZ! Demek ki bir fincan kahveyi nasıl karıştırırsan karıştır en az 1 nokta eski yerinde kalır!`,
+    example:`Cebirin Temel Teoremi'nin (her polinomun kökü vardır) topolojik ispatı da doğrudan ${M('\\pi_1(S^1) = \\mathbb{Z}')} sarım sayısı argümanıyla yapılır!`,
+    trap:`İki uzay homeomorfikse (hatta homotopi denkse!) temel grupları izomorfiktir: ${M('X \\simeq Y \\implies \\pi_1(X) \\cong \\pi_1(Y)')}. Bu, iki uzayın farklı olduğunu ispatlamanın en keskin silahıdır!`,
+    microQ:`Birim çemberin temel grubu ${M('\\pi_1(S^1)')} ve birim 2-kürenin temel grubu ${M('\\pi_1(S^2)')} sırasıyla hangi gruplardır?`,
+    microOpts:['ℤ ve {0} (trivial grup)','{0} ve ℤ','ℤ × ℤ ve ℤ','ℤ₂ ve {0}'], microAns:0
+  },
+  {
+    u:1, title:'7. Örtü Uzayları & Seifert-van Kampen Teoremi', svg:'pi1_loops',
+    intuition:`${M('\\mathbb{R}')} doğrusunu bir sarmal (helis) gibi ${M('S^1')} çemberinin üzerine sonsuz kez sardığını hayal et (${M('p(t) = e^{2\\pi i t}')}). İşte bu bir <strong>Örtü Uzayı (Covering Space)</strong>'dır ve ${M('\\pi_1(S^1) = \\mathbb{Z}')} ispatının kalbidir!`,
+    def:`• Çarpım Kuralı: ${M('\\pi_1(X \\times Y) \\cong \\pi_1(X) \\times \\pi_1(Y)')}.<br>• Torus: ${M('\\pi_1(T^2) = \\pi_1(S^1 \\times S^1) \\cong \\mathbb{Z} \\times \\mathbb{Z}')} (Abelyen!).<br>• <strong>8 Şekli (${M('S^1 \\vee S^1')}):</strong> Seifert-van Kampen gereği ${M('\\pi_1(S^1 \\vee S^1) \\cong \\mathbb{Z} * \\mathbb{Z} = F_2')} (2 üreteçli <strong>Abelyen OLMAYAN Serbest Grup</strong>!).<br>• Reel Projektif Düzlem: ${M('\\pi_1(\\mathbb{R}\\mathbb{P}^2) \\cong \\mathbb{Z}_2')} (çünkü 2-küre ${M('S^2')}, ${M('\\mathbb{R}\\mathbb{P}^2')}'yi 2'ye 1 örter!).`,
+    proof:`Seifert-van Kampen Teoremi, karmaşık bir ${M('X = U \\cup V')} uzayının temel grubunu açık parçalarının temel gruplarının ${M('U \\cap V')} üzerinden serbest çarpım birleşimi olarak hesaplar!`,
+    example:`${M('S^2')}'yi kuzey ve güney yarımkürelere (ikisi de büzülebilir, ${M('\\pi_1=0')}) ayır: kesişimleri ekvator bandı yol-bağlantılı olduğundan ${M('\\pi_1(S^2) = \\{0\\}')} 1 satırda çıkar!`,
+    trap:`Torus ${M('T^2')} ile 8 şeklinin (${M('S^1 \\vee S^1')}) ikisinde de 2 bağımsız ilmek vardır ama Torusta ${M('ab = ba')} (Abelyen ${M('\\mathbb{Z}\\times\\mathbb{Z}')}), 8 şeklinde ise ${M('ab \\neq ba')} (${M('F_2')})!`,
+    microQ:`Torus ${M('T^2 = S^1 \\times S^1')} ile 8 şekli (${M('S^1 \\vee S^1')}) arasındaki temel grup farkı nedir?`,
+    microOpts:['π₁(T²) = ℤ×ℤ (Abelyen), π₁(S¹∨S¹) = F₂ (Abelyen değil)','İkisi de ℤ’ye izomorfiktir','İkisi de {0}’dır','Torusun temel grubu Abelyen değildir'], microAns:0
+  },
+  {
+    u:1, title:'8. Euler Karakteristiği (χ), Yüzey Sınıflandırması & Betti Sayıları', svg:'quotient_torus',
+    intuition:`Bir çokyüzlüyü (küp, futbol topu, piramit) istediğin kadar üçgenlere böl — Köşe − Kenar + Yüz (${M('V - E + F')}) hesabı hep aynı sihirli sayıyı verir: <strong>Euler Karakteristiği ${M('\\chi')}</strong>!`,
+    def:`• <strong>Euler Formülü:</strong> ${M('\\chi = V - E + F')}.<br>• <strong>Yönlendirilebilir Kapalı Yüzey (g delikli):</strong> ${M('\\chi(\\Sigma_g) = 2 - 2g')}.<br>• <strong>Yönlendirilemez Kapalı Yüzey (k çapraz-kapaklı):</strong> ${M('\\chi(N_k) = 2 - k')} (Örn. ${M('\\mathbb{R}\\mathbb{P}^2: \\chi=1')}, Klein Şişesi: ${M('\\chi=0')}).<br>• <strong>Betti Sayıları (Homoloji):</strong> ${M('b_0')} = bileşen sayısı, ${M('b_1')} = 1D delik (tünel) sayısı, ${M('b_2')} = 2D boşluk sayısı; ${M('\\chi = b_0 - b_1 + b_2 - \\dots')}.`,
+    proof:`<strong>Kapalı Yüzeylerin Sınıflandırma Teoremi:</strong> Her kapalı bağlantılı yüzey ya bir küreye ${M('g')} tane kulp takılmış haldir (${M('\\Sigma_g')}) ya da ${M('k')} tane projektif düzlemin bağlantılı toplamıdır (${M('N_k')}) — başka hiçbir yüzey yoktur!`,
+    example:`Küre (${M('g=0')}): ${M('b_0=1, b_1=0, b_2=1 \\implies \\chi = 2')}. Torus (${M('g=1')}): ${M('b_0=1, b_1=2, b_2=1 \\implies \\chi = 0')}. 2 delikli simit (${M('g=2')}): ${M('\\chi = -2')}.`,
+    trap:`Torus ile Klein Şişesinin ikisinin de ${M('\\chi = 0')}'dır, ama Torus <strong>yönlendirilebilir</strong>, Klein Şişesi <strong>yönlendirilemez</strong> olduğu için homeomorfik DEĞİLDİR!`,
+    microQ:`3 delikli (genus ${M('g = 3')}) kapalı yönlendirilebilir bir yüzeyin Euler karakteristiği ${M('\\chi')} ve 1. Betti sayısı ${M('b_1')} sırasıyla nedir?`,
+    microOpts:['χ = −4 ve b₁ = 6','χ = −3 ve b₁ = 3','χ = 2 ve b₁ = 6','χ = −6 ve b₁ = 4'], microAns:0
+  },
+
+  // UNIT 3 (8..11)
+  {
+    u:2, title:'9. Uzayda Düzenli Eğriler & Yay Uzunluğu Parametrizasyonu', svg:'frenet_frame',
+    intuition:`Şimdi lastik topolojiden çıkıp kesin uzunluk, eğrilik ve bükülmenin ölçüldüğü <strong>Diferansiyel Geometri</strong>'ye geçiyoruz! Bir eğrinin şeklini arabanın hızından bağımsız incelemek için eğriyi daima sabit birim hızla (${M('||\\alpha\'(s)|| = 1')}) gider gibi yeniden parametrelendiririz.`,
+    def:`Düzenli Eğri: ${M('\\alpha: I \\to \\mathbb{R}^3')} (${M('C^\\infty')}) ve ${M('\\forall t, \\; \\alpha\'(t) \\neq 0')}.<br><strong>Yay Uzunluğu:</strong> ${M('s(t) = \\int_{t_0}^t ||\\alpha\'(u)||\\,du')}.<br>Birim Hızlı (Doğal) Parametrizasyon: ${M('||\\alpha\'(s)|| = 1 \\implies \\alpha\'(s) \\cdot \\alpha\'\'(s) = 0')} (ivme hıza DAİMA diktir!).`,
+    proof:`${M('\\alpha\'(s)\\cdot\\alpha\'(s) = 1')} ifadesinin ${M('s')}'ye göre türevini al: ${M('2\\alpha\'(s)\\cdot\\alpha\'\'(s) = 0 \\implies \\alpha\'\'(s) \\perp \\alpha\'(s)')}!`,
+    example:`Çember ${M('\\alpha(t) = (R\\cos t, R\\sin t)')} hızı ${M('R')}'dir. ${M('s = Rt \\implies \\beta(s) = (R\\cos(s/R), R\\sin(s/R))')} birim hızlıdır!`,
+    trap:`${M('\\alpha\'(t_0) = 0')} olursa eğride keskin bir köşe (cusp) oluşabilir (ör. ${M('(t^2, t^3)')} orijinde düzgün parametreli ama düzenli DEĞİLDİR)!`,
+    microQ:`Birim hızlı parametrelendirilmiş (${M('||\\alpha\'(s)|| = 1')}) bir eğride ${M('\\alpha\'(s)')} ile ${M('\\alpha\'\'(s)')} vektörleri arasındaki açı kaç derecedir?`,
+    microOpts:['90° (Her zaman dik)','0°','45°','Hıza bağlı değişir'], microAns:0
+  },
+  {
+    u:2, title:'10. Eğrilik (κ), Burulma (τ) ve Frenet-Serret Denklemleri', svg:'frenet_frame',
+    intuition:`3D uzayda bir rollercoaster vagonunda oturduğunu düşün: <strong>Eğrilik (${M('\\kappa')})</strong> rayın ne kadar keskin viraj aldığını, <strong>Burulma (${M('\\tau')})</strong> ise rayın kendi düzleminden ne kadar dışarı kıvrılıp büküldüğünü ölçer!`,
+    def:`Ortonormal Frenet Çatısı (${M('\\mathbf{T}, \\mathbf{N}, \\mathbf{B} = \\mathbf{T}\\times\\mathbf{N}')}):<br>${VEC(["\\mathbf{T}'","\\mathbf{N}'","\\mathbf{B}'"])} = ${MAT([[0,'\\kappa',0],['-\\kappa',0,'\\tau'],[0,'-\\tau',0]])} ${VEC(['\\mathbf{T}','\\mathbf{N}','\\mathbf{B}'])}<br>Keyfi hız ${M('\\alpha(t)')} için genel formüller:<br>${M('\\kappa(t) = \\frac{||\\alpha\' \\times \\alpha\'\'||}{||\\alpha\'||^3}')}, &nbsp; ${M('\\tau(t) = \\frac{(\\alpha\' \\times \\alpha\'\') \\cdot \\alpha\'\'\'}{||\\alpha\' \\times \\alpha\'\'||^2}')}.`,
+    proof:`Frenet matrisinin <strong>ters-simetrik (${M('A^T = -A')})</strong> olması tesadüf değildir! Ortonormal bir çatının türevi daima ${M('\\mathfrak{so}(3)')} Lie cebirinin (ters-simetrik matrislerin) elemanıdır!`,
+    example:`Düzlemsel bir eğrinin (ör. çember, parabol) burulması özdeş olarak sıfırdır: ${M('\\tau(s) \\equiv 0')}! Yarıçapı ${M('R')} olan çemberin eğriliği sabit ${M('\\kappa = 1/R')}'dir.`,
+    trap:`Eğrilik 3D'de daima negatif-olmayandır (${M('\\kappa \\ge 0')}), fakat burulma ${M('\\tau')} işaretlidir (sağ el / sol el sarmalına göre + veya − olabilir)!`,
+    microQ:`3D uzayda bir düzenli eğrinin (${M('\\kappa > 0')}) tamamen tek bir düzlem içinde yatmasının gerek ve yeter şartı nedir?`,
+    microOpts:['Burulmanın her yerde sıfır olması (τ ≡ 0)','Eğriliğin sabit olması','κ = τ olması','Hızın 1 olması'], microAns:0
+  },
+  {
+    u:2, title:'11. Eğrilerin Temel Teoremi & İzoperimetrik Eşitsizlik', svg:'frenet_frame',
+    intuition:`Bir eğrinin her noktadaki eğriliğini ${M('\\kappa(s) > 0')} ve burulmasını ${M('\\tau(s)')} verirsen, bu eğri 3D uzayda tam olarak belirlenir mi? EVET — katı bir hareket (döndürme + öteleme) farkıyla <strong>TEK bir eğri</strong> vardır!`,
+    def:`• <strong>Eğrilerin Temel Teoremi:</strong> Verilen düzgün ${M('\\kappa(s) > 0')} ve ${M('\\tau(s)')} fonksiyonları, Frenet ODE sisteminin Picard-Lindelöf tekliği sayesinde uzayda ${M('SE(3)')} katı hareketi farkıyla tek bir eğri belirler.<br>• <strong>Dört Tepe Teoremi:</strong> Kapalı basit dışbükey düzlem eğrisinin eğriliğinin en az 4 yerel uç noktası (vertex) vardır.<br>• <strong>İzoperimetrik Eşitsizlik:</strong> Çevresi ${M('L')}, alanı ${M('A')} olan her kapalı basit düzlem eğrisi için: ${M('4\\pi A \\le L^2')} (Eşitlik ${M('\\iff')} çember!).`,
+    proof:`<strong>Dönme İndeksi (Hopf Umlaufsatz):</strong> Kapalı basit bir düzlem eğrisi boyunca işaretli eğriliğin toplam integrali daima ${M('\\oint \\kappa_s\\,ds = \\pm 2\\pi')} (tam 1 tur) verir!`,
+    example:`Çevresi ${M('L = 12')} birim olan bir telle düzlemde kapatabileceğin maksimum alan: ${M('A \\le \\frac{144}{4\\pi} = \\frac{36}{\\pi}')} (tam çember yapınca!).`,
+    trap:`Eğri kendi kendini keserse (ör. 8 şekli) toplam dönme açısı ${M('0')} olabilir; Umlaufsatz <strong>basit</strong> (kendini kesmeyen) kapalı eğriler içindir!`,
+    microQ:`Çevresi ${M('L')} olan kapalı basit bir düzlem eğrisinin çevrelediği alan ${M('A')} için İzoperimetrik Eşitsizlik nedir?`,
+    microOpts:['4π A ≤ L²','2π A ≤ L²','π A ≤ L','A ≤ L²'], microAns:0
+  },
+  {
+    u:2, title:'12. Dairesel Helis, Klotoid & Robotik Yörünge Geometrisi', svg:'frenet_frame',
+    intuition:`DNA sarmalı, yaylar ve vidalar... Hem eğriliği hem burulması <strong>sabit</strong> olan tek 3D eğri <strong>Dairesel Helis</strong>tir!`,
+    def:`Dairesel Helis: ${M('\\alpha(t) = (a\\cos t, \\; a\\sin t, \\; b t)')} (${M('a > 0')}).<br>• Hız: ${M('||\\alpha\'|| = \\sqrt{a^2 + b^2}')}.<br>• Eğrilik: ${M('\\kappa = \\frac{a}{a^2 + b^2}')} (sabit!).<br>• Burulma: ${M('\\tau = \\frac{b}{a^2 + b^2}')} (sabit!).`,
+    proof:`${M('b = 0')} konursa düz çembere (${M('\\kappa = 1/a, \\tau = 0')}) indirgenir! ${M('\\kappa / \\tau = a / b')} oranı sabit olan tüm eğrilere <strong>Genel Helis</strong> (teğeti sabit bir eksenle sabit açı yapar — Lancret Teoremi!) denir.`,
+    example:`Otoyol mühendisliğinde ve otonom araçlarda düz yoldan (${M('\\kappa = 0')}) viraja (${M('\\kappa = 1/R')}) aniden geçilirse direksiyon anlık sıçrama yapar! Bu yüzden eğriliği yay uzunluğuyla doğrusal artan <strong>Klotoid (Euler Spirali: ${M('\\kappa(s) = c\\cdot s')})</strong> geçiş eğrisi kullanılır!`,
+    trap:`Heliste adım ${M('b')} büyüdükçe hem ${M('\\kappa')} küçülür (eğri düzleşir) hem de ${M('\\tau')} önce büyüyüp ${M('b = a')}'da maksimumuna (${M('1/(2a)')}) ulaşır, sonra tekrar 0'a iner!`,
+    microQ:`${M('\\alpha(t) = (3\\cos t, 3\\sin t, 4t)')} helisinin sabit eğriliği ${M('\\kappa')} ve burulması ${M('\\tau')} sırasıyla kaçtır?`,
+    microOpts:['3/25 ve 4/25','1/3 ve 1/4','3/5 ve 4/5','9/25 ve 16/25'], microAns:0
+  },
+
+  // UNIT 4 (12..15)
+  {
+    u:3, title:'13. Düzenli Yüzeyler, Teğet Düzlem T_p S & Normal Vektör', svg:'gauss_curv',
+    intuition:`2D parametrik bir yüzey ${M('\\mathbf{X}(u, v)')}, düz bir ${M('(u,v)')} kumaşını 3D uzayda kırıştırmadan ve yırtmadan şekillendirmek demektir. Yüzeyin bir noktada keskin bir koni ucu gibi bozulmaması için iki kısmi türev vektörünün (${M('\\mathbf{X}_u, \\mathbf{X}_v')}) lineer bağımsız olması şarttır!`,
+    def:`Düzenlilik Şartı: ${M('\\mathbf{X}_u \\times \\mathbf{X}_v \\neq \\mathbf{0}')}.<br>• <strong>Teğet Düzlem:</strong> ${M('T_p S = \\mathrm{Span}\\{\\mathbf{X}_u, \\mathbf{X}_v\\}')}.<br>• <strong>Birim Normal Vektör:</strong> ${M('\\mathbf{N} = \\frac{\\mathbf{X}_u \\times \\mathbf{X}_v}{||\\mathbf{X}_u \\times \\mathbf{X}_v||}')}.`,
+    proof:`${M('\\mathbf{X}_u \\times \\mathbf{X}_v \\neq \\mathbf{0}')} olması diferansiyel ${M('d\\mathbf{X}')}'in rankının tam 2 olduğu ve dolayısıyla ${M('T_p S')}'nin gerçekten 2 boyutlu bir düzlem olduğu anlamına gelir.`,
+    example:`Grafik yüzeyi ${M('z = f(x,y)')} için ${M('\\mathbf{X}(x,y) = (x, y, f(x,y))')}: ${M('\\mathbf{X}_x \\times \\mathbf{X}_y = (-f_x, -f_y, 1) \\neq \\mathbf{0}')} — her düzgün fonksiyonun grafiği düzenli yüzeydir!`,
+    trap:`Koni ${M('z = \\sqrt{x^2+y^2}')} tepe noktası ${M('(0,0,0)')}'da düzenli yüzey DEĞİLDİR (orada teğet düzlem tanımsızdır!).`,
+    microQ:`Parametrik bir ${M('\\mathbf{X}(u,v)')} yüzeyinin bir noktada düzenli (iyi tanımlı teğet düzleme sahip) olma şartı nedir?`,
+    microOpts:['X_u × X_v ≠ 0','X_u · X_v = 0','X_u = X_v','‖X‖ = 1'], microAns:0
+  },
+  {
+    u:3, title:'14. Birinci Temel Form (E, F, G) & İzometriler', svg:'gauss_curv',
+    intuition:`Yüzeyin üzerinde yaşayan 2 boyutlu bir karınca 3. boyutu göremez! Onun tüm evreni, teğet düzlemdeki iç çarpım — yani <strong>Birinci Temel Form (${M('I')})</strong> (Modül 4'teki Metrik Tensör ${M('g_{ij}')}!) ile tanımlanır.`,
+    def:`Birinci Temel Form katsayıları:<br>${M('E = \\mathbf{X}_u \\cdot \\mathbf{X}_u')}, &nbsp; ${M('F = \\mathbf{X}_u \\cdot \\mathbf{X}_v')}, &nbsp; ${M('G = \\mathbf{X}_v \\cdot \\mathbf{X}_v')}.<br>${M('I = ds^2 = E\\,du^2 + 2F\\,du\\,dv + G\\,dv^2')}, &nbsp; ${M('g_{ij} = ')} ${MAT([['E','F'],['F','G']])}.<br>Yüzey Alanı: ${M('A = \\iint \\sqrt{EG - F^2}\\,du\\,dv')}.`,
+    proof:`${M('||\\mathbf{X}_u \\times \\mathbf{X}_v||^2 = ||\\mathbf{X}_u||^2||\\mathbf{X}_v||^2 - (\\mathbf{X}_u\\cdot\\mathbf{X}_v)^2 = EG - F^2 > 0')} (Lagrange özdeşliği!).`,
+    example:`İki yüzey arasında Birinci Temel Formu koruyan (mesafe ve açıları değiştirmeyen) difeomorfizme <strong>İzometri</strong> denir: Düzlem şeridi ile Silindir <strong>yerel izometriktir</strong> (${M('E=1, F=0, G=1')})!`,
+    trap:`Koordinat eğrileri birbirine dikse (${M('\\mathbf{X}_u \\perp \\mathbf{X}_v')}) ${M('F = 0')} olur ve tüm hesaplar yarı yarıya kısalır!`,
+    microQ:`Parametrik bir yüzeyde alan elemanı ${M('dA')} birinci temel form katsayıları ${M('E, F, G')} cinsinden nedir?`,
+    microOpts:['√(EG − F²) du dv','(E + G) du dv','(EG − F²) du dv','√(E² + G²) du dv'], microAns:0
+  },
+  {
+    u:3, title:'15. Gauss Gönderimi, Şekil Operatörü & İkinci Temel Form (e, f, g)', svg:'gauss_curv',
+    intuition:`Birinci temel form yüzeyin iç ölçümüydü; peki yüzeyin 3D uzayda nasıl büküldüğünü nasıl ölçeriz? Birim normal vektörün (${M('\\mathbf{N}')}) yüzey boyunca yürürken ne kadar hızlı yön değiştirdiğine bakarak!`,
+    def:`• <strong>Gauss Gönderimi:</strong> ${M('N: S \\to S^2')} (her noktayı birim normaline götürür).<br>• <strong>Şekil (Weingarten) Operatörü:</strong> ${M('S_p(v) = -dN_p(v)')} (teğet düzlemde <strong>öz-eşlenik / simetrik</strong> lineer operatör!).<br>• <strong>İkinci Temel Form:</strong> ${M('II_p(v) = S_p(v)\\cdot v = e\\,du^2 + 2f\\,du\\,dv + g\\,dv^2')}:<br>${M('e = \\mathbf{X}_{uu}\\cdot\\mathbf{N}')}, &nbsp; ${M('f = \\mathbf{X}_{uv}\\cdot\\mathbf{N}')}, &nbsp; ${M('g = \\mathbf{X}_{vv}\\cdot\\mathbf{N}')}.`,
+    proof:`${M('S_p')} simetrik bir 2×2 operatör olduğundan (Modül 1: Spektral Teorem!) her noktada <strong>2 reel özdeğeri (${M('k_1, k_2')})</strong> ve <strong>birbirine dik 2 özvektörü</strong> (temel eğrilik yönleri) vardır!`,
+    example:`Yarıçapı ${M('R')} olan kürede dış normal ${M('\\mathbf{N} = \\mathbf{X}/R \\implies dN = \\frac{1}{R} I \\implies S_p = -\\frac{1}{R}I')} (her yön temel yöndür: <strong>Umbilic</strong> nokta!).`,
+    trap:`İkinci Temel Form normal vektörün işaretine (${M('\\pm \\mathbf{N}')}) bağlı olarak işaret değiştirir; ama ${M('K = k_1 k_2')} iki işaret çarpımı olduğundan normal yönünden tamamen <strong>bağımsızdır</strong>!`,
+    microQ:`Şekil operatörünün (${M('S_p = -dN_p')}) özdeğerlerine ne ad verilir?`,
+    microOpts:['Temel Eğrilikler (k₁, k₂)','Christoffel Sembolleri','Betti Sayıları','Frenet Vektörleri'], microAns:0
+  },
+  {
+    u:3, title:'16. Gauss Eğriliği (K), Ortalama Eğrilik (H) & Minimal Yüzeyler', svg:'gauss_curv',
+    intuition:`İki temel eğriliği (${M('k_1, k_2')}) iki özet sayıyla paketleriz: Çarpımları <strong>Gauss Eğriliği (${M('K')})</strong>, ortalamaları ise <strong>Ortalama Eğrilik (${M('H')})</strong>!`,
+    def:`• <strong>Gauss Eğriliği:</strong> ${M('K = \\det(S_p) = k_1 k_2 = \\frac{eg - f^2}{EG - F^2}')}.<br>• <strong>Ortalama Eğrilik:</strong> ${M('H = \\frac{1}{2}\\tr(S_p) = \\frac{k_1 + k_2}{2} = \\frac{eG - 2fF + gE}{2(EG - F^2)}')}.<br>• Sınıflandırma: ${M('K > 0')} Eliptik (kubbe), ${M('K < 0')} Hiperbolik (eyer), ${M('K = 0')} Parabolik (silindir/düzlem).<br>• <strong>Minimal Yüzey:</strong> ${M('H \\equiv 0')} (${M('k_1 = -k_2')} — alan minimize eden sabun filmleri: Katenoid, Helikoid!).`,
+    proof:`${M('S_p')} matrisi ${M('I^{-1} II')} çarpımı olduğundan ${M('\\det(S_p) = \\det(II)/\\det(I) = \\frac{eg-f^2}{EG-F^2}')} formülü tek satırda ispatlanır!`,
+    example:`${M('z = x^2 - y^2')} hiperbolik paraboloidinde (Pringles cipsi!) orijinde ${M('k_1 = 2, k_2 = -2 \\implies K = -4 < 0')} ve ${M('H = 0')}!`,
+    trap:`Minimal yüzeyin (${M('H = 0')}) düz olması gerekmez! Katenoid ve Helikoid kıvrımlıdır ama her noktada ${M('k_1 = -k_2')} olduğundan ${M('K = -k_1^2 \\le 0')} ve ${M('H = 0')}'dır!`,
+    microQ:`Bir tel çerçeveyi sabun köpüğüne batırıp çıkardığında oluşan ve alanı yerel olarak minimize eden yüzeyler hangi eğrilik şartını sağlar?`,
+    microOpts:['Ortalama eğrilik sıfırdır (H ≡ 0)','Gauss eğriliği sıfırdır (K ≡ 0)','k₁ = k₂ = 1','K > 0'], microAns:0
+  },
+
+  // UNIT 5 (16..19)
+  {
+    u:4, title:'17. Gauss’un Theorema Egregium’u (Olağanüstü Teorem)', svg:'gauss_curv',
+    intuition:`1827'de Carl Friedrich Gauss öyle sarsıcı bir keşif yaptı ki buna Latince <em>"Olağanüstü Teorem"</em> adını verdi: ${M('K = k_1 k_2')} dışarıdan normal vektörle tanımlandığı halde, aslında <strong>YALNIZCA yüzeyin iç metriğine (${M('E, F, G')}) bağlıdır</strong> — yani <strong>izometri değişmezidir</strong>!`,
+    def:`<strong>Theorema Egregium:</strong> Gauss eğriliği ${M('K')}, yalnızca Birinci Temel Form katsayıları ${M('E, F, G')} ve onların 1. ve 2. türevleriyle ifade edilir (Brioschi formülü).<br>Özel dik durum (${M('F = 0')}): ${M('K = -\\frac{1}{2\\sqrt{EG}}\\left[\\frac{\\partial}{\\partial u}\\left(\\frac{G_u}{\\sqrt{EG}}\\right) + \\frac{\\partial}{\\partial v}\\left(\\frac{E_v}{\\sqrt{EG}}\\right)\\right]')}.`,
+    proof:`Sonuç 1 (Haritacılık): Kürenin ${M('K = 1/R^2 > 0')}, düz kağıdın ${M('K = 0')} olduğundan <strong>hiçbir dünya haritası mesafeleri ve alanları bozmadan çizilemez</strong>!<br>Sonuç 2 (Pizza Teoremi): Düz pizza dilimini (${M('K=0')}) ucundan sarkmaması için yandan bükersen (${M('k_1 \\neq 0')}), ${M('K = k_1 k_2 = 0')} korunacağından uzunlamasına eğrilik ${M('k_2 = 0')} kalmak zorundadır — pizza dik durur!`,
+    example:`Düzlem (${M('K=0')}) ve Silindir (${M('K=0')}) yerel izometriktir; ama Ortalama Eğrilik ${M('H')} izometri değişmezi DEĞİLDİR (düzlemde ${M('H=0')}, silindirde ${M('H = \\frac{1}{2R}')})!`,
+    trap:`İki yüzeyin her noktada aynı ${M('K')} değerine sahip olması her zaman izometrik olduklarını garantilemez (ancak sabit ${M('K')} için Minding Teoremi gereği yerel izometriktirler!).`,
+    microQ:`Gauss'un Theorema Egregium'una göre aşağıdakilerden hangisi yüzeyin içsel (izometri altında değişmeyen) bir özelliğidir?`,
+    microOpts:['Gauss Eğriliği K','Ortalama Eğrilik H','Normal vektör N','Temel eğrilikler k₁ ve k₂ ayrı ayrı'], microAns:0
+  },
+  {
+    u:4, title:'18. Jeodezik Eğrilik (κ_g) & Clairaut Bağıntısı', svg:'gauss_curv',
+    intuition:`Yüzey üzerinde yürüyen karınca bir eğri çizerken ivmesi ikiye ayrılır: yüzeyin dışına doğru bükülen <strong>Normal Eğrilik (${M('\\kappa_n')})</strong> ve yüzeyin içinde sağa/sola sapan <strong>Jeodezik Eğrilik (${M('\\kappa_g')})</strong>. Karınca direksiyonu hiç kırmadan dümdüz yürürse (${M('\\kappa_g \\equiv 0')}) çizdiği yol bir <strong>Jeodezik</strong>tir!`,
+    def:`${M('\\alpha\'\'(s) = \\kappa_n \\mathbf{N} + \\kappa_g (\\mathbf{N} \\times \\mathbf{T})')} ⇒ ${M('\\kappa^2 = \\kappa_n^2 + \\kappa_g^2')}.<br>• <strong>Jeodezik:</strong> ${M('\\kappa_g \\equiv 0 \\iff \\alpha\'\'(s) \\parallel \\mathbf{N}')}.<br>• <strong>Clairaut Bağıntısı (Dönel Yüzeylerde):</strong> Her jeodezik boyunca ${M('r \\sin\\psi = \\text{sabit}')} (${M('r')}: dönme eksenine uzaklık, ${M('\\psi')}: meridyenle açı).`,
+    proof:`Modül 4'te öğrendiğimiz ${M('\\ddot{x}^k + \\Gamma^k_{ij}\\dot{x}^i\\dot{x}^j = 0')} denklemi ile ${M('\\kappa_g \\equiv 0')} birebir aynı koşuldur!`,
+    example:`Silindir üzerindeki jeodezikler nelerdir? Silindiri düzleme açtığında doğrular neye dönüşür? 1) Dikey doğrular, 2) Yatay çemberler, 3) <strong>Helisler</strong>!`,
+    trap:`Her en kısa yol bir jeodeziktir; ama her jeodezik <strong>global</strong> en kısa yol olmak zorunda değildir! (Küre üzerinde İstanbul'dan Tokyo'ya büyük çemberin ters uzun yayından gidersen hâlâ jeodeziktir ama en kısa yol değildir!).`,
+    microQ:`Bir dairesel silindir üzerindeki jeodezik eğrilerin tam ailesi hangisidir?`,
+    microOpts:['Doğrular, çemberler ve helisler','Yalnızca dikey doğrular','Paraboller','Yalnızca çemberler'], microAns:0
+  },
+  {
+    u:4, title:'19. Yerel ve Global Gauss-Bonnet Teoremi', svg:'gauss_curv',
+    intuition:`Tüm matematiğin belki de en görkemli teoremi! Sol tarafta <strong>Diferansiyel Geometri</strong> (eğriliğin integrali), sağ tarafta <strong>Topoloji</strong> (Euler karakteristiği ${M('\\chi')}) durur. Bir küreyi istediğin kadar yamult, ez, patatese çevir — üzerindeki toplam Gauss eğriliği HİÇ değişmez, daima tam ${M('4\\pi')} çıkar!`,
+    def:`• <strong>Yerel Gauss-Bonnet (Düzgün bölge ${M('R')}):</strong><br>${M('\\iint_R K\\,dA + \\int_{\\partial R} \\kappa_g\\,ds + \\sum \\theta_i = 2\\pi \\chi(R)')} (${M('\\theta_i')}: dış köşe açıları).<br>• <strong>Global Gauss-Bonnet (Sınırsız kapalı yüzey ${M('S')}):</strong><br>${M('\\iint_S K\\,dA = 2\\pi \\chi(S) = 4\\pi(1 - g)')}!`,
+    proof:`Jeodezik üçgen (${M('\\kappa_g = 0')}) için iç açılar ${M('A, B, C')} olmak üzere dış açılar ${M('\\pi - A, \\pi - B, \\pi - C')} konursa meşhur <strong>Açı Fazlası Formülü</strong> çıkar:<br>${M('(A + B + C) - \\pi = \\iint_T K\\,dA')}!`,
+    example:`• Küre (${M('g=0, \\chi=2')}): ${M('\\iint K\\,dA = 4\\pi')}.<br>• Torus (${M('g=1, \\chi=0')}): ${M('\\iint K\\,dA = 0')} (dıştaki ${M('K>0')} ile içteki ${M('K<0')} tam sıfırlanır!).<br>• 2 Delikli Yüzey (${M('g=2, \\chi=-2')}): ${M('\\iint K\\,dA = -4\\pi')}.`,
+    trap:`Global Gauss-Bonnet'den anında çıkan müthiş sonuç: Torus üzerinde her yerde pozitif eğrilikli (${M('K > 0')}) bir metrik <strong>ASLA</strong> tanımlanamaz (çünkü integrali 0 olmalıdır)!`,
+    microQ:`Global Gauss-Bonnet Teoremi'ne göre 2 delikli (${M('g = 2')}) kapalı bir yüzey üzerinde ${M('\\iint_S K\\,dA')} toplam Gauss eğriliği kaçtır?`,
+    microOpts:['−4π','0','+4π','−2π'], microAns:0
+  },
+  {
+    u:4, title:'20. Hiperbolik Geometri ve Poincaré Diski (K = −1)', svg:'poincare_tda',
+    intuition:`2000 yıl boyunca matematikçiler Öklid'in 5. paralellik postülasını diğerlerinden ispatlamaya çalıştı — başaramadılar çünkü <strong>Öklid-dışı geometriler</strong> vardır! Sabit negatif eğrilikli (${M('K = -1')}) <strong>Hiperbolik Geometri</strong>'de bir doğruya dışındaki bir noktadan <strong>sonsuz tane paralel doğru</strong> geçer!`,
+    def:`<strong>Poincaré Disk Modeli</strong> (${M('\\mathbb{D} = \\{z \\in \\mathbb{C} : |z| < 1\\}')}):<br>Metrik: ${M('ds^2 = \\frac{4(dx^2 + dy^2)}{(1 - x^2 - y^2)^2}')} (Konformal! Açılar Öklid açılarıyla aynıdır!).<br>• <strong>Jeodezikler:</strong> Çaplar ve birim çember sınırına (${M('|z|=1')}) <strong>dik kesişen çember yayları</strong>.<br>• <strong>Hiperbolik Üçgen Alanı:</strong> ${M('\\text{Alan} = \\pi - (A + B + C)')} (${M('A + B + C < \\pi')})!`,
+    proof:`Sınıra (${M('|z| \\to 1')}) yaklaştıkça paydadaki ${M('(1-|z|^2)^2 \\to 0')} olduğundan mesafe sonsuza gider — disk içindeki bir yolcu kenara asla ulaşamaz (M.C. Escher'in Circle Limit gravürleri!).`,
+    example:`Orijinden ${M('r')} uzaklıktaki noktaya hiperbolik mesafe: ${M('d_\\mathbb{H}(0, r) = \\ln\\left(\\frac{1+r}{1-r}\\right) = 2\\,\\mathrm{arctanh}(r)')}.`,
+    trap:`Hiperbolik bir üçgende iç açılar toplamı daima ${M('180^\\circ')}'den KÜÇÜKTÜR ve hatta tüm köşeleri sınırda olan ideal üçgenin açıları ${M('0^\\circ, 0^\\circ, 0^\\circ')} iken alanı sonlu ve tam ${M('\\pi')}'dir!`,
+    microQ:`Sabit ${M('K = -1')} eğrilikli hiperbolik düzlemde iç açıları ${M('\\frac{\\pi}{4}, \\frac{\\pi}{4}, \\frac{\\pi}{6}')} olan bir jeodezik üçgenin alanı nedir?`,
+    microOpts:['π / 3','π / 2','π / 6','2π / 3'], microAns:0
+  },
+
+  // UNIT 6 (20..23)
+  {
+    u:5, title:'21. Soyut Türevlenebilir Manifoldlar, Haritalar & Atlaslar', svg:'manifold_charts',
+    intuition:`Şimdiye kadar yüzeyleri hep 3D uzayın içinde hayal ettik. Peki 4D uzay-zamanı veya 1000 boyutlu bir yapay zeka veri manifoldunu dış bir uzaya gömmeden nasıl tanımlarız? Tıpkı Dünya'yı düz sayfalardan oluşan bir <strong>Atlas</strong> ile haritalamak gibi!`,
+    def:`${M('n')}-boyutlu <strong>Topolojik Manifold ${M('M')}</strong>: 1) Hausdorff, 2) İkinci sayılabilir, 3) Yerel olarak ${M('\\mathbb{R}^n')}'e homeomorfik.<br><strong>Türevlenebilir (${M('C^\\infty')}) Manifold:</strong> Çakışan her iki harita (${M('\\varphi, \\psi')}) arasındaki geçiş fonksiyonu ${M('\\psi \\circ \\varphi^{-1}')} sonsuz türevlidir!`,
+    proof:`${M('S^n')} küresini kaplamak için yalnızca <strong>2 harita</strong> yeterlidir: Kuzey ve Güney kutuplarından yapılan <strong>Stereografik İzdüşüm</strong> haritaları! Geçiş haritaları ${M('y = x / ||x||^2')} olup ${M('\\mathbb{R}^n \\setminus \\{0\\}')}'da ${M('C^\\infty')}'dur.`,
+    example:`Robotik kolun ${M('n')} dönel eklemi varsa tüm olası duruşlarının (konfigürasyon) uzayı ${M('n')}-boyutlu Torus manifoldu ${M('T^n = S^1 \\times \\dots \\times S^1')}'dir!`,
+    trap:`Kendi kendini kesen bir 8 şekli veya iki koninin tepe noktasından birleşimi, kesişim noktasında ${M('\\mathbb{R}^n')}'e homeomorfik olmadığı için <strong>manifold DEĞİLDİR</strong>!`,
+    microQ:`${M('n')}-küre ${M('S^n')} manifoldunu stereografik izdüşümle tamamen kaplamak için gereken EN AZ harita (chart) sayısı kaçtır?`,
+    microOpts:['2 (Kuzey ve Güney kutbundan)','1','n + 1','2n'], microAns:0
+  },
+  {
+    u:5, title:'22. Teğet Uzay T_p M, Teğet Demeti & Lie Parantezi', svg:'manifold_charts',
+    intuition:`Soyut bir manifoldun dışarıda bir 3D uzayı yoksa, teğet vektörleri nasıl tanımlarız? Çok şık bir fikirle: Bir teğet vektörü, fonksiyonların o yöndeki <strong>yönlü türevini alan bir türetme operatörü (derivation)</strong> olarak tanımlarız!`,
+    def:`• Teğet Uzay ${M('T_p M')} bazı: ${M('\\left\\{\\left.\\frac{\\partial}{\\partial x^1}\\right|_p, \\dots, \\left.\\frac{\\partial}{\\partial x^n}\\right|_p\\right\\}')}.<br>• <strong>Teğet Demeti (Tangent Bundle):</strong> ${M('TM = \\bigsqcup_{p\\in M} T_p M')} (${M('2n')}-boyutlu manifold — fizikteki <strong>Faz Uzayı</strong>!).<br>• <strong>Lie Parantezi:</strong> İki vektör alanının komütatörü ${M('[X, Y](f) = X(Y(f)) - Y(X(f))')}.`,
+    proof:`<strong>Frobenius / Lie Geometrisi:</strong> ${M('[X, Y] = 0')} olması ${M('X')} ve ${M('Y')} akışlarının komüte ettiği (önce X sonra Y gitmekle önce Y sonra X gitmenin aynı noktaya varması) anlamına gelir!`,
+    example:`Bir arabanın ileri-geri sürüşü (${M('X')}) ile direksiyon çevirmesi (${M('Y')}) komüte etmez: ${M('[X, Y] \\neq 0')} — işte paralel park edebilmenin matematiksel sırrı Lie parantezidir!`,
+    trap:`${M('X(Y(f))')} tek başına 2. türev içerdiğinden vektör alanı değildir; fakat ${M('X(Y(f)) - Y(X(f))')} farkında 2. türevler birbirini tam götürür ve saf 1. mertebe bir vektör alanı kalır!`,
+    microQ:`${M('n')}-boyutlu bir ${M('M')} manifoldunun Teğet Demeti ${M('TM')} kaç boyutlu bir manifolddur?`,
+    microOpts:['2n','n','n²','n + 1'], microAns:0
+  },
+  {
+    u:5, title:'23. Diferansiyel Formlar, Kama Çarpımı (∧) & Dış Türev (d)', svg:'manifold_charts',
+    intuition:`Calculus II'deki gradyan, rotasyonel (Curl) ve diverjansı ayrı ayrı 3 garip formül gibi ezberlemek yerine, Elie Cartan hepsini tek bir kusursuz cebirde birleştirdi: <strong>Diferansiyel Formlar</strong>!`,
+    def:`• <strong>Kama Çarpımı (Wedge Product — Antisimetrik):</strong> ${M('dx \\wedge dy = - dy \\wedge dx')}, &nbsp; ${M('dx \\wedge dx = 0')}.<br>• ${M('\\alpha')} bir ${M('p')}-form, ${M('\\beta')} bir ${M('q')}-form ise: ${M('\\alpha \\wedge \\beta = (-1)^{pq} \\beta \\wedge \\alpha')}.<br>• <strong>Dış Türev (${M('d: \\Omega^k \\to \\Omega^{k+1}')}):</strong><br>0-form → ${M('df')} (Gradyan!), 1-form → ${M('d\\omega')} (Curl!), 2-form → ${M('d\\eta')} (Diverjans!).<br>• <strong>Altın Yasa:</strong> ${M('d(d\\omega) = d^2\\omega \\equiv 0')}!`,
+    proof:`${M('d^2 = 0')} tek bir satırda vektör analizinin iki büyük özdeşliğini aynı anda ispatlar: 1) ${M('\\nabla \\times (\\nabla f) = 0')}, 2) ${M('\\nabla \\cdot (\\nabla \\times \\mathbf{F}) = 0')}!`,
+    example:`${M('\\alpha = 2dx + 3dy')} ve ${M('\\beta = dx - 4dy')} ise: ${M('\\alpha \\wedge \\beta = (-8 - 3)\\,dx \\wedge dy = -11\\,dx \\wedge dy')}. (2×2 Determinant otomatik çıktı!)`,
+    trap:`1-formların kendisiyle kama çarpımı daima sıfırdır (${M('\\alpha \\wedge \\alpha = 0')}); ama 2-formlar için ${M('\\omega \\wedge \\omega')} sıfır olmak zorunda DEĞİLDİR (çünkü ${M('(-1)^{2\\cdot 2} = +1')})!`,
+    microQ:`${M('\\alpha')} bir 1-form ve ${M('\\beta')} bir 2-form ise ${M('\\alpha \\wedge \\beta')} ile ${M('\\beta \\wedge \\alpha')} arasındaki ilişki nedir?`,
+    microOpts:['α ∧ β = + β ∧ α  (çünkü (-1)^(1·2) = +1)','α ∧ β = − β ∧ α','α ∧ β = 0','Tanımsızdır'], microAns:0
+  },
+  {
+    u:5, title:'24. Genelleştirilmiş Stokes Teoremi & de Rham Kohomolojisi', svg:'manifold_charts',
+    intuition:`Kalkülüsün Temel Teoremi, Green Teoremi, Klasik Stokes Teoremi ve Gauss Diverjans Teoremi... Dördü de aslında tek bir 5 sembollük ana teoremin özel halleridir!`,
+    def:`<strong>Genelleştirilmiş Stokes Teoremi:</strong> Yönlendirilebilir ${M('n')}-boyutlu ${M('M')} manifoldu ve ${M('(n-1)')}-form ${M('\\omega')} için:<br>${M('\\int_M d\\omega = \\int_{\\partial M} \\omega')}.<br>• <strong>Kapalı Form:</strong> ${M('d\\omega = 0')}. &nbsp; • <strong>Tam Form:</strong> ${M('\\omega = d\\eta')}.<br>• <strong>de Rham Kohomolojisi:</strong> ${M('H^k_{\\mathrm{dR}}(M) = \\frac{\\text{Kapalı } k\\text{-formlar}}{\\text{Tam } k\\text{-formlar}}')}!`,
+    proof:`${M('d^2 = 0')} olduğundan her Tam form kapalıdır. Peki her Kapalı form tam mıdır? <strong>Poincaré Lemması:</strong> Büzülebilir uzaylarda EVET; ama delikli uzaylarda HAYIR! Örneğin delinmiş düzlemde ${M('\\omega = \\frac{-y\\,dx + x\\,dy}{x^2+y^2} = d\\theta')} kapalıdır (${M('d\\omega = 0')}) ama ${M('\\oint_{S^1}\\omega = 2\\pi \\neq 0')} olduğundan tam DEĞİLDİR ⇒ ${M('H^1_{\\mathrm{dR}}(\\mathbb{R}^2\\setminus\\{0\\}) \\cong \\mathbb{R}')} (deliği kalkülüsle yakaladık!)`,
+    example:`<strong>de Rham Teoremi:</strong> ${M('\\dim H^k_{\\mathrm{dR}}(M) = b_k(M)')} (k. Betti sayısı)! Diferansiyel formlar doğrudan topolojik delikleri sayar!`,
+    trap:`Sınırı olmayan kapalı bir manifoldda (${M('\\partial M = \\emptyset')}, ör. küre/torus), herhangi bir tam formun integrali daima ${M('\\int_M d\\omega = 0')}'dır!`,
+    microQ:`${M('\\mathbb{R}^2 \\setminus \\{(0,0)\\}')} üzerinde ${M('\\omega = \\frac{-y\\,dx + x\\,dy}{x^2+y^2}')} 1-formu için hangisi doğrudur?`,
+    microOpts:['Kapalıdır (dω = 0) ama tam değildir (∮ ω = 2π ≠ 0)','Hem kapalı hem tamdır','Kapalı değildir','Sıfır formudur'], microAns:0
+  },
+
+  // UNIT 7 (24..27)
+  {
+    u:6, title:'25. Manifold Hipotezi & Doğrusal Olmayan Boyut İndirgeme', svg:'manifold_charts',
+    intuition:`100×100 piksellik bir yüz fotoğrafı 10.000 boyutlu uzayda bir noktadır. Ama rastgele 10.000 piksel seçersen sadece TV karıncalanması görürsün — gerçek yüz fotoğrafları bu dev uzayın içinde yalnızca birkaç boyutlu (poz, ışık, ifade) pürüzsüz bir <strong>Manifold</strong> üzerinde yaşar!`,
+    def:`<strong>Manifold Hipotezi (Deep Learning):</strong> Yüksek boyutlu gerçek dünya verileri (${M('\\mathbb{R}^D')}), düşük boyutlu bir ${M('d')}-manifold (${M('d \\ll D')}) civarında yoğunlaşır.<br>• <strong>Isomap:</strong> Öklid mesafesi yerine en kısa komşuluk grafiği yoluyla <strong>jeodezik mesafeyi</strong> koruyarak gömer (İsviçre Rulosu'nu açar!).<br>• <strong>UMAP &amp; t-SNE:</strong> Yerel bulanık simplicial topolojiyi / olasılık komşuluklarını koruyarak 2D görselleştirir.`,
+    proof:`Klasik PCA (Modül 1) lineerdir — İsviçre Rulosu (Swiss Roll) gibi kıvrılmış bir 2D manifoldu düzleştiremez, üst üste ezer! Isomap ise yüzey üzerindeki jeodezik mesafeyi koruyarak ruloyu kusursuz açar!`,
+    example:`VAE (Variational Autoencoder) ve Diffusion modellerindeki gizli uzay (Latent Space), veri manifoldunun küresel bir koordinat haritası (chart) gibi davranır.`,
+    trap:`t-SNE ve UMAP yerel topolojiyi korur ama global mesafeleri ve küme boyutlarını bozabilir; bu yüzden 2D t-SNE grafiğinde iki kümenin uzaklığına bakıp aşırı yorum yapma!`,
+    microQ:`Kıvrılmış bir "İsviçre Rulosu" (Swiss Roll) veri manifoldunu açmak için PCA yerine Isomap neden başarılı olur?`,
+    microOpts:['Öklid mesafesi yerine manifold üzerindeki jeodezik mesafeleri koruduğu için','Sadece doğrusal izdüşüm yaptığı için','Verileri sildiği için','Determinant kullandığı için'], microAns:0
+  },
+  {
+    u:6, title:'26. Topolojik Veri Analizi (TDA) & Kalıcı Homoloji', svg:'poincare_tda',
+    intuition:`Elinde gürültülü bir 3D nokta bulutu var (ör. tümör hücre dağılımı, protein katlanması veya finansal zaman serisi). Bu bulutun içinde gerçekten bir "halka/delik" var mı, yoksa gürültü mü? <strong>Kalıcı Homoloji (Persistent Homology)</strong> yarıçapı ${M('\\epsilon')} 0'dan büyütürken deliklerin ne kadar uzun yaşadığını ölçer!`,
+    def:`• <strong>Vietoris-Rips Kompleksi ${M('\\mathrm{VR}_\\epsilon(X)')}:</strong> Aralarındaki mesafe ${M('\\le 2\\epsilon')} olan noktaları kenarlarla, 3'lü klikleri üçgenlerle (2-simplex) doldur.<br>• <strong>Kalıcılık (Persistence):</strong> Bir topolojik özellik ${M('\\epsilon = b')} (doğum)'da doğup ${M('\\epsilon = d')} (ölüm)'de kapanır; ömrü ${M('d - b')} uzunsa gerçek <strong>sinyal</strong>, kısaysa <strong>gürültüdür</strong>!`,
+    proof:`<strong>Kararlılık Teoremi (Cohen-Steiner et al.):</strong> Veriye küçük gürültü eklemek, Persistence Diyagramı'nı Bottleneck mesafesinde en fazla gürültü kadar oynatır — TDA gürültüye karşı matematiksel olarak dayanıklıdır!`,
+    example:`Lab 5'te canlı oyna! Bir çember üzerine dizilmiş noktalarda ${M('\\epsilon')} büyürken önce kümeler birleşir (${M('b_0 \\to 1')}), ardından büyük bir halka doğar (${M('b_1 = 1')}) ve çok uzun süre yaşar; en sonunda tüm çember üçgenlerle dolunca ölür!`,
+    trap:`${M('b_0')} bağlantılı bileşen (küme) sayısını, ${M('b_1')} ise 1-boyutlu boş döngü (halka) sayısını ölçer; dolu bir üçgen (2-simplex) döngüyü öldürür!`,
+    microQ:`Kalıcı Homoloji (Persistence Diagram) grafiğinde köşegenden (${M('b = d')}) ÇOK UZAKTA bulunan bir ${M('H_1')} noktası neyi temsil eder?`,
+    microOpts:['Verideki baskın ve gerçek bir topolojik halka/döngü yapısını','Önemsiz rastgele gürültüyü','Aykırı tek bir noktayı','Sıfır varyansı'], microAns:0
+  },
+  {
+    u:6, title:'27. Bilgi Geometrisi (Information Geometry) & Natural Gradient', svg:'poincare_tda',
+    intuition:`Yapay zekada olasılık dağılımlarının (${M('p_\\theta(x)')}) parametre uzayı düz bir Öklid uzayı DEĞİLDİR! Örneğin ${M('\\mathcal{N}(0, 0.1)')} ile ${M('\\mathcal{N}(1, 0.1)')} tamamen ayrıyken, ${M('\\mathcal{N}(0, 100)')} ile ${M('\\mathcal{N}(1, 100)')} neredeyse aynıdır — ikisinde de Öklid mesafesi 1 olduğu halde!`,
+    def:`<strong>Fisher Bilgi Metriği (Riemann Metriği):</strong><br>${M('F_{ij}(\\theta) = \\mathbb{E}_{p_\\theta}\\left[\\frac{\\partial \\ln p_\\theta}{\\partial \\theta^i} \\frac{\\partial \\ln p_\\theta}{\\partial \\theta^j}\\right]')} (KL-Diverjansın 2. derece Taylor açılımı: ${M('D_{KL}(p_\\theta \\| p_{\\theta+d\\theta}) \\approx \\frac{1}{2} F_{ij}\\,d\\theta^i d\\theta^j')}).<br><strong>Natural Gradient Descent (Amari):</strong> ${M('\\theta_{t+1} = \\theta_t - \\alpha\\, F(\\theta_t)^{-1} \\nabla L(\\theta_t)')}!`,
+    proof:`Standart Gradient Descent parametre seçimine duyarlıdır; <strong>Natural Gradient</strong> ise Fisher metriğinin tersi ${M('F^{-1}')} ile kontravaryant gradyanı (Modül 4: indis yükseltme!) kullandığı için <strong>reparametrizasyondan bağımsızdır</strong>!`,
+    example:`Tek boyutlu Normal dağılımlar ailesi ${M('\\mathcal{N}(\\mu, \\sigma^2)')}, Fisher metriği altında tam olarak sabit negatif eğrilikli <strong>Hiperbolik Geometri (Poincaré üst yarı düzlemi!)</strong> oluşturur!`,
+    trap:`RL'deki <strong>TRPO</strong> ve <strong>PPO</strong> algoritmaları tam olarak Fisher metriği (KL kısıtı) üzerinde Doğal Gradyan adımı atarak politikanın çökmesini engeller!`,
+    microQ:`Doğal Gradyan İnişi (Natural Gradient Descent) standart gradyanı hangi Riemann metriğinin tersiyle çarpar?`,
+    microOpts:['Fisher Bilgi Matrisi F(θ)','Birim Matris I','Kovaryans Matrisi','Laplasyen'], microAns:0
+  },
+  {
+    u:6, title:'28. Hiperbolik Derin Öğrenme & Graf Eğriliği (YZ Zirvesi)', svg:'poincare_tda',
+    intuition:`Neden hiyerarşik ağaç yapılarını (WordNet, sosyal ağlar, bilgi grafikleri, evrim ağaçları) düz Öklid uzayına gömmek çok zordur? Çünkü bir ağaçta düğüm sayısı derinlikle <strong>üstel (${M('2^r')})</strong> büyür! Öklid çemberinin alanı ise sadece polinom (${M('\\pi r^2')}) büyür — yer yetmez!`,
+    def:`• <strong>Hiperbolik Alan Büyümesi:</strong> Hiperbolik diskte yarıçap ${M('r')} ile çevre ve alan <strong>üstel (${M('\\sim e^r')})</strong> büyür — tıpkı bir ağaç gibi!<br>• <strong>Poincaré Embeddings (Nickel &amp; Kiela):</strong> Ağaçların kökü merkeze, yaprakları sınıra yakın yerleştirilerek 2D hiperbolik uzayda bile 200D Öklid gömülmesini geçer!<br>• <strong>Ollivier-Ricci Graf Eğriliği:</strong> GNN'lerde "over-squashing" darboğazlarını negatif eğrilikli köprü kenarlarında tespit eder.`,
+    proof:`Hiperbolik uzay sürekli bir ağaçtır! Bu yüzden hiyerarşik dil modelleri, taksonomi sınıflandırmaları ve graf sinir ağları son yıllarda Öklid'den Hiperbolik (Poincaré / Lorentz) manifoldlara taşınmaktadır.`,
+    example:`Modül 1–6 Yolculuğun: Lineer Cebir → Kuantum → ODE/PDE → Soyut Cebir/Tensör → Reel/Kompleks Analiz → Topoloji/Diferansiyel Geometri. Artık modern yapay zekanın ve teorik fiziğin tüm matematiksel dillerine hakimsin!`,
+    trap:`Hiperbolik sinir ağlarında ağırlık güncellemeleri düz çıkarma ile yapılmaz; teğet uzaydan manifolda <strong>Üstel Gönderim (Exponential Map / Riemannian SGD)</strong> ile geri yansıtılır!`,
+    microQ:`Hiyerarşik ağaç yapıları neden Öklid uzayına kıyasla Hiperbolik (Poincaré) uzaya çok daha düşük boyutta ve düşük bozulmayla gömülebilir?`,
+    microOpts:['Hiperbolik uzayda hacim/alan yarıçapla üstel büyüdüğü için (ağaç yapısıyla uyumlu)','Hiperbolik uzayın eğriliği pozitif olduğu için','Hiperbolik uzay sonlu olduğu için','Ağaçlar düzlemsel olmadığı için'], microAns:0
+  }
+];
+
+// ============================================================================
+// 5. SEQUENTIAL QUESTION BANK (UNIT 1..7, EASY -> MEDIUM -> HARD)
+// ============================================================================
+function buildMCQ(unitIdx, diff, q, correct, distractors, hint, steps) {
+  const cStr = String(correct);
+  const set = new Set([cStr]);
+  for (const d of distractors) {
+    if (set.size >= 4) break;
+    const s = String(d);
+    if (s !== cStr && s !== 'NaN') set.add(s);
+  }
+  let k = 1;
+  while (set.size < 4) set.add(String(k++));
+  const opts = shuffle([...set]);
+  return { unitIdx, unitName: UNITS[unitIdx], diff, q, opts, ansIdx: opts.indexOf(cStr), hint, steps };
+}
+
+function generateQuestion(unitIdx, diff) {
+  // UNIT 1: Point-Set Topology
+  if (unitIdx === 0) {
+    if (diff === 'Kolay') {
+      return buildMCQ(0, diff,
+        `${M('\\mathbb{R}')} üzerindeki standart topolojide ${M('A = (2, 5]')} aralığının içi ${M('\\mathrm{int}(A)')} ve kapanışı ${M('\\overline{A}')} sırasıyla nedir?`,
+        '(2, 5) ve [2, 5]', ['[2, 5] ve (2, 5)', '(2, 5] ve (2, 5)', '{2, 5} ve [2, 5]'],
+        `İç en büyük açık altküme, kapanış en küçük kapalı üstkümedir.`,
+        `${M('\\mathrm{int}((2,5]) = (2,5)')} ve ${M('\\overline{(2,5]} = [2,5]')}.`);
+    }
+    if (diff === 'Orta') {
+      return buildMCQ(0, diff,
+        `Bir ${M('f: X \\to Y')} sürekli, birebir ve örten fonksiyonunun otomatik olarak Homeomorfizm olması için hangi iki şart yeterlidir?`,
+        'X kompakt ve Y Hausdorff ise', ['X açık ve Y kapalı ise', 'X bağlantılı ve Y sınırlı ise', 'X sonlu boyutlu ise'],
+        `Kompakt → Hausdorff teoremi: kapalı kümeler kapalıya gider.`,
+        `Kompakt ${M('X')}'in her kapalı altkümesi kompakttır ⇒ sürekli görüntüsü ${M('Y')}'de kompakt ⇒ Hausdorff olduğu için kapalı ⇒ ${M('f^{-1}')} süreklidir!`);
+    }
+    return buildMCQ(0, diff,
+      `Standart topolojide ${M('(-1, 1)')} açık aralığı ile aşağıdakilerden hangisi homeomorfiktir?`,
+      M('\\mathbb{R} \\text{ (tüm reel doğru)}'), [M('[-1, 1]'), M('S^1'), M('[0, 1)')],
+      `${M('f(x) = \\tan(\\frac{\\pi x}{2})')} dönüşümünü düşün!`,
+      `${M('(-1,1) \\cong \\mathbb{R}')}; diğerleri kompakttır veya uç noktası vardır.`);
+  }
+
+  // UNIT 2: Homotopy, pi1 & Euler
+  if (unitIdx === 1) {
+    if (diff === 'Kolay') {
+      const g = rInt(0, 5), chi = 2 - 2*g;
+      return buildMCQ(1, diff,
+        `Delik sayısı (genus) ${M(`g = ${g}`)} olan kapalı yönlendirilebilir yüzeyin Euler karakteristiği ${M('\\chi = 2 - 2g')} kaçtır?`,
+        chi, [2 + 2*g, 2 - g, -g],
+        `Formül: ${M('\\chi(\\Sigma_g) = 2 - 2g')}.`,
+        `${M(`\\chi = 2 - 2(${g}) = ${chi}`)}.`);
+    }
+    if (diff === 'Orta') {
+      const v = pick([6, 8, 12]), f = v === 6 ? 8 : v === 8 ? 6 : 20, e = v + f - 2;
+      return buildMCQ(1, diff,
+        `Küreye homeomorfik (${M('\\chi = 2')}) dışbükey bir çokyüzlünün ${v} köşesi (${M('V')}) ve ${f} yüzü (${M('F')}) varsa kaç kenarı (${M('E')}) vardır?`,
+        e, [e + 2, e - 2, v + f],
+        `Euler formülü: ${M('V - E + F = 2 \\implies E = V + F - 2')}.`,
+        `${M(`E = ${v} + ${f} - 2 = ${e}`)}.`);
+    }
+    return buildMCQ(1, diff,
+      `Aşağıdaki uzaylardan hangisinin temel grubu ${M('\\pi_1')} DEĞİŞMELİ OLMAYAN (non-Abelian) bir gruptur?`,
+      M('S^1 \\vee S^1 \\text{ (8 Şekli — } F_2)'), [M('T^2 = S^1 \\times S^1'), M('S^1'), M('\\mathbb{R}\\mathbb{P}^2')],
+      `Seifert-van Kampen: iki çemberin tek noktadan birleşimi serbest grup ${M('F_2')} üretir.`,
+      `${M('\\pi_1(S^1\\vee S^1) \\cong F_2')} Abelyen değildir; diğerleri ${M('\\mathbb{Z}\\times\\mathbb{Z}, \\mathbb{Z}, \\mathbb{Z}_2')} olup Abelyendir.`);
+  }
+
+  // UNIT 3: Space Curves & Frenet-Serret
+  if (unitIdx === 2) {
+    if (diff === 'Kolay') {
+      const R = rInt(2, 8);
+      return buildMCQ(2, diff,
+        `Yarıçapı ${M(`R = ${R}`)} olan bir düzlem çemberinin sabit eğriliği ${M('\\kappa')} ve burulması ${M('\\tau')} sırasıyla nedir?`,
+        M(`\\frac{1}{${R}} \\text{ ve } 0`), [M(`${R} \\text{ ve } 0`), M(`\\frac{1}{${R*R}} \\text{ ve } 1`), M(`0 \\text{ ve } \\frac{1}{${R}}`)],
+        `Çember düzlemseldir (${M('\\tau = 0')}) ve eğriliği yarıçapla ters orantılıdır.`,
+        `${M(`\\kappa = \\frac{1}{R} = \\frac{1}{${R}}`)}, düzlemsel olduğu için ${M('\\tau = 0')}.`);
+    }
+    if (diff === 'Orta') {
+      const a = pick([3, 4]), b = a === 3 ? 4 : 3, den = a*a + b*b;
+      return buildMCQ(2, diff,
+        `${M(`\\alpha(t) = (${a}\\cos t, ${a}\\sin t, ${b}t)`)} dairesel helisinin sabit eğriliği ${M('\\kappa')} kaçtır?`,
+        M(`\\frac{${a}}{${den}}`), [M(`\\frac{${b}}{${den}}`), M(`\\frac{1}{${a}}`), M(`\\frac{${a}}{5}`)],
+        `Helis eğriliği: ${M('\\kappa = \\frac{a}{a^2 + b^2}')}.`,
+        `${M(`\\kappa = \\frac{${a}}{${a}^2 + ${b}^2} = \\frac{${a}}{${den}}`)}.`);
+    }
+    return buildMCQ(2, diff,
+      `Frenet-Serret denklemlerinde binormal vektörün yay uzunluğuna göre türevi ${M('\\mathbf{B}\'(s)')} aşağıdakilerden hangisidir?`,
+      M('-\\tau \\mathbf{N}'), [M('+\\kappa \\mathbf{N}'), M('-\\kappa \\mathbf{T} + \\tau \\mathbf{B}'), M('\\tau \\mathbf{T}')],
+      `Ters-simetrik Frenet matrisinin 3. satırını hatırla!`,
+      `${M('\\mathbf{B}\' = -\\tau \\mathbf{N}')} (daima baş normal ${M('\\mathbf{N}')} yönündedir).`);
+  }
+
+  // UNIT 4: Surfaces, 1st & 2nd Fundamental Forms
+  if (unitIdx === 3) {
+    if (diff === 'Kolay') {
+      const k1 = pick([-3, -2, 2, 3]), k2 = pick([-2, 0, 4]);
+      const K = k1 * k2, H = (k1 + k2) / 2;
+      return buildMCQ(3, diff,
+        `Bir yüzeyin bir noktasındaki temel eğrilikler ${M(`k_1 = ${k1}`)} ve ${M(`k_2 = ${k2}`)} ise Gauss eğriliği ${M('K')} ve Ortalama eğrilik ${M('H')} sırasıyla kaçtır?`,
+        `${K} ve ${H}`, [`${H} ve ${K}`, `${k1+k2} ve ${K}`, `${K} ve ${k1+k2}`],
+        `${M('K = k_1 k_2')} ve ${M('H = \\frac{k_1 + k_2}{2}')}.`,
+        `${M(`K = (${k1})(${k2}) = ${K}`)}, ${M(`H = \\frac{${k1}+(${k2})}{2} = ${H}`)}.`);
+    }
+    if (diff === 'Orta') {
+      const R = rInt(2, 6);
+      return buildMCQ(3, diff,
+        `Yarıçapı ${M(`R = ${R}`)} olan bir 2-kürenin sabit Gauss eğriliği ${M('K')} kaçtır?`,
+        M(`\\frac{1}{${R*R}}`), [M(`\\frac{1}{${R}}`), M(`${R*R}`), '0'],
+        `Kürenin her iki temel eğriliği de ${M('1/R')}'dir.`,
+        `${M(`K = \\frac{1}{R}\\cdot\\frac{1}{R} = \\frac{1}{${R*R}}`)}.`);
+    }
+    return buildMCQ(3, diff,
+      `Minimal bir yüzeyde (${M('H \\equiv 0')}) Gauss eğriliği ${M('K')} için aşağıdakilerden hangisi DAİMA doğrudur?`,
+      M('K \\le 0'), [M('K > 0'), M('K \\equiv 0'), M('K = 1')],
+      `${M('H = \\frac{k_1+k_2}{2} = 0 \\implies k_2 = -k_1')}!`,
+      `${M('K = k_1 k_2 = k_1(-k_1) = -k_1^2 \\le 0')} (her minimal yüzey ya düz ya eyer şeklindedir!).`);
+  }
+
+  // UNIT 5: Theorema Egregium & Gauss-Bonnet
+  if (unitIdx === 4) {
+    if (diff === 'Kolay') {
+      const g = rInt(0, 4), tot = 4 * (1 - g);
+      return buildMCQ(4, diff,
+        `Global Gauss-Bonnet Teoremi'ne göre ${g} delikli (${M(`g = ${g}`)}) kapalı yüzeyde ${M('\\iint_S K\\,dA')} toplam Gauss eğriliği nedir?`,
+        tot === 0 ? '0' : `${tot}π`, [`${2*(1-g)}π`, `${4*g}π`, `${4*(1+g)}π`],
+        `${M('\\iint_S K\\,dA = 2\\pi\\chi = 4\\pi(1 - g)')}.`,
+        `${M(`4\\pi(1 - ${g}) = ${tot === 0 ? '0' : tot + '\\pi'}`)}.`);
+    }
+    if (diff === 'Orta') {
+      return buildMCQ(4, diff,
+        `Sabit ${M('K = -1')} eğrilikli hiperbolik düzlemde (Poincaré diski) bir jeodezik üçgenin iç açıları toplamı ${M('A + B + C')} hakkında ne kesindir?`,
+        M('A + B + C < \\pi'), [M('A + B + C > \\pi'), M('A + B + C = \\pi'), M('A + B + C = 2\\pi')],
+        `Gauss-Bonnet üçgen formülü: ${M('(A+B+C) - \\pi = \\iint K\\,dA = -\\text{Alan} < 0')}.`,
+        `Negatif eğrilikte ${M('A + B + C = \\pi - \\text{Alan} < \\pi')}!`);
+    }
+    return buildMCQ(4, diff,
+      `Küre (${M('K = 1/R^2')}) ile düzlem (${M('K = 0')}) arasında yerel bir izometri (mesafe koruyan harita) neden KURULAMAZ?`,
+      'Theorema Egregium gereği K izometri değişmezidir (1/R² ≠ 0)',
+      ['Küre kompakt değildir', 'Ortalama eğrilik sıfırdır', 'Kürenin temel grubu ℤ’dir'],
+      `Gauss'un 1827 tarihli Olağanüstü Teoremi!`,
+      `İzometri Birinci Temel Formu korur, Theorema Egregium gereği ${M('K')}'yı da korumak zorundadır; oysa ${M('1/R^2 \\neq 0')}.`);
+  }
+
+  // UNIT 6: Manifolds, Differential Forms & Stokes
+  if (unitIdx === 5) {
+    if (diff === 'Kolay') {
+      return buildMCQ(5, diff,
+        `${M('\\alpha = 3\\,dx + 2\\,dy')} ve ${M('\\beta = dx + 5\\,dy')} 1-formlarının kama çarpımı ${M('\\alpha \\wedge \\beta')} nedir?`,
+        M('13\\, dx \\wedge dy'), [M('17\\, dx \\wedge dy'), M('-13\\, dx \\wedge dy'), M('15\\, dx \\wedge dy')],
+        `${M('dx\\wedge dx = dy\\wedge dy = 0')} ve ${M('dy\\wedge dx = -dx\\wedge dy')}.`,
+        `${M('(3\\cdot 5 - 2\\cdot 1)\\,dx\\wedge dy = 13\\,dx\\wedge dy')}.`);
+    }
+    if (diff === 'Orta') {
+      return buildMCQ(5, diff,
+        `Dış türev operatörünün ${M('d^2\\omega = 0')} özelliği 3D vektör analizinde hangi iki klasik özdeşliğe karşılık gelir?`,
+        M('\\nabla\\times(\\nabla f) = 0 \\text{ ve } \\nabla\\cdot(\\nabla\\times\\mathbf{F}) = 0'),
+        [M('\\nabla\\cdot(\\nabla f) = 0'), M('F = ma'), M('u_x = v_y')],
+        `0-form → 1-form (grad) → 2-form (curl) → 3-form (div).`,
+        `${M('d(df)=0')} gradyanın rotasyonelini, ${M('d(d\\omega)=0')} ise rotasyonelin diverjansını sıfırlar!`);
+    }
+    return buildMCQ(5, diff,
+      `Genelleştirilmiş Stokes Teoremi'ne göre sınırı olmayan (${M('\\partial M = \\emptyset')}) kapalı yönlendirilebilir bir manifold üzerinde herhangi bir tam formun integrali ${M('\\int_M d\\omega')} kaçtır?`,
+      '0', [M('2\\pi'), M('4\\pi\\chi(M)'), '1'],
+      `${M('\\int_M d\\omega = \\int_{\\partial M} \\omega')}, burada ${M('\\partial M = \\emptyset')}!`,
+      `Sınır boş küme olduğundan ${M('\\int_M d\\omega = \\int_{\\emptyset} \\omega = 0')}.`);
+  }
+
+  // UNIT 7: TDA, Information Geometry & Hyperbolic DL
+  if (diff === 'Kolay') {
+    return buildMCQ(6, diff,
+      `Topolojik Veri Analizinde (TDA) Betti sayıları ${M('b_0')} ve ${M('b_1')} sırasıyla neyi sayar?`,
+      'Bağlantılı bileşen (küme) sayısı ve 1D delik (döngü) sayısı',
+      ['Köşe ve kenar sayısı', 'Ortalama ve varyans', 'Özdeğer ve determinant'],
+      `${M('b_0 = \\dim H_0')}, ${M('b_1 = \\dim H_1')}.`,
+      `${M('b_0')} ayrık kümeleri, ${M('b_1')} ise kapalı halka/tünel deliklerini sayar.`);
+  }
+  if (diff === 'Orta') {
+    return buildMCQ(6, diff,
+      `Bilgi Geometrisinde iki yakın olasılık dağılımı arasındaki KL-Diverjansın (${M('D_{KL}(p_\\theta \\| p_{\\theta+d\\theta})')}) 2. derece yerel metriği hangisidir?`,
+      'Fisher Bilgi Metriği Fᵢⱼ(θ)', ['Öklid Birim Metriği', 'Minkowski Metriği', 'Kronecker Deltası'],
+      `Natural Gradient Descent bu metriğin tersini (${M('F^{-1}')}) kullanır.`,
+      `${M('D_{KL}(p_\\theta \\| p_{\\theta+d\\theta}) \\approx \\frac{1}{2} F_{ij}(\\theta) d\\theta^i d\\theta^j')}.`);
+  }
+  return buildMCQ(6, diff,
+    `Tek boyutlu Gaussian dağılımlar ailesi ${M('\\{\\mathcal{N}(\\mu, \\sigma^2) : \\sigma > 0\\}')}, Fisher Bilgi Metriği altında hangi klasik geometriyi oluşturur?`,
+    'Sabit negatif eğrilikli Hiperbolik Geometri (Poincaré üst yarı düzlemi)',
+    ['Düz Öklid Düzlemi', 'Pozitif eğrilikli Küresel Geometri', 'Silindirik Geometri'],
+    `${M('ds^2 = \\frac{d\\mu^2 + 2 d\\sigma^2}{\\sigma^2}')} metriğine bak!`,
+    `Paydadaki ${M('\\sigma^2')} tıpkı Poincaré üst yarı düzlemi metriği ${M('(dx^2+dy^2)/y^2')} gibi sabit negatif eğrilik (${M('K = -1/2')}) verir!`);
+}
+
+// ============================================================================
+// 6. 14 CLASSIC WRITTEN EXAM ARCHIVE (İTÜ MAT 412E / MIT 18.901 & 18.965)
+// ============================================================================
+const CLASSIC_EXAMS = [
+  { id:'t1', unit:1, tag:'Vize • 12 Puan', q:`${M('X = \\{a, b, c\\}')} kümesi üzerinde ${M('\\tau = \\{\\emptyset, X, \\{a\\}, \\{a, b\\}\\}')} ailesinin bir topoloji olduğunu doğrulayıp Hausdorff (${M('T_2')}) olup olmadığını inceleyin.`, hint:`1) ${M('\\emptyset, X \\in \\tau')}, birleşim ve kesişim kapalılığını kontrol et. 2) ${M('a')} ile ${M('c')}'yi ayrık açık kümelerle ayırmayı dene.`, sol:`1) ${M('\\{a\\}\\cup\\{a,b\\} = \\{a,b\\}\\in\\tau')}, ${M('\\{a\\}\\cap\\{a,b\\}=\\{a\\}\\in\\tau')} ⇒ Geçerli bir topolojidir ✓.<br>2) ${M('c')}'yi içeren tek açık küme ${M('X')}'tir; bu yüzden ${M('a')} ve ${M('c')}'yi ayrık açık kümelerle ayıramayız ⇒ <strong>Hausdorff DEĞİLDİR</strong>!` },
+  { id:'t2', unit:1, tag:'Vize • 12 Puan', q:`Kompakt bir uzayın kapalı her altkümesinin de kompakt olduğunu açık örtü tanımıyla ispatlayın.`, hint:`Kapalı ${M('F \\subseteq X')}'in açık örtüsüne ${M('X \\setminus F')} açık kümesini ekleyip ${M('X')}'i ört!`, sol:`${M('\\{U_\\alpha\\}')}, ${M('F')}'nin açık örtüsü olsun. ${M('F')} kapalı olduğundan ${M('X\\setminus F')} açıktır.<br>${M('\\{U_\\alpha\\} \\cup \\{X\\setminus F\\}')} tüm ${M('X')}'i örter. ${M('X')} kompakt olduğundan sonlu alt örtü vardır; ${M('X\\setminus F')} atılınca geriye ${M('F')}'nin sonlu alt örtüsü kalır ✓.` },
+  { id:'t3', unit:2, tag:'Vize • 14 Puan', q:`${M('S^1')} birim çemberinin, ${M('\\mathbb{R}^2')} düzleminin (veya kapalı diskin ${M('D^2')}) bir retraktı OLMADIĞINI temel grup ${M('\\pi_1')} ile ispatlayın.`, hint:`Eğer ${M('r: D^2 \\to S^1')} retraksiyonu (${M('r\\circ i = \\mathrm{id}_{S^1}')}) olsaydı, indüklenen grup homomorfizmi ${M('r_* \\circ i_* = \\mathrm{id}_{\\mathbb{Z}}')} olurdu!`, sol:`${M('i: S^1 \\hookrightarrow D^2')} içerme ve ${M('r: D^2 \\to S^1')} retraksiyon olsun.<br>Funktoryallikten ${M('\\pi_1(S^1) \\xrightarrow{i_*} \\pi_1(D^2) \\xrightarrow{r_*} \\pi_1(S^1)')} yani ${M('\\mathbb{Z} \\to \\{0\\} \\to \\mathbb{Z}')} bileşkesi birim gönderim ${M('\\mathrm{id}_\\mathbb{Z}')} olmalıdır.<br>Ama ortadaki grup ${M('\\{0\\}')} olduğundan tüm bileşke 0'a gider — ÇELİŞKİ! ✓` },
+  { id:'t4', unit:2, tag:'Vize • 12 Puan', q:`Bir futbol topu (kesik ikosahedron) yalnızca düzgün beşgenlerden (${M('P')} adet) ve altıgenlerden (${M('H')} adet) oluşur ve her köşede tam 3 yüz birleşir. Euler formülüyle beşgen sayısının kesinlikle ${M('P = 12')} olmak zorunda olduğunu ispatlayın!`, hint:`${M('F = P + H')}, ${M('2E = 5P + 6H')}, ${M('3V = 5P + 6H')} yazıp ${M('V - E + F = 2')} içine koy!`, sol:`${M('V = \\frac{5P+6H}{3}')}, ${M('E = \\frac{5P+6H}{2}')}, ${M('F = P + H')}.<br>${M('V - E + F = \\frac{5P+6H}{3} - \\frac{5P+6H}{2} + P + H = \\frac{1}{6}P = 2 \\implies P = 12')}! (Altıgen sayısı ${M('H')} denklemden tamamen yok oldu!)` },
+  { id:'t5', unit:3, tag:'Vize • 14 Puan', q:`${M('\\alpha(t) = (t, \\; t^2, \\; \\frac{2}{3}t^3)')} bükümlü kübik eğrisinin ${M('t = 0')} ile ${M('t = 1')} arasındaki yay uzunluğunu ve eğriliğini ${M('\\kappa(t)')} bulun.`, hint:`${M('||\\alpha\'(t)|| = \\sqrt{1 + 4t^2 + 4t^4} = 1 + 2t^2')} tam kare çıkar!`, sol:`1) ${M('\\alpha\' = (1, 2t, 2t^2) \\implies ||\\alpha\'|| = 1 + 2t^2')}.<br>2) Yay uzunluğu: ${M('\\int_0^1 (1+2t^2)\\,dt = 1 + \\frac{2}{3} = \\frac{5}{3}')}.<br>3) ${M('\\alpha\'\' = (0, 2, 4t) \\implies ||\\alpha\'\\times\\alpha\'\'|| = 2(1+2t^2) \\implies \\kappa(t) = \\frac{2}{(1+2t^2)^2}')}.` },
+  { id:'t6', unit:3, tag:'Vize • 12 Puan', q:`${M('\\alpha(t) = (a\\cos t, a\\sin t, bt)')} helisi için genel formüllerle ${M('\\kappa')} ve ${M('\\tau')} değerlerinin sabit olduğunu doğrudan hesaplayıp gösterin.`, hint:`${M('\\alpha\'\\times\\alpha\'\' = (ab\\sin t, -ab\\cos t, a^2)')}.`, sol:`• ${M('||\\alpha\'|| = \\sqrt{a^2+b^2}')}, ${M('||\\alpha\'\\times\\alpha\'\'|| = a\\sqrt{a^2+b^2}')} ⇒ ${M('\\kappa = \\frac{a}{a^2+b^2}')}.<br>• ${M('\\alpha\'\'\' = (a\\sin t, -a\\cos t, 0)')} ⇒ ${M('(\\alpha\'\\times\\alpha\'\')\\cdot\\alpha\'\'\' = a^2 b')} ⇒ ${M('\\tau = \\frac{a^2 b}{a^2(a^2+b^2)} = \\frac{b}{a^2+b^2}')} ✓.` },
+  { id:'t7', unit:4, tag:'Vize • 15 Puan', q:`${M('z = x^2 + y^2')} paraboloidinin ${M('(0,0,0)')} tepe noktasındaki 1. ve 2. temel form katsayılarını (${M('E,F,G,e,f,g')}) ve Gauss/Ortalama eğriliklerini hesaplayın.`, hint:`${M('\\mathbf{X}_x=(1,0,2x), \\mathbf{X}_y=(0,1,2y), \\mathbf{N}(0,0)=(0,0,1)')}.`, sol:`Orijinde ${M('E=1, F=0, G=1')}.<br>${M('\\mathbf{X}_{xx}=(0,0,2), \\mathbf{X}_{xy}=0, \\mathbf{X}_{yy}=(0,0,2) \\implies e=2, f=0, g=2')}.<br>${M('K = \\frac{4-0}{1-0} = 4')}, &nbsp; ${M('H = \\frac{2+2}{2} = 2')} (${M('k_1=k_2=2')}).` },
+  { id:'t8', unit:4, tag:'Final • 15 Puan', q:`Helikoid yüzeyi ${M('\\mathbf{X}(u, v) = (u\\cos v, \\; u\\sin v, \\; c v)')} için ${M('E, F, G')} ve ${M('e, f, g')} hesaplayıp bu yüzeyin Minimal (${M('H \\equiv 0')}) olduğunu ispatlayın.`, hint:`${M('E = 1, F = 0, G = u^2 + c^2')}; ${M('\\mathbf{X}_{uu} = 0')} ve ${M('\\mathbf{X}_{vv} \\perp \\mathbf{N}')} ⇒ ${M('e = g = 0')}!`, sol:`1) ${M('E = 1, F = 0, G = u^2+c^2')}.<br>2) ${M('e = 0, g = 0, f = -\\frac{c}{\\sqrt{u^2+c^2}}')}.<br>3) ${M('H = \\frac{eG - 2fF + gE}{2(EG-F^2)} = 0')} ✓! (Gauss eğriliği: ${M('K = -\\frac{c^2}{(u^2+c^2)^2} < 0')}).` },
+  { id:'t9', unit:5, tag:'Final • 14 Puan', q:`Dik koordinatlarda ${M('ds^2 = du^2 + G(u)\\,dv^2')} metriği için Brioschi/Gauss formülüyle ${M('K = -\\frac{(\\sqrt{G})_{uu}}{\\sqrt{G}}')} olduğunu gösterip küre (${M('G = R^2\\sin^2(u/R)')}) üzerinde ${M('K = 1/R^2')} çıktığını doğrulayın.`, hint:`${M('E = 1, F = 0')} olduğundan ${M('E_v = 0')} ve ${M('\\sqrt{EG} = \\sqrt{G}')}.`, sol:`${M('K = -\\frac{1}{2\\sqrt{G}}\\frac{d}{du}\\left(\\frac{G_u}{\\sqrt{G}}\\right) = -\\frac{1}{\\sqrt{G}}\\frac{d^2(\\sqrt{G})}{du^2}')}.<br>${M('\\sqrt{G} = R\\sin(u/R) \\implies (\\sqrt{G})_{uu} = -\\frac{1}{R}\\sin(u/R) \\implies K = +\\frac{1}{R^2}')} ✓!` },
+  { id:'t10', unit:5, tag:'Final • 14 Puan', q:`Global Gauss-Bonnet Teoremi'ni kullanarak Torus üzerinde ${M('\\iint_{T^2} K\\,dA = 0')} olduğunu gösterin ve bu integralin dış/iç yarılardaki işaretlerini fiziksel olarak yorumlayın.`, hint:`Torusun genusu ${M('g = 1 \\implies \\chi = 2 - 2(1) = 0')}.`, sol:`Global Gauss-Bonnet: ${M('\\iint_{T^2} K\\,dA = 2\\pi\\chi(T^2) = 0')}.<br>Torusun dış yarısında yüzey kubbe gibidir (${M('K > 0')}, toplam ${M('+4\\pi')}); iç yarısında ise eyer gibidir (${M('K < 0')}, toplam ${M('-4\\pi')}). İki yarının toplamı tam sıfırlanır!` },
+  { id:'t11', unit:5, tag:'Final • 12 Puan', q:`Poincaré diskinde (${M('ds = \\frac{2|dz|}{1-|z|^2}')}) orijinden reel eksen üzerindeki ${M('r \\in (0, 1)')} noktasına olan hiperbolik mesafeyi integral alarak hesaplayın.`, hint:`${M('\\int_0^r \\frac{2\\,dx}{1 - x^2}')} basit kesirlere ayır!`, sol:`${M('d_\\mathbb{H}(0, r) = \\int_0^r \\left(\\frac{1}{1+x} + \\frac{1}{1-x}\\right)dx = \\ln\\left(\\frac{1+r}{1-r}\\right)')}. (${M('r \\to 1')} iken ${M('d_\\mathbb{H} \\to \\infty')}!).` },
+  { id:'t12', unit:6, tag:'Final • 14 Puan', q:`${M('\\mathbb{R}^3')} üzerinde ${M('\\omega = yz\\,dx + xz\\,dy + xy\\,dz')} 1-formunun dış türevini (${M('d\\omega')}) hesaplayıp kapalı olduğunu gösterin ve ${M('\\omega = df')} sağlayan potansiyel ${M('f')} fonksiyonunu bulun.`, hint:`Her katsayının diferansiyelini alıp kama çarpımıyla topla.`, sol:`${M('d\\omega = (z\\,dy+y\\,dz)\\wedge dx + (z\\,dx+x\\,dz)\\wedge dy + (y\\,dx+x\\,dy)\\wedge dz = 0')} (tüm çapraz terimler zıt işaretle birbirini götürür!).<br>Potansiyel: ${M('f(x,y,z) = xyz \\implies df = \\omega')} ✓.` },
+  { id:'t13', unit:6, tag:'Final • 14 Puan', q:`${M('X = x\\frac{\\partial}{\\partial y} - y\\frac{\\partial}{\\partial x}')} ve ${M('Y = y\\frac{\\partial}{\\partial z} - z\\frac{\\partial}{\\partial y}')} (${M('\\mathfrak{so}(3)')} dönme üreteçleri) vektör alanlarının Lie parantezini ${M('[X, Y]')} hesaplayın.`, hint:`Keyfi bir ${M('f(x,y,z)')} fonksiyonu üzerine ${M('X(Y(f)) - Y(X(f))')} uygula.`, sol:`2. türevler götürür, kalan 1. türevler: ${M('[X, Y] = x\\frac{\\partial}{\\partial z} - z\\frac{\\partial}{\\partial x} = -Z')}! (3D dönmelerin Lie cebiri kapalıdır!).` },
+  { id:'t14', unit:7, tag:'Final • 14 Puan', q:`1D Gaussian dağılım ailesi ${M('p(x; \\mu, \\sigma) = \\frac{1}{\\sqrt{2\\pi}\\sigma}e^{-(x-\\mu)^2/(2\\sigma^2)}')} için ${M('F_{\\mu\\mu}')} ve ${M('F_{\\sigma\\sigma}')} Fisher Bilgi Metriği bileşenlerini hesaplayın.`, hint:`${M('\\ln p = -\\ln\\sigma - \\frac{(x-\\mu)^2}{2\\sigma^2} + C')}, ${M('F_{ij} = -\\mathbb{E}[\\partial_i\\partial_j \\ln p]')}.`, sol:`• ${M('\\partial_\\mu^2 \\ln p = -\\frac{1}{\\sigma^2} \\implies F_{\\mu\\mu} = \\frac{1}{\\sigma^2}')}.<br>• ${M('\\partial_\\sigma^2 \\ln p = \\frac{1}{\\sigma^2} - \\frac{3(x-\\mu)^2}{\\sigma^4} \\implies F_{\\sigma\\sigma} = -\\left(\\frac{1}{\\sigma^2} - \\frac{3\\sigma^2}{\\sigma^4}\\right) = \\frac{2}{\\sigma^2}')}.<br>Metrik: ${M('ds^2 = \\frac{d\\mu^2 + 2d\\sigma^2}{\\sigma^2}')} (Hiperbolik Geometri!).` }
+];
+
+// ============================================================================
+// 7. MAIN TAB ROUTER & RENDERERS
+// ============================================================================
+function switchTab(t) {
+  stopTimer();
+  stopAnim();
+  activeTab = t;
+  document.querySelectorAll('.nav-tab').forEach(b => b.classList.toggle('active', b.dataset.tab === t));
+  if (t === 'quiz' && !quiz.active) startQuiz('unit', 0);
+  else renderWorkspace();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function renderWorkspace() {
+  const ws = document.getElementById('workspace');
+  if (activeTab === 'book') ws.innerHTML = renderBook();
+  else if (activeTab === 'labs') { ws.innerHTML = renderLabs(); setTimeout(() => initActiveLab(), 30); }
+  else if (activeTab === 'quiz') ws.innerHTML = renderQuiz();
+  else if (activeTab === 'classic') ws.innerHTML = renderClassic();
+  else if (activeTab === 'cheat') ws.innerHTML = renderCheat();
+}
+
+// --- TAB 1: 28-PAGE TEXTBOOK ---
+function renderBook() {
+  const p = PAGES[currentPage];
+  const isRead = !!state.readPages[currentPage];
+  const readCount = Object.keys(state.readPages).length;
+  const pct = Math.round((readCount / PAGES.length) * 100);
+  const mDone = !!state.microDone[currentPage];
+
+  return `
+    <div class="book-layout">
+      <aside class="card toc-panel">
+        <div style="display:flex;justify-content:space-between;font-size:11.5px;color:var(--muted);margin-bottom:6px;">
+          <span>Kitap İlerlemesi</span><b style="color:var(--aqua);">${readCount}/28 (%${pct})</b>
+        </div>
+        <div style="height:6px;background:var(--bg);border-radius:99px;overflow:hidden;margin-bottom:12px;">
+          <div style="height:100%;width:${pct}%;background:linear-gradient(90deg,var(--teal),var(--cyan),var(--violet));transition:width 0.3s;"></div>
+        </div>
+        ${UNITS.map((uName, ui) => `
+          <div class="toc-unit">${uName}</div>
+          ${PAGES.map((pg, idx) => pg.u !== ui ? '' : `
+            <button class="toc-btn ${idx === currentPage ? 'active' : ''}" onclick="goPage(${idx})">
+              <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${pg.title}</span>
+              ${state.readPages[idx] ? '<span style="color:var(--emerald);font-weight:800;">✓</span>' : ''}
+            </button>
+          `).join('')}
+        `).join('')}
+      </aside>
+
+      <article class="card">
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;padding-bottom:12px;margin-bottom:16px;border-bottom:1px solid var(--border);">
+          <span class="badge b-teal">${UNITS[p.u]}</span>
+          <span class="mono" style="font-size:12px;color:var(--muted);">Sayfa ${currentPage + 1} / 28</span>
+        </div>
+
+        <h1 style="font-size:23px;font-weight:800;color:#fff;margin-bottom:12px;">${p.title}</h1>
+
+        <div class="sec-label" style="color:var(--aqua);">1. Geometrik &amp; Topolojik Sezgi</div>
+        <p style="font-size:15px;color:var(--text);margin-bottom:10px;">${p.intuition}</p>
+        ${getSVG(p.svg)}
+
+        <div class="box-def">
+          <div class="sec-label" style="color:var(--aqua);">2. Kesin Tanım &amp; Kilit Teoremler</div>
+          <div style="font-size:15px;line-height:1.85;">${p.def}</div>
+        </div>
+
+        <div class="box-proof">
+          <div class="sec-label" style="color:var(--cyan);">3. İspat / Türetme Mantığı</div>
+          <div style="font-size:14.5px;">${p.proof}</div>
+        </div>
+
+        <div class="box-ex">
+          <div class="sec-label" style="color:var(--violet);">4. Örnek &amp; Mühendislik Uygulaması</div>
+          <div style="font-size:14.5px;">${p.example}</div>
+        </div>
+
+        <div class="box-trap">
+          <div class="sec-label" style="color:var(--amber);">⚠️ İTÜ / MIT Vize-Final Tuzağı</div>
+          <div style="font-size:14.5px;">${p.trap}</div>
+        </div>
+
+        <div class="card-sub" style="margin-top:18px;">
+          <div class="sec-label" style="color:var(--aqua);">🎯 Anladım mı? Mikro Kontrol (+15 XP)</div>
+          <p style="font-size:14.5px;font-weight:600;color:#fff;margin-bottom:12px;">${p.microQ}</p>
+          <div class="grid-2">
+            ${p.microOpts.map((opt, oi) => `
+              <button class="opt-btn ${mDone && oi === p.microAns ? 'correct' : ''}" onclick="checkMicro(${currentPage}, ${oi}, this)">
+                <span style="color:var(--muted);font-family:var(--font-mono);">${['A','B','C','D'][oi]})</span>
+                <span>${opt}</span>
+              </button>
+            `).join('')}
+          </div>
+        </div>
+
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-top:22px;padding-top:16px;border-top:1px solid var(--border);">
+          <button class="btn" ${currentPage === 0 ? 'disabled' : ''} onclick="goPage(${currentPage - 1})">← Önceki Sayfa</button>
+          <button class="btn ${isRead ? 'btn-emerald' : 'btn-cyan'}" onclick="markRead(${currentPage})">${isRead ? '✓ Sayfa Tamamlandı' : 'Sayfayı Okudum (+10 XP)'}</button>
+          <button class="btn btn-teal" ${currentPage === PAGES.length - 1 ? 'disabled' : ''} onclick="goPage(${currentPage + 1})">Sonraki Sayfa →</button>
+        </div>
+      </article>
+    </div>
+  `;
+}
+function goPage(i) { currentPage = Math.max(0, Math.min(PAGES.length - 1, i)); renderWorkspace(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+function markRead(i) {
+  if (!state.readPages[i]) { state.readPages[i] = true; state.xp += 10; saveState(); updateHUD(); showToast('Sayfa tamamlandı! +10 XP'); }
+  renderWorkspace();
+}
+function checkMicro(pageIdx, chosen, btn) {
+  const p = PAGES[pageIdx];
+  if (chosen === p.microAns) {
+    btn.classList.add('correct');
+    if (!state.microDone[pageIdx]) {
+      state.microDone[pageIdx] = true; state.xp += 15; saveState(); updateHUD();
+      showToast('Harika! Mikro Kontrol doğru (+15 XP)');
+    }
+  } else {
+    btn.classList.add('wrong');
+    setTimeout(() => btn.classList.remove('wrong'), 700);
+  }
+}
+
+// --- TAB 2: 5 INTERACTIVE TOPOLOGY & DIFF GEOMETRY CANVAS LABS ---
+function renderLabs() {
+  const labButtons = [
+    ['polyhedra', '1. 3D Çokyüzlüler, Torus & Möbius (χ)'],
+    ['frenet', '2. 3D Helis & Frenet-Serret (T, N, B)'],
+    ['curvature', '3. 3D Yüzey Eğriliği (K, H & Minimal)'],
+    ['poincare', '4. Poincaré Hiperbolik Disk & Jeodezik'],
+    ['tda', '5. TDA: Vietoris-Rips & Kalıcı Homoloji']
+  ];
+  let content = '';
+  if (activeLab === 'polyhedra') {
+    content = `
+      <div class="grid-2">
+        <div>
+          <canvas id="labCanvas" class="lab-canvas" style="cursor:grab;"></canvas>
+          <p style="font-size:11.5px;color:var(--muted);margin-top:6px;">💡 Şekli fare veya parmağınla sürükleyerek 3D döndürebilirsin!</p>
+        </div>
+        <div class="card-sub">
+          <h3 style="font-size:15px;color:#fff;margin-bottom:10px;">Topolojik Yüzey &amp; Euler Karakteristiği</h3>
+          <div style="margin-bottom:12px;">
+            <select id="sl_shape" style="width:100%;">
+              <option value="cube">Küp (V=8, E=12, F=6 → χ=2, g=0)</option>
+              <option value="octa">Sekizyüzlü / Oktahedron (V=6, E=12, F=8 → χ=2)</option>
+              <option value="tetra">Dörtyüzlü / Tetrahedron (V=4, E=6, F=4 → χ=2)</option>
+              <option value="torus" selected>Torus T² (g=1 → χ=0, π₁=ℤ×ℤ)</option>
+              <option value="mobius">Möbius Şeridi (Tek Yüzlü, Yönlendirilemez!)</option>
+            </select>
+          </div>
+          <div style="display:flex;gap:8px;margin-bottom:10px;">
+            <button class="btn btn-sm btn-teal" id="polySpinBtn" onclick="togglePolySpin()">⏸ Döndürmeyi Durdur</button>
+          </div>
+          <div id="labReadout" class="box-def" style="margin:0;font-size:13.5px;"></div>
+        </div>
+      </div>`;
+  } else if (activeLab === 'frenet') {
+    content = `
+      <div class="grid-2">
+        <div><canvas id="labCanvas" class="lab-canvas"></canvas></div>
+        <div class="card-sub">
+          <h3 style="font-size:15px;color:#fff;margin-bottom:10px;">3D Helis &amp; Hareketli Frenet Çatısı</h3>
+          <div class="slider-row"><label>Yarıçap a <b id="v_fa">1.2</b></label><input id="sl_fa" type="range" min="0.4" max="2.0" step="0.1" value="1.2"></div>
+          <div class="slider-row"><label>Adım (Pitch) b <b id="v_fb">0.4</b></label><input id="sl_fb" type="range" min="-1.5" max="1.5" step="0.1" value="0.4"></div>
+          <div class="slider-row"><label>Konum t <b id="v_ft">3.0</b></label><input id="sl_ft" type="range" min="0" max="12.5" step="0.1" value="3.0"></div>
+          <div style="display:flex;gap:8px;margin:8px 0;">
+            <button class="btn btn-sm btn-teal" id="frenetPlayBtn" onclick="toggleFrenetPlay()">▶ Çatıyı Yürüt</button>
+            <button class="btn btn-sm" onclick="sl_fb.value=0;sl_fb.dispatchEvent(new Event('input'))">b = 0 (Düz Çember)</button>
+          </div>
+          <div id="labReadout" class="box-def" style="margin:8px 0 0;font-size:13.5px;"></div>
+        </div>
+      </div>`;
+  } else if (activeLab === 'curvature') {
+    content = `
+      <div class="grid-2">
+        <div><canvas id="labCanvas" class="lab-canvas"></canvas></div>
+        <div class="card-sub">
+          <h3 style="font-size:15px;color:#fff;margin-bottom:10px;">Yüzey ${M('z = \\frac{1}{2}(k_1 x^2 + k_2 y^2)')}</h3>
+          <div class="slider-row"><label>1. Temel Eğrilik k₁ <b id="v_k1">1.2</b></label><input id="sl_k1" type="range" min="-2.0" max="2.0" step="0.1" value="1.2"></div>
+          <div class="slider-row"><label>2. Temel Eğrilik k₂ <b id="v_k2">-1.2</b></label><input id="sl_k2" type="range" min="-2.0" max="2.0" step="0.1" value="-1.2"></div>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;margin:8px 0;">
+            <button class="btn btn-sm" onclick="setCurv(1.2,1.2)">Kubbe (K&gt;0)</button>
+            <button class="btn btn-sm" onclick="setCurv(1.4,0)">Silindir (K=0)</button>
+            <button class="btn btn-sm btn-rose" onclick="setCurv(1.2,-1.2)">Minimal Eyer (H=0)</button>
+          </div>
+          <div id="labReadout" class="box-def" style="margin:8px 0 0;font-size:13.5px;"></div>
+        </div>
+      </div>`;
+  } else if (activeLab === 'poincare') {
+    content = `
+      <div class="grid-2">
+        <div>
+          <canvas id="labCanvas" class="lab-canvas" style="cursor:crosshair;"></canvas>
+          <p style="font-size:11.5px;color:var(--muted);margin-top:6px;">💡 Poincaré diskinin içine tıklayarak hiperbolik üçgenin köşelerini değiştir! Tüm kenarlar sınıra dik çember yaylarıdır ve iç açılar toplamı her zaman 180°’den küçüktür.</p>
+        </div>
+        <div class="card-sub">
+          <h3 style="font-size:15px;color:#fff;margin-bottom:10px;">Poincaré Hiperbolik Diski (${M('K = -1')})</h3>
+          <div class="slider-row"><label>Üçgen Yayılım Yarıçapı r <b id="v_pr">0.68</b></label><input id="sl_pr" type="range" min="0.15" max="0.95" step="0.02" value="0.68"></div>
+          <div style="display:flex;gap:8px;margin-bottom:10px;">
+            <button class="btn btn-sm btn-teal" onclick="resetPoincare()">Simetrik Üçgen</button>
+          </div>
+          <div id="labReadout" class="box-def" style="margin:0;font-size:13.5px;"></div>
+        </div>
+      </div>`;
+  } else {
+    content = `
+      <div class="grid-2">
+        <div><canvas id="labCanvas" class="lab-canvas"></canvas></div>
+        <div class="card-sub">
+          <h3 style="font-size:15px;color:#fff;margin-bottom:10px;">TDA: Vietoris-Rips Kompleksi &amp; Betti Sayıları</h3>
+          <div style="margin-bottom:10px;">
+            <select id="sl_tdaData" style="width:100%;">
+              <option value="ring">Gürültülü Halka (1 baskın delik b₁ = 1)</option>
+              <option value="two">İki Ayrık Küme (b₀ = 2 → 1)</option>
+              <option value="eight">8 Şekli (2 baskın delik b₁ = 2!)</option>
+            </select>
+          </div>
+          <div class="slider-row"><label>Disk Yarıçapı ε <b id="v_teps">0.26</b></label><input id="sl_teps" type="range" min="0.04" max="0.72" step="0.02" value="0.26"></div>
+          <div id="labReadout" class="box-def" style="margin:10px 0 0;font-size:13.5px;"></div>
+        </div>
+      </div>`;
+  }
+
+  return `
+    <div class="card">
+      <div style="display:flex;flex-wrap:wrap;gap:7px;margin-bottom:16px;padding-bottom:12px;border-bottom:1px solid var(--border);">
+        ${labButtons.map(([id, lbl]) => `<button class="btn btn-sm ${activeLab === id ? 'btn-teal' : ''}" onclick="stopAnim();activeLab='${id}';renderWorkspace();">${lbl}</button>`).join('')}
+      </div>
+      ${content}
+    </div>
+  `;
+}
+
+function getCanvasCtx() {
+  const c = document.getElementById('labCanvas');
+  if (!c) return null;
+  const dpr = window.devicePixelRatio || 1;
+  const rect = c.getBoundingClientRect();
+  c.width = Math.max(300, rect.width) * dpr;
+  c.height = Math.max(240, rect.height) * dpr;
+  const ctx = c.getContext('2d');
+  ctx.scale(dpr, dpr);
+  return { canvas: c, ctx, W: rect.width, H: rect.height };
+}
+
+function drawArrow(ctx, x1, y1, x2, y2, color, lw = 2.6) {
+  const ang = Math.atan2(y2 - y1, x2 - x1);
+  ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = lw;
+  ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(x2, y2);
+  ctx.lineTo(x2 - 9 * Math.cos(ang - 0.35), y2 - 9 * Math.sin(ang - 0.35));
+  ctx.lineTo(x2 - 9 * Math.cos(ang + 0.35), y2 - 9 * Math.sin(ang + 0.35));
+  ctx.closePath(); ctx.fill();
+}
+
+let polyRot = { yaw: 0.6, pitch: 0.45 };
+let poincPts = [[0.68, 0], [-0.34, 0.59], [-0.34, -0.59]];
+
+function initActiveLab() {
+  stopAnim();
+  const g = getCanvasCtx();
+  if (!g) return;
+  const { canvas, ctx, W, H } = g;
+
+  // LAB 1: 3D POLYHEDRA, TORUS & MÖBIUS
+  if (activeLab === 'polyhedra') {
+    let spinning = true, dragging = false, lx = 0, ly = 0;
+    window.togglePolySpin = () => {
+      spinning = !spinning;
+      const b = document.getElementById('polySpinBtn');
+      if (b) b.textContent = spinning ? '⏸ Döndürmeyi Durdur' : '▶ Otomatik Döndür';
+    };
+    const proj = (x, y, z) => {
+      const cy = Math.cos(polyRot.yaw), sy = Math.sin(polyRot.yaw);
+      const cp = Math.cos(polyRot.pitch), sp = Math.sin(polyRot.pitch);
+      const x1 = x * cy - z * sy, z1 = x * sy + z * cy;
+      const y2 = y * cp - z1 * sp;
+      const sc = Math.min(W, H) * 0.25;
+      return [W/2 + x1 * sc, H/2 - y2 * sc];
+    };
+    const infoMap = {
+      cube: `<b>Küp:</b> ${M('V=8, E=12, F=6 \\implies \\chi = 8 - 12 + 6 = 2')} (Küre ${M('S^2')} ile homeomorfik, ${M('g=0')}).`,
+      octa: `<b>Sekizyüzlü:</b> ${M('V=6, E=12, F=8 \\implies \\chi = 6 - 12 + 8 = 2')} (Küpün duali!).`,
+      tetra: `<b>Dörtyüzlü:</b> ${M('V=4, E=6, F=4 \\implies \\chi = 4 - 6 + 4 = 2')} (En basit 3D simpleks!).`,
+      torus: `<b>Torus ${M('T^2 = S^1\\times S^1')}:</b> Genus ${M('g = 1 \\implies \\chi = 2 - 2(1) = 0')}, ${M('\\pi_1(T^2) = \\mathbb{Z}\\times\\mathbb{Z}')}, ${M('\\iint K\\,dA = 0')}.`,
+      mobius: `<b>Möbius Şeridi:</b> Tek yüzlü, tek kenarlı, <strong>yönlendirilemez</strong> yüzey! ${M('\\chi = 0')}, merkez çemberine homotopi denk (${M('\\pi_1 = \\mathbb{Z}')}).`
+    };
+    const draw = () => {
+      const sh = sl_shape.value;
+      labReadout.innerHTML = infoMap[sh];
+      ctx.clearRect(0, 0, W, H);
+      if (sh === 'cube' || sh === 'octa' || sh === 'tetra') {
+        let verts, edges;
+        if (sh === 'cube') {
+          verts = [[-1,-1,-1],[1,-1,-1],[1,1,-1],[-1,1,-1],[-1,-1,1],[1,-1,1],[1,1,1],[-1,1,1]];
+          edges = [[0,1],[1,2],[2,3],[3,0],[4,5],[5,6],[6,7],[7,4],[0,4],[1,5],[2,6],[3,7]];
+        } else if (sh === 'octa') {
+          verts = [[1.4,0,0],[-1.4,0,0],[0,1.4,0],[0,-1.4,0],[0,0,1.4],[0,0,-1.4]];
+          edges = [[0,2],[0,3],[0,4],[0,5],[1,2],[1,3],[1,4],[1,5],[2,4],[4,3],[3,5],[5,2]];
+        } else {
+          verts = [[1,1,1],[1,-1,-1],[-1,1,-1],[-1,-1,1]];
+          edges = [[0,1],[0,2],[0,3],[1,2],[1,3],[2,3]];
+        }
+        const ps = verts.map(v => proj(v[0], v[1], v[2]));
+        ctx.strokeStyle = '#2dd4bf'; ctx.lineWidth = 2.4;
+        edges.forEach(([i, j]) => { ctx.beginPath(); ctx.moveTo(ps[i][0],ps[i][1]); ctx.lineTo(ps[j][0],ps[j][1]); ctx.stroke(); });
+        ps.forEach(([x,y]) => { ctx.fillStyle='#fbbf24'; ctx.beginPath(); ctx.arc(x,y,5,0,Math.PI*2); ctx.fill(); });
+      } else if (sh === 'torus') {
+        const R = 1.15, r = 0.48, nu = 22, nv = 12;
+        ctx.strokeStyle = 'rgba(45,212,191,0.58)'; ctx.lineWidth = 1.4;
+        for (let i = 0; i < nu; i++) {
+          const u = (i / nu) * Math.PI * 2;
+          ctx.beginPath();
+          for (let j = 0; j <= nv; j++) {
+            const v = (j / nv) * Math.PI * 2;
+            const p = proj((R + r*Math.cos(v))*Math.cos(u), r*Math.sin(v), (R + r*Math.cos(v))*Math.sin(u));
+            j === 0 ? ctx.moveTo(p[0], p[1]) : ctx.lineTo(p[0], p[1]);
+          }
+          ctx.stroke();
+        }
+        ctx.strokeStyle = 'rgba(56,189,248,0.45)';
+        for (let j = 0; j < nv; j++) {
+          const v = (j / nv) * Math.PI * 2;
+          ctx.beginPath();
+          for (let i = 0; i <= nu; i++) {
+            const u = (i / nu) * Math.PI * 2;
+            const p = proj((R + r*Math.cos(v))*Math.cos(u), r*Math.sin(v), (R + r*Math.cos(v))*Math.sin(u));
+            i === 0 ? ctx.moveTo(p[0], p[1]) : ctx.lineTo(p[0], p[1]);
+          }
+          ctx.stroke();
+        }
+      } else {
+        // Möbius Strip
+        const nu = 44;
+        ctx.strokeStyle = '#a78bfa'; ctx.lineWidth = 1.6;
+        [-0.45, 0, 0.45].forEach((v, idx) => {
+          ctx.strokeStyle = idx === 1 ? '#fbbf24' : '#2dd4bf'; ctx.lineWidth = idx === 1 ? 2.2 : 1.7;
+          ctx.beginPath();
+          for (let i = 0; i <= nu; i++) {
+            const u = (i / nu) * Math.PI * 2;
+            const rad = 1.15 + v * Math.cos(u / 2);
+            const p = proj(rad*Math.cos(u), v*Math.sin(u/2), rad*Math.sin(u));
+            i === 0 ? ctx.moveTo(p[0], p[1]) : ctx.lineTo(p[0], p[1]);
+          }
+          ctx.stroke();
+        });
+        ctx.strokeStyle = 'rgba(167,139,250,0.42)'; ctx.lineWidth = 1.1;
+        for (let i = 0; i < nu; i += 2) {
+          const u = (i / nu) * Math.PI * 2;
+          const p1 = proj((1.15 - 0.45*Math.cos(u/2))*Math.cos(u), -0.45*Math.sin(u/2), (1.15 - 0.45*Math.cos(u/2))*Math.sin(u));
+          const p2 = proj((1.15 + 0.45*Math.cos(u/2))*Math.cos(u),  0.45*Math.sin(u/2), (1.15 + 0.45*Math.cos(u/2))*Math.sin(u));
+          ctx.beginPath(); ctx.moveTo(p1[0], p1[1]); ctx.lineTo(p2[0], p2[1]); ctx.stroke();
+        }
+      }
+    };
+    const onD = e => { dragging = true; const p = e.touches ? e.touches[0] : e; lx = p.clientX; ly = p.clientY; };
+    const onM = e => {
+      if (!dragging) return;
+      e.preventDefault();
+      const p = e.touches ? e.touches[0] : e;
+      polyRot.yaw += (p.clientX - lx) * 0.012;
+      polyRot.pitch = Math.max(-1.4, Math.min(1.4, polyRot.pitch + (p.clientY - ly) * 0.012));
+      lx = p.clientX; ly = p.clientY; draw();
+    };
+    const onU = () => { dragging = false; };
+    canvas.onmousedown = onD; window.onmousemove = onM; window.onmouseup = onU;
+    canvas.ontouchstart = onD; canvas.ontouchmove = onM; canvas.ontouchend = onU;
+    sl_shape.onchange = draw;
+    const loop = () => {
+      if (activeTab !== 'labs' || activeLab !== 'polyhedra') return;
+      if (spinning && !dragging) polyRot.yaw += 0.012;
+      draw();
+      animFrameId = requestAnimationFrame(loop);
+    };
+    loop();
+  }
+
+  // LAB 2: 3D HELIX & FRENET-SERRET FRAME
+  else if (activeLab === 'frenet') {
+    let playing = false;
+    window.toggleFrenetPlay = () => {
+      playing = !playing;
+      const b = document.getElementById('frenetPlayBtn');
+      if (b) b.textContent = playing ? '⏸ Durdur' : '▶ Çatıyı Yürüt';
+      if (playing) loop();
+    };
+    const proj = (x, y, z) => {
+      const sc = Math.min(W, H) * 0.16;
+      return [W/2 + (x - 0.38*y)*sc, H/2 - (z - 0.25*y)*sc];
+    };
+    const draw = () => {
+      const a = +sl_fa.value, b = +sl_fb.value, t0 = +sl_ft.value;
+      v_fa.textContent = a.toFixed(1); v_fb.textContent = b.toFixed(1); v_ft.textContent = t0.toFixed(1);
+      const speed = Math.sqrt(a*a + b*b), kap = a / (a*a + b*b), tau = b / (a*a + b*b);
+
+      ctx.clearRect(0, 0, W, H);
+      // Draw Helix curve
+      ctx.strokeStyle = 'rgba(45,212,191,0.75)'; ctx.lineWidth = 2.4; ctx.beginPath();
+      for (let t = 0; t <= 12.6; t += 0.08) {
+        const p = proj(a*Math.cos(t), a*Math.sin(t), b*(t - 6.3)*0.45);
+        t === 0 ? ctx.moveTo(p[0], p[1]) : ctx.lineTo(p[0], p[1]);
+      }
+      ctx.stroke();
+
+      // Frenet vectors at t0
+      const pt = [a*Math.cos(t0), a*Math.sin(t0), b*(t0 - 6.3)*0.45];
+      const T = [-a*Math.sin(t0)/speed, a*Math.cos(t0)/speed, b/speed];
+      const N = [-Math.cos(t0), -Math.sin(t0), 0];
+      const B = [b*Math.sin(t0)/speed, -b*Math.cos(t0)/speed, a/speed];
+      const p0 = proj(...pt), L = 1.25;
+      drawArrow(ctx, p0[0], p0[1], ...proj(pt[0]+T[0]*L, pt[1]+T[1]*L, pt[2]+T[2]*L), '#10b981', 3);
+      drawArrow(ctx, p0[0], p0[1], ...proj(pt[0]+N[0]*L, pt[1]+N[1]*L, pt[2]+N[2]*L), '#f59e0b', 3);
+      drawArrow(ctx, p0[0], p0[1], ...proj(pt[0]+B[0]*L, pt[1]+B[1]*L, pt[2]+B[2]*L), '#f43f5e', 3);
+      ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(p0[0], p0[1], 5, 0, Math.PI*2); ctx.fill();
+
+      labReadout.innerHTML = `<b>Eğrilik:</b> ${M(`\\kappa = \\frac{a}{a^2+b^2} = ${kap.toFixed(3)}`)} &nbsp;|&nbsp; <b>Burulma:</b> ${M(`\\tau = \\frac{b}{a^2+b^2} = ${tau.toFixed(3)}`)}<br>
+        <b style="color:var(--emerald);">T (Teğet)</b> &nbsp; <b style="color:var(--amber);">N (Normal)</b> &nbsp; <b style="color:var(--rose);">B (Binormal)</b><br>
+        ${b === 0 ? '<span class="badge b-cyan">Düzlemsel Çember (τ = 0!)</span>' : '<span class="badge b-teal">3D Uzay Helisi (τ ≠ 0)</span>'}`;
+    };
+    const loop = () => {
+      if (!playing || activeTab !== 'labs' || activeLab !== 'frenet') return;
+      sl_ft.value = (((+sl_ft.value) + 0.08) % 12.5).toFixed(1);
+      draw();
+      animFrameId = requestAnimationFrame(loop);
+    };
+    [sl_fa, sl_fb, sl_ft].forEach(el => el.oninput = draw);
+    draw();
+  }
+
+  // LAB 3: 3D SURFACE CURVATURE (K, H)
+  else if (activeLab === 'curvature') {
+    const proj = (x, y, z) => {
+      const sc = Math.min(W, H) * 0.22;
+      return [W/2 + (x - 0.45*y)*sc, H/2 - (z - 0.30*y)*sc];
+    };
+    const draw = () => {
+      const k1 = +sl_k1.value, k2 = +sl_k2.value;
+      v_k1.textContent = k1.toFixed(1); v_k2.textContent = k2.toFixed(1);
+      const K = k1 * k2, Hval = (k1 + k2) / 2;
+
+      ctx.clearRect(0, 0, W, H);
+      const col = K > 0.05 ? '#10b981' : K < -0.05 ? '#f43f5e' : '#38bdf8';
+      ctx.strokeStyle = col; ctx.lineWidth = 1.5;
+      for (let x = -1.2; x <= 1.21; x += 0.24) {
+        ctx.beginPath();
+        for (let y = -1.2; y <= 1.21; y += 0.12) {
+          const z = 0.35 * (k1 * x * x + k2 * y * y);
+          const p = proj(x, y, z);
+          y === -1.2 ? ctx.moveTo(p[0], p[1]) : ctx.lineTo(p[0], p[1]);
+        }
+        ctx.stroke();
+      }
+      for (let y = -1.2; y <= 1.21; y += 0.24) {
+        ctx.beginPath();
+        for (let x = -1.2; x <= 1.21; x += 0.12) {
+          const z = 0.35 * (k1 * x * x + k2 * y * y);
+          const p = proj(x, y, z);
+          x === -1.2 ? ctx.moveTo(p[0], p[1]) : ctx.lineTo(p[0], p[1]);
+        }
+        ctx.stroke();
+      }
+      // Normal arrow at origin
+      const o = proj(0,0,0), nTop = proj(0,0,1.0);
+      drawArrow(ctx, o[0], o[1], nTop[0], nTop[1], '#fbbf24', 2.8);
+
+      let cls = K > 0.05 ? '<span class="badge b-emerald">Eliptik Nokta (K &gt; 0 — Kubbe)</span>'
+        : K < -0.05 ? '<span class="badge b-rose">Hiperbolik Nokta (K &lt; 0 — Eyer)</span>'
+        : '<span class="badge b-cyan">Parabolik / Düzlemsel (K = 0 — Düzleme Açılabilir!)</span>';
+      labReadout.innerHTML = `<b>Gauss Eğriliği:</b> ${M(`K = k_1 k_2 = ${K.toFixed(2)}`)} &nbsp;|&nbsp; <b>Ortalama Eğrilik:</b> ${M(`H = ${Hval.toFixed(2)}`)}<br>
+        ${cls} ${Math.abs(Hval) < 0.05 ? '<span class="badge b-violet">★ MİNİMAL YÜZEY (H = 0)</span>' : ''}`;
+    };
+    window.setCurv = (a, b) => { sl_k1.value = a; sl_k2.value = b; draw(); };
+    [sl_k1, sl_k2].forEach(el => el.oninput = draw);
+    draw();
+  }
+
+  // LAB 4: POINCARÉ HYPERBOLIC DISK & GEODESICS
+  else if (activeLab === 'poincare') {
+    const cx = W/2, cy = H/2, R = Math.min(W, H) * 0.42;
+    const hypDist = (p, q) => {
+      const dx = p[0] - q[0], dy = p[1] - q[1];
+      const num = 2 * (dx*dx + dy*dy);
+      const den = (1 - p[0]*p[0] - p[1]*p[1]) * (1 - q[0]*q[0] - q[1]*q[1]);
+      return Math.acosh(Math.max(1, 1 + num / Math.max(1e-6, den)));
+    };
+    const drawGeo = (p, q, col) => {
+      const det = p[0]*q[1] - p[1]*q[0];
+      ctx.strokeStyle = col; ctx.lineWidth = 2.6;
+      if (Math.abs(det) < 0.015) {
+        ctx.beginPath(); ctx.moveTo(cx + p[0]*R, cy - p[1]*R); ctx.lineTo(cx + q[0]*R, cy - q[1]*R); ctx.stroke();
+        return;
+      }
+      // Circle orthogonal to unit circle passing through p, q
+      const p2 = p[0]*p[0] + p[1]*p[1] + 1, q2 = q[0]*q[0] + q[1]*q[1] + 1;
+      const ux = (p2*q[1] - q2*p[1]) / (2 * det);
+      const uy = (p[0]*q2 - q[0]*p2) / (2 * det);
+      const rad = Math.sqrt(Math.max(0.001, ux*ux + uy*uy - 1));
+      const a1 = Math.atan2(-(p[1] - uy), p[0] - ux);
+      const a2 = Math.atan2(-(q[1] - uy), q[0] - ux);
+      let diff = a2 - a1;
+      while (diff > Math.PI) diff -= 2*Math.PI;
+      while (diff < -Math.PI) diff += 2*Math.PI;
+      ctx.beginPath();
+      ctx.arc(cx + ux*R, cy - uy*R, rad*R, a1, a2, diff < 0);
+      ctx.stroke();
+    };
+    const draw = () => {
+      v_pr.textContent = (+sl_pr.value).toFixed(2);
+      ctx.clearRect(0, 0, W, H);
+      ctx.fillStyle = 'rgba(20,184,166,0.08)'; ctx.strokeStyle = '#2dd4bf'; ctx.lineWidth = 2.2;
+      ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI*2); ctx.fill(); ctx.stroke();
+
+      drawGeo(poincPts[0], poincPts[1], '#f59e0b');
+      drawGeo(poincPts[1], poincPts[2], '#38bdf8');
+      drawGeo(poincPts[2], poincPts[0], '#a78bfa');
+
+      poincPts.forEach((p, idx) => {
+        ctx.fillStyle = '#fff'; ctx.strokeStyle = '#f43f5e'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(cx + p[0]*R, cy - p[1]*R, 5.5, 0, Math.PI*2); ctx.fill(); ctx.stroke();
+      });
+
+      // Hyperbolic law of cosines for exact angles & Gauss-Bonnet area!
+      const a = hypDist(poincPts[1], poincPts[2]);
+      const b = hypDist(poincPts[0], poincPts[2]);
+      const c = hypDist(poincPts[0], poincPts[1]);
+      const ang = (s1, s2, opp) => {
+        const val = (Math.cosh(s1)*Math.cosh(s2) - Math.cosh(opp)) / Math.max(1e-6, Math.sinh(s1)*Math.sinh(s2));
+        return Math.acos(Math.max(-1, Math.min(1, val)));
+      };
+      const A = ang(b, c, a), B = ang(a, c, b), C = ang(a, b, c);
+      const sumDeg = (A + B + C) * 180 / Math.PI;
+      const area = Math.max(0, Math.PI - (A + B + C));
+
+      labReadout.innerHTML = `<b>Kenar Uzunlukları (Hiperbolik):</b> ${a.toFixed(2)}, ${b.toFixed(2)}, ${c.toFixed(2)}<br>
+        <b>İç Açılar Toplamı:</b> <b style="color:var(--amber);">${sumDeg.toFixed(1)}°</b> (&lt; 180°!)<br>
+        <b>Hiperbolik Alan ${M('\\pi - (A+B+C)')}:</b> <b style="color:var(--aqua);">${area.toFixed(3)}</b> (r büyüdükçe ideal üçgen alanı π ≈ 3.14’e yaklaşır!)`;
+    };
+    sl_pr.oninput = () => {
+      const r = +sl_pr.value;
+      poincPts = [[r, 0], [r*Math.cos(2*Math.PI/3), r*Math.sin(2*Math.PI/3)], [r*Math.cos(4*Math.PI/3), r*Math.sin(4*Math.PI/3)]];
+      draw();
+    };
+    canvas.onclick = e => {
+      const rect = canvas.getBoundingClientRect();
+      const x = (e.clientX - rect.left - cx) / R, y = (cy - (e.clientY - rect.top)) / R;
+      if (x*x + y*y < 0.94) { poincPts.shift(); poincPts.push([x, y]); draw(); }
+    };
+    window.resetPoincare = () => { sl_pr.value = 0.68; sl_pr.oninput(); };
+    draw();
+  }
+
+  // LAB 5: TDA VIETORIS-RIPS COMPLEX & BETTI NUMBERS
+  else {
+    const genPts = kind => {
+      const pts = [];
+      if (kind === 'ring') {
+        for (let i = 0; i < 14; i++) {
+          const a = (i / 14) * Math.PI * 2;
+          pts.push([0.62 * Math.cos(a) + (i%2?0.03:-0.03), 0.62 * Math.sin(a)]);
+        }
+      } else if (kind === 'two') {
+        for (let i = 0; i < 6; i++) { const a = i*Math.PI/3; pts.push([-0.55 + 0.16*Math.cos(a), 0.16*Math.sin(a)]); pts.push([0.55 + 0.16*Math.cos(a), 0.16*Math.sin(a)]); }
+      } else {
+        for (let i = 0; i < 10; i++) {
+          const a = (i / 10) * Math.PI * 2;
+          pts.push([-0.42 + 0.42*Math.cos(a), 0.42*Math.sin(a)]);
+          if (i > 0) pts.push([0.42 + 0.42*Math.cos(a), 0.42*Math.sin(a)]);
+        }
+      }
+      return pts;
+    };
+    const draw = () => {
+      const kind = sl_tdaData.value, eps = +sl_teps.value;
+      v_teps.textContent = eps.toFixed(2);
+      const pts = genPts(kind);
+      const cx = W/2, cy = H/2, sc = Math.min(W, H) * 0.42;
+
+      ctx.clearRect(0, 0, W, H);
+      // Draw translucent epsilon balls
+      ctx.fillStyle = 'rgba(20,184,166,0.11)'; ctx.strokeStyle = 'rgba(45,212,191,0.28)'; ctx.lineWidth = 1;
+      pts.forEach(([x, y]) => {
+        ctx.beginPath(); ctx.arc(cx + x*sc, cy - y*sc, eps*sc, 0, Math.PI*2); ctx.fill(); ctx.stroke();
+      });
+
+      // Build 1-simplices (edges) & 2-simplices (triangles) when pairwise dist <= 2*eps
+      const n = pts.length, adj = Array.from({ length: n }, () => []);
+      const edges = [];
+      for (let i = 0; i < n; i++) {
+        for (let j = i + 1; j < n; j++) {
+          if (Math.hypot(pts[i][0]-pts[j][0], pts[i][1]-pts[j][1]) <= 2 * eps) {
+            adj[i].push(j); adj[j].push(i); edges.push([i, j]);
+          }
+        }
+      }
+      // Draw filled triangles (2-simplices)
+      let triCount = 0;
+      ctx.fillStyle = 'rgba(167,139,250,0.20)';
+      for (let i = 0; i < n; i++) {
+        for (let j = i + 1; j < n; j++) {
+          if (Math.hypot(pts[i][0]-pts[j][0], pts[i][1]-pts[j][1]) > 2*eps) continue;
+          for (let k = j + 1; k < n; k++) {
+            if (Math.hypot(pts[i][0]-pts[k][0], pts[i][1]-pts[k][1]) <= 2*eps && Math.hypot(pts[j][0]-pts[k][0], pts[j][1]-pts[k][1]) <= 2*eps) {
+              triCount++;
+              ctx.beginPath();
+              ctx.moveTo(cx+pts[i][0]*sc, cy-pts[i][1]*sc);
+              ctx.lineTo(cx+pts[j][0]*sc, cy-pts[j][1]*sc);
+              ctx.lineTo(cx+pts[k][0]*sc, cy-pts[k][1]*sc);
+              ctx.closePath(); ctx.fill();
+            }
+          }
+        }
+      }
+      // Draw edges & vertices
+      ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 1.8;
+      edges.forEach(([i, j]) => { ctx.beginPath(); ctx.moveTo(cx+pts[i][0]*sc, cy-pts[i][1]*sc); ctx.lineTo(cx+pts[j][0]*sc, cy-pts[j][1]*sc); ctx.stroke(); });
+      pts.forEach(([x, y]) => { ctx.fillStyle = '#fbbf24'; ctx.beginPath(); ctx.arc(cx+x*sc, cy-y*sc, 4.5, 0, Math.PI*2); ctx.fill(); });
+
+      // Connected components b0 via BFS
+      const vis = new Array(n).fill(false); let b0 = 0;
+      for (let i = 0; i < n; i++) {
+        if (vis[i]) continue;
+        b0++; const q = [i]; vis[i] = true;
+        while (q.length) { const u = q.shift(); adj[u].forEach(v => { if (!vis[v]) { vis[v]=true; q.push(v); } }); }
+      }
+      // Estimate persistent 1D holes for these clean canonical shapes
+      let b1 = 0;
+      if (kind === 'ring' && eps >= 0.14 && eps < 0.54) b1 = 1;
+      else if (kind === 'eight' && eps >= 0.14 && eps < 0.37) b1 = 2;
+
+      labReadout.innerHTML = `<b>Simplicial Kompleks:</b> ${n} nokta, ${edges.length} kenar, ${triCount} üçgen (2-simplex)<br>
+        <b>Betti Sayıları:</b> ${M(`b_0 = ${b0}`)} (bağlantılı küme) &nbsp;|&nbsp; ${M(`b_1 = ${b1}`)} (${b1 > 0 ? '<span style="color:var(--emerald);font-weight:700;">DELİK YAKALANDI!</span>' : 'açık delik yok'})<br>
+        <b>Yorum:</b> ε’yu 0.04’ten 0.72’ye sürükleyerek topolojik deliğin doğumunu ve üçgenlerle dolup ölümünü izle!`;
+    };
+    sl_tdaData.onchange = draw; sl_teps.oninput = draw;
+    draw();
+  }
+}
+
+// --- TAB 3: PEDAGOGICALLY ORDERED QUESTION BANK ---
+function startQuiz(mode, unitIdx = 0) {
+  stopTimer();
+  let qs = [], timer = 0;
+
+  if (mode === 'missed') {
+    qs = [...state.missed];
+    if (!qs.length) { showToast('Yanlışlarım defterin boş — harikasın!'); return; }
+  } else if (mode === 'unit') {
+    const plan = ['Kolay','Kolay','Kolay','Kolay','Orta','Orta','Orta','Zor','Zor','Zor'];
+    qs = plan.map(d => generateQuestion(unitIdx, d));
+  } else if (mode === 'midterm') {
+    timer = 40 * 60;
+    for (let u = 0; u < 4; u++) ['Kolay','Kolay','Orta','Orta','Zor','Zor'].forEach(d => qs.push(generateQuestion(u, d)));
+  } else {
+    timer = 60 * 60;
+    for (let u = 0; u < 7; u++) ['Kolay','Kolay','Orta','Orta','Zor'].forEach(d => qs.push(generateQuestion(u, d)));
+  }
+
+  quiz = { active: true, mode, unitIdx, questions: qs, idx: 0, correct: 0, answered: false, chosen: -1, showHint: false, finished: false, timerSec: timer, timerId: null };
+  if (timer > 0) {
+    quiz.timerId = setInterval(() => {
+      quiz.timerSec--;
+      const el = document.getElementById('qTimer');
+      if (el) el.textContent = fmtClock(quiz.timerSec);
+      if (quiz.timerSec <= 0) { stopTimer(); quiz.finished = true; renderWorkspace(); }
+    }, 1000);
+  }
+  renderWorkspace();
+}
+function fmtClock(s) { return `${String(Math.floor(s/60)).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`; }
+
+function answerQuiz(i) {
+  if (quiz.answered) return;
+  const q = quiz.questions[quiz.idx];
+  quiz.answered = true; quiz.chosen = i;
+  const ok = i === q.ansIdx;
+  state.solved++;
+  if (ok) {
+    quiz.correct++; state.correct++; state.streak++; state.xp += 15;
+    state.missed = state.missed.filter(m => m.q !== q.q);
+    showToast('Doğru! +15 XP');
+  } else {
+    state.streak = 0; state.xp += 3;
+    if (!state.missed.some(m => m.q === q.q)) state.missed.push(q);
+    showToast('Yanlış — Yanlışlarım Defterine eklendi (+3 XP)');
+  }
+  saveState(); updateHUD(); renderWorkspace();
+}
+function nextQuizQ() {
+  if (quiz.idx + 1 >= quiz.questions.length) { stopTimer(); quiz.finished = true; }
+  else { quiz.idx++; quiz.answered = false; quiz.chosen = -1; quiz.showHint = false; }
+  renderWorkspace();
+}
+function getGrade(pct) {
+  if (pct >= 90) return 'AA'; if (pct >= 85) return 'BA'; if (pct >= 80) return 'BB';
+  if (pct >= 75) return 'CB'; if (pct >= 70) return 'CC'; if (pct >= 60) return 'DC';
+  if (pct >= 50) return 'DD'; return 'FF';
+}
+
+function renderQuiz() {
+  const header = `
+    <div class="card" style="margin-bottom:16px;">
+      <div class="sec-label" style="color:var(--aqua);">1. Ünite Bazlı Testler (10 Soru: 4 Kolay → 3 Orta → 3 Zor)</div>
+      <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px;">
+        ${UNITS.map((u, i) => `<button class="btn btn-sm ${quiz.mode==='unit'&&quiz.unitIdx===i?'btn-teal':''}" onclick="startQuiz('unit',${i})">${u}</button>`).join('')}
+      </div>
+      <div class="sec-label" style="color:var(--cyan);">2. Süreli İTÜ MAT 412E / MIT 18.901 Sınav Simülasyonları</div>
+      <div style="display:flex;flex-wrap:wrap;gap:7px;">
+        <button class="btn btn-sm ${quiz.mode==='midterm'?'btn-amber':''}" onclick="startQuiz('midterm')">Vize Simülasyonu (Ünite 1-4 • 24 Soru • 40dk)</button>
+        <button class="btn btn-sm ${quiz.mode==='final'?'btn-emerald':''}" onclick="startQuiz('final')">Final Simülasyonu (Ünite 1-7 • 35 Soru • 60dk)</button>
+        <button class="btn btn-sm btn-rose" onclick="startQuiz('missed')">Yanlışlarım Defteri (${state.missed.length})</button>
+      </div>
+    </div>`;
+
+  if (quiz.finished) {
+    const pct = Math.round((quiz.correct / quiz.questions.length) * 100);
+    return header + `
+      <div class="card" style="text-align:center;padding:34px;">
+        <div style="font-size:44px;margin-bottom:8px;">${pct >= 75 ? '🏆' : '🌐'}</div>
+        <h2 style="font-size:22px;color:#fff;margin-bottom:6px;">Sınav Tamamlandı!</h2>
+        <p style="font-size:16px;margin-bottom:18px;">Doğru: <b style="color:var(--emerald);">${quiz.correct} / ${quiz.questions.length}</b> (%${pct}) • Harf Notu: <b style="color:var(--aqua);">${getGrade(pct)}</b></p>
+        <button class="btn btn-teal" onclick="startQuiz('${quiz.mode}', ${quiz.unitIdx})">Yeni Sayılarla Tekrar Çöz</button>
+      </div>`;
+  }
+
+  const q = quiz.questions[quiz.idx];
+  if (!q) return header;
+  const dCls = q.diff === 'Kolay' ? 'b-emerald' : q.diff === 'Orta' ? 'b-amber' : 'b-rose';
+
+  return header + `
+    <div class="card">
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:14px;">
+        <div style="display:flex;gap:8px;align-items:center;">
+          <span class="badge ${dCls}">${q.diff}</span>
+          <span class="badge b-teal">${q.unitName}</span>
+        </div>
+        <div class="mono" style="font-size:12.5px;display:flex;gap:12px;">
+          ${quiz.timerSec > 0 ? `<span style="color:var(--amber);">⏱ <b id="qTimer">${fmtClock(quiz.timerSec)}</b></span>` : ''}
+          <span>Soru ${quiz.idx + 1} / ${quiz.questions.length} • Doğru: <b style="color:var(--emerald);">${quiz.correct}</b></span>
+        </div>
+      </div>
+
+      <div class="card-sub" style="font-size:15.5px;font-weight:600;color:#fff;margin-bottom:15px;">${q.q}</div>
+
+      <div class="grid-2" style="margin-bottom:14px;">
+        ${q.opts.map((o, i) => {
+          let cls = '';
+          if (quiz.answered) {
+            if (i === q.ansIdx) cls = 'correct';
+            else if (i === quiz.chosen) cls = 'wrong';
+          }
+          return `<button class="opt-btn ${cls}" ${quiz.answered ? 'disabled' : ''} onclick="answerQuiz(${i})">
+            <span class="mono" style="color:var(--muted);">${['A','B','C','D'][i]})</span><span>${o}</span>
+          </button>`;
+        }).join('')}
+      </div>
+
+      ${!quiz.answered ? `
+        <button class="btn btn-sm" onclick="quiz.showHint=!quiz.showHint;renderWorkspace();">💡 İpucu ${quiz.showHint ? 'Gizle' : 'Göster'}</button>
+        ${quiz.showHint ? `<div class="box-trap" style="margin-top:10px;font-size:13.5px;">${q.hint}</div>` : ''}
+      ` : `
+        <div class="box-def" style="margin-bottom:14px;">
+          <div class="sec-label" style="color:var(--aqua);">Adım Adım Çözüm</div>
+          <div style="font-size:14.5px;">${q.steps}</div>
+        </div>
+        <button class="btn btn-teal" onclick="nextQuizQ()">${quiz.idx + 1 >= quiz.questions.length ? 'Sonucu Gör →' : 'Sonraki Soru →'}</button>
+      `}
+    </div>`;
+}
+
+// --- TAB 4: 14 CLASSIC WRITTEN EXAMS ---
+function renderClassic() {
+  return `
+    <div style="display:flex;flex-direction:column;gap:14px;">
+      <div class="card-sub" style="font-size:13.5px;color:var(--muted);">
+        Gerçek İTÜ MAT 412E ve MIT 18.901 / 18.965 yazılı sınav standartlarında hazırlanmış 14 klasik ispat ve hesaplama sorusu. Önce kağıt-kalemle çözmeyi dene, ardından ipucu ve tam çözümü aç.
+      </div>
+      ${CLASSIC_EXAMS.map((ex, i) => `
+        <div class="card">
+          <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
+            <span class="badge b-teal">Soru ${i + 1}</span>
+            <span class="badge b-cyan">Ünite ${ex.unit}</span>
+            <span class="badge b-amber">${ex.tag}</span>
+          </div>
+          <div style="font-size:15px;font-weight:600;color:#fff;margin-bottom:12px;">${ex.q}</div>
+          <details style="margin-bottom:8px;">
+            <summary style="cursor:pointer;font-size:13px;font-weight:600;color:var(--amber);">💡 İpucu Aç</summary>
+            <div class="box-trap" style="margin-top:8px;font-size:14px;">${ex.hint}</div>
+          </details>
+          <details>
+            <summary style="cursor:pointer;font-size:13px;font-weight:600;color:var(--emerald);">✅ Tam Yazılı Çözümü Göster</summary>
+            <div class="box-ex" style="margin-top:8px;font-size:14px;line-height:1.75;">${ex.sol}</div>
+          </details>
+        </div>
+      `).join('')}
+    </div>`;
+}
+
+// --- TAB 5: PRINTABLE A4 SUMMARY ---
+function renderCheat() {
+  return `
+    <div class="card">
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:16px;padding-bottom:12px;border-bottom:1px solid var(--border);">
+        <div>
+          <h2 style="font-size:20px;font-weight:800;color:#fff;">📄 Topoloji &amp; Diferansiyel Geometri — A4 Sınav Özeti</h2>
+          <p style="font-size:12.5px;color:var(--muted);">Vize ve final öncesi tek sayfalık yazdırılabilir başvuru kartı.</p>
+        </div>
+        <button class="btn btn-teal no-print" onclick="window.print()">🖨️ A4 Yazdır / PDF</button>
+      </div>
+
+      <div class="grid-2" style="margin-bottom:16px;">
+        <div class="box-def" style="margin:0;">
+          <div class="sec-label" style="color:var(--aqua);">1. Nokta-Küme &amp; Cebirsel Topoloji</div>
+          <div style="font-size:13.5px;line-height:1.85;">
+            • Süreklilik: Her açık ${M('V')} için ${M('f^{-1}(V)')} açık<br>
+            • Kompakt → Hausdorff + birebir-örten + sürekli ⇒ Homeomorfizm<br>
+            • ${M('\\pi_1(S^1) = \\mathbb{Z}')}, ${M('\\pi_1(S^2) = \\{0\\}')}, ${M('\\pi_1(T^2) = \\mathbb{Z}\\times\\mathbb{Z}')}, ${M('\\pi_1(S^1\\vee S^1) = F_2')}<br>
+            • Euler: ${M('\\chi = V - E + F = 2 - 2g = b_0 - b_1 + b_2')}
+          </div>
+        </div>
+        <div class="box-def" style="margin:0;">
+          <div class="sec-label" style="color:var(--aqua);">2. Eğriler &amp; Yüzeylerin Temel Formları</div>
+          <div style="font-size:13.5px;line-height:1.85;">
+            • Frenet: ${M('\\mathbf{T}\' = \\kappa\\mathbf{N}')}, ${M('\\mathbf{N}\' = -\\kappa\\mathbf{T}+\\tau\\mathbf{B}')}, ${M('\\mathbf{B}\' = -\\tau\\mathbf{N}')}<br>
+            • Helis: ${M('\\kappa = \\frac{a}{a^2+b^2}')}, ${M('\\tau = \\frac{b}{a^2+b^2}')}<br>
+            • 1. Form: ${M('E, F, G')} (${M('dA = \\sqrt{EG-F^2}\\,du\\,dv')})<br>
+            • ${M('K = k_1 k_2 = \\frac{eg-f^2}{EG-F^2}')}, &nbsp; ${M('H = \\frac{k_1+k_2}{2}')} (Minimal: ${M('H \\equiv 0')})
+          </div>
+        </div>
+        <div class="box-def" style="margin:0;">
+          <div class="sec-label" style="color:var(--aqua);">3. Theorema Egregium, Gauss-Bonnet &amp; Hiperbolik</div>
+          <div style="font-size:13.5px;line-height:1.85;">
+            • Egregium: ${M('K')} yalnızca ${M('E,F,G')}'ye bağlıdır (izometri değişmezi!)<br>
+            • Global Gauss-Bonnet: ${M('\\iint_S K\\,dA = 2\\pi\\chi(S) = 4\\pi(1-g)')}<br>
+            • Jeodezik Üçgen: ${M('(A+B+C) - \\pi = \\iint_T K\\,dA')}<br>
+            • Poincaré Diski (${M('K=-1')}): ${M('ds^2 = \\frac{4(dx^2+dy^2)}{(1-r^2)^2}')}
+          </div>
+        </div>
+        <div class="box-def" style="margin:0;">
+          <div class="sec-label" style="color:var(--aqua);">4. Manifoldlar, Stokes &amp; YZ Köprüsü</div>
+          <div style="font-size:13.5px;line-height:1.85;">
+            • Kama: ${M('\\alpha\\wedge\\beta = (-1)^{pq}\\beta\\wedge\\alpha')}, &nbsp; ${M('d^2\\omega = 0')}<br>
+            • Stokes: ${M('\\int_M d\\omega = \\int_{\\partial M} \\omega')}; &nbsp; ${M('\\dim H^k_{\\mathrm{dR}} = b_k')}<br>
+            • TDA: Vietoris-Rips ${M('b_0')} (küme), ${M('b_1')} (döngü)<br>
+            • Bilgi Geometrisi: Natural Gradient ${M('F(\\theta)^{-1}\\nabla L(\\theta)')}
+          </div>
+        </div>
+      </div>
+
+      <div class="box-trap" style="margin:0;">
+        <div class="sec-label" style="color:var(--amber);">⚠️ En Sık Düşülen 8 Topoloji &amp; Diferansiyel Geometri Tuzağı</div>
+        <ol style="padding-left:18px;font-size:13.5px;line-height:1.8;">
+          <li>Süreklilik tanımı ileri görüntü ${M('f(U)')} değil, her zaman <strong>ters görüntü ${M('f^{-1}(V)')}</strong> üzerindendir!</li>
+          <li>Sürekli + birebir-örten olması tek başına Homeomorfizm için yetmez (${M('[0,1) \\to S^1')}); tersi de sürekli olmalı!</li>
+          <li>Sınırlılık ve uzunluk topolojik değişmez DEĞİLDİR (${M('(-1,1) \\cong \\mathbb{R}')}).</li>
+          <li>Torus (${M('T^2')}) ile Klein Şişesinin ikisinin de ${M('\\chi = 0')}'dır ama yönlendirilebilirlikleri farklıdır!</li>
+          <li>Gauss eğriliği ${M('K')} içseldir (izometri değişmezi), ama Ortalama eğrilik ${M('H')} dışsaldır (silindirde ${M('H \\neq 0')})!</li>
+          <li>Minimal yüzey (${M('H=0')}) düz olmak zorunda değildir; daima ${M('K \\le 0')} sağlar.</li>
+          <li>2-formların kendisiyle kama çarpımı (${M('\\omega \\wedge \\omega')}) sıfır olmak zorunda DEĞİLDİR!</li>
+          <li>Kapalı bir 1-form (${M('d\\omega=0')}) ancak bölge basit bağlantılıysa kesinlikle tamdır (${M('\\omega=df')})!</li>
+        </ol>
+      </div>
+    </div>`;
+}
+
+// ============================================================================
+// 8. MODULE MANAGER MODAL
+// ============================================================================
+function openModuleModal() { document.getElementById('moduleModal').classList.add('open'); }
+function closeModuleModal() { document.getElementById('moduleModal').classList.remove('open'); }
+function importModuleJSON() {
+  const txt = document.getElementById('jsonImportArea').value.trim();
+  if (!txt) { showToast('Lütfen geçerli bir JSON modül paketi yapıştır.'); return; }
+  try {
+    const parsed = JSON.parse(txt);
+    if (!parsed.title) throw new Error('title alanı eksik');
+    localStorage.setItem('omega_custom_module_' + Date.now(), txt);
+    showToast(`"${parsed.title}" modülü doğrulandı ve yerel depoya kaydedildi!`);
+    closeModuleModal();
+  } catch (err) {
+    showToast('Geçersiz JSON formatı: ' + err.message);
+  }
+}
+function exportCurrentSummary() {
+  const el = document.createElement('textarea');
+  el.value = JSON.stringify(state, null, 2);
+  document.body.appendChild(el);
+  el.select();
+  try { document.execCommand('copy'); showToast('Modül 6 ilerleme JSON verisi panoya kopyalandı!'); }
+  catch (e) { showToast('Kopyalama desteklenmedi.'); }
+  document.body.removeChild(el);
+}
+
+// ============================================================================
+// 9. BOOT
+// ============================================================================
+window.onload = function () {
+  updateHUD();
+  renderWorkspace();
+  window.addEventListener('resize', () => {
+    if (activeTab === 'labs') initActiveLab();
+  });
+};
+</script>
+</body>
+</html>

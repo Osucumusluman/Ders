@@ -1,0 +1,1949 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OMEGA Akademi — Modül 11: Bilgisayarlı Görü (CNN, ViT &amp; 3D Vizyon • İTÜ YZVM 304 • CS231n)</title>
+<style>
+  :root {
+    --bg: #050a0f;
+    --bg2: #0a141e;
+    --card: #0f1d2b;
+    --elev: #15283b;
+    --border: #1e3a52;
+    --border-hi: #2f587a;
+    --text: #e2e8f0;
+    --muted: #94a3b8;
+    --emerald: #10b981;
+    --emerald-hi: #34d399;
+    --cyan: #06b6d4;
+    --cyan-hi: #22d3ee;
+    --amber: #f59e0b;
+    --violet: #a855f7;
+    --rose: #f43f5e;
+    --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    --font-mono: 'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Consolas, monospace;
+    --font-math: 'Cambria Math', 'STIX Two Math', Georgia, 'Times New Roman', serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    min-height: 100%;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-sans);
+    line-height: 1.62;
+    overflow-x: hidden;
+  }
+  body {
+    background-image:
+      radial-gradient(circle at 10% 8%, rgba(16,185,129,0.13) 0%, transparent 38%),
+      radial-gradient(circle at 90% 12%, rgba(6,182,212,0.12) 0%, transparent 38%),
+      radial-gradient(circle at 50% 94%, rgba(245,158,11,0.08) 0%, transparent 40%);
+  }
+
+  ::-webkit-scrollbar { width: 7px; height: 7px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: #1c364d; border-radius: 99px; }
+  ::-webkit-scrollbar-thumb:hover { background: #2c5273; }
+
+  /* Offline Crisp Computer Vision Math Engine */
+  .m { font-family: var(--font-math); font-style: italic; color: #f8fafc; font-size: 1.05em; }
+  .m .op { font-style: normal; font-family: var(--font-math); }
+  .m .bf { font-style: normal; font-weight: 700; font-family: var(--font-math); }
+  .m sub, .m sup { font-size: 0.72em; line-height: 0; position: relative; vertical-align: baseline; font-style: normal; }
+  .m sup { top: -0.48em; }
+  .m sub { bottom: -0.24em; }
+  .m .sqrt { display: inline-flex; align-items: baseline; margin: 0 2px; }
+  .m .sqrt-rad { font-style: normal; font-size: 1.12em; line-height: 1; margin-right: 1px; }
+  .m .sqrt-in { border-top: 1.4px solid #cbd5e1; padding: 0 3px; line-height: 1.25; }
+  .m .overbar { border-top: 1.3px solid #f8fafc; padding-top: 1px; display: inline-block; line-height: 1.05; }
+  .mono { font-family: var(--font-mono); }
+
+  .frac {
+    display: inline-flex; flex-direction: column; align-items: center;
+    vertical-align: middle; margin: 0 3px; font-size: 0.92em; line-height: 1.15;
+    font-family: var(--font-math); font-style: italic;
+  }
+  .frac > span:first-child { border-bottom: 1.4px solid #cbd5e1; padding: 0 4px 1px; }
+  .frac > span:last-child { padding: 1px 4px 0; }
+
+  .vec {
+    display: inline-flex; flex-direction: column; align-items: center;
+    vertical-align: middle; padding: 2px 6px; margin: 0 3px;
+    border-left: 1.8px solid #94a3b8; border-right: 1.8px solid #94a3b8;
+    border-radius: 5px; font-family: var(--font-math); font-size: 0.92em; line-height: 1.25;
+    color: #f8fafc; background: rgba(10, 20, 30, 0.55);
+  }
+  .mat {
+    display: inline-grid; gap: 2px 10px; align-items: center; justify-items: center;
+    vertical-align: middle; padding: 4px 8px; margin: 2px 4px;
+    border-left: 2px solid #94a3b8; border-right: 2px solid #94a3b8;
+    border-radius: 6px; font-family: var(--font-math); font-size: 0.93em; line-height: 1.25;
+    color: #f8fafc; background: rgba(10, 20, 30, 0.55);
+  }
+
+  /* Top HUD */
+  .topbar {
+    position: sticky; top: 0; z-index: 40;
+    background: rgba(5, 10, 15, 0.93); backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+  }
+  .topbar-inner {
+    max-width: 1360px; margin: 0 auto; padding: 10px 18px;
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+  }
+  .brand { display: flex; align-items: center; gap: 11px; }
+  .logo {
+    width: 38px; height: 38px; border-radius: 11px; display: grid; place-items: center;
+    font-weight: 900; font-size: 19px; color: #031410;
+    background: linear-gradient(135deg, var(--emerald-hi), var(--cyan-hi), var(--amber));
+    box-shadow: 0 4px 16px rgba(16,185,129,0.35);
+  }
+  .hud-group { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .pill {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 5px 10px; border-radius: 9px; font-size: 12px; font-weight: 600;
+    background: var(--card); border: 1px solid var(--border);
+  }
+
+  /* Buttons */
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    padding: 8px 14px; border-radius: 10px; border: 1px solid var(--border-hi);
+    background: var(--elev); color: var(--text); font-size: 12.5px; font-weight: 600;
+    cursor: pointer; transition: all 0.16s ease; font-family: inherit;
+  }
+  .btn:hover:not(:disabled) { border-color: var(--emerald-hi); background: #1b364f; transform: translateY(-1px); }
+  .btn:disabled { opacity: 0.42; cursor: not-allowed; }
+  .btn-sm { padding: 5px 10px; font-size: 11.5px; border-radius: 8px; }
+  .btn-emerald { background: linear-gradient(135deg, #34d399, #059669); border-color: transparent; color: #021a11; font-weight: 700; }
+  .btn-cyan { background: linear-gradient(135deg, #22d3ee, #0891b2); border-color: transparent; color: #03151e; font-weight: 700; }
+  .btn-amber { background: linear-gradient(135deg, #fbbf24, #d97706); border-color: transparent; color: #190f02; font-weight: 700; }
+  .btn-violet { background: linear-gradient(135deg, #c084fc, #7e22ce); border-color: transparent; color: #fff; font-weight: 700; }
+  .btn-rose { background: rgba(244,63,94,0.14); border-color: rgba(244,63,94,0.45); color: #fda4af; }
+
+  /* Workspace & Tabs */
+  .container { max-width: 1360px; margin: 0 auto; padding: 18px; }
+  .nav-tabs {
+    display: flex; flex-wrap: wrap; gap: 7px;
+    margin-bottom: 18px; padding-bottom: 12px; border-bottom: 1px solid var(--border);
+  }
+  .nav-tab {
+    padding: 9px 15px; border-radius: 11px; border: 1px solid var(--border);
+    background: var(--card); color: var(--muted); font-size: 13px; font-weight: 600;
+    cursor: pointer; transition: all 0.15s;
+  }
+  .nav-tab:hover { color: #fff; border-color: var(--border-hi); }
+  .nav-tab.active {
+    background: linear-gradient(135deg, rgba(16,185,129,0.24), rgba(6,182,212,0.18));
+    border-color: var(--emerald-hi); color: #fff; box-shadow: 0 4px 16px rgba(16,185,129,0.18);
+  }
+
+  /* Cards & Grids */
+  .card {
+    background: rgba(15, 29, 43, 0.93); border: 1px solid var(--border);
+    border-radius: 16px; padding: 20px;
+  }
+  .card-sub {
+    background: var(--bg2); border: 1px solid var(--border);
+    border-radius: 12px; padding: 15px;
+  }
+  .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+
+  /* Textbook Layout */
+  .book-layout { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 18px; align-items: start; }
+  .toc-panel { position: sticky; top: 74px; max-height: calc(100vh - 96px); overflow-y: auto; padding: 14px; }
+  .toc-unit {
+    font-size: 11px; font-weight: 800; color: var(--emerald-hi); text-transform: uppercase;
+    letter-spacing: 0.04em; margin: 12px 0 5px; padding: 0 6px;
+  }
+  .toc-unit:first-of-type { margin-top: 4px; }
+  .toc-btn {
+    width: 100%; text-align: left; display: flex; align-items: center; justify-content: space-between; gap: 6px;
+    padding: 6px 9px; border-radius: 8px; border: 1px solid transparent;
+    background: transparent; color: var(--muted); font-size: 12px; cursor: pointer;
+    margin-bottom: 2px; transition: all 0.14s; font-family: inherit;
+  }
+  .toc-btn:hover { background: var(--elev); color: var(--text); }
+  .toc-btn.active {
+    background: rgba(16,185,129,0.20); border-color: rgba(52,211,153,0.55);
+    color: #fff; font-weight: 600;
+  }
+
+  /* Pedagogical Callout Boxes */
+  .sec-label {
+    font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em;
+    margin-bottom: 6px; display: flex; align-items: center; gap: 6px;
+  }
+  .box-def {
+    background: #060d15; border: 1px solid rgba(16,185,129,0.36); border-left: 4px solid var(--emerald-hi);
+    border-radius: 12px; padding: 15px 17px; margin: 14px 0;
+  }
+  .box-proof {
+    background: rgba(6,182,212,0.08); border: 1px solid rgba(6,182,212,0.34); border-left: 4px solid var(--cyan-hi);
+    border-radius: 12px; padding: 15px 17px; margin: 14px 0;
+  }
+  .box-ex {
+    background: rgba(168,85,247,0.08); border: 1px solid rgba(168,85,247,0.32); border-left: 4px solid var(--violet);
+    border-radius: 12px; padding: 15px 17px; margin: 14px 0;
+  }
+  .box-trap {
+    background: rgba(245,158,11,0.08); border: 1px solid rgba(245,158,11,0.38); border-left: 4px solid var(--amber);
+    border-radius: 12px; padding: 15px 17px; margin: 14px 0;
+  }
+  .svg-frame {
+    background: #040910; border: 1px solid var(--border); border-radius: 14px;
+    padding: 14px; margin: 14px 0; text-align: center;
+  }
+  .svg-frame figcaption { font-size: 11.5px; color: var(--muted); margin-top: 8px; }
+
+  /* Badges */
+  .badge {
+    display: inline-flex; align-items: center; padding: 2px 9px;
+    border-radius: 99px; font-size: 11px; font-weight: 700;
+  }
+  .b-emerald { background: rgba(16,185,129,0.18); color: #6ee7b7; border: 1px solid rgba(52,211,153,0.42); }
+  .b-cyan { background: rgba(6,182,212,0.18); color: #67e8f9; border: 1px solid rgba(34,211,238,0.42); }
+  .b-amber { background: rgba(245,158,11,0.18); color: #fcd34d; border: 1px solid rgba(245,158,11,0.4); }
+  .b-rose { background: rgba(244,63,94,0.18); color: #fda4af; border: 1px solid rgba(244,63,94,0.42); }
+  .b-violet { background: rgba(168,85,247,0.18); color: #e9d5ff; border: 1px solid rgba(168,85,247,0.4); }
+
+  /* Quiz Options */
+  .opt-btn {
+    width: 100%; text-align: left; padding: 13px 15px; border-radius: 11px;
+    border: 1px solid var(--border-hi); background: var(--bg2); color: var(--text);
+    font-size: 14px; cursor: pointer; transition: all 0.15s;
+    display: flex; align-items: center; gap: 10px; font-family: inherit;
+  }
+  .opt-btn:hover:not(:disabled) { border-color: var(--emerald-hi); background: var(--elev); }
+  .opt-btn.correct { border-color: var(--emerald); background: rgba(16,185,129,0.18); color: #d1fae5; font-weight: 700; }
+  .opt-btn.wrong { border-color: var(--rose); background: rgba(244,63,94,0.18); color: #ffe4e6; }
+
+  /* Canvas & Controls */
+  .lab-canvas {
+    width: 100%; height: 350px; background: #03070c; border: 1px solid var(--border-hi);
+    border-radius: 14px; display: block; touch-action: none;
+  }
+  .slider-row { margin-bottom: 11px; font-size: 12.5px; }
+  .slider-row label { display: flex; justify-content: space-between; color: var(--muted); margin-bottom: 3px; }
+  .slider-row b { color: #fff; font-family: var(--font-mono); }
+  input[type="range"] { width: 100%; accent-color: var(--emerald-hi); cursor: pointer; }
+  input[type="number"], input[type="text"], textarea, select {
+    background: var(--bg); border: 1px solid var(--border-hi); color: #fff;
+    border-radius: 8px; padding: 6px 9px; font-family: var(--font-mono); font-size: 13px; outline: none;
+  }
+  input:focus, textarea:focus, select:focus { border-color: var(--emerald-hi); }
+
+  /* Modal & Toast */
+  .modal-bg {
+    position: fixed; inset: 0; z-index: 60; background: rgba(3,7,12,0.82); backdrop-filter: blur(6px);
+    display: none; align-items: center; justify-content: center; padding: 16px;
+  }
+  .modal-bg.open { display: flex; }
+  .modal-box {
+    width: 100%; max-width: 820px; max-height: 88vh; overflow-y: auto;
+    background: var(--card); border: 1px solid var(--border-hi); border-radius: 16px; padding: 22px;
+  }
+  .toast {
+    position: fixed; bottom: 20px; right: 20px; z-index: 90;
+    background: #0a1824; border: 1px solid var(--emerald-hi); color: #fff;
+    padding: 11px 16px; border-radius: 12px; font-size: 13px; font-weight: 600;
+    box-shadow: 0 12px 30px rgba(0,0,0,0.55); transform: translateY(100px); opacity: 0;
+    transition: all 0.25s; pointer-events: none;
+  }
+  .toast.show { transform: translateY(0); opacity: 1; }
+
+  @media (max-width: 980px) {
+    .book-layout { grid-template-columns: 1fr; }
+    .toc-panel { position: static; max-height: 230px; }
+    .grid-2, .grid-3 { grid-template-columns: 1fr; }
+  }
+  @media print {
+    body { background: #fff !important; color: #000 !important; }
+    .topbar, .nav-tabs, .no-print { display: none !important; }
+    .card, .card-sub, .box-def, .box-trap, .box-ex, .box-proof {
+      background: #fff !important; color: #000 !important;
+      border-color: #999 !important; box-shadow: none !important;
+    }
+    .m, .vec, .mat { color: #000 !important; border-color: #000 !important; background: transparent !important; }
+    .m .sqrt-in, .frac > span:first-child, .m .overbar { border-color: #000 !important; }
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <div class="logo">◉</div>
+      <div>
+        <div style="font-weight:800;font-size:15px;color:#fff;letter-spacing:-0.01em;">
+          OMEGA Akademi <span style="color:var(--emerald-hi);">• Modül 11: Bilgisayarlı Görü (CNN, ViT &amp; 3D Vizyon)</span>
+        </div>
+        <div style="font-size:11px;color:var(--muted);">Sıfırdan İTÜ YZVM 304 &amp; Stanford CS231n / MIT 6.819 Seviyesine • %100 Çevrimdışı</div>
+      </div>
+    </div>
+    <div class="hud-group">
+      <button class="btn btn-sm btn-emerald" onclick="openModuleModal()">📦 YZVM Yol Haritası</button>
+      <div class="pill"><span style="color:var(--amber);">⚡</span><span class="mono" id="hudXP">0 XP</span><span style="color:var(--muted);">|</span><span id="hudLvl" style="color:var(--emerald-hi);">Lv. 1</span></div>
+      <div class="pill" title="Doğru Serisi">🔥 <span class="mono" id="hudStreak" style="color:var(--amber);">0</span></div>
+      <div class="pill"><span style="color:var(--muted);">Çözülen:</span> <span class="mono" id="hudSolved">0</span> (<span class="mono" id="hudAcc" style="color:var(--cyan-hi);">0%</span>)</div>
+      <button class="btn btn-sm btn-rose" id="resetBtn" onclick="confirmReset()">Sıfırla</button>
+    </div>
+  </div>
+</header>
+
+<main class="container">
+  <nav class="nav-tabs">
+    <button class="nav-tab active" data-tab="book" onclick="switchTab('book')">📖 1. Ders Kitabı (7 Ünite • 28 Sayfa)</button>
+    <button class="nav-tab" data-tab="labs" onclick="switchTab('labs')">👁️ 2. Canlı Vizyon Labları (5 Simülasyon)</button>
+    <button class="nav-tab" data-tab="quiz" onclick="switchTab('quiz')">🎯 3. Sıralı Soru Bankası (Kolay → Zor)</button>
+    <button class="nav-tab" data-tab="classic" onclick="switchTab('classic')">✍️ 4. Klasik Vize/Final Arşivi (14 Soru)</button>
+    <button class="nav-tab" data-tab="cheat" onclick="switchTab('cheat')">📄 5. A4 CNN, Detection, ViT &amp; 3D Özeti</button>
+  </nav>
+
+  <section id="workspace"></section>
+</main>
+
+<!-- MODULE MANAGER & YZVM ROADMAP MODAL -->
+<div id="moduleModal" class="modal-bg" onclick="if(event.target===this) closeModuleModal()">
+  <div class="modal-box">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;padding-bottom:10px;border-bottom:1px solid var(--border);">
+      <h2 style="font-size:18px;font-weight:800;color:#fff;">📦 OMEGA Akademi — YZVM Uzmanlık Yol Haritası</h2>
+      <button class="btn btn-sm" onclick="closeModuleModal()">✕ Kapat</button>
+    </div>
+    <p style="font-size:13.5px;color:var(--muted);margin-bottom:14px;">
+      Temel Bilimler (Modül 1–8), Çekirdek ML/DL (Modül 9) ve ANN Matematiği (Modül 10) tamamlandı. Şimdi <strong>Bilgisayarlı Görü</strong> derin uzmanlık modülündeyiz!
+    </p>
+    <div class="grid-2" style="margin-bottom:16px;">
+      <div class="card-sub" style="border-color:var(--cyan);">
+        <span class="badge b-cyan" style="margin-bottom:6px;">✓ MODÜL 1–10 TAMAMLANDI</span>
+        <div style="font-weight:700;color:#fff;">Matematik, Fizik, ML/DL &amp; ANN</div>
+        <div style="font-size:12px;color:var(--muted);">280 Sayfa • 50 Lab • 140 Klasik Soru</div>
+      </div>
+      <div class="card-sub" style="border-color:var(--emerald-hi);">
+        <span class="badge b-emerald" style="margin-bottom:6px;">● AKTİF MODÜL 11</span>
+        <div style="font-weight:700;color:#fff;">Bilgisayarlı Görü (CNN, ViT &amp; 3D)</div>
+        <div style="font-size:12px;color:var(--muted);">Conv, ResNet, YOLO, U-Net, SAM, ViT, CLIP, NeRF/3DGS</div>
+      </div>
+      <div class="card-sub">
+        <span class="badge b-amber" style="margin-bottom:6px;">MODÜL 12 (SIRADAKİ)</span>
+        <div style="font-weight:700;color:#fff;">Dizi Modelleri (RNN/LSTM), NLP &amp; LLM</div>
+        <div style="font-size:12px;color:var(--muted);">BPTT, LSTM/GRU, Transformer, RoPE, FlashAttn, LoRA, DPO</div>
+      </div>
+      <div class="card-sub">
+        <span class="badge b-violet" style="margin-bottom:6px;">MODÜL 13–15</span>
+        <div style="font-weight:700;color:#fff;">GenAI &amp; GNN • RL &amp; Zaman Serileri • MLOps</div>
+        <div style="font-size:12px;color:var(--muted);">VAE/GAN/Diffusion/GCN • PPO/Mamba • Python/SQL/Spark/vLLM</div>
+      </div>
+    </div>
+    <div class="card-sub">
+      <div class="sec-label" style="color:var(--emerald-hi);">İlerleme Yedekleme &amp; JSON Modül İçe Aktar</div>
+      <textarea id="jsonImportArea" rows="3" style="width:100%;margin-bottom:10px;" placeholder='{"title":"Yeni Ders Modülü","units":[]}'></textarea>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="btn btn-emerald btn-sm" onclick="importModuleJSON()">Modülü Doğrula &amp; Kaydet</button>
+        <button class="btn btn-sm" onclick="exportCurrentSummary()">Modül 11 İlerlemesini Kopyala</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script>
+// ============================================================================
+// 1. OFFLINE COMPUTER VISION MATH ENGINE (ZERO RAW LATEX LEAKS)
+// ============================================================================
+const TEX_SYMS = {
+  '\\alpha':'α','\\beta':'β','\\gamma':'γ','\\delta':'δ','\\epsilon':'ε','\\varepsilon':'ε',
+  '\\zeta':'ζ','\\eta':'η','\\theta':'θ','\\iota':'ι','\\kappa':'κ','\\lambda':'λ',
+  '\\mu':'μ','\\nu':'ν','\\xi':'ξ','\\pi':'π','\\rho':'ρ','\\sigma':'σ',
+  '\\tau':'τ','\\upsilon':'υ','\\phi':'φ','\\varphi':'φ','\\chi':'χ','\\psi':'ψ','\\omega':'ω',
+  '\\Gamma':'Γ','\\Delta':'Δ','\\Theta':'Θ','\\Lambda':'Λ','\\Xi':'Ξ','\\Pi':'Π',
+  '\\Sigma':'Σ','\\Phi':'Φ','\\Psi':'Ψ','\\Omega':'Ω','\\ell':'ℓ',
+  '\\odot':'⊙','\\otimes':'⊗','\\oplus':'⊕','\\sim':' ~ ','\\propto':' ∝ ','\\perp':' ⊥ ',
+  '\\gg':' ≫ ','\\ll':' ≪ ','\\iff':' ⇔ ','\\implies':' ⇒ ','\\to':' → ','\\rightarrow':' → ',
+  '\\leftarrow':' ← ','\\leftrightarrow':' ↔ ','\\mapsto':' ↦ ',
+  '\\le':' ≤ ','\\leq':' ≤ ','\\ge':' ≥ ','\\geq':' ≥ ','\\neq':' ≠ ','\\approx':' ≈ ','\\equiv':' ≡ ',
+  '\\pm':' ± ','\\mp':' ∓ ','\\infty':'∞','\\partial':'∂','\\nabla':'∇',
+  '\\in':' ∈ ','\\notin':' ∉ ','\\subset':' ⊂ ','\\subseteq':' ⊆ ','\\cup':' ∪ ','\\cap':' ∩ ',
+  '\\forall':'∀','\\exists':'∃','\\cdot':'·','\\times':'×','\\ast':'*','\\dots':'…','\\cdots':'⋯','\\ldots':'…','\\mid':' ∣ ',
+  '\\circ':' ∘ ','\\left':'','\\right':'','\\big':'','\\Big':'','\\lfloor':'⌊','\\rfloor':'⌋',
+  '\\sum':'∑','\\prod':'∏','\\int':'∫',
+  '\\quad':'&emsp;','\\qquad':'&emsp;&emsp;',
+  '\\argmin':'<span class="op">arg min</span>','\\argmax':'<span class="op">arg max</span>',
+  '\\softmax':'<span class="op">softmax</span>','\\ReLU':'<span class="op">ReLU</span>',
+  '\\GELU':'<span class="op">GELU</span>','\\IoU':'<span class="op">IoU</span>',
+  '\\GIoU':'<span class="op">GIoU</span>','\\Dice':'<span class="op">Dice</span>',
+  '\\mAP':'<span class="op">mAP</span>','\\AP':'<span class="op">AP</span>',
+  '\\cos':'<span class="op">cos</span>','\\sin':'<span class="op">sin</span>','\\tan':'<span class="op">tan</span>',
+  '\\log':'<span class="op">log</span>','\\ln':'<span class="op">ln</span>','\\exp':'<span class="op">exp</span>',
+  '\\lim':'<span class="op">lim</span>','\\max':'<span class="op">max</span>','\\min':'<span class="op">min</span>',
+  '\\det':'<span class="op">det</span>','\\tr':'<span class="op">tr</span>'
+};
+const BB_MAP = { R:'ℝ', C:'ℂ', Z:'ℤ', N:'ℕ', E:'𝔼', P:'ℙ' };
+const CAL_MAP = { L:'ℒ', N:'𝒩', O:'𝒪', D:'𝒟', H:'ℋ', X:'𝒳', Y:'𝒴', F:'ℱ' };
+
+function readBraceGroup(str, openIdx) {
+  if (str[openIdx] !== '{') return null;
+  let depth = 0;
+  for (let i = openIdx; i < str.length; i++) {
+    if (str[i] === '{') depth++;
+    else if (str[i] === '}') {
+      depth--;
+      if (depth === 0) return { content: str.slice(openIdx + 1, i), end: i + 1 };
+    }
+  }
+  return null;
+}
+function replaceTex1(str, cmd, renderFn) {
+  let out = str, idx;
+  while ((idx = out.indexOf(cmd + '{')) !== -1) {
+    const g = readBraceGroup(out, idx + cmd.length);
+    if (!g) break;
+    out = out.slice(0, idx) + renderFn(g.content) + out.slice(g.end);
+  }
+  return out;
+}
+function replaceTex2(str, cmd, renderFn) {
+  let out = str, idx;
+  while ((idx = out.indexOf(cmd + '{')) !== -1) {
+    const g1 = readBraceGroup(out, idx + cmd.length);
+    if (!g1) break;
+    let next = g1.end;
+    while (out[next] === ' ') next++;
+    const g2 = readBraceGroup(out, next);
+    if (!g2) break;
+    out = out.slice(0, idx) + renderFn(g1.content, g2.content) + out.slice(g2.end);
+  }
+  return out;
+}
+function replaceScriptGroup(str, sym, tag) {
+  let out = str, idx;
+  while ((idx = out.indexOf(sym + '{')) !== -1) {
+    const g = readBraceGroup(out, idx + 1);
+    if (!g) break;
+    out = out.slice(0, idx) + `<${tag}>${renderMathTex(g.content)}</${tag}>` + out.slice(g.end);
+  }
+  return out;
+}
+function renderMathTex(raw) {
+  let s = String(raw == null ? '' : raw);
+  s = s.replace(/\\\{/g, '&#123;').replace(/\\\}/g, '&#125;').replace(/\\\|/g, '‖');
+  s = replaceTex2(s, '\\frac', (a, b) => `<span class="frac"><span>${renderMathTex(a)}</span><span>${renderMathTex(b)}</span></span>`);
+  s = replaceTex1(s, '\\sqrt', a => `<span class="sqrt"><span class="sqrt-rad">√</span><span class="sqrt-in">${renderMathTex(a)}</span></span>`);
+  s = replaceTex1(s, '\\overline', a => `<span class="overbar">${renderMathTex(a)}</span>`);
+  s = replaceTex1(s, '\\bar', a => `<span class="overbar">${renderMathTex(a)}</span>`);
+  s = replaceTex1(s, '\\hat', a => `${renderMathTex(a)}&#770;`);
+  s = replaceTex1(s, '\\tilde', a => `${renderMathTex(a)}&#771;`);
+  s = replaceTex1(s, '\\text', a => `<span class="op">${a}</span>`);
+  s = replaceTex1(s, '\\mathrm', a => `<span class="op">${a}</span>`);
+  s = replaceTex1(s, '\\mathbf', a => `<span class="bf">${renderMathTex(a)}</span>`);
+  s = replaceTex1(s, '\\boldsymbol', a => `<span class="bf">${renderMathTex(a)}</span>`);
+  s = replaceTex1(s, '\\mathbb', a => `<span class="op">${BB_MAP[a.trim()] || a}</span>`);
+  s = replaceTex1(s, '\\mathcal', a => `<span class="op">${CAL_MAP[a.trim()] || a}</span>`);
+  s = replaceTex1(s, '\\underbrace', a => `(${renderMathTex(a)})`);
+  s = replaceScriptGroup(s, '^', 'sup');
+  s = replaceScriptGroup(s, '_', 'sub');
+  s = s.replace(/\\[a-zA-Z]+/g, m => (Object.prototype.hasOwnProperty.call(TEX_SYMS, m) ? TEX_SYMS[m] : m.slice(1)));
+  s = s.replace(/\\,/g, '&thinsp;').replace(/\\;/g, '&nbsp;').replace(/\\ /g, '&nbsp;').replace(/\\!/g, '');
+  s = s.replace(/\|\|/g, '‖');
+  s = s.replace(/\^([A-Za-z0-9α-ωΑ-Ω∞±\*+'])/g, '<sup>$1</sup>');
+  s = s.replace(/_([A-Za-z0-9α-ωΑ-Ω])/g, '<sub>$1</sub>');
+  return s;
+}
+const M = s => `<span class="m">${renderMathTex(s)}</span>`;
+const VEC = arr => `<span class="vec">${arr.map(x => `<span>${renderMathTex(x)}</span>`).join('')}</span>`;
+const MAT = rows => `<span class="mat" style="grid-template-columns:repeat(${rows[0].length},auto)">${rows.flat().map(x => `<span>${renderMathTex(x)}</span>`).join('')}</span>`;
+
+// ============================================================================
+// 2. STATE, STORAGE & UTILITIES
+// ============================================================================
+const STORE_KEY = 'omega_cv_module11_v1';
+let state = loadState();
+let activeTab = 'book';
+let currentPage = 0; // 0..27
+let activeLab = 'conv';
+let resetArmed = false;
+
+let quiz = {
+  active: false, mode: 'unit', unitIdx: 0, questions: [], idx: 0,
+  correct: 0, answered: false, chosen: -1, showHint: false, finished: false,
+  timerSec: 0, timerId: null
+};
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORE_KEY);
+    if (raw) return JSON.parse(raw);
+  } catch (e) {}
+  return { xp: 0, streak: 0, solved: 0, correct: 0, readPages: {}, microDone: {}, missed: [] };
+}
+function saveState() {
+  try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (e) {}
+}
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(window._tId);
+  window._tId = setTimeout(() => t.classList.remove('show'), 2500);
+}
+function updateHUD() {
+  const lvl = Math.floor(state.xp / 250) + 1;
+  const acc = state.solved > 0 ? Math.round((state.correct / state.solved) * 100) : 0;
+  document.getElementById('hudXP').textContent = state.xp + ' XP';
+  document.getElementById('hudLvl').textContent = 'Lv. ' + lvl;
+  document.getElementById('hudStreak').textContent = state.streak;
+  document.getElementById('hudSolved').textContent = state.solved;
+  document.getElementById('hudAcc').textContent = acc + '%';
+}
+function confirmReset() {
+  const btn = document.getElementById('resetBtn');
+  if (!resetArmed) {
+    resetArmed = true;
+    btn.textContent = 'Emin misin? (Tıkla)';
+    setTimeout(() => { resetArmed = false; btn.textContent = 'Sıfırla'; }, 3500);
+    return;
+  }
+  resetArmed = false;
+  btn.textContent = 'Sıfırla';
+  stopTimer();
+  state = { xp: 0, streak: 0, solved: 0, correct: 0, readPages: {}, microDone: {}, missed: [] };
+  saveState(); updateHUD(); renderWorkspace();
+  showToast('Modül 11 ilerlemesi sıfırlandı.');
+}
+function stopTimer() { if (quiz.timerId) { clearInterval(quiz.timerId); quiz.timerId = null; } }
+const rInt = (a, b) => Math.floor(Math.random() * (b - a + 1)) + a;
+const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+const shuffle = arr => {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+};
+
+// ============================================================================
+// 3. INLINE SVG DIAGRAMS FOR COMPUTER VISION
+// ============================================================================
+function getSVG(kind) {
+  const wrap = (inner, cap) => `<figure class="svg-frame"><svg viewBox="0 0 420 175" style="width:100%;max-width:460px;height:auto;">${inner}</svg><figcaption>${cap}</figcaption></figure>`;
+  switch (kind) {
+    case 'pinhole_cam':
+      return wrap(`
+        <line x1="25" y1="88" x2="395" y2="88" stroke="#334155" stroke-width="1.4" stroke-dasharray="4,4"/>
+        <rect x="135" y="28" width="6" height="120" fill="rgba(6,182,212,0.35)" stroke="#22d3ee" stroke-width="1.6"/>
+        <circle cx="80" cy="88" r="5" fill="#fbbf24"/>
+        <line x1="80" y1="88" x2="355" y2="28" stroke="#10b981" stroke-width="2"/>
+        <line x1="80" y1="88" x2="355" y2="140" stroke="#10b981" stroke-width="1.6" stroke-dasharray="4,3"/>
+        <line x1="355" y1="28" x2="355" y2="140" stroke="#f43f5e" stroke-width="3.2"/>
+        <circle cx="138" cy="75" r="4" fill="#34d399"/>
+        <text x="58" y="110" fill="#fbbf24" font-size="11">Optik Merkez O</text>
+        <text x="106" y="22" fill="#67e8f9" font-size="11">Görüntü Düzlemi (z = f)</text>
+        <text x="315" y="20" fill="#fda4af" font-size="11.5" font-weight="bold">3D Nokta (X,Y,Z)</text>
+        <text x="148" y="74" fill="#6ee7b7" font-size="11" font-family="Georgia">u = f·X / Z</text>
+        <text x="210" y="160" fill="#94a3b8" font-size="11">Perspektif İzdüşüm: λ x̃ = K [R | t] X̃</text>
+      `, 'Şekil 1: İğne Deliği (Pinhole) Kamera Modeli — benzer üçgenlerle 3D sahnenin 2D piksel düzlemine izdüşümü.');
+    case 'conv_rf':
+      return wrap(`
+        <rect x="24" y="28" width="96" height="96" rx="6" fill="#0a141e" stroke="#2f587a" stroke-width="1.6"/>
+        <rect x="44" y="48" width="56" height="56" rx="4" fill="rgba(16,185,129,0.22)" stroke="#34d399" stroke-width="2"/>
+        <text x="24" y="142" fill="#94a3b8" font-size="11">Giriş (5×5 RF)</text>
+        <rect x="172" y="42" width="68" height="68" rx="6" fill="#0a141e" stroke="#22d3ee" stroke-width="1.6"/>
+        <rect x="188" y="58" width="36" height="36" rx="4" fill="rgba(6,182,212,0.28)" stroke="#22d3ee" stroke-width="2"/>
+        <text x="166" y="142" fill="#67e8f9" font-size="11">1. Conv 3×3 (3×3)</text>
+        <rect x="302" y="56" width="44" height="44" rx="6" fill="#0a141e" stroke="#f59e0b" stroke-width="1.6"/>
+        <rect x="316" y="70" width="16" height="16" rx="3" fill="#fbbf24"/>
+        <text x="292" y="142" fill="#fcd34d" font-size="11">2. Conv 3×3 (1 px)</text>
+        <line x1="100" y1="48" x2="188" y2="58" stroke="#34d399" stroke-dasharray="3,3"/>
+        <line x1="100" y1="104" x2="188" y2="94" stroke="#34d399" stroke-dasharray="3,3"/>
+        <line x1="224" y1="58" x2="316" y2="70" stroke="#22d3ee" stroke-dasharray="3,3"/>
+        <line x1="224" y1="94" x2="316" y2="86" stroke="#22d3ee" stroke-dasharray="3,3"/>
+        <text x="112" y="164" fill="#6ee7b7" font-size="11" font-family="Georgia">İki adet 3×3 Conv = 5×5 Alıcı Alan (2×9 = 18 &lt; 25 param!)</text>
+      `, 'Şekil 2: Alıcı Alan (Receptive Field) büyümesi — ardışık 3×3 katmanlar daha az parametreyle geniş bağlam görür.');
+    case 'fpn_det':
+      return wrap(`
+        <rect x="30" y="118" width="84" height="24" rx="5" fill="rgba(16,185,129,0.25)" stroke="#10b981"/>
+        <rect x="44" y="80" width="56" height="22" rx="5" fill="rgba(6,182,212,0.25)" stroke="#22d3ee"/>
+        <rect x="56" y="44" width="32" height="20" rx="5" fill="rgba(168,85,247,0.28)" stroke="#a855f7"/>
+        <text x="36" y="158" fill="#94a3b8" font-size="10.5">Bottom-Up (CNN)</text>
+        <rect x="260" y="118" width="84" height="24" rx="5" fill="rgba(16,185,129,0.35)" stroke="#34d399" stroke-width="2"/>
+        <rect x="274" y="80" width="56" height="22" rx="5" fill="rgba(6,182,212,0.35)" stroke="#22d3ee" stroke-width="2"/>
+        <rect x="286" y="44" width="32" height="20" rx="5" fill="rgba(168,85,247,0.38)" stroke="#c084fc" stroke-width="2"/>
+        <text x="262" y="158" fill="#6ee7b7" font-size="10.5">Top-Down Piramit (FPN)</text>
+        <line x1="114" y1="130" x2="260" y2="130" stroke="#fbbf24" stroke-width="1.8" stroke-dasharray="4,3"/>
+        <line x1="100" y1="91" x2="274" y2="91" stroke="#fbbf24" stroke-width="1.8" stroke-dasharray="4,3"/>
+        <line x1="88" y1="54" x2="286" y2="54" stroke="#fbbf24" stroke-width="1.8" stroke-dasharray="4,3"/>
+        <text x="150" y="46" fill="#fcd34d" font-size="10.5">1×1 Lateral Skip (+)</text>
+        <text x="352" y="134" fill="#6ee7b7" font-size="10">Küçük Nesne</text>
+        <text x="352" y="95" fill="#67e8f9" font-size="10">Orta Nesne</text>
+        <text x="352" y="58" fill="#e9d5ff" font-size="10">Büyük Nesne</text>
+      `, 'Şekil 3: Özellik Piramit Ağı (FPN) — derin anlamsal bilgiyi yüksek çözünürlüklü alt katmanlara aktarır.');
+    case 'unet_seg':
+      return wrap(`
+        <path d="M 45 30 L 120 120 L 210 142 L 300 120 L 375 30" fill="none" stroke="#22d3ee" stroke-width="3"/>
+        <circle cx="45" cy="30" r="8" fill="#10b981"/><circle cx="84" cy="76" r="8" fill="#06b6d4"/>
+        <circle cx="120" cy="120" r="8" fill="#a855f7"/><circle cx="210" cy="142" r="9" fill="#f59e0b"/>
+        <circle cx="300" cy="120" r="8" fill="#a855f7"/><circle cx="336" cy="76" r="8" fill="#06b6d4"/><circle cx="375" cy="30" r="8" fill="#10b981"/>
+        <line x1="55" y1="30" x2="365" y2="30" stroke="#34d399" stroke-width="2" stroke-dasharray="5,3"/>
+        <line x1="94" y1="76" x2="326" y2="76" stroke="#22d3ee" stroke-width="2" stroke-dasharray="5,3"/>
+        <line x1="130" y1="120" x2="290" y2="120" stroke="#c084fc" stroke-width="2" stroke-dasharray="5,3"/>
+        <text x="150" y="22" fill="#6ee7b7" font-size="11" font-weight="bold">Skip Concatenation (İnce Kenar Detayı)</text>
+        <text x="26" y="160" fill="#94a3b8" font-size="11">Encoder (Downsample)</text>
+        <text x="172" y="164" fill="#fcd34d" font-size="11">Bottleneck</text>
+        <text x="285" y="160" fill="#94a3b8" font-size="11">Decoder (Upsample)</text>
+      `, 'Şekil 4: U-Net Mimarisi — Encoder’daki ince uzamsal detaylar Decoder’a kanal birleştirme (concat) ile aktarılır.');
+    case 'vit_clip':
+      return wrap(`
+        <rect x="24" y="34" width="84" height="84" rx="6" fill="#0a141e" stroke="#34d399" stroke-width="2"/>
+        <line x1="52" y1="34" x2="52" y2="118" stroke="#34d399"/><line x1="80" y1="34" x2="80" y2="118" stroke="#34d399"/>
+        <line x1="24" y1="62" x2="108" y2="62" stroke="#34d399"/><line x1="24" y1="90" x2="108" y2="90" stroke="#34d399"/>
+        <text x="26" y="136" fill="#6ee7b7" font-size="11">Yamalar (P×P)</text>
+        <text x="120" y="80" fill="#94a3b8" font-size="16">→</text>
+        <rect x="148" y="42" width="94" height="68" rx="9" fill="rgba(6,182,212,0.18)" stroke="#22d3ee" stroke-width="2"/>
+        <text x="158" y="70" fill="#fff" font-size="11" font-weight="bold">Lineer Proj.</text>
+        <text x="157" y="88" fill="#67e8f9" font-size="10.5">+ Pos Emb [CLS]</text>
+        <text x="252" y="80" fill="#94a3b8" font-size="16">→</text>
+        <rect x="276" y="36" width="122" height="80" rx="10" fill="rgba(168,85,247,0.20)" stroke="#c084fc" stroke-width="2"/>
+        <text x="292" y="66" fill="#fff" font-size="11.5" font-weight="bold">Transformer</text>
+        <text x="288" y="85" fill="#e9d5ff" font-size="10.5">Global Self-Attn</text>
+        <text x="295" y="102" fill="#fcd34d" font-size="10">𝒪(N² d) Maliyet</text>
+        <text x="115" y="160" fill="#94a3b8" font-size="11">ViT: Görüntüyü 16×16 token dizisine çevirip global dikkat uygular</text>
+      `, 'Şekil 5: Vision Transformer (ViT) — 2D görüntünün yama (patch) tokenlarına dönüştürülüp Transformer’a verilmesi.');
+    case 'nerf_3dgs':
+      return wrap(`
+        <circle cx="48" cy="88" r="14" fill="#15283b" stroke="#fbbf24" stroke-width="2"/>
+        <text x="35" y="118" fill="#fcd34d" font-size="11">Kamera o</text>
+        <line x1="62" y1="88" x2="375" y2="52" stroke="#22d3ee" stroke-width="2.2"/>
+        <circle cx="155" cy="77" r="5" fill="#34d399"/>
+        <circle cx="220" cy="70" r="6" fill="#34d399"/>
+        <circle cx="285" cy="62" r="5" fill="#34d399"/>
+        <ellipse cx="220" cy="72" rx="58" ry="30" transform="rotate(-12 220 72)" fill="rgba(168,85,247,0.18)" stroke="#c084fc" stroke-width="2" stroke-dasharray="4,3"/>
+        <text x="168" y="30" fill="#e9d5ff" font-size="11.5" font-weight="bold">3D Sahne: (σ, c) / 3D Gaussian</text>
+        <text x="122" y="136" fill="#67e8f9" font-size="11.5" font-family="Georgia">r(t) = o + t·d  ⇒  C(r) = ∫ T(t) σ(t) c(t) dt</text>
+        <text x="110" y="158" fill="#94a3b8" font-size="10.5">NeRF: Işın boyunca hacimsel integral • 3DGS: Splatting ile 100+ FPS!</text>
+      `, 'Şekil 6: Sinirsel Işınım Alanı (NeRF) ve 3D Gaussian Splatting — 2D fotoğraflardan fotogerçekçi 3D sahne sentezi.');
+    default:
+      return '';
+  }
+}
+
+// ============================================================================
+// 4. TEXTBOOK DATA: 7 UNITS x 4 PAGES = 28 ORIGINAL PAGES
+// ============================================================================
+const UNITS = [
+  'Ünite 1: Kamera Matematiği & Klasik Görü',
+  'Ünite 2: 2D/3D Konvolüsyon & Alıcı Alan',
+  'Ünite 3: Modern CNN Mimarileri (ResNet → ConvNeXt)',
+  'Ünite 4: Nesne Tespiti (IoU, NMS, YOLO & DETR)',
+  'Ünite 5: Segmentasyon (U-Net, Mask R-CNN & SAM)',
+  'Ünite 6: Vision Transformer (ViT), Swin & CLIP',
+  'Ünite 7: 3D Vizyon: Epipolar, NeRF & 3DGS'
+];
+
+const PAGES = [
+  // UNIT 1 (0..3)
+  {
+    u:0, title:'1. Pinhole Kamera Modeli, İç/Dış Matrisler & Homografi', svg:'pinhole_cam',
+    intuition:`3 boyutlu gerçek dünya, kameranın 2 boyutlu sensörüne nasıl düşer? Tüm Bilgisayarlı Görü ve 3D robotiğin temeli, benzer üçgenlerden doğan <strong>İğne Deliği (Pinhole) Kamera</strong> izdüşüm matrisidir!`,
+    def:`• <strong>Perspektif İzdüşüm:</strong> ${M('u = f_x \\frac{X}{Z} + c_x')}, &nbsp; ${M('v = f_y \\frac{Y}{Z} + c_y')}.<br>• <strong>Homojen Koordinatlarla Kamera Matrisi (${M('3\\times 4')}):</strong><br>${M('\\lambda')} ${VEC(['u','v','1'])} ${M(' = K [R \\mid \\mathbf{t}]')} ${VEC(['X','Y','Z','1'])}, &nbsp; ${M('K = ')} ${MAT([['f_x','0','c_x'],['0','f_y','c_y'],['0','0','1']])}.<br>• <strong>Homografi (${M('H \\in \\mathbb{R}^{3\\times 3}')}):</strong> Aynı düzlemdeki (ör. pano/yol) iki kamera görünümü arasındaki projektif dönüşüm: ${M('\\tilde{\\mathbf{x}}\' \\sim H \\tilde{\\mathbf{x}}')} (8 serbestlik derecesi ⇒ en az <strong>4 nokta eşleşmesi</strong> gerekir!).`,
+    proof:`Homojen koordinatlarda son bileşene bölmek (${M('(u, v) = (x/w, y/w)')}) doğrusal olmayan ${M('1/Z')} bölmesini tek bir doğrusal matris çarpımına çevirir! İç matris ${M('K')} kameranın lensini, dış matris ${M('[R\\mid \\mathbf{t}]')} kameranın 3D uzaydaki pozunu verir.`,
+    example:`Telefonunla yamuk çektiğin bir sınav kağıdını tarayıcı uygulamalarının (CamScanner) 4 köşeyi seçip dümdüz A4'e çevirmesi tam olarak <strong>2D Homografi (DLT + SVD)</strong> hesabıdır!`,
+    trap:`Perspektif izdüşümde paralellik ve uzunluk KORUNMAZ (tren rayları ufuk noktasında birleşir!), ancak doğrular daima doğru kalır ve 4 eşdoğrusal noktanın <strong>Çapraz Oranı (Cross-Ratio)</strong> korunur!`,
+    microQ:`İki görüntü arasında 2D düzlemsel Homografi matrisini (${M('H \\in \\mathbb{R}^{3\\times 3}')}, ölçek farkıyla 8 serbestlik derecesi) tek türlü çözmek için en az kaç karşılıklı nokta çifti gerekir?`,
+    microOpts:['4 nokta çifti (hiç üçü doğrusal olmayan)','2 nokta çifti','8 nokta çifti','1 nokta çifti'], microAns:0
+  },
+  {
+    u:0, title:'2. Dijital Görüntü Temsili, Renk Uzayları & Histogram Eşitleme', svg:'pinhole_cam',
+    intuition:`Bir bilgisayar fotoğrafı "kedi" olarak değil, ${M('H \\times W \\times C')} boyutunda bir <strong>sayı tensörü</strong> olarak görür! RGB uzayında parlaklık ve renk birbirine karışmıştır — gölge düştüğünde tüm R, G, B sayıları birden çöker.`,
+    def:`• <strong>Gri Tonlama (Luminance — İnsan Gözü Yeşile En Duyarlı):</strong> ${M('Y = 0.299 R + 0.587 G + 0.114 B')}.<br>• <strong>HSV (Hue, Saturation, Value):</strong> Rengi (Hue) ışık şiddetinden (Value) ayırır ⇒ trafik işareti veya renk takibinde gölgeye çok dayanıklıdır!<br>• <strong>CIE Lab:</strong> İnsan algısındaki renk farkıyla Öklid mesafesinin uyumlu olduğu algısal uzay.<br>• <strong>Histogram Eşitleme (CDF):</strong> ${M('s_k = (L - 1) \\sum_{j=0}^k p(r_j)')} ile karanlık/düşük kontrastlı görüntünün dinamik aralığını açar.`,
+    proof:`Modül 7'de öğrendiğimiz <strong>CDF Evrensellik Teoremi</strong> burada karşımıza çıkar: Bir rastgele değişkenin kendi kümülatif dağılımından (${M('F_X(X)')}) geçirilmesi sonucu <strong>Düzgün (Uniform)</strong> histograma dönüştürür!`,
+    example:`OpenCV'de görseller varsayılan olarak RGB değil <strong>BGR</strong> sırasıyla okunur; PyTorch ise kanal-öncelikli <strong>(N, C, H, W)</strong> formatını bekler!`,
+    trap:`Karanlık bir fotoğrafı parlaklaştırırken CLAHE (Contrast Limited Adaptive Histogram Equalization) kullanılmazsa global eşitleme arka plandaki sensör gürültüsünü aşırı patlatır!`,
+    microQ:`İnsan gözünün yeşil dalga boyuna en yüksek hassasiyetini yansıtan gri tonlama dönüşümü hangisidir?`,
+    microOpts:['0.299 R + 0.587 G + 0.114 B','(R + G + B) / 3','0.5 R + 0.5 B','max(R, G, B)'], microAns:0
+  },
+  {
+    u:0, title:'3. Klasik Filtreleme: Gaussian, Sobel & Canny Kenar Bulma', svg:'conv_rf',
+    intuition:`Görüntüdeki gürültü yüksek frekanslı ani sıçramalardır; nesne sınırları (kenarlar) ise parlaklık gradyanının (${M('||\\nabla I||')}) yerel zirve yaptığı yerlerdir. Ama gürültülü görüntüde doğrudan türev alırsan gürültü patlar — önce <strong>Gaussian ile yumuşat, sonra türev al!</strong>`,
+    def:`• <strong>Ayrılabilir 2D Gaussian:</strong> ${M('G_\\sigma(x,y) = G_\\sigma(x)\\cdot G_\\sigma(y)')} ⇒ ${M('K\\times K')} filtreyi iki 1D geçişle ${M('\\mathcal{O}(K^2) \\to \\mathcal{O}(2K)')} hızlandırır!<br>• <strong>Sobel Kenar Operatörü:</strong> ${M('G_x = ')} ${MAT([[-1,0,1],[-2,0,2],[-1,0,1]])}, &nbsp; ${M('||\\nabla I|| = \\sqrt{G_x^2 + G_y^2}')}, &nbsp; ${M('\\theta = \\arctan(G_y / G_x)')}.<br>• <strong>Canny Kenar Dedektörü (4 Altın Adım):</strong> 1) Gaussian Blur, 2) Sobel Gradyan, 3) <strong>Non-Maximum Suppression</strong> (kenarları 1 piksel inceltir!), 4) <strong>Histerezis Çift Eşikleme (${M('T_{\\text{düşük}}, T_{\\text{yüksek}}')})</strong>.`,
+    proof:`Konvolüsyonun türev özelliği: ${M('\\frac{\\partial}{\\partial x}(I * G_\\sigma) = I * \\frac{\\partial G_\\sigma}{\\partial x}')} — yani önce bulanıklaştırıp sonra türev almak yerine tek geçişte <strong>Derivative of Gaussian (DoG)</strong> filtresiyle çarpabiliriz!`,
+    example:`Tuz-biber (salt-and-pepper) gürültüsünde doğrusal Gaussian blur beyaz noktaları leke gibi yayar; ama <strong>Medyan Filtre (doğrusal olmayan!)</strong> aykırı pikselleri tek hamlede yok eder!`,
+    trap:`Matematiksel Konvolüsyon çekirdeği 180° döndürür; CNN kütüphaneleri (PyTorch/TensorFlow) aslında döndürmeden <strong>Cross-Correlation</strong> yapar (ağırlıklar zaten öğrenildiği için fark etmez!).`,
+    microQ:`Canny kenar dedektöründe kalın kenar şeritlerini yalnızca yerel gradyan maksimumunda 1 piksel kalınlığına indiren adım hangisidir?`,
+    microOpts:['Non-Maximum Suppression (NMS)','Histogram Eşitleme','Bilinear İnterpolasyon','Median Blur'], microAns:0
+  },
+  {
+    u:0, title:'4. Anahtar Noktalar: Harris, SIFT, ORB & RANSAC', svg:'pinhole_cam',
+    intuition:`İki fotoğrafı birleştirip panorama yapmak veya bir robotun odadaki yerini bulmak (Visual SLAM) için kamera dönse de yaklaşsa da aynı kalan <strong>köşe / anahtar noktalar</strong> bulmalıyız!`,
+    def:`• <strong>Harris Köşe Dedektörü:</strong> Yapı tensörü ${M('M = \\sum w \\begin{bmatrix} I_x^2 & I_x I_y \\\\ I_x I_y & I_y^2 \\end{bmatrix}')} — iki özdeğer de büyükse (${M('\\lambda_1, \\lambda_2 \\gg 0')}) <strong>Köşe</strong>, yalnızca biri büyükse <strong>Kenar</strong>, ikisi de küçükse <strong>Düz Bölge</strong>! Skoru: ${M('R = \\det(M) - k(\\tr M)^2')}.<br>• <strong>SIFT (Scale-Invariant Feature Transform):</strong> Difference of Gaussians (DoG) piramidinde ölçek-değişmez noktalar bulur, baskın gradyan yönüne hizalayıp <strong>128 boyutlu</strong> tanımlayıcı üretir.<br>• <strong>RANSAC (Random Sample Consensus):</strong> %50 aykırı eşleşme (outlier) olsa bile rastgele 4 nokta çekip en çok inlier toplayan Homografiyi seçer!`,
+    proof:`RANSAC iterasyon sayısı: İnlier oranı ${M('w')}, model için gereken minimum nokta ${M('s')} (homografi için 4) ve başarı olasılığı ${M('p = 0.99')} ise:<br>${M('N = \\frac{\\ln(1 - p)}{\\ln(1 - w^s)}')}.`,
+    example:`SIFT son derece dayanıklıdır ama yavaştır; gerçek zamanlı drone/SLAM sistemlerinde ikili (binary) tanımlayıcılı <strong>ORB</strong> veya modern derin öğrenme tabanlı <strong>SuperPoint + LightGlue</strong> kullanılır.`,
+    trap:`En Küçük Kareler (Least Squares) tek bir kötü yanlış eşleşme (outlier) yüzünden tüm Homografi matrisini bozar — bu yüzden eşleştirme sonrası <strong>RANSAC</strong> şarttır!`,
+    microQ:`Harris Köşe Dedektöründe yapı tensörü ${M('M')}'nin iki özdeğeri ${M('\\lambda_1 \\gg 0')} ve ${M('\\lambda_2 \\approx 0')} ise o piksel bölgesi nedir?`,
+    microOpts:['Kenar (Edge — tek yönde değişim var)','Köşe (Corner)','Düz homojen bölge','Gürültü'], microAns:0
+  },
+
+  // UNIT 2 (4..7)
+  {
+    u:1, title:'5. 2D/3D Konvolüsyon, im2col & Geri Yayılım Matematiği', svg:'conv_rf',
+    intuition:`GPU'lar 6 kat iç içe <code>for</code> döngülü konvolüsyonu sevmez; GPU'ların süper gücü dev <strong>Matris Çarpımıdır (GEMM)</strong>! Bu yüzden derin öğrenme motorları her ${M('K\\times K')} görüntü penceresini bir sütun vektörüne açıp (<strong>im2col</strong>) tüm konvolüsyonu tek bir matris çarpımına dönüştürür!`,
+    def:`• <strong>2D Çıktı Boyutu:</strong> ${M('O = \\lfloor \\frac{W - K + 2P}{S} \\rfloor + 1')}.<br>• <strong>Parametre &amp; MACs/FLOPs:</strong> Param = ${M('(K^2 C_{\\text{in}} + 1) C_{\\text{out}}')}; MACs = ${M('H_{\\text{out}} W_{\\text{out}} \\cdot K^2 C_{\\text{in}} C_{\\text{out}}')}.<br>• <strong>Geri Yayılım (Backprop) Özelliği:</strong> ${M('Y = X * W')} konvolüsyonunun girişe göre türevi ${M('\\frac{\\partial \\mathcal{L}}{\\partial X}')}, üstten gelen gradyan ile 180° döndürülmüş çekirdeğin <strong>Tam Konvolüsyonudur</strong> (${M('\\mathrm{rot}_{180}(W)')})!<br>• <strong>3D Konvolüsyon:</strong> Video (${M('T\\times H\\times W')}) ve 3D MR/BT hacim taramaları için ${M('K_t\\times K_h\\times K_w')}.`,
+    proof:`Ağırlık paylaşımı yüzünden çekirdek gradyanı ${M('\\frac{\\partial \\mathcal{L}}{\\partial W}')}, filtrenin kaydığı <strong>tüm uzamsal konumların</strong> gradyanlarının toplamıdır — bu da matematiksel olarak giriş ${M('X')} ile üst gradyan ${M('G')}'nin konvolüsyonuna eşittir!`,
+    example:`${M('56\\times 56\\times 64')} özellik haritasına 64 adet ${M('3\\times 3')} filtre (${M('P=1, S=1')}): yalnızca 36.928 parametre ama ${M('56^2 \\times 9 \\times 64^2 \\approx 115.6\\text{ Milyon MACs}')}!`,
+    trap:`Bir CNN'de parametrelerin çoğu son FC (Linear) katmanlarında, ama hesaplama süresinin (FLOPs) %90+'ı ilk yüksek çözünürlüklü <strong>Conv katmanlarında</strong> harcanır!`,
+    microQ:`Bir 2D konvolüsyon katmanında ${M('C_{\\text{in}} = 32, C_{\\text{out}} = 64, K = 3, P = 1, S = 1')} için giriş boyutu ${M('32\\times 32')}'den ${M('64\\times 64')}'e çıkarılırsa <strong>parametre sayısı</strong> nasıl değişir?`,
+    microOpts:['Hiç değişmez (ağırlık paylaşımı yüzünden W, H’den bağımsız!)','4 katına çıkar','2 katına çıkar','Yarıya iner'], microAns:0
+  },
+  {
+    u:1, title:'6. Dilated (Atrous) & Transposed Konvolüsyon Matematiği', svg:'conv_rf',
+    intuition:`Segmentasyonda yüksek çözünürlüğü koruyarak geniş bağlam görmek isteriz — Pooling yaparsak çözünürlük ölür! Çözüm: Filtre ağırlıklarının arasına boşluklar (delikler) koyan <strong>Dilated (Atrous) Konvolüsyon</strong>!`,
+    def:`• <strong>Dilated Conv (Dilation ${M('d')}):</strong> Etkin çekirdek boyutu: ${M('K_{\\text{eff}} = K + (K - 1)(d - 1)')}.<br>Çıktı: ${M('O = \\lfloor \\frac{W - K_{\\text{eff}} + 2P}{S} \\rfloor + 1')}.<br>• <strong>Transposed Conv (Upsampling / "Deconv"):</strong> İleri geçişi, standart konvolüsyonun geri geçişidir! Çıktı boyutu:<br>${M('O = (W - 1) S - 2P + K + P_{\\text{out}}')}.`,
+    proof:`${M('3\\times 3')} çekirdekte ${M('d = 2')} seçilirse ${M('K_{\\text{eff}} = 3 + 2(1) = 5')} olur — yalnızca 9 parametreyle 5×5 alıcı alan elde edilir (DeepLab ASPP modülü!).`,
+    example:`${M('W = 16, K = 4, S = 2, P = 1')} ile Transposed Conv çıktısı: ${M('(16-1)(2) - 2 + 4 = 32')} (tam 2 kat büyütme!).`,
+    trap:`<strong>Dama Tahtası (Checkerboard) Bozulması:</strong> Transposed Conv'da ${M('K')} sayısı ${M('S')}'ye tam bölünmüyorsa (ör. ${M('K=3, S=2')}) pikseller eşitsiz üst üste biner ve çıktı görüntüsünde çirkin dama tahtası deseni oluşur! Çözüm: <strong>Bilinear Upsample + Standart 3×3 Conv</strong>!`,
+    microQ:`${M('3\\times 3')} bir çekirdeğe genişleme oranı ${M('d = 3')} ile Dilated (Atrous) Konvolüsyon uygulanırsa etkin çekirdek boyutu ${M('K_{\\text{eff}}')} ne olur?`,
+    microOpts:['7 × 7 (3 + 2·2 = 7)','9 × 9','5 × 5','3 × 3'], microAns:0
+  },
+  {
+    u:1, title:'7. Alıcı Alan (Receptive Field) Özyinelemesi & Pooling', svg:'conv_rf',
+    intuition:`Derin bir CNN'in son katmanındaki tek bir piksel, orijinal giriş fotoğrafında ne kadar büyük bir alanı "görüyor"? Eğer alıcı alan (Receptive Field) arabanın boyutundan küçükse ağ asla bütünüyle bir araba göremez!`,
+    def:`Katman ${M('l')} için çekirdek ${M('k_l')}, adım ${M('s_l')} olmak üzere:<br>• <strong>Kümülatif Stride (Atlama ${M('j_l')}):</strong> ${M('j_l = j_{l-1} \\cdot s_l')} (${M('j_0 = 1')}).<br>• <strong>Alıcı Alan (${M('r_l')}):</strong> <strong>${M('r_l = r_{l-1} + (k_l - 1) \\cdot j_{l-1}')}</strong> (${M('r_0 = 1')})!<br>• <strong>Global Average Pooling (GAP):</strong> Son ${M('H\\times W\\times C')} haritasını her kanalın ortalamasını alarak ${M('1\\times 1\\times C')}'ye indirir (dev FC katmanlarını ve Overfitting'i siler!).`,
+    proof:`<strong>Etkin Alıcı Alan (ERF — Luo et al.):</strong> Teorik alıcı alan büyük bir kare olsa da, merkezdeki piksellere giden yol sayısı binom katsayısı gibi zirve yaptığından gerçek etki merkezde dar bir <strong>Gaussian</strong> dağılımına yoğunlaşır!`,
+    example:`3 adet ${M('3\\times 3, S=1')} katman: ${M('r_1=3, r_2=5, r_3=7')}. Eğer 2. katman ${M('S=2')} olsaydı 3. katmanda ${M('j_2=2 \\implies r_3 = 5 + 2(2) = 9')} olurdu! (Lab 3'te canlı kur!).`,
+    trap:`Özyineleme formülünde ${M('(k_l - 1)')} terimi şimdiki katmanın stride'ı ${M('j_l')} ile DEĞİL, bir önceki katmanın kümülatif stride'ı <strong>${M('j_{l-1}')}</strong> ile çarpılır!`,
+    microQ:`Başlangıç ${M('r_0 = 1, j_0 = 1')} iken sırasıyla Conv(k=3, s=2) ve ardından Conv(k=3, s=1) uygulanırsa 2. katmanın Alıcı Alanı (${M('r_2')}) kaç pikseldir?`,
+    microOpts:['7 × 7 (r₁=3, j₁=2 ⇒ r₂ = 3 + 2·2 = 7)','5 × 5','9 × 9','6 × 6'], microAns:0
+  },
+  {
+    u:1, title:'8. 1×1 Bottleneck, Grouped & Depthwise Separable Conv', svg:'conv_rf',
+    intuition:`Mobil telefonlarda, dronlarda ve akıllı kameralarda saniyede 60 kare çalışmak için konvolüsyonun FLOPs maliyetini 10 kat düşüren dahiyane matris çarpanlarına ayırma teknikleri!`,
+    def:`• <strong>1×1 Bottleneck (ResNet-50):</strong> ${M('256 \\xrightarrow{1\\times 1} 64 \\xrightarrow{3\\times 3} 64 \\xrightarrow{1\\times 1} 256')} — pahalı 3×3 işlemi 4 kat daraltılmış kanalda yapılır!<br>• <strong>Grouped Conv (${M('G')} grup, ResNeXt):</strong> Parametre ve FLOPs ${M('G')} kat azalır.<br>• <strong>Depthwise Separable (MobileNet):</strong> ${M('G = C_{\\text{in}}')} (her kanala ayrı ${M('K\\times K')}) + ${M('1\\times 1')} Pointwise karışım!<br><strong>Maliyet Oranı:</strong> ${M('\\frac{\\text{DS-Conv}}{\\text{Standart}} = \\frac{1}{C_{\\text{out}}} + \\frac{1}{K^2} \\approx \\frac{1}{9}')} (${M('K=3')})!`,
+    proof:`Standart maliyet ${M('K^2 C_{\\text{in}} C_{\\text{out}}')} iken Depthwise Separable maliyeti ${M('K^2 C_{\\text{in}} + C_{\\text{in}} C_{\\text{out}}')}'dir. İkisini bölünce ${M('\\frac{1}{C_{\\text{out}}} + \\frac{1}{K^2}')} tek satırda çıkar!`,
+    example:`<strong>Inverted Residual (MobileNetV2):</strong> Klasik ResNet daralt-işle-genişlet yaparken, MobileNetV2 <strong>genişlet (1×1) → Depthwise 3×3 → daralt (Lineer, ReLU'suz!)</strong> yapar (dar darboğazda ReLU bilgiyi kırpmasın diye!).`,
+    trap:`Depthwise konvolüsyon tek başına kanallar arasında HİÇ bilgi alışverişi yapmaz; kanalları birleştiren hemen arkasındaki <strong>1×1 Pointwise</strong> katmanıdır!`,
+    microQ:`${M('3\\times 3')} standart konvolüsyon yerine Depthwise Separable Konvolüsyon kullanıldığında (${M('C_{\\text{out}} \\gg 9')}) hesaplama maliyeti yaklaşık kaç kat azalır?`,
+    microOpts:['~8–9 kat (1/K² = 1/9)','2 kat','3 kat','100 kat'], microAns:0
+  },
+
+  // UNIT 3 (8..11)
+  {
+    u:2, title:'9. CNN Evrimi: LeNet, AlexNet (2012), VGG & GoogLeNet', svg:'conv_rf',
+    intuition:`2012 ImageNet yarışmasında AlexNet'in hata oranını bir gecede %26'dan %16'ya indirmesiyle modern Derin Öğrenme patladı! Her mimari bir öncekinin temel darboğazını çözdü.`,
+    def:`• <strong>LeNet-5 (1998):</strong> İlk pratik CNN (el yazısı çek okuma).<br>• <strong>AlexNet (2012):</strong> ReLU + Dropout + GPU + Veri Artırma (60M param).<br>• <strong>VGG-16 (2014):</strong> Her yerde sadece ${M('3\\times 3')} konvolüsyon + ${M('2\\times 2')} MaxPool (138M param — çoğu son FC katmanlarında!).<br>• <strong>GoogLeNet / Inception (2014):</strong> Aynı katmanda paralel ${M('1\\times 1, 3\\times 3, 5\\times 5')} dalları + GAP (yalnızca <strong>5M param</strong> — VGG'nin 1/27'si!).`,
+    proof:`VGG-16'nın 138M parametresinin <strong>102 Milyonu</strong> yalnızca ilk <code>Linear(25088, 4096)</code> katmanındaydı! GoogLeNet bunu Global Average Pooling ile silerek modern hafif mimarilerin önünü açtı.`,
+    example:`Inception bloğunda ${M('5\\times 5')} konvolüsyondan önce ${M('1\\times 1')} boyut indirgeme koymak FLOPs'u 10 kat düşürür.`,
+    trap:`VGG'de 1×1 yerine dev FC katmanları olduğu için ağ yalnızca sabit ${M('224\\times 224')} boyutta giriş kabul eder; GAP kullanan modern CNN'ler (ResNet/ConvNeXt) ise keyfi çözünürlükte çalışabilir!`,
+    microQ:`VGG-16'nın 138M parametresini GoogLeNet ve ResNet'te dramatik biçimde azaltan, son FC katmanlarının yerini alan işlem hangisidir?`,
+    microOpts:['Global Average Pooling (GAP)','11×11 Konvolüsyon','Sigmoid Aktivasyonu','MaxUnpooling'], microAns:0
+  },
+  {
+    u:2, title:'10. ResNet, Identity Mapping & Bottleneck Tasarımı', svg:'fpn_det',
+    intuition:`ResNet (He et al., 2015) bilgisayarlı görü tarihinin en çok atıf alan makalesidir! 50, 101 ve 152 katmanlı ağları eğitmek için temel blokların yanına <strong>artık yol (+x)</strong> koydu.`,
+    def:`• <strong>Basic Block (ResNet-18/34):</strong> İki adet ${M('3\\times 3')} Conv + Skip.<br>• <strong>Bottleneck Block (ResNet-50/101/152):</strong> ${M('1\\times 1')} (daralt) → ${M('3\\times 3')} → ${M('1\\times 1')} (4× genişlet) + Skip.<br>• <strong>Pre-Activation ResNet (v2):</strong> <code>BN → ReLU → Conv</code> sırası, ana skip yolunu tamamen temiz bir <strong>Identity Mapping</strong> haline getirir!`,
+    proof:`Klasik ResNet v1'de toplama sonrası <code>ReLU(x + F(x))</code> negatif değerleri kesiyordu; v2'de <code>x + F(ReLU(BN(x)))</code> kullanılarak 1001 katmanlı ağ bile eğitilebildi!`,
+    example:`ResNet-50 yalnızca ~25.6M parametre ile VGG-16'dan (138M) 5.4 kat daha küçük ve ImageNet'te çok daha doğrudur!`,
+    trap:`Downsampling (stride=2) yapılan ilk ResNet bloğunda ${M('x')} ile ${M('F(x)')}'in uzamsal boyutu ve kanal sayısı tutmadığı için skip yoluna ${M('1\\times 1, S=2')} Conv (Projection Shortcut) eklenir!`,
+    microQ:`ResNet-50'nin Bottleneck bloğundaki 3 ardışık konvolüsyon çekirdek boyutları sırasıyla nelerdir?`,
+    microOpts:['1×1 → 3×3 → 1×1','3×3 → 3×3 → 3×3','5×5 → 3×3 → 1×1','7×7 → 1×1 → 7×7'], microAns:0
+  },
+  {
+    u:2, title:'11. DenseNet, SE-Net (Kanal Dikkati) & EfficientNet', svg:'fpn_det',
+    intuition:`ResNet katmanları <strong>toplayarak (${M('x + F(x)')})</strong> birleştirir; <strong>DenseNet</strong> ise tüm önceki katmanları <strong>kanal bazında birleştirerek (concatenation)</strong> özellik yeniden kullanımını maksimize eder!`,
+    def:`• <strong>DenseNet:</strong> ${M('\\mathbf{x}_l = H_l([\\mathbf{x}_0, \\mathbf{x}_1, \\dots, \\mathbf{x}_{l-1}])')} (büyüme hızı ${M('k')} kanal/katman).<br>• <strong>SE-Net (Squeeze-and-Excitation):</strong> GAP ile her kanalı 1 sayıya sıkıştır (Squeeze), 2 katmanlı MLP + Sigmoid ile kanal önem ağırlıkları ${M('\\mathbf{s} \\in (0,1)^C')} üret (Excitation) ve çarp: ${M('\\tilde{X}_c = s_c \\cdot X_c')}!<br>• <strong>EfficientNet (Bileşik Ölçekleme / Compound Scaling):</strong> Derinlik (${M('d = \\alpha^\\phi')}), Genişlik (${M('w = \\beta^\\phi')}) ve Çözünürlüğü (${M('r = \\gamma^\\phi')}) dengeli büyüt: <strong>${M('\\alpha \\cdot \\beta^2 \\cdot \\gamma^2 \\approx 2')}</strong>!`,
+    proof:`Neden ${M('\\beta^2')} ve ${M('\\gamma^2')}? Çünkü genişliği (kanal sayısını) 2 katına çıkarmak FLOPs'u ${M('2^2 = 4')} kat, görüntü çözünürlüğünü 2 katına çıkarmak (${M('H, W')}) yine ${M('2^2 = 4')} kat artırır; derinlik ise doğrusal (${M('\\alpha^1')}) artırır!`,
+    example:`SE-Net (2017 ImageNet birincisi), herhangi bir CNN'e <%1 ekstra FLOPs maliyetiyle takılabilen hafif bir <strong>Kanal Dikkat (Channel Attention)</strong> modülüdür.`,
+    trap:`DenseNet'te parametre sayısı çok azdır ama her katmanın çıktısı sonrakilerle birleştirildiği için <strong>eğitim VRAM (aktivasyon) tüketimi</strong> yüksektir!`,
+    microQ:`EfficientNet Bileşik Ölçekleme kuralında (${M('\\alpha \\cdot \\beta^2 \\cdot \\gamma^2 \\approx 2')}) genişlik (${M('\\beta')}) ve çözünürlük (${M('\\gamma')}) neden karesiyle yer alır?`,
+    microOpts:['Kanal sayısını veya çözünürlüğü 2 katına çıkarmak FLOPs maliyetini 4 katına (2²) çıkardığı için','Parametreleri sıfırlamak için','Sadece 2D olduğu için','Rastgele seçilmiştir'], microAns:0
+  },
+  {
+    u:2, title:'12. ConvNeXt: Transformer Çağında Saf CNN’in Modernizasyonu', svg:'vit_clip',
+    intuition:`2021'de Vision Transformer'lar CNN'leri tahtından indiriyor gibi görünüyordu. 2022'de Meta AI müthiş bir deney yaptı: <em>"Standart ResNet-50'yi alıp hiçbir Attention eklemeden sadece modern Transformer tasarım ilkeleriyle güncellesek ne olur?"</em> Ortaya <strong>ConvNeXt</strong> çıktı ve Swin Transformer'ı geçti!`,
+    def:`<strong>ResNet → ConvNeXt 5 Modernizasyon Hamlesi:</strong><br>1) <strong>Patchify Stem:</strong> ${M('7\\times 7')} Conv + MaxPool yerine ${M('4\\times 4, S=4')} örtüşmeyen Conv.<br>2) <strong>Büyük Çekirdek Depthwise:</strong> ${M('3\\times 3')} yerine ${M('7\\times 7')} Depthwise Conv (geniş alıcı alan!).<br>3) <strong>Inverted Bottleneck:</strong> ${M('d \\to 4d \\to d')} (tıpkı Transformer FFN!).<br>4) <strong>Daha Az Aktivasyon &amp; Norm:</strong> ReLU → <strong>GELU</strong>, BatchNorm → <strong>LayerNorm</strong>.<br>5) <strong>Modern Eğitim Reçetesi:</strong> AdamW + Mixup/CutMix + Stochastic Depth.`,
+    proof:`ConvNeXt şunu ispatladı: ViT'lerin başarısının büyük kısmı yalnızca Self-Attention'dan değil, <strong>modern makro tasarım, büyük alıcı alan ve güçlü veri artırma/optimizasyon reçetelerinden</strong> geliyordu!`,
+    example:`Bugün endüstride (özellikle gerçek zamanlı mobil/edge ve yüksek çözünürlüklü tıbbi görüntülerde) ConvNeXt ve Hibrit CNN-Transformer (CoAtNet, EVA) mimarileri zirvededir.`,
+    trap:`${M('7\\times 7')} standart konvolüsyon çok pahalıdır; ConvNeXt bunu <strong>Depthwise</strong> yaptığı için maliyet ihmal edilebilir düzeyde kalır!`,
+    microQ:`ConvNeXt mimarisinin standart ResNet'ten farklı olarak geniş alıcı alan kazanmak için kullandığı temel uzamsal katman hangisidir?`,
+    microOpts:['7×7 Depthwise Konvolüsyon','Global Self-Attention','1×1 Pooling','15×15 Tam Bağlantılı Katman'], microAns:0
+  },
+
+  // UNIT 4 (12..15)
+  {
+    u:3, title:'13. Nesne Tespiti Temelleri: IoU, GIoU, DIoU & NMS', svg:'fpn_det',
+    intuition:`Nesne tespitinde (Object Detection) iki kutunun ne kadar iyi örtüştüğünü <strong>IoU</strong> ile ölçeriz. Peki iki kutu HİÇ kesişmiyorsa (${M('\\IoU = 0')}) ne olur? Klasik IoU kaybının gradyanı <strong>sıfır</strong> olur ve kutu hareket edemez!`,
+    def:`• <strong>IoU:</strong> ${M('\\IoU(A, B) = \\frac{|A \\cap B|}{|A \\cup B|}')}.<br>• <strong>GIoU (Generalized IoU):</strong> İki kutuyu saran en küçük dış kutu ${M('C')} ile:<br>${M('\\GIoU = \\IoU - \\frac{|C \\setminus (A \\cup B)|}{|C|} \\in (-1, 1]')}, &nbsp; ${M('\\mathcal{L}_{\\GIoU} = 1 - \\GIoU')} (kesişmeseler bile yaklaşma gradyanı verir!).<br>• <strong>DIoU / CIoU:</strong> Merkezler arası uzaklığı (${M('\\rho^2(b, b^{gt})/c^2')}) ve en-boy oranını doğrudan cezalandırır!<br>• <strong>NMS (Non-Maximum Suppression):</strong> En yüksek skorlu kutuyu al, onunla ${M('\\IoU > \\tau_{\\text{nms}}')} çakışan aynı sınıf kutuları sil, tekrar et!`,
+    proof:`L1/L2 kutu koordinat kaybı ölçeğe duyarlıdır (büyük kutuda 5 piksel hata önemsizken küçük kutuda felakettir); IoU/GIoU/CIoU kayıpları ise tamamen <strong>ölçek-değişmezdir (scale-invariant)</strong>!`,
+    example:`İki yaya yan yana duruyorsa katı NMS ikincisini yanlışlıkla silebilir — <strong>Soft-NMS</strong> çakışan kutuyu tamamen silmek yerine güven skorunu ${M('s_i \\leftarrow s_i e^{-\\IoU^2/\\sigma}')} ile yumuşakça düşürür!`,
+    trap:`NMS her sınıf için <strong>ayrı ayrı</strong> (class-wise) uygulanır; bir "insan" kutusu, hemen üstündeki "bisiklet" kutusunu silmemelidir!`,
+    microQ:`Klasik IoU kaybı (${M('1 - \\IoU')}) iki kutu hiç kesişmediğinde neden eğitim sorununa yol açar?`,
+    microOpts:['IoU = 0 sabit kaldığı için kaybın gradyanı sıfır olur ve kutular birbirine yaklaşamaz','IoU sonsuza patlar','Negatif alan üretir','Sadece kare kutularda çalışır'], microAns:0
+  },
+  {
+    u:3, title:'14. Değerlendirme Metrikleri: Precision-Recall, AP & COCO mAP', svg:'fpn_det',
+    intuition:`Bir nesne tespit modelinin "%90 doğru" demesi anlamsızdır! Kutu biraz kayıksa doğru sayılır mı? Bu sorunun uluslararası altın standardı <strong>mAP (mean Average Precision)</strong> metriğidir!`,
+    def:`• <strong>Doğru Tespit (TP) Şartı:</strong> Hem sınıf etiketi doğru hem de ${M('\\IoU(\\text{tahmin}, \\text{gerçek}) \\ge \\tau')} (genelde 0.50 veya 0.75) + her gerçek nesneye en fazla 1 tahmin eşlenir (fazlası <strong>FP</strong>!).<br>• <strong>AP (Average Precision):</strong> Güven skoruna göre sıralanmış tahminlerin Precision-Recall (PR) eğrisi altındaki alan: ${M('\\AP = \\int_0^1 p(r)\\,dr')}.<br>• <strong>mAP:</strong> Tüm ${M('C')} sınıfın AP ortalaması.<br>• <strong>COCO mAP@[.50:.05:.95]:</strong> 10 farklı IoU eşiğinin (0.50, 0.55, ..., 0.95) genel ortalaması (çok katı konum hassasiyeti ister!).`,
+    proof:`Güven eşiğini düşürdükçe <strong>Recall</strong> monoton artar (daha çok nesne yakalarsın), ama yanlış alarmlar arttığı için <strong>Precision</strong> düşme eğilimindedir — AP bu iki zıt gücü tek sayıda özetler.`,
+    example:`Aynı gerçek kediyi iki farklı kutu %95 ve %90 güvenle yakalarsa: %95 olan <strong>TP</strong>, %90 olan ise <strong>FP (Yanlış Pozitif)</strong> sayılır!`,
+    trap:`mAP@50 değeri yüksek (%70) ama mAP@[.5:.95] düşük (%35) olan bir model nesneleri doğru sınıflandırıyor ama <strong>kutu sınırlarını (localization)</strong> tam oturtamıyor demektir!`,
+    microQ:`COCO mAP@[.50:.05:.95] metriğinde tek bir gerçek nesne için 0.85 IoU ile iki farklı kutu tahmin edilirse ikincisi nasıl sayılır?`,
+    microOpts:['False Positive (FP — her gerçek nesne yalnızca bir kez eşleşebilir)','True Positive (TP)','True Negative (TN)','Yok sayılır'], microAns:0
+  },
+  {
+    u:3, title:'15. İki Aşamalı Dedektörler: Faster R-CNN, RPN & FPN', svg:'fpn_det',
+    intuition:`Görüntüdeki her olası dikdörtgeni tek tek CNN'den geçirmek milyonlarca bölge demekti! Ross Girshick'in <strong>R-CNN → Fast R-CNN → Faster R-CNN</strong> devrimi tüm görüntüyü CNN'den <strong>tek bir kez</strong> geçirip içinde aday bölgeler üretti!`,
+    def:`• <strong>Faster R-CNN (2 Aşama):</strong><br>1) <strong>RPN (Region Proposal Network):</strong> Özellik haritasındaki her pikselde farklı en-boy oranlı <strong>Anchor Kutularla</strong> "burada nesne var mı (Objectness)?" + kaba kutu düzeltmesi önerir.<br>2) <strong>RoI Head:</strong> Önerilen bölgeleri sabit boyuta kesip sınıf + hassas kutu regresyonu yapar.<br>• <strong>FPN (Feature Pyramid Network):</strong> Derin katmanların zengin anlamını yukarıdan aşağıya (Top-Down) yüksek çözünürlüklü katmanlara ekleyerek <strong>küçük nesne tespitini</strong> dramatik biçimde iyileştirir!`,
+    proof:`Büyük nesneler derin, düşük çözünürlüklü FPN katmanlarında (${M('P_5')}); minik nesneler (uzaktaki trafik lambası) ise yüksek çözünürlüklü alt FPN katmanlarında (${M('P_2, P_3')}) tespit edilir!`,
+    example:`Kutu regresyonu doğrudan piksel koordinatı tahmin etmez; anchor kutusuna göre ölçek-değişmez log-ofsetler öğrenir: ${M('t_x = (x-x_a)/w_a, \\; t_w = \\ln(w/w_a)')}.`,
+    trap:`İki aşamalı dedektörler (Faster R-CNN) tarih boyunca çok yüksek doğruluk sunmuş, ancak RPN + RoI adımları yüzünden tek aşamalılara göre daha yavaş kalmıştır.`,
+    microQ:`Feature Pyramid Network (FPN) mimarisinde küçük nesnelerin tespiti hangi piramit seviyesinde yapılır?`,
+    microOpts:['Yüksek uzamsal çözünürlüklü alt seviyelerde (P₂ / P₃) — top-down anlamsal bilgiyle birleşmiş','En küçük çözünürlüklü son seviyede (P₅)','Sadece giriş piksellerinde','Pooling sonrasında'], microAns:0
+  },
+  {
+    u:3, title:'16. Tek Aşamalı & Transformer Dedektörler: YOLO, Focal Loss & DETR', svg:'fpn_det',
+    intuition:`Otonom araçta 100 ms gecikme kaza demektir! <strong>YOLO</strong> ailesi bölge önerme aşamasını tamamen atıp tek geçişte 100+ FPS hız sunar; <strong>DETR</strong> ise 2020'de hem Anchor'ları hem de el yapımı NMS adımını silip tespiti bir <strong>küme tahmin problemine</strong> dönüştürdü!`,
+    def:`• <strong>YOLO (v1 → v8/v11 — Modern Anchor-Free):</strong> Görüntü ızgarasındaki her hücre doğrudan <code>(sınıf, sol/sağ/üst/alt mesafe)</code> tahmin eder; <strong>PANet</strong> (çift yönlü piramit) + <strong>CIoU + DFL</strong> kaybı kullanır.<br>• <strong>Focal Loss (RetinaNet):</strong> Tek aşamada 100.000 kolay arka plan kutusu kaybı boğar ⇒ ${M('\\mathcal{L}_{\\text{FL}} = -\\alpha_t (1 - p_t)^\\gamma \\ln(p_t)')} (kolay ${M('p_t \\approx 0.99')} örneklerin kaybını 10.000 kat ezer!).<br>• <strong>DETR (DEtection TRansformer):</strong> 100 adet öğrenilebilir <strong>Object Query</strong> + <strong>Macar Algoritması (Hungarian Bipartite Matching)</strong> ile 1-1 eşleştirme ⇒ <strong>NMS GEREKMEZ!</strong>`,
+    proof:`DETR'de Macar algoritması her gerçek nesneyi tam 1 tahmin sorgusuna eşleyip kalan tüm kopyaları "nesne yok (∅)" olarak cezalandırdığı için ağ kendiliğinden tekrarlı kutu üretmemeyi öğrenir!`,
+    example:`${M('\\gamma = 2')} Focal Loss'ta kolay örnek (${M('p_t = 0.9')}) faktörü ${M('(1-0.9)^2 = 0.01')}, zor örnek (${M('p_t = 0.1')}) faktörü ${M('(1-0.1)^2 = 0.81')} (81 kat daha fazla odak!).`,
+    trap:`Klasik DETR 500 epoch gibi çok uzun sürede yakınsar ve küçük nesnelerde zayıftı; <strong>Deformable DETR</strong> ve <strong>RT-DETR</strong> çok-ölçekli seyrek dikkatle bunu çözüp YOLO hızına ulaştı!`,
+    microQ:`DETR (DEtection TRansformer) mimarisinin klasik YOLO/Faster R-CNN'deki Non-Maximum Suppression (NMS) son-işlemine ihtiyaç duymamasının sebebi nedir?`,
+    microOpts:['Macar Algoritması (Hungarian Matching) ile eğitimde doğrudan bire-bir (1-to-1) küme eşleştirmesi yapması','Sadece 1 nesne tespit edebilmesi','Anchor kutu sayısını 1000 yapması','MaxPooling kullanmaması'], microAns:0
+  },
+
+  // UNIT 5 (16..19)
+  {
+    u:4, title:'17. Segmentasyon Taksonomisi: Semantic, Instance & Panoptic', svg:'unet_seg',
+    intuition:`Kutucuk çizmek yetmez — bir ameliyat robotu veya otonom araç her bir pikselin tam olarak neye ait olduğunu bilmelidir! Segmentasyon 3 giderek zorlaşan düzeyde tanımlanır:`,
+    def:`• <strong>Anlamsal (Semantic) Segmentasyon:</strong> Her piksele bir sınıf etiketi (yol, araba, gökyüzü) verir — aynı sınıftan iki farklı arabayı birbirinden <strong>ayırmaz</strong>.<br>• <strong>Örnek (Instance) Segmentasyon:</strong> Sayılabilir her tekil nesneye (Araba #1, Araba #2) ayrı piksel maskesi çizer (arka planı etiketlemez).<br>• <strong>Panoptik Segmentasyon (Kirillov et al.):</strong> İkisini birleştirir — hem arka plan (<em>Stuff</em>: gökyüzü, yol) hem sayılabilir nesneler (<em>Things</em>: Araba #1, #2)!<br>• <strong>mIoU:</strong> Tüm sınıfların piksel düzeyinde ${M('\\frac{TP_c}{TP_c + FP_c + FN_c}')} ortalaması.`,
+    proof:`Tamamen Konvolüsyonel Ağlar (<strong>FCN</strong>, Long et al. 2015), son FC katmanlarını ${M('1\\times 1')} konvolüsyona çevirip Transposed Conv ile orijinal çözünürlüğe dönerek derin segmentasyon çağını başlattı.`,
+    example:`Panoptik Kalite (PQ) metriği, eşleşen maskelerin ortalama IoU'su (SQ) ile F1 tanıma kalitesinin (RQ) çarpımıdır: ${M('\\mathrm{PQ} = \\mathrm{SQ} \\times \\mathrm{RQ}')}.`,
+    trap:`Otonom sürüş görüntüsünde piksellerin %85'i "yol/gökyüzü" ise Piksel Doğruluğu (Pixel Accuracy) %85 çıkar ama tüm yayaları kaçırmış olabilirsin! Daima <strong>mIoU</strong> veya <strong>Dice</strong> kullan!`,
+    microQ:`Görüntüdeki 3 farklı koyunu tek bir "koyun" sınıfı altında değil, "Koyun #1, Koyun #2, Koyun #3" olarak ayrı piksel maskeleriyle ayıran görev hangisidir?`,
+    microOpts:['Instance (Örnek) Segmentasyon','Semantic (Anlamsal) Segmentasyon','Görüntü Sınıflandırma','Süper Çözünürlük'], microAns:0
+  },
+  {
+    u:4, title:'18. U-Net Mimarisi, Skip Concatenation & Dice / Tversky Kaybı', svg:'unet_seg',
+    intuition:`Biyomedikal MR görüntüsünde 10 piksellik bir tümörü bulmaya çalışıyorsun. Encoder aşağı indikçe "tümör var" bilgisini anlar ama tümörün <strong>tam kenar koordinatlarını</strong> kaybeder! 2015'te Ronneberger'in <strong>U-Net</strong>'i bunu dahiyane simetrik köprülerle çözdü.`,
+    def:`• <strong>U-Net Yapısı:</strong> Daralan yol (Encoder) + Genişleyen yol (Decoder) + aynı çözünürlüklü seviyeler arasında <strong>Skip Concatenation</strong> (ResNet'teki toplama değil, kanal birleştirme!).<br>• <strong>Yumuşak Dice Kaybı (Türevlenebilir):</strong><br>${M('\\mathcal{L}_{\\Dice} = 1 - \\frac{2 \\sum_i p_i g_i + \\epsilon}{\\sum_i p_i + \\sum_i g_i + \\epsilon}')} (sınıf dengesizliğine çok dirençli!).<br>• Pratik Altın Formül: <strong><code>Loss = 0.5 * BCE + 0.5 * DiceLoss</code></strong>!`,
+    proof:`Eğer görüntüde tümör pikselleri yalnızca %0.5 ise, standart Cross-Entropy'de arka plan kaybı domine eder; Dice Loss ise doğrudan ön plan kesişim/birleşim oranını (F1'i!) optimize ettiğinden minik hedefleri mükemmel yakalar.`,
+    example:`U-Net yalnızca medikal görüntülemede değil, <strong>Stable Diffusion</strong>'da gürültü tahmin ağı olarak da modern üretken YZ'nin temel taşı oldu!`,
+    trap:`U-Net'te giriş boyutu 4 kez yarıya (MaxPool) indiriliyorsa, boyut uyuşmazlığı yaşamamak için giriş genişliği ve yüksekliği ${M('2^4 = 16')}'nın tam katı seçilir!`,
+    microQ:`Tıbbi segmentasyonda çok küçük tümör bölgelerini (aşırı sınıf dengesizliği) yakalamak için standart Cross-Entropy'ye eklenen en yaygın bölge-tabanlı kayıp hangisidir?`,
+    microOpts:['Dice Loss (1 − 2|P∩G|/(|P|+|G|))','MSE Loss','L1 Ağırlık Cezası','Cosine Similarity'], microAns:0
+  },
+  {
+    u:4, title:'19. Mask R-CNN & RoIAlign (Kuantizasyon Hatasının Çözümü)', svg:'unet_seg',
+    intuition:`Faster R-CNN kutuyu buluyordu — üstüne sadece küçük bir maske dalı eklesek Instance Segmentasyon olmaz mı? İlk denemelerde maskeler hep 2–3 piksel kayık çıktı! Sebep: <strong>RoIPool'un tam sayıya yuvarlama (Quantization) hatası!</strong>`,
+    def:`• <strong>RoIPool Sorunu:</strong> Kutu koordinatları (ör. ${M('13.7')}) özellik haritasında <code>floor()</code> ile tam sayıya (${M('13')}) yuvarlanır — bu 0.7 piksellik hata orijinal görüntüde 11 piksel kaymaya yol açar!<br>• <strong>RoIAlign (He et al., 2017):</strong> Hiç yuvarlama yapmaz! Her kutucuk içinde 4 kesirli örnekleme noktasında <strong>Bilinear İnterpolasyon</strong> ile kesin özellik değerini hesaplar!<br>• <strong>Ayrık Maske Dalı:</strong> Her sınıf için ayrı ${M('28\\times 28')} ikili maske (Sigmoid + BCE) üretir — sınıflar arası rekabeti kaldırır!`,
+    proof:`RoIAlign tek başına bile COCO maske AP'sini <strong>+3.0 ile +7.0 puan</strong> sıçratan, piksel-hizalı (pixel-accurate) kritik bir geometrik düzeltmedir!`,
+    example:`Mask R-CNN aynı çatı altında 3 dalı paralel eğitir: <code>L = L_cls + L_box + L_mask</code> (hatta 4. dal ekleyerek insan iskeleti / Keypoint Pose Estimation da yapar!).`,
+    trap:`Mask R-CNN'in maske dalında çoklu-sınıf Softmax değil, sınıf-başına bağımsız <strong>Sigmoid + Binary Cross-Entropy</strong> kullanılır — çünkü hangi sınıf olduğu zaten sınıflandırma dalınca belirlenmiştir!`,
+    microQ:`Mask R-CNN'de RoIPool yerine <strong>RoIAlign</strong> kullanılmasının piksel-hizalı maskelerde büyük sıçrama yaratmasının temel mekanizması nedir?`,
+    microOpts:['Koordinatları tam sayıya yuvarlamayı (quantization) kaldırıp kesirli konumlarda Bilinear İnterpolasyon kullanması','Görüntüyü siyah-beyaz yapması','Anchor sayısını sıfırlaması','Softmax yerine ReLU koyması'], microAns:0
+  },
+  {
+    u:4, title:'20. Segment Anything Model (SAM) & Temel Vizyon Modelleri', svg:'vit_clip',
+    intuition:`2023'te Meta AI, LLM'lerin "prompt ile her görevi çözme" devrimini Bilgisayarlı Görüye taşıdı: <strong>SAM (Segment Anything Model)</strong>, 1.1 Milyar maske ile eğitilerek daha önce hiç görmediği herhangi bir nesneyi tek bir fare tıklamasıyla saniyeler içinde kesip çıkarabiliyor!`,
+    def:`<strong>SAM 3-Parçalı Mimari:</strong><br>1) <strong>Ağır Image Encoder (MAE ön-eğitimli ViT-H):</strong> Görüntüyü <strong>yalnızca 1 kez</strong> işleyip yoğun embedding çıkarır.<br>2) <strong>Prompt Encoder:</strong> Nokta tıklaması, kutu, maske veya metni vektöre çevirir.<br>3) <strong>Hafif Mask Decoder (~50 ms!):</strong> Prompt tokenları ile görüntü embedding'i arasında 2-yönlü Cross-Attention yapıp <strong>belirsizliğe karşı 3 maske</strong> (parça, alt-parça, bütün) ve IoU güven skoru üretir!`,
+    proof:`Neden 3 maske birden üretir? Bir gömleğin düğmesine tıkladığında kullanıcı "düğmeyi mi, gömleği mi, yoksa tüm insanı mı" istiyor belirsizdir — SAM 3 ölçeği de aynı anda tahmin edip en iyi eşleşene kayıp uygular!`,
+    example:`<strong>SAM 2 (2024):</strong> Aynı promptlanabilir segmentasyonu <strong>Streaming Memory Bank</strong> ile gerçek zamanlı <strong>Video Nesne Takibine</strong> genişletti!`,
+    trap:`SAM sınıfsız (class-agnostic) bir segmenterdir — nesnenin "kedi" olduğunu söylemez, sadece sınırlarını kusursuz keser! Sınıf etiketi için CLIP veya Grounding-DINO ile birleştirilir (Grounded-SAM).`,
+    microQ:`SAM (Segment Anything Model) mimarisinde kullanıcı görüntü üzerinde farklı noktalara tıkladığında neden milisaniyeler içinde anlık yanıt verebilir?`,
+    microOpts:['Ağır ViT Image Encoder görüntü başına yalnızca 1 kez çalıştırılır, her tıklamada sadece çok hafif Mask Decoder çalışır','Görüntüyü 8×8 piksele küçültür','Hiç sinir ağı kullanmaz','Sadece sabit dikdörtgen çizer'], microAns:0
+  },
+
+  // UNIT 6 (20..23)
+  {
+    u:5, title:'21. Vision Transformer (ViT): Patch Embedding & İndüktif Önyargı', svg:'vit_clip',
+    intuition:`Modül 9'da ViT'ye giriş yapmıştık; şimdi mühendislik detaylarını açalım! ViT bir görüntüyü ${M('P\\times P')} karelere bölüp düzleştirir, ${M('D')} boyutuna yansıtır ve standart Transformer Encoder'dan geçirir.`,
+    def:`• <strong>Patchify = Strided Conv:</strong> ${M('P\\times P')} yamayı doğrusal katmanla gömmek, pratikte <code>nn.Conv2d(3, D, kernel_size=P, stride=P)</code> ile birebir aynıdır!<br>• <strong>Token Dizisi:</strong> ${M('\\mathbf{z}_0 = [\\mathbf{x}_{\\text{cls}}; \\; \\mathbf{x}_p^1 E; \\dots; \\mathbf{x}_p^N E] + \\mathbf{E}_{\\text{pos}}')}, burada ${M('N = HW / P^2')}.<br>• <strong>2D Pozisyon İnterpolasyonu:</strong> Farklı çözünürlükte fine-tune ederken öğrenilmiş 1D pozisyon tablosu 2D ızgaraya geri şekillendirilip <strong>Bicubic İnterpolasyon</strong> ile esnetilir!`,
+    proof:`<strong>İndüktif Önyargı Dengesi:</strong> CNN'ler yerellik ve öteleme eşdeğerliliğini baştan zorladığı için az veride (ImageNet-1K) sıfırdan eğitilince ViT'yi geçer; ama ViT dev veride (JFT-300M / ImageNet-21K) veya güçlü veri artırmayla (DeiT) bu kısıtlardan kurtulup CNN'i aşar!`,
+    example:`ViT-Base/16: ${M('P=16, D=768, L=12')} katman, ${M('h=12')} başlık (~86M parametre).`,
+    trap:`ViT yüksek çözünürlüklü (${M('1024\\times 1024')}) nesne tespitinde patlar: ${M('N = (1024/16)^2 = 4096')} token ⇒ ${M('N^2 = 16.7\\text{ Milyon}')} attention hücresi! Çözüm: <strong>Swin Transformer!</strong>`,
+    microQ:`ViT'de görüntüyü ${M('P\\times P')} örtüşmeyen yamalara bölüp ${M('D')} boyutuna yansıtma (Patch Embedding) işlemi PyTorch'ta hangi tek katmanla birebir uygulanır?`,
+    microOpts:['Conv2d(3, D, kernel_size=P, stride=P)','MaxPool2d(P)','BatchNorm2d(D)','Dropout(0.5)'], microAns:0
+  },
+  {
+    u:5, title:'22. Swin Transformer: Hiyerarşik Pencereler & Shifted Window', svg:'vit_clip',
+    intuition:`ViT tüm görüntüde ${M('\\mathcal{O}(N^2)')} global dikkat yaptığı için yüksek çözünürlüklü tespit/segmentasyonda aşırı yavaştır ve çok-ölçekli piramit (FPN) üretmez. <strong>Swin Transformer (2021 ICCV En İyi Makale)</strong> bunu <strong>Yerel Pencereler + Kaydırılmış Pencere (Shifted Window)</strong> ile çözdü!`,
+    def:`• <strong>Window Attention (W-MSA):</strong> Görüntüyü ${M('M\\times M')} (ör. ${M('7\\times 7')}) yerel pencerelere bölüp Self-Attention'ı yalnızca pencere içinde uygular ⇒ karmaşıklık görüntü boyutuna göre <strong>DOĞRUSAL ${M('\\mathcal{O}(N M^2)')}</strong> olur!<br>• <strong>Shifted Window (SW-MSA):</strong> Bir sonraki katmanda pencereleri ${M('(\\lfloor M/2\\rfloor, \\lfloor M/2\\rfloor)')} kaydırarak komşu pencereler arasında çapraz bilgi akışı kurar!<br>• <strong>Patch Merging:</strong> Her aşamada ${M('2\\times 2')} komşu yamayı birleştirip çözünürlüğü yarıya, kanalı 2 katına çıkarır (tıpkı CNN piramidi!).`,
+    proof:`Global MSA maliyeti ${M('4 h w C^2 + 2 (hw)^2 C')} iken, W-MSA maliyeti ${M('4 h w C^2 + 2 M^2 (hw) C')}'dir (${M('M=7')} sabit olduğundan ${M('hw')} ile tamamen doğrusal!).`,
+    example:`Swin Transformer, FPN / Mask R-CNN / U-Net içine doğrudan ResNet'in yerine takılabilen genel amaçlı bir vizyon omurgasıdır (Backbone)!`,
+    trap:`Kaydırılmış pencerede köşelerdeki yarım pencereleri padding ile doldurup israf etmek yerine <strong>Cyclic Shift + Masked Attention</strong> ile aynı pencere sayısında sıfır ekstra maliyetle hesaplanır!`,
+    microQ:`Swin Transformer'ın yüksek çözünürlüklü görüntülerde karmaşıklığı ${M('\\mathcal{O}(N^2)')}'den ${M('\\mathcal{O}(N)')}'e indirmesini ve pencereler arası iletişimi sağlamasını mümkün kılan ikili mekanizma nedir?`,
+    microOpts:['Sabit boyutlu yerel Window Attention (W-MSA) + ardışık katmanda Shifted Window (SW-MSA)','Sadece 1×1 konvolüsyon','Tokenların %90’ını atmak','RNN kullanmak'], microAns:0
+  },
+  {
+    u:5, title:'23. CLIP & Kontrastif Çok-Kipli Öğrenme (InfoNCE)', svg:'vit_clip',
+    intuition:`Geleneksel ImageNet modelleri yalnızca sabit 1000 etiketi ("kedi", "köpek") tanır; 1001. bir sınıf eklemek için ağı yeniden eğitmen gerekir! 2021'de OpenAI <strong>CLIP</strong>'i internetten toplanan 400 Milyon <code>(görüntü, açıklama)</code> çiftiyle eğiterek açık-sözlüklü (Open-Vocabulary) vizyon çağını başlattı!`,
+    def:`Batch'te ${M('N')} adet eşleşmiş ${M('(I_i, T_i)')} çifti için L2-normalize gömmeler ${M('\\mathbf{u}_i = f(I_i), \\; \\mathbf{v}_i = g(T_i)')}, öğrenilebilir sıcaklık ${M('\\tau')}:<br><strong>Simetrik InfoNCE (Kontrastif) Kaybı:</strong><br>${M('\\mathcal{L}_{I\\to T} = -\\frac{1}{N}\\sum_{i=1}^N \\ln \\frac{\\exp(\\mathbf{u}_i^T \\mathbf{v}_i / \\tau)}{\\sum_{j=1}^N \\exp(\\mathbf{u}_i^T \\mathbf{v}_j / \\tau)}')}, &nbsp; ${M('\\mathcal{L} = \\frac{1}{2}(\\mathcal{L}_{I\\to T} + \\mathcal{L}_{T\\to I})')}.`,
+    proof:`${M('N\\times N')} kosinüs benzerlik matrisinin <strong>ana köşegenindeki</strong> (${M('i = j')}) gerçek çiftleri yukarı itip köşegen dışı (${M('i \\neq j')}) ${M('N^2 - N')} yanlış eşleşmeyi aşağı bastırır!`,
+    example:`<strong>Zero-Shot Sınıflandırma:</strong> Hiç eğitim yapmadan sınıflar için <code>"a photo of a {sınıf}"</code> metin vektörlerini çıkarıp test fotoğrafına en yüksek kosinüs benzerliğini vereni seç!`,
+    trap:`CLIP'te batch boyutu ${M('N')} çok büyük (ör. 32.768) tutulmalıdır çünkü her pozitif örneğin zor negatiflerle (in-batch negatives) kıyaslanması öğrenme kalitesini doğrudan belirler! (<strong>SigLIP</strong> bunu ikili Sigmoid kaybıyla küçük batch'lere de açtı!)`,
+    microQ:`CLIP modelinde ${M('N')} boyutlu bir mini-batch içinde ${M('N\\times N')} görüntü-metin benzerlik matrisinde kaç tane pozitif (eşleşen) ve kaç tane negatif çift bulunur?`,
+    microOpts:['N pozitif (köşegen) ve N² − N negatif','N² pozitif ve 0 negatif','N/2 pozitif ve N/2 negatif','1 pozitif ve N−1 negatif'], microAns:0
+  },
+  {
+    u:5, title:'24. Öz-Gözetimli Vizyon (MAE, DINOv2) & Modern VLM’ler', svg:'vit_clip',
+    intuition:`Etiketli veri pahalıdır ama etiketsiz fotoğraf sınırsızdır! İnsan etiketi olmadan görsel dünyayı anlayan iki büyük paradigma: <strong>Maskeli Görüntü Modelleme (MAE)</strong> ve <strong>Öz-Damıtma (DINO / DINOv2)</strong>!`,
+    def:`• <strong>MAE (Masked Autoencoders — He et al.):</strong> Görüntü yamalarının tam <strong>%75'ini</strong> rastgele gizler! Ağır ViT Encoder yalnızca görünen %25 yamayı işler (4× hızlı!), hafif Decoder gizlenen pikselleri MSE ile geri kurar.<br>• <strong>DINO / DINOv2 (Self-Distillation):</strong> Aynı görüntünün farklı kırpmalarını (global + yerel) Öğrenci ve EMA-Öğretmen ağlarına verip çıktı dağılımlarını eşler — şaşırtıcı biçimde hiçbir segmentasyon etiketi görmeden nesne sınırlarını kendiliğinden öğrenir!<br>• <strong>Modern VLM (LLaVA / Gemini / Qwen-VL):</strong> <code>ViT Encoder → Projeksiyon (MLP/Q-Former) → LLM</code> hattıyla görüntü tokenlarını doğrudan metin tokenlarının yanına yerleştirir!`,
+    proof:`Neden BERT metinde %15 maskelerken MAE görüntüde <strong>%75</strong> maskeler? Çünkü görüntülerde pikseller komşularıyla aşırı derecede tekrarlıdır (yüksek uzamsal artıklık); %15 maskelersen ağ anlamsal öğrenmeden basit interpolasyonla kopya çeker!`,
+    example:`DINOv2 özellikleri tek bir lineer katmanla bile derinlik tahmini, semantik segmentasyon ve 3D eşleştirmede olağanüstü başarı verir.`,
+    trap:`DINO gibi pozitif-çiftli öz-gözetimli yöntemlerde tüm görüntülerin aynı sabit vektöre çökmesini (<strong>Representation Collapse</strong>) önlemek için <strong>Stop-Gradient + Centering + Sharpening</strong> şarttır!`,
+    microQ:`MAE (Masked Autoencoders) görüntülerde BERT'in metindeki %15 maskeleme oranı yerine neden çok yüksek (%75) bir maskeleme oranı kullanır?`,
+    microOpts:['Görüntülerde komşu pikseller aşırı tekrarlı olduğundan düşük maskelemede ağ anlam öğrenmeden kolayca interpolasyon yapabileceği için','GPU belleği yetmediği için','Sadece siyah-beyaz çalıştığı için','ResNet gerektirdiği için'], microAns:0
+  },
+
+  // UNIT 7 (24..27)
+  {
+    u:6, title:'25. Epipolar Geometri: Essential (E) & Fundamental (F) Matris', svg:'pinhole_cam',
+    intuition:`İki gözün (veya hareket eden bir dronun iki karesi) aynı 3D noktaya baktığında, 1. görüntüdeki bir pikselin 2. görüntüdeki karşılığını tüm 2D resimde aramana gerek yoktur — o nokta kesinlikle tek bir <strong>Epipolar Doğru</strong> üzerinde yatmak zorundadır!`,
+    def:`İki kamera arasındaki dönüş ${M('R')}, öteleme ${M('\\mathbf{t}')}:<br>• <strong>Essential Matris (Kalibreli kameralar):</strong> ${M('E = [\\mathbf{t}]_\\times R')}, &nbsp; ${M('\\hat{\\mathbf{x}}\'^T E \\hat{\\mathbf{x}} = 0')} (${M('\\mathrm{rank}(E)=2')}, iki tekil değeri <strong>eşit</strong>: ${M('\\sigma_1 = \\sigma_2, \\sigma_3 = 0')})!<br>• <strong>Fundamental Matris (Kalibresiz piksel koordinatları):</strong> ${M('F = K\'^{-T} E K^{-1}')}, &nbsp; <strong>${M('\\mathbf{x}\'^T F \\mathbf{x} = 0')}</strong> (${M('\\mathrm{rank}(F)=2')}, 7 DoF — <strong>8-Nokta Algoritması</strong>!).`,
+    proof:`İki kamera merkezi ${M('O_1, O_2')} ve 3D nokta ${M('P')} aynı düzlemdedir (Epipolar Düzlem)! Eşdüzlemlilik şartı ${M('\\hat{\\mathbf{x}}\' \\cdot (\\mathbf{t} \\times R\\hat{\\mathbf{x}}) = 0')} olup çapraz çarpımı ters-simetrik matris ${M('[\\mathbf{t}]_\\times')} ile yazınca ${M('\\hat{\\mathbf{x}}\'^T E \\hat{\\mathbf{x}} = 0')} 1 satırda ispatlanır!`,
+    example:`${M('E')} matrisinin SVD'sinden (Modül 1!) kameranın 3D hareketi ${M('(R, \\mathbf{t})')} ölçek farkıyla doğrudan kurtarılır — işte <strong>Structure from Motion (SfM / COLMAP)</strong> ve <strong>Visual SLAM</strong>'in kalbi!`,
+    trap:`8-Nokta algoritmasıyla bulunan ham ${M('F')} matrisinin gürültü yüzünden rankı 3 çıkabilir; mutlaka SVD alıp en küçük tekil değeri ${M('\\sigma_3 = 0')} sıfırlayarak rank-2 zorlanır!`,
+    microQ:`İki görüntü arasındaki Epipolar kısıt denklemi ${M('\\mathbf{x}\'^T F \\mathbf{x} = 0')} içindeki Fundamental matris ${M('F \\in \\mathbb{R}^{3\\times 3}')}'nin rankı ve determinantı kaç olmalıdır?`,
+    microOpts:['Rank(F) = 2 ve det(F) = 0','Rank(F) = 3 ve det(F) = 1','Rank(F) = 1 ve det(F) = 0','Rank(F) = 3 ve det(F) ≠ 0'], microAns:0
+  },
+  {
+    u:6, title:'26. Stereo Derinlik (Disparity), Triangülasyon & SLAM', svg:'pinhole_cam',
+    intuition:`İki gözünü sırayla kapatıp parmağına bak: Parmağın yakındayken çok kayar, uzaktayken neredeyse hiç kaymaz! İşte bu yatay piksel kaymasına <strong>Disparity (${M('d = u_L - u_R')})</strong> denir ve derinliği milimetrik ölçer!`,
+    def:`Doğrultulmuş (Rectified) paralel stereo kameralar (odak ${M('f')}, iki lens arası mesafe Baseline ${M('B')}):<br>• <strong>Stereo Derinlik Formülü:</strong> <strong>${M('Z = \\frac{f \\cdot B}{d}')}</strong> (${M('d = u_L - u_R')}).<br>• <strong>Derinlik Belirsizliği:</strong> ${M('|\\Delta Z| = \\frac{Z^2}{f B} |\\Delta d|')} — mesafe ${M('Z')} arttıkça stereo hatası <strong>karesiyle (${M('Z^2')})</strong> büyür!`,
+    proof:`Sol kamerada ${M('u_L = f X / Z')}, sağ kamerada ${M('u_R = f(X - B) / Z')}. İkisini çıkar: ${M('u_L - u_R = \\frac{f B}{Z} \\implies Z = \\frac{f B}{d}')} ✓! (Lab 5'te canlı test et!).`,
+    example:`${M('f = 800\\text{ px}, B = 0.12\\text{ m}')} olan bir otonom araç stereo kamerasında bir yaya sol ve sağ karede ${M('d = 16\\text{ px}')} kayıyorsa uzaklığı tam ${M('Z = \\frac{800 \\times 0.12}{16} = 6.0\\text{ metre}')}'dir!`,
+    trap:`Düz beyaz bir duvarda doku (texture) olmadığı için klasik stereo eşleştirme başarısız olur — bu yüzden modern sistemler tek/çift kamera derinlik tahmini için <strong>Depth Anything / RAFT-Stereo</strong> gibi derin ağlar kullanır.`,
+    microQ:`Doğrultulmuş bir stereo kamerada (${M('Z = f B / d')}) nesnenin uzaklığı ${M('Z')} 2 katına çıkarsa, sabit piksel ölçüm hatası ${M('\\Delta d')} için derinlik hatası ${M('\\Delta Z')} kaç katına çıkar?`,
+    microOpts:['4 katına (Z² ile orantılı!)','2 katına','Değişmez','Yarıya iner'], microAns:0
+  },
+  {
+    u:6, title:'27. NeRF (Neural Radiance Fields) & Hacimsel Işın İntegrali', svg:'nerf_3dgs',
+    intuition:`Bir heykelin etrafından 50 fotoğraf çektin. Hiç 3D poligon (mesh) modellemeden, kamerayı daha önce hiç çekmediğin yeni bir açıya koyup fotogerçekçi görüntü üretebilir misin? 2020'de <strong>NeRF</strong> tüm 3D sahneyi tek bir küçük MLP'nin ağırlıklarına kodladı!`,
+    def:`• <strong>NeRF Fonksiyonu:</strong> ${M('F_\\Theta: (\\mathbf{x}, \\mathbf{d}) \\mapsto (\\mathbf{c}, \\sigma)')} (3D konum + bakış yönü → RGB renk + hacim yoğunluğu).<br>• <strong>Hacimsel Rendering (Volumetric Integration):</strong> Işın ${M('\\mathbf{r}(t) = \\mathbf{o} + t\\mathbf{d}')} boyunca:<br>${M('\\hat{C}(\\mathbf{r}) = \\int_{t_n}^{t_f} T(t)\\, \\sigma(\\mathbf{r}(t))\\, \\mathbf{c}(\\mathbf{r}(t), \\mathbf{d})\\, dt')}, &nbsp; geçirgenlik ${M('T(t) = \\exp\\left(-\\int_{t_n}^t \\sigma(s)\\,ds\\right)')}.<br>• <strong>Fourier Positional Encoding:</strong> ${M('\\gamma(p) = [\\sin(2^0\\pi p), \\cos(2^0\\pi p), \\dots, \\sin(2^{L-1}\\pi p)]')} (MLP'nin spektral önyargısını kırıp keskin detayları öğrenmesini sağlar!).`,
+    proof:`Standart MLP'ler yüksek frekanslı keskin dokuları öğrenmekte zorlanır (Spectral Bias → bulanık resim!). Girdiyi ${M('\\gamma(p)')} Fourier özelliklerine yükseltmek (NTK teorisi!) görüntüyü bıçak gibi keskinleştirir!`,
+    example:`NeRF tamamen türevlenebilirdir: yalnızca gerçek piksel rengi ile render edilen piksel arasındaki basit <strong>MSE kaybı (${M('||\\hat{C}(\\mathbf{r}) - C(\\mathbf{r})||_2^2')})</strong> ile tüm 3D geometri sıfırdan öğrenilir!`,
+    trap:`Klasik NeRF'in en büyük kusuru hızıdır: Tek bir piksel için ışın boyunca 128–256 noktada MLP sorgulanır ⇒ 1 kare çizmek saniyeler sürer!`,
+    microQ:`NeRF mimarisinde 3D koordinat ${M('(x, y, z)')} doğrudan MLP'ye verilmek yerine neden yüksek frekanslı sinüs/kosinüs Positional Encoding ${M('\\gamma(p)')}'den geçirilir?`,
+    microOpts:['MLP’lerin düşük frekansa meyilli (Spectral Bias) olmasını kırıp keskin yüksek frekanslı detayları öğrenmek için','Işın sayısını azaltmak için','Sadece siyah-beyaz görüntü üretmek için','Kamerayı kalibre etmek için'], microAns:0
+  },
+  {
+    u:6, title:'28. 3D Gaussian Splatting (3DGS) & Nokta Bulutu (PointNet)', svg:'nerf_3dgs',
+    intuition:`2023'te <strong>3D Gaussian Splatting (3DGS)</strong> 3D vizyonu sarstı: NeRF'in yavaş sinir ağı sorguları yerine sahneyi milyonlarca yarı saydam, renkli, döndürülmüş <strong>3D Elipsoid (Gaussian)</strong> bulutu olarak temsil edip GPU'da <strong>100+ FPS gerçek zamanlı</strong> çiziyor!`,
+    def:`• <strong>3D Gaussian Parametreleri:</strong> Merkez ${M('\\boldsymbol{\\mu} \\in \\mathbb{R}^3')}, 3D Kovaryans ${M('\\Sigma = R S S^T R^T')} (daima pozitif yarı-tanımlı!), opaklık ${M('\\alpha')} ve bakış-bağımlı renk (<strong>Küresel Harmonikler / SH</strong> — Modül 2!).<br>• <strong>EWA Splatting (2D İzdüşüm):</strong> ${M('\\Sigma\' = J W \\Sigma W^T J^T')} (3D elipsoidi 2D ekrana elips olarak yansıtıp önden arkaya alpha-blending ile rasterleştirir!).<br>• <strong>PointNet (3D LiDAR Nokta Bulutu):</strong> Noktaların sırasına duyarsız (<strong>Permütasyon Değişmez</strong>) olmak için her noktaya paylaşımlı MLP + <strong>Simetrik MaxPooling</strong> uygular: ${M('f(\\{x_1,\\dots,x_n\\}) = \\gamma(\\max_i h(x_i))')}!`,
+    proof:`Neden ${M('\\Sigma')} doğrudan öğrenilmez de ${M('R S S^T R^T')} (Kuaterniyon ${M('q')} + Ölçek ${M('s')}) olarak çarpanlara ayrılır? Çünkü serbest gradyan adımı ${M('\\Sigma')}'nın Pozitif Tanımlılık şartını bozup geçersiz (negatif yarıçaplı!) elipsoid üretebilir!`,
+    example:`Otonom araç LiDAR sensörleri 3D nokta bulutu üretir; PointNet / PointNet++ ve 3DGS robotik simülasyonun (World Models) temelidir!`,
+    trap:`3DGS eğitim sırasında boş bölgeleri doldurmak ve ince detayları yakalamak için yüksek gradyanlı büyük Gaussian'ları <strong>böler (Split)</strong>, küçükleri <strong>kopyalar (Clone)</strong>, şeffaf olanları siler (Prune)!`,
+    microQ:`3D Gaussian Splatting (3DGS)'te her 3D elipsoidin kovaryans matrisi ${M('\\Sigma')} doğrudan 6 sayı olarak değil neden ${M('\\Sigma = R S S^T R^T')} (döndürme + ölçek) olarak parametrelendirilir?`,
+    microOpts:['Gradient Descent sırasında Σ’nın her zaman simetrik ve pozitif yarı-tanımlı (geçerli elipsoid) kalmasını garantilemek için','Parametre sayısını 100 kat artırmak için','Sadece küre çizmek için','Renk eklemek için'], microAns:0
+  }
+];
+
+// ============================================================================
+// 5. SEQUENTIAL QUESTION BANK (UNIT 1..7, EASY -> MEDIUM -> HARD)
+// ============================================================================
+function buildMCQ(unitIdx, diff, q, correct, distractors, hint, steps) {
+  const cStr = String(correct);
+  const set = new Set([cStr]);
+  for (const d of distractors) {
+    if (set.size >= 4) break;
+    const s = String(d);
+    if (s !== cStr && s !== 'NaN') set.add(s);
+  }
+  let k = 1;
+  while (set.size < 4) set.add(String(k++));
+  const opts = shuffle([...set]);
+  return { unitIdx, unitName: UNITS[unitIdx], diff, q, opts, ansIdx: opts.indexOf(cStr), hint, steps };
+}
+
+function generateQuestion(unitIdx, diff) {
+  // UNIT 1: Camera Math & Classical Vision
+  if (unitIdx === 0) {
+    if (diff === 'Kolay') {
+      const f = pick([500, 800, 1000]), X = pick([2, 3, 4]), Z = pick([4, 5, 10]);
+      const u = Number(((f * X) / Z).toFixed(1));
+      return buildMCQ(0, diff,
+        `Odak uzaklığı ${M(`f = ${f}\\text{ px}`)} olan bir Pinhole kamerada (${M('c_x = 0')}) 3D nokta ${M(`(X, Y, Z) = (${X}, 0, ${Z})\\text{ m}`)} konumundaysa görüntüdeki yatay piksel konumu ${M('u = f X / Z')} kaçtır?`,
+        `${u} px`, [`${Number((f*Z/X).toFixed(1))} px`, `${f * X} px`, `${Number((u/2).toFixed(1))} px`],
+        `Benzer üçgenler: ${M('u = f \\cdot X / Z')}.`,
+        `${M(`u = ${f} \\cdot \\frac{${X}}{${Z}} = ${u}\\text{ px}`)}.`);
+    }
+    if (diff === 'Orta') {
+      const K = pick([5, 7, 9, 11]);
+      const ratio = Number(((K * K) / (2 * K)).toFixed(2));
+      return buildMCQ(0, diff,
+        `${K}×${K} boyutlu ayrılabilir (separable) bir 2D Gaussian filtresini iki 1D filtre (${K}×1 ve 1×${K}) olarak uygulamak piksel başına çarpma sayısını kaç kat azaltır?`,
+        `${ratio} kat`, [`${K} kat`, `${K * K} kat`, '2 kat'],
+        `Standart: ${M('K^2')}, Ayrılabilir: ${M('2K')} ⇒ oran ${M('K / 2')}.`,
+        `${M(`\\frac{${K}^2}{2(${K})} = \\frac{${K}}{2} = ${ratio}`)} kat hızlanma!`);
+    }
+    return buildMCQ(0, diff,
+      `Tuz-biber (salt-and-pepper — rastgele 0 ve 255 bozuk pikseller) gürültüsünü kenarları koruyarak en etkili temizleyen filtre hangisidir?`,
+      'Medyan Filtre (Median Filter — doğrusal olmayan)',
+      ['Box Blur (Ortalama Filtre)', 'Sobel X Filtresi', 'Laplacian Filtresi'],
+      `Ortalama filtreler 0/255 uç değerlerinden aşırı etkilenir; medyan ise ortanca değeri seçer!`,
+      `Medyan filtre doğrusal olmayan sıra istatistiği kullandığı için tekil uç pikselleri kenarları bulandırmadan yok eder.`);
+  }
+
+  // UNIT 2: 2D/3D Conv & Receptive Field
+  if (unitIdx === 1) {
+    if (diff === 'Kolay') {
+      const W = pick([32, 64, 128]), K = pick([3, 5]), P = K === 3 ? 1 : 2, S = 2;
+      const O = Math.floor((W - K + 2*P) / S) + 1;
+      return buildMCQ(1, diff,
+        `${W}×${W} girişe ${K}×${K} çekirdek, ${M(`P=${P}, S=${S}`)} uygulanırsa 2D konvolüsyon çıktı genişliği kaç olur?`,
+        O, [O - 1, O + 1, W],
+        `${M('O = \\lfloor(W - K + 2P)/S\\rfloor + 1')}.`,
+        `${M(`\\lfloor(${W} - ${K} + ${2*P}) / ${S}\\rfloor + 1 = ${O}`)}.`);
+    }
+    if (diff === 'Orta') {
+      const K = pick([3, 5]), d = pick([2, 3, 4]);
+      const keff = K + (K - 1) * (d - 1);
+      return buildMCQ(1, diff,
+        `${K}×${K} bir çekirdeğe dilation oranı ${M(`d = ${d}`)} uygulanırsa etkin çekirdek boyutu ${M('K_{\\text{eff}}')} ne olur?`,
+        `${keff} × ${keff}`, [`${K * d} × ${K * d}`, `${K + d} × ${K + d}`, `${keff - 2} × ${keff - 2}`],
+        `${M('K_{\\text{eff}} = K + (K - 1)(d - 1)')}.`,
+        `${M(`${K} + (${K}-1)(${d}-1) = ${keff}`)}.`);
+    }
+    const cin = pick([32, 64]), cout = pick([64, 128]);
+    const std = 9 * cin * cout, ds = 9 * cin + cin * cout;
+    return buildMCQ(1, diff,
+      `Bias hariç ${M(`C_{\\text{in}}=${cin}, C_{\\text{out}}=${cout}`)} için 3×3 Depthwise Separable Conv toplam kaç ağırlık içerir?`,
+      ds, [std, 9 * cout + cin * cout, cin * cout],
+      `Depthwise (${M('9 C_{\\text{in}}')}) + Pointwise (${M('C_{\\text{in}} C_{\\text{out}}')}).`,
+      `${M(`9(${cin}) + (${cin})(${cout}) = ${9*cin} + ${cin*cout} = ${ds}`)} (Standart: ${std}!).`);
+  }
+
+  // UNIT 3: Modern CNN Architectures
+  if (unitIdx === 2) {
+    if (diff === 'Kolay') {
+      return buildMCQ(2, diff,
+        `ResNet ile DenseNet arasındaki temel bağlantı farkı nedir?`,
+        'ResNet özellikleri toplar (x + F(x)), DenseNet kanal ekseninde birleştirir (concat)',
+        ['ResNet sadece 1 katmanlıdır', 'DenseNet konvolüsyon kullanmaz', 'ResNet pooling yapmaz'],
+        `Toplama boyutu korur; birleştirme (concat) kanal sayısını k kadar büyütür.`,
+        `ResNet toplama (+), DenseNet ise tüm önceki özellik haritalarının kanal-bazlı birleştirmesini (concat) kullanır.`);
+    }
+    if (diff === 'Orta') {
+      return buildMCQ(2, diff,
+        `SE-Net (Squeeze-and-Excitation) bloğunda "Squeeze" adımı her ${M('H\\times W')} kanal haritasını tek bir skaler sayıya hangi işlemle sıkıştırır?`,
+        'Global Average Pooling (GAP)', ['3×3 Konvolüsyon', 'Softmax', 'Transposed Conv'],
+        `Her kanalın tüm uzamsal piksellerinin ortalaması alınır.`,
+        `Squeeze = GAP (${M('H\\times W\\times C \\to 1\\times 1\\times C')}), Excitation = Bottleneck MLP + Sigmoid.`);
+    }
+    return buildMCQ(2, diff,
+      `MobileNetV2'nin Inverted Residual bloğunda son 1×1 daraltma (projection) katmanından sonra neden <strong>ReLU kullanılmaz</strong> (Linear Bottleneck)?`,
+      'Düşük boyutlu darboğazda ReLU’nun negatif değerleri sıfırlaması ciddi bilgi kaybına yol açtığı için',
+      ['ReLU türevlenemediği için', 'Parametre sayısını artırdığı için', 'GPU desteklemediği için'],
+      `Düşük boyutlu manifoldda negatif ekseni ezmek özellikleri bozar!`,
+      `Sandler et al. gösterdi ki düşük boyutlu darboğaz katmanlarında doğrusal olmayan ReLU bilgiyi tahrip eder; lineer bırakmak doğruluğu artırır.`);
+  }
+
+  // UNIT 4: Object Detection
+  if (unitIdx === 3) {
+    if (diff === 'Kolay') {
+      const a = pick([80, 100, 120]), inter = pick([20, 40]);
+      const uni = 2 * a - inter;
+      const iou = Number((inter / uni).toFixed(2));
+      return buildMCQ(3, diff,
+        `Her ikisinin de alanı ${a} birim² olan iki tespit kutusunun kesişim alanı ${inter} birim² ise IoU skoru kaçtır?`,
+        iou, [Number((inter / a).toFixed(2)), Number((inter / (2*a)).toFixed(2)), Number((iou + 0.15).toFixed(2))],
+        `Birleşim = ${M('A + B - |A\\cap B|')}.`,
+        `Birleşim = ${a}+${a}−${inter} = ${uni} ⇒ ${M(`\\IoU = ${inter}/${uni} \\approx ${iou}`)}.`);
+    }
+    if (diff === 'Orta') {
+      const pt = pick([0.8, 0.9]), g = 2;
+      const mod = Number(Math.pow(1 - pt, g).toFixed(2));
+      return buildMCQ(3, diff,
+        `Focal Loss'ta (${M('\\gamma = 2')}) modelin çok kolay tahmin ettiği bir arka plan kutusu (${M(`p_t = ${pt}`)}) için modülasyon çarpanı ${M('(1 - p_t)^\\gamma')} kaçtır?`,
+        mod, [Number((1 - pt).toFixed(2)), pt, Number((pt * pt).toFixed(2))],
+        `${M(`(1 - ${pt})^2`)}.`,
+        `${M(`(1 - ${pt})^2 = ${(1-pt).toFixed(1)}^2 = ${mod}`)} (kolay arka plan kaybı ciddi biçimde bastırıldı!).`);
+    }
+    return buildMCQ(3, diff,
+      `GIoU (Generalized IoU) metriği iki kutu hiç kesişmeyip birbirinden çok uzaklaştığında hangi limite yaklaşır?`,
+      '−1 (GIoU ∈ (−1, 1])', ['0', '−∞', '+1'],
+      `${M('\\GIoU = \\IoU - \\frac{|C \\setminus (A\\cup B)|}{|C|}')} ifadesinde ${M('|C| \\to \\infty')} gönder!`,
+      `Kesişim yokken ${M('\\IoU = 0')} ve boş alan oranı ${M('\\to 1')} olduğundan ${M('\\GIoU \\to -1')}.`);
+  }
+
+  // UNIT 5: Segmentation
+  if (unitIdx === 4) {
+    if (diff === 'Kolay') {
+      const a = 60, b = 40, inter = 25;
+      const dice = Number(((2 * inter) / (a + b)).toFixed(2));
+      return buildMCQ(4, diff,
+        `Tahmin maskesinin alanı ${a} px, gerçek maskenin alanı ${b} px ve kesişimleri ${inter} px ise Dice katsayısı ${M('\\frac{2|A\\cap B|}{|A|+|B|}')} kaçtır?`,
+        dice, [Number((inter / (a + b - inter)).toFixed(2)), Number((inter / (a + b)).toFixed(2)), 0.75],
+        `${M('\\Dice = \\frac{2 \\cdot 25}{60 + 40}')}.`,
+        `${M(`\\frac{50}{100} = ${dice}`)}.`);
+    }
+    if (diff === 'Orta') {
+      const W = pick([8, 16, 32]);
+      const O = (W - 1) * 2 - 2 * 1 + 4;
+      return buildMCQ(4, diff,
+        `U-Net Decoder'da ${W}×${W} haritaya ${M('K=4, S=2, P=1')} ile Transposed Convolution uygulanırsa çıktı boyutu nedir?`,
+        `${O} × ${O}`, [`${O - 2} × ${O - 2}`, `${W} × ${W}`, `${W / 2} × ${W / 2}`],
+        `${M('O = (W - 1)S - 2P + K')}.`,
+        `${M(`(${W} - 1)(2) - 2(1) + 4 = ${O}`)} (tam 2× büyütme!).`);
+    }
+    return buildMCQ(4, diff,
+      `Transposed Convolution'da çekirdek boyutu ${M('K')} adım sayısı ${M('S')}'ye tam bölünmediğinde (ör. ${M('K=3, S=2')}) oluşan görsel bozulmaya ne ad verilir?`,
+      'Dama Tahtası Bozulması (Checkerboard Artifacts)',
+      ['Mode Collapse', 'Over-smoothing', 'Vanishing Gradient'],
+      `Eşitsiz örtüşme periyodik koyu/açık kare desenleri yaratır.`,
+      `Checkerboard Artifacts oluşur; çözümü Bilinear/Nearest Upsampling + standart Conv kullanmaktır.`);
+  }
+
+  // UNIT 6: ViT, Swin & CLIP
+  if (unitIdx === 5) {
+    if (diff === 'Kolay') {
+      const H = pick([224, 384]), P = pick([16, 32]);
+      const N = (H / P) * (H / P);
+      return buildMCQ(5, diff,
+        `${H}×${H} boyutlu bir görüntü ${P}×${P} yamalara bölünüp başına 1 adet <code>[CLS]</code> token eklenirse ViT Encoder'a giren <strong>toplam token sayısı</strong> kaçtır?`,
+        N + 1, [N, H / P, N * 2],
+        `${M('N_{\\text{top}} = (H/P)^2 + 1')}.`,
+        `${M(`(${H}/${P})^2 + 1 = ${N} + 1 = ${N + 1}`)} token.`);
+    }
+    if (diff === 'Orta') {
+      return buildMCQ(5, diff,
+        `ViT'de yama boyutu ${M('16\\times 16')}'dan ${M('8\\times 8')}'e yarıya indirilirse token sayısı ${M('N')} ve Self-Attention bellek/zaman maliyeti (${M('\\mathcal{O}(N^2)')}) sırasıyla kaç katına çıkar?`,
+        'Token 4 kat, Attention 16 kat', ['Token 2 kat, Attention 4 kat', 'İkisi de 2 kat', 'Token 4 kat, Attention 4 kat'],
+        `2D'de kenarı yarıya bölmek parça sayısını ${M('2\\times 2 = 4')} kat artırır; karesi ${M('4^2 = 16')}!`,
+        `Token sayısı 4×, ${M('N\\times N')} dikkat matrisi ise ${M('4^2 = 16\\times')} büyür!`);
+    }
+    return buildMCQ(5, diff,
+      `CLIP modelinde eğitilmiş görüntü ve metin gömücülerinin hiç yeni eğitim yapmadan yeni sınıfları tanımasına (Zero-Shot) imkan veren benzerlik ölçütü nedir?`,
+      'L2-normalize görüntü ve metin embedding’lerinin Kosinüs Benzerliği',
+      ['Öklid piksel farkı (MSE)', 'IoU skoru', 'Determinant'],
+      `InfoNCE kaybı eşleşen görüntü ve metin vektörlerini birim kürede aynı yöne hizalar.`,
+      `Her sınıf metninin embedding'i ile test görüntüsünün embedding'i arasındaki kosinüs benzerliği (${M('\\mathbf{u}^T\\mathbf{v}')}) en yüksek olan sınıf seçilir.`);
+  }
+
+  // UNIT 7: 3D Vision: Epipolar, NeRF & 3DGS
+  if (diff === 'Kolay') {
+    const f = pick([500, 600, 800]), B = pick([0.1, 0.2]), d = pick([10, 20, 25]);
+    const Z = Number(((f * B) / d).toFixed(2));
+    return buildMCQ(6, diff,
+      `Doğrultulmuş stereo kamerada ${M(`f = ${f}\\text{ px}`)}, taban çizgisi ${M(`B = ${B}\\text{ m}`)} ve ölçülen disparity ${M(`d = ${d}\\text{ px}`)} ise nesnenin derinliği ${M('Z = f B / d')} kaç metredir?`,
+      `${Z} m`, [`${Number((Z*2).toFixed(2))} m`, `${Number((Z/2).toFixed(2))} m`, `${Number((d/(f*B)).toFixed(2))} m`],
+      `${M('Z = \\frac{f \\cdot B}{d}')}.`,
+      `${M(`Z = \\frac{${f} \\times ${B}}{${d}} = ${Z}\\text{ m}`)}.`);
+  }
+  if (diff === 'Orta') {
+    return buildMCQ(6, diff,
+      `Kalibreli iki kamera arasındaki Essential Matris ${M('E = [\\mathbf{t}]_\\times R')} için üç tekil değer (${M('\\sigma_1, \\sigma_2, \\sigma_3')}) hangi özel koşulu sağlar?`,
+      M('\\sigma_1 = \\sigma_2 > 0 \\text{ ve } \\sigma_3 = 0'),
+      [M('\\sigma_1 = \\sigma_2 = \\sigma_3 = 1'), M('\\sigma_1 > \\sigma_2 > \\sigma_3 > 0'), M('\\sigma_1 = 0')],
+      `Essential matrisin rankı 2'dir ve iki sıfır-olmayan tekil değeri birbirine eşittir!`,
+      `${M('E')} matrisinin karakterizasyonu tam olarak ${M('\\sigma_1 = \\sigma_2 > 0, \\; \\sigma_3 = 0')}'dır.`);
+  }
+  return buildMCQ(6, diff,
+    `PointNet mimarisinin 3D LiDAR nokta bulutlarındaki nokta sıralamasına karşı tam <strong>Permütasyon Değişmez (Permutation Invariant)</strong> olmasını sağlayan simetrik katman hangisidir?`,
+    'Paylaşımlı nokta-bazlı MLP sonrası Global MaxPooling',
+    ['2D Konvolüsyon', 'RNN / LSTM', 'Sıralı 1D Konvolüsyon'],
+    `Giriş sırası değiştiğinde sonucu değişmeyen simetrik fonksiyon (${M('\\max')}, toplam)!`,
+    `PointNet her noktayı bağımsız MLP ile işleyip tüm noktalar üzerinden simetrik <code>max</code> havuzlama alarak sıralamadan tamamen bağımsız global özellik çıkarır.`);
+}
+
+// ============================================================================
+// 6. 14 CLASSIC WRITTEN EXAM ARCHIVE (İTÜ YZVM 304 / CS231n / MIT 6.819)
+// ============================================================================
+const CLASSIC_EXAMS = [
+  { id:'cv1', unit:1, tag:'Vize • 12 Puan', q:`İç matrisi ${M('K = ')} ${MAT([[800,0,320],[0,800,240],[0,0,1]])} olan bir kameranın kendi koordinat sisteminde ${M('P = (1.5, -0.5, 5.0)\\text{ m}')} noktasının 2D piksel koordinatlarını ${M('(u, v)')} hesaplayın.`, hint:`${M('u = f_x(X/Z) + c_x')}, ${M('v = f_y(Y/Z) + c_y')}.`, sol:`• ${M('u = 800(1.5 / 5.0) + 320 = 240 + 320 = 560\\text{ px}')}.<br>• ${M('v = 800(-0.5 / 5.0) + 240 = -80 + 240 = 160\\text{ px}')}.<br>Piksel konumu: ${M('(560, 160)')}.` },
+  { id:'cv2', unit:1, tag:'Vize • 14 Puan', q:`RANSAC ile 2D Homografi (${M('s = 4')} nokta) kestirirken eşleşmelerin yalnızca %50'si doğru (inlier: ${M('w = 0.5')}) ise %99 olasılıkla en az bir temiz 4'lü örnek yakalamak için gereken minimum iterasyon sayısını ${M('N')} hesaplayın (${M('\\ln(0.01) \\approx -4.605, \\; \\ln(15/16) \\approx -0.0645')}).`, hint:`${M('N = \\frac{\\ln(1-p)}{\\ln(1-w^s)}')}.`, sol:`1) Bir denemede 4'ünün de inlier olma olasılığı: ${M('w^4 = (0.5)^4 = 1/16 = 0.0625')}.<br>2) ${M('N = \\frac{\\ln(0.01)}{\\ln(1 - 1/16)} = \\frac{-4.605}{-0.0645} \\approx 71.4 \\implies 72')} iterasyon yeterlidir!` },
+  { id:'cv3', unit:2, tag:'Vize • 14 Puan', q:`${M('128\\times 128\\times 3')} bir görüntü sırasıyla: 1) Conv(3×3, 32 filtre, S=1, P=1), 2) MaxPool(2×2, S=2), 3) Conv(3×3, 64 filtre, S=2, P=1) katmanlarından geçiyor. Son çıktı tensör boyutunu, toplam parametre sayısını (bias dahil) ve 3. katman Alıcı Alanını (${M('r_3')}) bulun.`, hint:`Her adımda ${M('(r_l, j_l)')} çiftini güncelle!`, sol:`• Boyutlar: ${M('128\\times 128\\times 32 \\to 64\\times 64\\times 32 \\to 32\\times 32\\times 64')}.<br>• Parametre: Katman 1 = ${M('(9\\cdot 3 + 1)\\cdot 32 = 896')}; Katman 2 = 0; Katman 3 = ${M('(9\\cdot 32 + 1)\\cdot 64 = 18.496')} ⇒ Toplam = <strong>19.392</strong>.<br>• Alıcı Alan: ${M('(r_0, j_0)=(1,1) \\to (3,1) \\to (4,2) \\to r_3 = 4 + (3-1)\\cdot 2 = 8')} ⇒ <strong>8×8</strong>.` },
+  { id:'cv4', unit:2, tag:'Vize • 12 Puan', q:`İki adet ardışık ${M('3\\times 3')} konvolüsyonun (her biri ${M('C')} kanaldan ${M('C')} kanala) tek bir ${M('5\\times 5')} konvolüsyonla aynı Alıcı Alana sahip olduğunu gösterip parametre tasarruf oranını hesaplayın.`, hint:`İki ${M('3\\times 3')} için ${M('r_2 = 3 + 2(1) = 5')}; parametreleri karşılaştır!`, sol:`• Tek ${M('5\\times 5')}: ${M('25 C^2')} ağırlık.<br>• İki ${M('3\\times 3')}: ${M('2 \\times (9 C^2) = 18 C^2')} ağırlık.<br>• Tasarruf: ${M('\\frac{25-18}{25} = %28')} daha az parametre + fazladan 1 doğrusal olmayan ReLU katmanı!` },
+  { id:'cv5', unit:3, tag:'Vize • 14 Puan', q:`ResNet-50 Bottleneck bloğunda (${M('256 \\xrightarrow{1\\times 1} 64 \\xrightarrow{3\\times 3} 64 \\xrightarrow{1\\times 1} 256')}) toplam ağırlık sayısını hesaplayıp, doğrudan iki adet ${M('256 \\xrightarrow{3\\times 3} 256')} bloklu klasik ResNet-34 bloğuyla karşılaştırın.`, hint:`Bottleneck = ${M('256\\cdot 64 + 9\\cdot 64^2 + 64\\cdot 256')}.`, sol:`• Bottleneck: ${M('16.384 + 36.864 + 16.384 = 69.632')} ağırlık.<br>• İki 3×3 (256 kanal): ${M('2 \\times 9 \\times 256^2 = 1.179.648')} ağırlık!<br>• Bottleneck tam <strong>17 kat</strong> daha verimlidir!` },
+  { id:'cv6', unit:3, tag:'Vize • 12 Puan', q:`EfficientNet ölçekleme denkleminde ${M('\\alpha = 1.2, \\; \\beta = 1.1, \\; \\gamma = 1.15')} katsayılarıyla ${M('\\phi = 2')} seçildiğinde ağın derinlik, genişlik, çözünürlük ve yaklaşık FLOPs artış çarpanlarını hesaplayın.`, hint:`${M('d = \\alpha^2, w = \\beta^2, r = \\gamma^2')}; FLOPs ${M('\\propto (\\alpha\\beta^2\\gamma^2)^\\phi \\approx 2^\\phi')}.`, sol:`• Derinlik ${M('1.2^2 = 1.44\\times')}, Genişlik ${M('1.1^2 = 1.21\\times')}, Çözünürlük ${M('1.15^2 = 1.32\\times')}.<br>• FLOPs: ${M('(1.2 \\cdot 1.21 \\cdot 1.3225)^2 \\approx 1.92^2 \\approx 3.7\\times \\approx 2^2')}.` },
+  { id:'cv7', unit:4, tag:'Vize • 14 Puan', q:`Kutu A: ${M('(x_1,y_1,x_2,y_2) = (0, 0, 10, 10)')} ve Kutu B: ${M('(5, 5, 15, 15)')}. Bu iki kutu için hem <strong>IoU</strong> hem de <strong>GIoU</strong> değerlerini adım adım hesaplayın.`, hint:`Kesişim ${M('[5,10]\\times[5,10]')} (alan 25), kapsayan dış kutu ${M('C = [0,15]\\times[0,15]')} (alan 225)!`, sol:`1) ${M('|A|=100, |B|=100, |A\\cap B|=25 \\implies |A\\cup B| = 175')}.<br>2) ${M('\\IoU = 25 / 175 = 1/7 \\approx 0.143')}.<br>3) Dış kutu ${M('|C| = 225')}, boş alan ${M('225 - 175 = 50')} ⇒ ${M('\\GIoU = 0.143 - \\frac{50}{225} = 0.143 - 0.222 = -0.079')}.` },
+  { id:'cv8', unit:4, tag:'Final • 14 Puan', q:`Tek bir sınıf için güven skoruna göre sıralanmış 5 tahminin sonuçları şöyledir: <code>[TP, FP, TP, TP, FP]</code> ve görüntüde toplam <strong>4 gerçek nesne</strong> vardır. Her adımda Precision ve Recall çiftlerini yazıp 11-nokta/all-point AP değerini hesaplayın.`, hint:`Recall = birikimli TP / 4; Precision = birikimli TP / sıra no.`, sol:`1) TP → P=1.00, R=0.25.<br>2) FP → P=0.50, R=0.25.<br>3) TP → P=0.67, R=0.50.<br>4) TP → P=0.75, R=0.75 (Monoton zarf: R=0.50'de P max(0.67, 0.75)=0.75!).<br>5) FP → P=0.60, R=0.75.<br>Eğri altı alan: ${M('\\AP = 0.25(1.00) + 0.25(0.75) + 0.25(0.75) = 0.625')} (%62.5).` },
+  { id:'cv9', unit:5, tag:'Final • 14 Puan', q:`2×2 bir özellik haritası ${M('F = ')} ${MAT([[10, 20],[30, 40]])} üzerinde RoIAlign'ın kesirli örnekleme noktası ${M('(x, y) = (0.3, 0.6)')} için <strong>Bilinear İnterpolasyon</strong> değerini hesaplayın.`, hint:`Önce yatayda (${M('x=0.3')}) üst ve alt satırı interpole et, sonra dikeyde (${M('y=0.6')}) birleştir!`, sol:`1) Üst satır (${M('y=0')}): ${M('0.7(10) + 0.3(20) = 13')}.<br>2) Alt satır (${M('y=1')}): ${M('0.7(30) + 0.3(40) = 33')}.<br>3) Dikey (${M('y=0.6')}): ${M('0.4(13) + 0.6(33) = 5.2 + 19.8 = 25.0')} ✓!` },
+  { id:'cv10', unit:5, tag:'Final • 12 Puan', q:`İkili segmentasyonda ${M('\\mathrm{IoU} = \\frac{TP}{TP+FP+FN}')} ile ${M('\\mathrm{Dice} = \\frac{2TP}{2TP+FP+FN}')} arasındaki kesin cebirsel bağıntıyı türetip her zaman ${M('\\mathrm{Dice} \\ge \\mathrm{IoU}')} olduğunu gösterin.`, hint:`Pay ve paydayı ${M('TP+FP+FN')} ile böl!`, sol:`${M('\\mathrm{Dice} = \\frac{2\\,\\mathrm{IoU}}{1 + \\mathrm{IoU}}')} ve ${M('\\mathrm{IoU} = \\frac{\\mathrm{Dice}}{2 - \\mathrm{Dice}}')}.<br>${M('\\mathrm{IoU} \\in [0,1]')} olduğundan ${M('1 + \\mathrm{IoU} \\le 2 \\implies \\frac{2}{1+\\mathrm{IoU}} \\ge 1 \\implies \\mathrm{Dice} \\ge \\mathrm{IoU}')} ✓!` },
+  { id:'cv11', unit:6, tag:'Final • 14 Puan', q:`${M('224\\times 224')} görüntü için ViT (yama ${M('P=16')}, ${M('N=196')}) ile Swin Transformer (${M('56\\times 56')} ilk aşamada ${M('M=7')} pencereli W-MSA) arasındaki Self-Attention iç çarpım karmaşıklıklarını (${M('N^2')} vs ${M('N M^2')}) ${M('56\\times 56')} çözünürlükte (${M('N=3136')}) kıyaslayın.`, hint:`Global: ${M('3136^2')}, Window (${M('M=7')}): ${M('3136 \\times 49')}.`, sol:`• Global MSA: ${M('3136^2 = 9.834.496')} etkileşim.<br>• Swin W-MSA (${M('7\\times 7')}): ${M('3136 \\times 49 = 153.664')} etkileşim.<br>• Tam <strong>64 kat</strong> daha az Self-Attention maliyeti!` },
+  { id:'cv12', unit:6, tag:'Final • 14 Puan', q:`CLIP'te batch boyutu ${M('N = 4')} iken tüm görüntü ve metinler birbirine tam ortogonal (yanlış çiftler 0), doğru eşleşen köşegenler ${M('1.0')} ve sıcaklık ${M('\\tau = 0.5')} ise ${M('\\mathcal{L}_{I\\to T}')} InfoNCE kaybını hesaplayın (${M('e^2 \\approx 7.39')}).`, hint:`Her satırda logitler ${M('(2, 0, 0, 0)')} olur ⇒ ${M('-\\ln\\frac{e^2}{e^2 + 3}')}.`, sol:`${M('p_i = \\frac{e^{1/0.5}}{e^{1/0.5} + 3 e^0} = \\frac{7.39}{10.39} \\approx 0.711')}.<br>${M('\\mathcal{L}_{I\\to T} = -\\ln(0.711) \\approx 0.341')} nat.` },
+  { id:'cv13', unit:7, tag:'Final • 15 Puan', q:`Essential matris ${M('E = [\\mathbf{t}]_\\times R')} için ${M('\\mathbf{t}^T E = \\mathbf{0}^T')} olduğunu gösterip neden ${M('\\det(E) = 0')} olmak zorunda olduğunu ispatlayın.`, hint:`${M('[\\mathbf{t}]_\\times')} çapraz çarpım matrisi ters-simetriktir ve ${M('\\mathbf{t} \\times \\mathbf{t} = \\mathbf{0}')}!`, sol:`1) ${M('[\\mathbf{t}]_\\times^T = -[\\mathbf{t}]_\\times \\implies \\mathbf{t}^T [\\mathbf{t}]_\\times = -([\\mathbf{t}]_\\times \\mathbf{t})^T = -(\\mathbf{t}\\times\\mathbf{t})^T = \\mathbf{0}^T')}.<br>2) ${M('\\mathbf{t}^T E = (\\mathbf{t}^T [\\mathbf{t}]_\\times) R = \\mathbf{0}^T')} (${M('\\mathbf{t} \\neq \\mathbf{0}')} sol sıfır uzayında!).<br>3) Dolayısıyla ${M('\\rank(E) \\le 2 \\implies \\det(E) = 0')} ✓.` },
+  { id:'cv14', unit:7, tag:'Final • 14 Puan', q:`NeRF hacimsel rendering ayrık formülünde 2 nokta için ${M('\\alpha_1 = 0.6, \\; c_1 = 1.0')} (kırmızı) ve ${M('\\alpha_2 = 0.5, \\; c_2 = 0.0')} (siyah) veriliyor. Geçirgenlikler ${M('T_1, T_2')} ve son piksel rengi ${M('\\hat{C}')} nedir?`, hint:`${M('T_1 = 1')}, ${M('T_2 = 1 - \\alpha_1')}, ${M('\\hat{C} = \\sum_i T_i \\alpha_i c_i')}.`, sol:`1) ${M('T_1 = 1.0')}, ağırlık ${M('w_1 = 1.0(0.6) = 0.6')}.<br>2) ${M('T_2 = 1 - 0.6 = 0.4')}, ağırlık ${M('w_2 = 0.4(0.5) = 0.2')}.<br>3) Renk: ${M('\\hat{C} = 0.6(1.0) + 0.2(0.0) = 0.60')} (kalan %20 arka plana sızar!).` }
+];
+
+// ============================================================================
+// 7. MAIN TAB ROUTER & RENDERERS
+// ============================================================================
+function switchTab(t) {
+  stopTimer();
+  activeTab = t;
+  document.querySelectorAll('.nav-tab').forEach(b => b.classList.toggle('active', b.dataset.tab === t));
+  if (t === 'quiz' && !quiz.active) startQuiz('unit', 0);
+  else renderWorkspace();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function renderWorkspace() {
+  const ws = document.getElementById('workspace');
+  if (activeTab === 'book') ws.innerHTML = renderBook();
+  else if (activeTab === 'labs') { ws.innerHTML = renderLabs(); setTimeout(() => initActiveLab(), 30); }
+  else if (activeTab === 'quiz') ws.innerHTML = renderQuiz();
+  else if (activeTab === 'classic') ws.innerHTML = renderClassic();
+  else if (activeTab === 'cheat') ws.innerHTML = renderCheat();
+}
+
+// --- TAB 1: 28-PAGE TEXTBOOK ---
+function renderBook() {
+  const p = PAGES[currentPage];
+  const isRead = !!state.readPages[currentPage];
+  const readCount = Object.keys(state.readPages).length;
+  const pct = Math.round((readCount / PAGES.length) * 100);
+  const mDone = !!state.microDone[currentPage];
+
+  return `
+    <div class="book-layout">
+      <aside class="card toc-panel">
+        <div style="display:flex;justify-content:space-between;font-size:11.5px;color:var(--muted);margin-bottom:6px;">
+          <span>Kitap İlerlemesi</span><b style="color:var(--emerald-hi);">${readCount}/28 (%${pct})</b>
+        </div>
+        <div style="height:6px;background:var(--bg);border-radius:99px;overflow:hidden;margin-bottom:12px;">
+          <div style="height:100%;width:${pct}%;background:linear-gradient(90deg,var(--emerald),var(--cyan),var(--amber));transition:width 0.3s;"></div>
+        </div>
+        ${UNITS.map((uName, ui) => `
+          <div class="toc-unit">${uName}</div>
+          ${PAGES.map((pg, idx) => pg.u !== ui ? '' : `
+            <button class="toc-btn ${idx === currentPage ? 'active' : ''}" onclick="goPage(${idx})">
+              <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${pg.title}</span>
+              ${state.readPages[idx] ? '<span style="color:var(--emerald-hi);font-weight:800;">✓</span>' : ''}
+            </button>
+          `).join('')}
+        `).join('')}
+      </aside>
+
+      <article class="card">
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;padding-bottom:12px;margin-bottom:16px;border-bottom:1px solid var(--border);">
+          <span class="badge b-emerald">${UNITS[p.u]}</span>
+          <span class="mono" style="font-size:12px;color:var(--muted);">Sayfa ${currentPage + 1} / 28</span>
+        </div>
+
+        <h1 style="font-size:23px;font-weight:800;color:#fff;margin-bottom:12px;">${p.title}</h1>
+
+        <div class="sec-label" style="color:var(--emerald-hi);">1. Görsel &amp; Sezgisel Mantık</div>
+        <p style="font-size:15px;color:var(--text);margin-bottom:10px;">${p.intuition}</p>
+        ${getSVG(p.svg)}
+
+        <div class="box-def">
+          <div class="sec-label" style="color:var(--emerald-hi);">2. Matematiksel Formülasyon &amp; Mimari Denklemler</div>
+          <div style="font-size:15px;line-height:1.85;">${p.def}</div>
+        </div>
+
+        <div class="box-proof">
+          <div class="sec-label" style="color:var(--cyan-hi);">3. İspat / Tasarım Gerekçesi</div>
+          <div style="font-size:14.5px;">${p.proof}</div>
+        </div>
+
+        <div class="box-ex">
+          <div class="sec-label" style="color:var(--violet);">4. Örnek &amp; Endüstri / Robotik Uygulaması</div>
+          <div style="font-size:14.5px;">${p.example}</div>
+        </div>
+
+        <div class="box-trap">
+          <div class="sec-label" style="color:var(--amber);">⚠️ İTÜ YZVM / CS231n Sınav &amp; Pratik Tuzağı</div>
+          <div style="font-size:14.5px;">${p.trap}</div>
+        </div>
+
+        <div class="card-sub" style="margin-top:18px;">
+          <div class="sec-label" style="color:var(--emerald-hi);">🎯 Anladım mı? Mikro Kontrol (+15 XP)</div>
+          <p style="font-size:14.5px;font-weight:600;color:#fff;margin-bottom:12px;">${p.microQ}</p>
+          <div class="grid-2">
+            ${p.microOpts.map((opt, oi) => `
+              <button class="opt-btn ${mDone && oi === p.microAns ? 'correct' : ''}" onclick="checkMicro(${currentPage}, ${oi}, this)">
+                <span style="color:var(--muted);font-family:var(--font-mono);">${['A','B','C','D'][oi]})</span>
+                <span>${opt}</span>
+              </button>
+            `).join('')}
+          </div>
+        </div>
+
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-top:22px;padding-top:16px;border-top:1px solid var(--border);">
+          <button class="btn" ${currentPage === 0 ? 'disabled' : ''} onclick="goPage(${currentPage - 1})">← Önceki Sayfa</button>
+          <button class="btn ${isRead ? 'btn-emerald' : 'btn-cyan'}" onclick="markRead(${currentPage})">${isRead ? '✓ Sayfa Tamamlandı' : 'Sayfayı Okudum (+10 XP)'}</button>
+          <button class="btn btn-emerald" ${currentPage === PAGES.length - 1 ? 'disabled' : ''} onclick="goPage(${currentPage + 1})">Sonraki Sayfa →</button>
+        </div>
+      </article>
+    </div>
+  `;
+}
+function goPage(i) { currentPage = Math.max(0, Math.min(PAGES.length - 1, i)); renderWorkspace(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+function markRead(i) {
+  if (!state.readPages[i]) { state.readPages[i] = true; state.xp += 10; saveState(); updateHUD(); showToast('Sayfa tamamlandı! +10 XP'); }
+  renderWorkspace();
+}
+function checkMicro(pageIdx, chosen, btn) {
+  const p = PAGES[pageIdx];
+  if (chosen === p.microAns) {
+    btn.classList.add('correct');
+    if (!state.microDone[pageIdx]) {
+      state.microDone[pageIdx] = true; state.xp += 15; saveState(); updateHUD();
+      showToast('Harika! Mikro Kontrol doğru (+15 XP)');
+    }
+  } else {
+    btn.classList.add('wrong');
+    setTimeout(() => btn.classList.remove('wrong'), 700);
+  }
+}
+
+// --- TAB 2: 5 INTERACTIVE COMPUTER VISION CANVAS LABS ---
+function renderLabs() {
+  const labButtons = [
+    ['conv', '1. 2D Konvolüsyon & Dilation Labı'],
+    ['iou', '2. Sürüklenebilir IoU / GIoU / Dice'],
+    ['rf', '3. CNN Alıcı Alan (Receptive Field)'],
+    ['vit', '4. ViT Yama Bölücü & Dikkat Haritası'],
+    ['stereo', '5. Pinhole & Stereo Derinlik (Z=fB/d)']
+  ];
+  let content = '';
+  if (activeLab === 'conv') {
+    content = `
+      <div class="grid-2">
+        <div>
+          <canvas id="labCanvas" class="lab-canvas" style="cursor:pointer;"></canvas>
+          <p style="font-size:11.5px;color:var(--muted);margin-top:6px;">💡 Sol ızgaradaki piksellere tıklayarak kendi şeklini çiz! Sağdaki özellik haritası ve konvolüsyon çıktısı anında güncellenir.</p>
+        </div>
+        <div class="card-sub">
+          <h3 style="font-size:15px;color:#fff;margin-bottom:10px;">Konvolüsyon Filtresi &amp; Dilation</h3>
+          <div style="margin-bottom:10px;">
+            <select id="sl_cvK" style="width:100%;">
+              <option value="sobelX">Sobel X (Dikey Kenarlar)</option>
+              <option value="sobelY">Sobel Y (Yatay Kenarlar)</option>
+              <option value="lap">Laplacian (Tüm Kenarlar)</option>
+              <option value="blur">Ortalama Blur (3×3)</option>
+            </select>
+          </div>
+          <div class="slider-row"><label>Dilation Oranı d <b id="v_cvd">1</b></label><input id="sl_cvd" type="range" min="1" max="2" step="1" value="1"></div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;margin:8px 0;">
+            <button class="btn btn-sm btn-cyan" onclick="cvPreset('box')">Kare Çiz</button>
+            <button class="btn btn-sm btn-emerald" onclick="cvPreset('cross')">Artı (+) Çiz</button>
+            <button class="btn btn-sm btn-rose" onclick="cvPreset('clear')">Temizle</button>
+          </div>
+          <div id="labReadout" class="box-def" style="margin:8px 0 0;font-size:13px;"></div>
+        </div>
+      </div>`;
+  } else if (activeLab === 'iou') {
+    content = `
+      <div class="grid-2">
+        <div>
+          <canvas id="labCanvas" class="lab-canvas" style="cursor:move;"></canvas>
+          <p style="font-size:11.5px;color:var(--muted);margin-top:6px;">💡 Mavi <strong>Tahmin Kutusunu</strong> fare/dokunmatik ile sürükleyerek yeşil gerçek kutunun (Ground Truth) üstüne veya uzağına taşı! IoU=0 iken GIoU'nun nasıl negatif gradyan verdiğini gör!</p>
+        </div>
+        <div class="card-sub">
+          <h3 style="font-size:15px;color:#fff;margin-bottom:10px;">IoU, GIoU, Dice &amp; NMS Kutu Analizi</h3>
+          <div class="slider-row"><label>Tahmin Kutusu Genişliği <b id="v_iw">110</b></label><input id="sl_iw" type="range" min="40" max="180" step="5" value="110"></div>
+          <div class="slider-row"><label>Tahmin Kutusu Yüksekliği <b id="v_ih">100</b></label><input id="sl_ih" type="range" min="40" max="180" step="5" value="100"></div>
+          <div class="slider-row"><label>NMS Eşiği τ_nms <b id="v_inms">0.50</b></label><input id="sl_inms" type="range" min="0.1" max="0.9" step="0.05" value="0.50"></div>
+          <div id="labReadout" class="box-def" style="margin:8px 0 0;font-size:13.5px;"></div>
+        </div>
+      </div>`;
+  } else if (activeLab === 'rf') {
+    content = `
+      <div class="grid-2">
+        <div><canvas id="labCanvas" class="lab-canvas"></canvas></div>
+        <div class="card-sub">
+          <h3 style="font-size:15px;color:#fff;margin-bottom:10px;">3-Katmanlı CNN Alıcı Alan (Receptive Field) Tasarımcısı</h3>
+          <div class="slider-row"><label>Katman 1 Çekirdek k₁ <b id="v_rk1">3</b></label><input id="sl_rk1" type="range" min="1" max="7" step="2" value="3"></div>
+          <div class="slider-row"><label>Katman 1 Stride s₁ <b id="v_rs1">2</b></label><input id="sl_rs1" type="range" min="1" max="3" step="1" value="2"></div>
+          <div class="slider-row"><label>Katman 2 Çekirdek k₂ <b id="v_rk2">3</b></label><input id="sl_rk2" type="range" min="1" max="7" step="2" value="3"></div>
+          <div class="slider-row"><label>Katman 2 Stride s₂ <b id="v_rs2">2</b></label><input id="sl_rs2" type="range" min="1" max="3" step="1" value="2"></div>
+          <div class="slider-row"><label>Katman 3 Çekirdek k₃ <b id="v_rk3">3</b></label><input id="sl_rk3" type="range" min="1" max="7" step="2" value="3"></div>
+          <div id="labReadout" class="box-def" style="margin:8px 0 0;font-size:13px;"></div>
+        </div>
+      </div>`;
+  } else if (activeLab === 'vit') {
+    content = `
+      <div class="grid-2">
+        <div>
+          <canvas id="labCanvas" class="lab-canvas" style="cursor:pointer;"></canvas>
+          <p style="font-size:11.5px;color:var(--muted);margin-top:6px;">💡 Herhangi bir görüntü yamasına (patch) tıkla! Global ViT dikkati ile yerel Swin pencere dikkatinin farkını ve ${M('\\mathcal{O}(N^2)')} maliyetini gör!</p>
+        </div>
+        <div class="card-sub">
+          <h3 style="font-size:15px;color:#fff;margin-bottom:10px;">ViT Patchify &amp; Attention Kapsamı</h3>
+          <div class="slider-row"><label>Görüntü Izgarası (Yama Sayısı G×G) <b id="v_vg">6×6</b></label><input id="sl_vg" type="range" min="4" max="12" step="2" value="6"></div>
+          <div style="margin:10px 0;">
+            <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:13px;color:#fff;">
+              <input id="chk_swin" type="checkbox" style="width:16px;height:16px;accent-color:var(--emerald-hi);">
+              <span>🪟 Swin Yerel Pencere Modu (2×2 Pencere — Doğrusal 𝒪(N))</span>
+            </label>
+          </div>
+          <div id="labReadout" class="box-def" style="margin:8px 0 0;font-size:13.5px;"></div>
+        </div>
+      </div>`;
+  } else {
+    content = `
+      <div class="grid-2">
+        <div><canvas id="labCanvas" class="lab-canvas"></canvas></div>
+        <div class="card-sub">
+          <h3 style="font-size:15px;color:#fff;margin-bottom:10px;">Stereo Kamera &amp; Derinlik (${M('Z = \\frac{f \\cdot B}{d}')})</h3>
+          <div class="slider-row"><label>Nesne Derinliği Z (metre) <b id="v_stZ">5.0 m</b></label><input id="sl_stZ" type="range" min="1.5" max="15" step="0.5" value="5.0"></div>
+          <div class="slider-row"><label>Odak Uzaklığı f (px) <b id="v_stf">800 px</b></label><input id="sl_stf" type="range" min="300" max="1400" step="50" value="800"></div>
+          <div class="slider-row"><label>Kamera Aralığı Baseline B (m) <b id="v_stB">0.20 m</b></label><input id="sl_stB" type="range" min="0.05" max="0.60" step="0.05" value="0.20"></div>
+          <div id="labReadout" class="box-def" style="margin:8px 0 0;font-size:13.5px;"></div>
+        </div>
+      </div>`;
+  }
+
+  return `
+    <div class="card">
+      <div style="display:flex;flex-wrap:wrap;gap:7px;margin-bottom:16px;padding-bottom:12px;border-bottom:1px solid var(--border);">
+        ${labButtons.map(([id, lbl]) => `<button class="btn btn-sm ${activeLab === id ? 'btn-emerald' : ''}" onclick="activeLab='${id}';renderWorkspace();">${lbl}</button>`).join('')}
+      </div>
+      ${content}
+    </div>
+  `;
+}
+
+function getCanvasCtx() {
+  const c = document.getElementById('labCanvas');
+  if (!c) return null;
+  const dpr = window.devicePixelRatio || 1;
+  const rect = c.getBoundingClientRect();
+  c.width = Math.max(280, rect.width) * dpr;
+  c.height = Math.max(220, rect.height) * dpr;
+  const ctx = c.getContext('2d');
+  ctx.scale(dpr, dpr);
+  return { canvas: c, ctx, W: rect.width, H: rect.height };
+}
+
+// Persistent Interactive Lab State
+let cvGrid = Array.from({ length: 8 }, (_, r) => Array.from({ length: 8 }, (_, c) => (r >= 2 && r <= 5 && c >= 2 && c <= 5) ? 1 : 0));
+let predBox = { x: 185, y: 125 };
+let vitSel = { r: 2, c: 2 };
+
+function initActiveLab() {
+  const g = getCanvasCtx();
+  if (!g) return;
+  const { canvas, ctx, W, H } = g;
+
+  // LAB 1: CLICKABLE 2D CONVOLUTION & DILATION
+  if (activeLab === 'conv') {
+    const kernels = {
+      sobelX: [[-1,0,1],[-2,0,2],[-1,0,1]],
+      sobelY: [[-1,-2,-1],[0,0,0],[1,2,1]],
+      lap: [[0,-1,0],[-1,4,-1],[0,-1,0]],
+      blur: [[1/9,1/9,1/9],[1/9,1/9,1/9],[1/9,1/9,1/9]]
+    };
+    const cell = Math.min((W * 0.44) / 8, (H - 65) / 8);
+    const x1 = 16, y1 = 44, x2 = W * 0.55;
+    const draw = () => {
+      const K = kernels[sl_cvK.value], d = +sl_cvd.value;
+      v_cvd.textContent = d;
+      const keff = 3 + 2 * (d - 1);
+      const outN = 8 - keff + 1;
+
+      ctx.clearRect(0, 0, W, H);
+      ctx.fillStyle = '#6ee7b7'; ctx.font = 'bold 12px monospace'; ctx.fillText('Giriş 8×8 (Tıkla & Çiz)', x1, 24);
+      ctx.fillStyle = '#67e8f9'; ctx.fillText(`Çıktı ${outN}×${outN} (K_eff=${keff})`, x2, 24);
+
+      for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) {
+        ctx.fillStyle = cvGrid[r][c] ? '#34d399' : '#0a141e';
+        ctx.strokeStyle = '#1e3a52';
+        ctx.fillRect(x1 + c*cell, y1 + r*cell, cell - 1, cell - 1);
+        ctx.strokeRect(x1 + c*cell, y1 + r*cell, cell - 1, cell - 1);
+      }
+
+      const y2 = y1 + ((8 - outN) * cell) / 2;
+      let maxAct = 0;
+      for (let r = 0; r < outN; r++) for (let c = 0; c < outN; c++) {
+        let s = 0;
+        for (let kr = 0; kr < 3; kr++) for (let kc = 0; kc < 3; kc++) s += cvGrid[r + kr*d][c + kc*d] * K[kr][kc];
+        if (Math.abs(s) > maxAct) maxAct = Math.abs(s);
+        ctx.fillStyle = s > 0.05 ? `rgba(34,211,238,${Math.min(1, s/3)})` : s < -0.05 ? `rgba(244,63,94,${Math.min(1, -s/3)})` : '#0a141e';
+        ctx.fillRect(x2 + c*cell, y2 + r*cell, cell - 1, cell - 1);
+        ctx.strokeStyle = '#1e3a52'; ctx.strokeRect(x2 + c*cell, y2 + r*cell, cell - 1, cell - 1);
+      }
+
+      labReadout.innerHTML = `<b>Aktif Kernel:</b> ${MAT(K.map(row => row.map(v => Number(v.toFixed(2)))))}<br>
+        <b>Etkin Çekirdek:</b> ${M(`K_{\\text{eff}} = 3 + 2(${d}-1) = ${keff}\\times ${keff}`)} &nbsp;|&nbsp; <b>Çıktı Boyutu:</b> ${outN}×${outN}<br>
+        <b>Tepe Tepki:</b> ${maxAct.toFixed(2)} (Mavi: pozitif kenar, Kırmızı: negatif kenar)`;
+    };
+    canvas.onclick = e => {
+      const rect = canvas.getBoundingClientRect();
+      const c = Math.floor((e.clientX - rect.left - x1) / cell);
+      const r = Math.floor((e.clientY - rect.top - y1) / cell);
+      if (r >= 0 && r < 8 && c >= 0 && c < 8) { cvGrid[r][c] = cvGrid[r][c] ? 0 : 1; draw(); }
+    };
+    window.cvPreset = kind => {
+      cvGrid = Array.from({ length: 8 }, (_, r) => Array.from({ length: 8 }, (_, c) => {
+        if (kind === 'box') return (r >= 2 && r <= 5 && c >= 2 && c <= 5) ? 1 : 0;
+        if (kind === 'cross') return (r === 3 || r === 4 || c === 3 || c === 4) ? 1 : 0;
+        return 0;
+      }));
+      draw();
+    };
+    sl_cvK.onchange = draw; sl_cvd.oninput = draw;
+    draw();
+  }
+
+  // LAB 2: DRAGGABLE IoU / GIoU / DICE & NMS
+  else if (activeLab === 'iou') {
+    const gt = { x: W * 0.34, y: H * 0.45, w: 120, h: 105 };
+    let dragging = false;
+    const draw = () => {
+      const pw = +sl_iw.value, ph = +sl_ih.value, nmsT = +sl_inms.value;
+      v_iw.textContent = pw; v_ih.textContent = ph; v_inms.textContent = nmsT.toFixed(2);
+      const px1 = predBox.x - pw/2, py1 = predBox.y - ph/2, px2 = predBox.x + pw/2, py2 = predBox.y + ph/2;
+      const gx1 = gt.x - gt.w/2, gy1 = gt.y - gt.h/2, gx2 = gt.x + gt.w/2, gy2 = gt.y + gt.h/2;
+
+      const ix1 = Math.max(px1, gx1), iy1 = Math.max(py1, gy1), ix2 = Math.min(px2, gx2), iy2 = Math.min(py2, gy2);
+      const inter = Math.max(0, ix2 - ix1) * Math.max(0, iy2 - iy1);
+      const areaA = pw * ph, areaB = gt.w * gt.h, union = areaA + areaB - inter;
+      const iou = inter / union;
+      const dice = (2 * inter) / (areaA + areaB);
+
+      const cx1 = Math.min(px1, gx1), cy1 = Math.min(py1, gy1), cx2 = Math.max(px2, gx2), cy2 = Math.max(py2, gy2);
+      const areaC = (cx2 - cx1) * (cy2 - cy1);
+      const giou = iou - (areaC - union) / areaC;
+
+      ctx.clearRect(0, 0, W, H);
+      // Enclosing box C (dashed amber)
+      ctx.strokeStyle = 'rgba(245,158,11,0.55)'; ctx.lineWidth = 1.6; ctx.setLineDash([5,4]);
+      ctx.strokeRect(cx1, cy1, cx2 - cx1, cy2 - cy1); ctx.setLineDash([]);
+      // GT box (emerald)
+      ctx.fillStyle = 'rgba(16,185,129,0.20)'; ctx.strokeStyle = '#10b981'; ctx.lineWidth = 2.6;
+      ctx.fillRect(gx1, gy1, gt.w, gt.h); ctx.strokeRect(gx1, gy1, gt.w, gt.h);
+      // Pred box (cyan)
+      ctx.fillStyle = 'rgba(6,182,212,0.22)'; ctx.strokeStyle = '#22d3ee'; ctx.lineWidth = 2.6;
+      ctx.fillRect(px1, py1, pw, ph); ctx.strokeRect(px1, py1, pw, ph);
+      // Intersection highlight
+      if (inter > 0) {
+        ctx.fillStyle = 'rgba(251,191,36,0.35)';
+        ctx.fillRect(ix1, iy1, ix2 - ix1, iy2 - iy1);
+      }
+      ctx.fillStyle = '#6ee7b7'; ctx.font = 'bold 11px monospace'; ctx.fillText('Ground Truth', gx1 + 4, gy1 - 6);
+      ctx.fillStyle = '#67e8f9'; ctx.fillText('Tahmin (Sürükle)', px1 + 4, py1 - 6);
+
+      const nmsRes = iou > nmsT ? '<span class="badge b-rose">NMS BASTIRIR (Çakışık Kopya!)</span>' : '<span class="badge b-emerald">NMS KORUR (Ayrı Nesne)</span>';
+      labReadout.innerHTML = `<b>IoU:</b> <b style="color:var(--cyan-hi);">${iou.toFixed(3)}</b> &nbsp;|&nbsp; <b>GIoU:</b> <b style="color:${giou<0?'var(--rose)':'var(--amber)'};">${giou.toFixed(3)}</b> &nbsp;|&nbsp; <b>Dice:</b> <b style="color:var(--emerald-hi);">${dice.toFixed(3)}</b><br>
+        <b>GIoU Kaybı (1 − GIoU):</b> ${(1 - giou).toFixed(3)} ${iou === 0 ? '(IoU=0 ama GIoU hâlâ gradyan veriyor!)' : ''}<br>
+        <b>NMS Kararı (τ=${nmsT.toFixed(2)}):</b> ${nmsRes}`;
+    };
+    const getP = e => { const r = canvas.getBoundingClientRect(); const p = e.touches ? e.touches[0] : e; return { x: p.clientX - r.left, y: p.clientY - r.top }; };
+    canvas.onmousedown = e => { dragging = true; predBox = getP(e); draw(); };
+    window.onmousemove = e => { if (!dragging) return; predBox = getP(e); draw(); };
+    window.onmouseup = () => { dragging = false; };
+    canvas.ontouchstart = e => { dragging = true; predBox = getP(e); draw(); };
+    canvas.ontouchmove = e => { if (!dragging) return; e.preventDefault(); predBox = getP(e); draw(); };
+    canvas.ontouchend = () => { dragging = false; };
+    [sl_iw, sl_ih, sl_inms].forEach(el => el.oninput = draw);
+    draw();
+  }
+
+  // LAB 3: 3-LAYER CNN RECEPTIVE FIELD DESIGNER
+  else if (activeLab === 'rf') {
+    const draw = () => {
+      const k1 = +sl_rk1.value, s1 = +sl_rs1.value, k2 = +sl_rk2.value, s2 = +sl_rs2.value, k3 = +sl_rk3.value;
+      v_rk1.textContent = k1; v_rs1.textContent = s1; v_rk2.textContent = k2; v_rs2.textContent = s2; v_rk3.textContent = k3;
+
+      const j0 = 1, r0 = 1;
+      const r1 = r0 + (k1 - 1) * j0, j1 = j0 * s1;
+      const r2 = r1 + (k2 - 1) * j1, j2 = j1 * s2;
+      const r3 = r2 + (k3 - 1) * j2, j3 = j2 * 1;
+
+      ctx.clearRect(0, 0, W, H);
+      const cx = W / 2, cy = H / 2;
+      const maxPix = Math.max(36, r3 + 6);
+      const pxScale = Math.min(W - 60, H - 60) / maxPix;
+
+      // Draw 32x32 reference input canvas frame
+      const refSz = 32 * pxScale;
+      ctx.strokeStyle = 'rgba(148,163,184,0.35)'; ctx.lineWidth = 1.4;
+      ctx.strokeRect(cx - refSz/2, cy - refSz/2, refSz, refSz);
+
+      // Draw nested receptive fields r3 -> r2 -> r1
+      const layers = [
+        { r: r3, col: 'rgba(245,158,11,0.20)', st: '#fbbf24', lbl: `Katman 3 RF: ${r3}×${r3}` },
+        { r: r2, col: 'rgba(6,182,212,0.24)', st: '#22d3ee', lbl: `Katman 2 RF: ${r2}×${r2}` },
+        { r: r1, col: 'rgba(16,185,129,0.32)', st: '#34d399', lbl: `Katman 1 RF: ${r1}×${r1}` }
+      ];
+      layers.forEach((L, idx) => {
+        const sz = L.r * pxScale;
+        ctx.fillStyle = L.col; ctx.strokeStyle = L.st; ctx.lineWidth = 2.2;
+        ctx.fillRect(cx - sz/2, cy - sz/2, sz, sz); ctx.strokeRect(cx - sz/2, cy - sz/2, sz, sz);
+        ctx.fillStyle = L.st; ctx.font = 'bold 11.5px monospace'; ctx.fillText(L.lbl, 14, 24 + idx * 18);
+      });
+
+      // Center output pixel dot
+      ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(cx, cy, 4, 0, Math.PI*2); ctx.fill();
+
+      labReadout.innerHTML = `<b>Özyineleme:</b> ${M('r_l = r_{l-1} + (k_l - 1) j_{l-1}')}<br>
+        • Katman 1: ${M(`r_1 = ${r1}, \\; j_1 = ${j1}`)}<br>
+        • Katman 2: ${M(`r_2 = ${r2}, \\; j_2 = ${j2}`)}<br>
+        • Katman 3: <b style="color:var(--amber);">${M(`r_3 = ${r3}\\times ${r3}`)} piksel</b> (Toplam Stride: ${j3}× küçülme)`;
+    };
+    [sl_rk1, sl_rs1, sl_rk2, sl_rs2, sl_rk3].forEach(el => el.oninput = draw);
+    draw();
+  }
+
+  // LAB 4: ViT PATCHIFIER & GLOBAL vs SWIN WINDOW ATTENTION
+  else if (activeLab === 'vit') {
+    const draw = () => {
+      const G = +sl_vg.value, swin = chk_swin.checked;
+      v_vg.textContent = `${G}×${G}`;
+      if (vitSel.r >= G) vitSel.r = G - 1;
+      if (vitSel.c >= G) vitSel.c = G - 1;
+
+      const N = G * G;
+      const winSize = 2;
+      const wr = Math.floor(vitSel.r / winSize), wc = Math.floor(vitSel.c / winSize);
+      const sz = Math.min(W - 40, H - 40), cell = sz / G;
+      const ox = (W - sz) / 2, oy = (H - sz) / 2;
+
+      ctx.clearRect(0, 0, W, H);
+      for (let r = 0; r < G; r++) {
+        for (let c = 0; c < G; c++) {
+          const inWin = Math.floor(r / winSize) === wr && Math.floor(c / winSize) === wc;
+          const isSel = r === vitSel.r && c === vitSel.c;
+          const dist = Math.hypot(r - vitSel.r, c - vitSel.c);
+          let fill = '#0a141e';
+          if (isSel) fill = '#fbbf24';
+          else if (swin) fill = inWin ? 'rgba(16,185,129,0.55)' : 'rgba(15,29,43,0.45)';
+          else fill = `rgba(6,182,212,${Math.max(0.12, 0.72 * Math.exp(-dist * 0.35))})`;
+          ctx.fillStyle = fill;
+          ctx.fillRect(ox + c*cell + 1, oy + r*cell + 1, cell - 2, cell - 2);
+          ctx.strokeStyle = '#1e3a52'; ctx.strokeRect(ox + c*cell, oy + r*cell, cell, cell);
+        }
+      }
+      if (swin) {
+        ctx.strokeStyle = '#34d399'; ctx.lineWidth = 3;
+        ctx.strokeRect(ox + wc*winSize*cell, oy + wr*winSize*cell, winSize*cell, winSize*cell);
+      }
+
+      const globalOps = N * N, swinOps = N * (winSize * winSize);
+      labReadout.innerHTML = `<b>Yama Token Sayısı N:</b> ${N} (+1 CLS = ${N + 1}) | <b>Seçili Yama:</b> (${vitSel.r}, ${vitSel.c})<br>
+        <b>Global ViT Dikkat (${M('N^2')}):</b> ${globalOps.toLocaleString()} çift<br>
+        <b>Swin Pencere Dikkat (${M('N M^2')}):</b> <b style="color:var(--emerald-hi);">${swinOps.toLocaleString()} çift</b> (${(globalOps/swinOps).toFixed(1)}× daha az!)`;
+    };
+    canvas.onclick = e => {
+      const rect = canvas.getBoundingClientRect();
+      const G = +sl_vg.value, sz = Math.min(W - 40, H - 40), cell = sz / G;
+      const ox = (W - sz) / 2, oy = (H - sz) / 2;
+      const c = Math.floor((e.clientX - rect.left - ox) / cell);
+      const r = Math.floor((e.clientY - rect.top - oy) / cell);
+      if (r >= 0 && r < G && c >= 0 && c < G) { vitSel = { r, c }; draw(); }
+    };
+    sl_vg.oninput = draw; chk_swin.onchange = draw;
+    draw();
+  }
+
+  // LAB 5: PINHOLE & STEREO DEPTH SIMULATOR
+  else {
+    const draw = () => {
+      const Z = +sl_stZ.value, f = +sl_stf.value, B = +sl_stB.value;
+      v_stZ.textContent = Z.toFixed(1) + ' m'; v_stf.textContent = f + ' px'; v_stB.textContent = B.toFixed(2) + ' m';
+      const d = (f * B) / Z;
+      const err1px = (Z * Z) / (f * B); // depth error for 1-pixel disparity error
+
+      ctx.clearRect(0, 0, W, H);
+      const camY = H - 42, objY = H - 42 - (Z / 16) * (H - 80);
+      const cx = W / 2, halfB = Math.max(24, B * 180);
+      const camL = cx - halfB, camR = cx + halfB;
+      const objX = cx + 25;
+
+      // Baseline
+      ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 2.6;
+      ctx.beginPath(); ctx.moveTo(camL, camY); ctx.lineTo(camR, camY); ctx.stroke();
+
+      // Optical rays to 3D point
+      ctx.strokeStyle = '#34d399'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(camL, camY); ctx.lineTo(objX, objY); ctx.stroke();
+      ctx.strokeStyle = '#22d3ee'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(camR, camY); ctx.lineTo(objX, objY); ctx.stroke();
+
+      // Image planes (focal length visual)
+      const planeY = camY - Math.max(22, (f / 1400) * 58);
+      ctx.strokeStyle = 'rgba(148,163,184,0.5)'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(camL - 35, planeY); ctx.lineTo(camL + 35, planeY); ctx.moveTo(camR - 35, planeY); ctx.lineTo(camR + 35, planeY); ctx.stroke();
+
+      // Cameras & 3D object
+      ctx.fillStyle = '#10b981'; ctx.beginPath(); ctx.arc(camL, camY, 8, 0, Math.PI*2); ctx.fill();
+      ctx.fillStyle = '#06b6d4'; ctx.beginPath(); ctx.arc(camR, camY, 8, 0, Math.PI*2); ctx.fill();
+      ctx.fillStyle = '#f43f5e'; ctx.beginPath(); ctx.arc(objX, objY, 8, 0, Math.PI*2); ctx.fill();
+      ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.stroke();
+
+      ctx.fillStyle = '#fff'; ctx.font = 'bold 11.5px monospace'; ctx.textAlign = 'center';
+      ctx.fillText('Sol Kamera', camL, camY + 22); ctx.fillText('Sağ Kamera', camR, camY + 22);
+      ctx.fillStyle = '#fda4af'; ctx.fillText(`3D Nesne (Z=${Z.toFixed(1)}m)`, objX, objY - 14);
+
+      labReadout.innerHTML = `<b>Hesaplanan Disparity ${M('d = \\frac{f \\cdot B}{Z}')}:</b> <b style="color:var(--emerald-hi);font-size:15px;">${d.toFixed(1)} piksel</b><br>
+        <b>±1 Piksel Hatasında Derinlik Sapması ${M('\\Delta Z = \\frac{Z^2}{fB}')}:</b> <b style="color:${err1px>0.5?'var(--rose)':'var(--cyan-hi)'};">±${err1px.toFixed(3)} m</b><br>
+        <b>Gözlem:</b> Z büyüdükçe disparity küçülür ve derinlik belirsizliği ${M('Z^2')} ile hızla artar!`;
+    };
+    [sl_stZ, sl_stf, sl_stB].forEach(el => el.oninput = draw);
+    draw();
+  }
+}
+
+// --- TAB 3: PEDAGOGICALLY ORDERED QUESTION BANK ---
+function startQuiz(mode, unitIdx = 0) {
+  stopTimer();
+  let qs = [], timer = 0;
+
+  if (mode === 'missed') {
+    qs = [...state.missed];
+    if (!qs.length) { showToast('Yanlışlarım defterin boş — harikasın!'); return; }
+  } else if (mode === 'unit') {
+    const plan = ['Kolay','Kolay','Kolay','Kolay','Orta','Orta','Orta','Zor','Zor','Zor'];
+    qs = plan.map(d => generateQuestion(unitIdx, d));
+  } else if (mode === 'midterm') {
+    timer = 40 * 60;
+    for (let u = 0; u < 4; u++) ['Kolay','Kolay','Orta','Orta','Zor','Zor'].forEach(d => qs.push(generateQuestion(u, d)));
+  } else {
+    timer = 60 * 60;
+    for (let u = 0; u < 7; u++) ['Kolay','Kolay','Orta','Orta','Zor'].forEach(d => qs.push(generateQuestion(u, d)));
+  }
+
+  quiz = { active: true, mode, unitIdx, questions: qs, idx: 0, correct: 0, answered: false, chosen: -1, showHint: false, finished: false, timerSec: timer, timerId: null };
+  if (timer > 0) {
+    quiz.timerId = setInterval(() => {
+      quiz.timerSec--;
+      const el = document.getElementById('qTimer');
+      if (el) el.textContent = fmtClock(quiz.timerSec);
+      if (quiz.timerSec <= 0) { stopTimer(); quiz.finished = true; renderWorkspace(); }
+    }, 1000);
+  }
+  renderWorkspace();
+}
+function fmtClock(s) { return `${String(Math.floor(s/60)).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`; }
+
+function answerQuiz(i) {
+  if (quiz.answered) return;
+  const q = quiz.questions[quiz.idx];
+  quiz.answered = true; quiz.chosen = i;
+  const ok = i === q.ansIdx;
+  state.solved++;
+  if (ok) {
+    quiz.correct++; state.correct++; state.streak++; state.xp += 15;
+    state.missed = state.missed.filter(m => m.q !== q.q);
+    showToast('Doğru! +15 XP');
+  } else {
+    state.streak = 0; state.xp += 3;
+    if (!state.missed.some(m => m.q === q.q)) state.missed.push(q);
+    showToast('Yanlış — Yanlışlarım Defterine eklendi (+3 XP)');
+  }
+  saveState(); updateHUD(); renderWorkspace();
+}
+function nextQuizQ() {
+  if (quiz.idx + 1 >= quiz.questions.length) { stopTimer(); quiz.finished = true; }
+  else { quiz.idx++; quiz.answered = false; quiz.chosen = -1; quiz.showHint = false; }
+  renderWorkspace();
+}
+function getGrade(pct) {
+  if (pct >= 90) return 'AA'; if (pct >= 85) return 'BA'; if (pct >= 80) return 'BB';
+  if (pct >= 75) return 'CB'; if (pct >= 70) return 'CC'; if (pct >= 60) return 'DC';
+  if (pct >= 50) return 'DD'; return 'FF';
+}
+
+function renderQuiz() {
+  const header = `
+    <div class="card" style="margin-bottom:16px;">
+      <div class="sec-label" style="color:var(--emerald-hi);">1. Ünite Bazlı Testler (10 Soru: 4 Kolay → 3 Orta → 3 Zor)</div>
+      <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px;">
+        ${UNITS.map((u, i) => `<button class="btn btn-sm ${quiz.mode==='unit'&&quiz.unitIdx===i?'btn-emerald':''}" onclick="startQuiz('unit',${i})">${u}</button>`).join('')}
+      </div>
+      <div class="sec-label" style="color:var(--cyan-hi);">2. Süreli İTÜ YZVM 304 / Stanford CS231n Sınav Simülasyonları</div>
+      <div style="display:flex;flex-wrap:wrap;gap:7px;">
+        <button class="btn btn-sm ${quiz.mode==='midterm'?'btn-amber':''}" onclick="startQuiz('midterm')">Vize Simülasyonu (Ünite 1-4 • 24 Soru • 40dk)</button>
+        <button class="btn btn-sm ${quiz.mode==='final'?'btn-emerald':''}" onclick="startQuiz('final')">Final Simülasyonu (Ünite 1-7 • 35 Soru • 60dk)</button>
+        <button class="btn btn-sm btn-rose" onclick="startQuiz('missed')">Yanlışlarım Defteri (${state.missed.length})</button>
+      </div>
+    </div>`;
+
+  if (quiz.finished) {
+    const pct = Math.round((quiz.correct / quiz.questions.length) * 100);
+    return header + `
+      <div class="card" style="text-align:center;padding:34px;">
+        <div style="font-size:44px;margin-bottom:8px;">${pct >= 75 ? '🏆' : '👁️'}</div>
+        <h2 style="font-size:22px;color:#fff;margin-bottom:6px;">Sınav Tamamlandı!</h2>
+        <p style="font-size:16px;margin-bottom:18px;">Doğru: <b style="color:var(--emerald-hi);">${quiz.correct} / ${quiz.questions.length}</b> (%${pct}) • Harf Notu: <b style="color:var(--cyan-hi);">${getGrade(pct)}</b></p>
+        <button class="btn btn-emerald" onclick="startQuiz('${quiz.mode}', ${quiz.unitIdx})">Yeni Sayılarla Tekrar Çöz</button>
+      </div>`;
+  }
+
+  const q = quiz.questions[quiz.idx];
+  if (!q) return header;
+  const dCls = q.diff === 'Kolay' ? 'b-emerald' : q.diff === 'Orta' ? 'b-amber' : 'b-rose';
+
+  return header + `
+    <div class="card">
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:14px;">
+        <div style="display:flex;gap:8px;align-items:center;">
+          <span class="badge ${dCls}">${q.diff}</span>
+          <span class="badge b-emerald">${q.unitName}</span>
+        </div>
+        <div class="mono" style="font-size:12.5px;display:flex;gap:12px;">
+          ${quiz.timerSec > 0 ? `<span style="color:var(--amber);">⏱ <b id="qTimer">${fmtClock(quiz.timerSec)}</b></span>` : ''}
+          <span>Soru ${quiz.idx + 1} / ${quiz.questions.length} • Doğru: <b style="color:var(--emerald-hi);">${quiz.correct}</b></span>
+        </div>
+      </div>
+
+      <div class="card-sub" style="font-size:15.5px;font-weight:600;color:#fff;margin-bottom:15px;">${q.q}</div>
+
+      <div class="grid-2" style="margin-bottom:14px;">
+        ${q.opts.map((o, i) => {
+          let cls = '';
+          if (quiz.answered) {
+            if (i === q.ansIdx) cls = 'correct';
+            else if (i === quiz.chosen) cls = 'wrong';
+          }
+          return `<button class="opt-btn ${cls}" ${quiz.answered ? 'disabled' : ''} onclick="answerQuiz(${i})">
+            <span class="mono" style="color:var(--muted);">${['A','B','C','D'][i]})</span><span>${o}</span>
+          </button>`;
+        }).join('')}
+      </div>
+
+      ${!quiz.answered ? `
+        <button class="btn btn-sm" onclick="quiz.showHint=!quiz.showHint;renderWorkspace();">💡 İpucu ${quiz.showHint ? 'Gizle' : 'Göster'}</button>
+        ${quiz.showHint ? `<div class="box-trap" style="margin-top:10px;font-size:13.5px;">${q.hint}</div>` : ''}
+      ` : `
+        <div class="box-def" style="margin-bottom:14px;">
+          <div class="sec-label" style="color:var(--emerald-hi);">Adım Adım Çözüm</div>
+          <div style="font-size:14.5px;">${q.steps}</div>
+        </div>
+        <button class="btn btn-emerald" onclick="nextQuizQ()">${quiz.idx + 1 >= quiz.questions.length ? 'Sonucu Gör →' : 'Sonraki Soru →'}</button>
+      `}
+    </div>`;
+}
+
+// --- TAB 4: 14 CLASSIC WRITTEN EXAMS ---
+function renderClassic() {
+  return `
+    <div style="display:flex;flex-direction:column;gap:14px;">
+      <div class="card-sub" style="font-size:13.5px;color:var(--muted);">
+        Gerçek İTÜ YZVM 304, Stanford CS231n ve MIT 6.819 standartlarında hazırlanmış 14 klasik hesaplama ve analiz sorusu. Önce kağıt-kalemle çözmeyi dene, ardından ipucu ve tam çözümü aç.
+      </div>
+      ${CLASSIC_EXAMS.map((ex, i) => `
+        <div class="card">
+          <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
+            <span class="badge b-emerald">Soru ${i + 1}</span>
+            <span class="badge b-cyan">Ünite ${ex.unit}</span>
+            <span class="badge b-amber">${ex.tag}</span>
+          </div>
+          <div style="font-size:15px;font-weight:600;color:#fff;margin-bottom:12px;">${ex.q}</div>
+          <details style="margin-bottom:8px;">
+            <summary style="cursor:pointer;font-size:13px;font-weight:600;color:var(--amber);">💡 İpucu Aç</summary>
+            <div class="box-trap" style="margin-top:8px;font-size:14px;">${ex.hint}</div>
+          </details>
+          <details>
+            <summary style="cursor:pointer;font-size:13px;font-weight:600;color:var(--emerald-hi);">✅ Tam Yazılı Çözümü Göster</summary>
+            <div class="box-ex" style="margin-top:8px;font-size:14px;line-height:1.75;">${ex.sol}</div>
+          </details>
+        </div>
+      `).join('')}
+    </div>`;
+}
+
+// --- TAB 5: PRINTABLE A4 SUMMARY ---
+function renderCheat() {
+  return `
+    <div class="card">
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:16px;padding-bottom:12px;border-bottom:1px solid var(--border);">
+        <div>
+          <h2 style="font-size:20px;font-weight:800;color:#fff;">📄 Bilgisayarlı Görü (CNN, ViT &amp; 3D Vizyon) — A4 Özeti</h2>
+          <p style="font-size:12.5px;color:var(--muted);">Vize ve final öncesi tek sayfalık yazdırılabilir başvuru kartı.</p>
+        </div>
+        <button class="btn btn-emerald no-print" onclick="window.print()">🖨️ A4 Yazdır / PDF</button>
+      </div>
+
+      <div class="grid-2" style="margin-bottom:16px;">
+        <div class="box-def" style="margin:0;">
+          <div class="sec-label" style="color:var(--emerald-hi);">1. Kamera &amp; Klasik Görüntü İşleme</div>
+          <div style="font-size:13.5px;line-height:1.85;">
+            • Pinhole: ${M('u = f_x(X/Z)+c_x')}; Homografi: ${M('H \\in \\mathbb{R}^{3\\times 3}')} (4 nokta!)<br>
+            • Gri: ${M('0.299R + 0.587G + 0.114B')}; Canny = Blur → Sobel → NMS → Histerezis<br>
+            • Harris Köşe: ${M('\\lambda_1, \\lambda_2 \\gg 0')}; RANSAC: ${M('N = \\frac{\\ln(1-p)}{\\ln(1-w^s)}')}<br>
+            • Stereo Derinlik: ${M('Z = \\frac{f B}{d}')}, hata ${M('\\Delta Z \\propto Z^2')}
+          </div>
+        </div>
+        <div class="box-def" style="margin:0;">
+          <div class="sec-label" style="color:var(--emerald-hi);">2. Konvolüsyon &amp; Alıcı Alan (RF)</div>
+          <div style="font-size:13.5px;line-height:1.85;">
+            • Çıktı: ${M('O = \\lfloor(W - K_{\\text{eff}} + 2P)/S\\rfloor + 1')}, ${M('K_{\\text{eff}} = K + (K-1)(d-1)')}<br>
+            • Transposed Conv: ${M('O = (W-1)S - 2P + K + P_{\\text{out}}')}<br>
+            • Alıcı Alan: ${M('r_l = r_{l-1} + (k_l-1)j_{l-1}')}, ${M('j_l = j_{l-1}s_l')}<br>
+            • Depthwise Separable Maliyet Oranı: ${M('\\frac{1}{C_{\\text{out}}} + \\frac{1}{K^2} \\approx \\frac{1}{9}')}
+          </div>
+        </div>
+        <div class="box-def" style="margin:0;">
+          <div class="sec-label" style="color:var(--emerald-hi);">3. Tespit (Detection) &amp; Segmentasyon</div>
+          <div style="font-size:13.5px;line-height:1.85;">
+            • ${M('\\IoU = \\frac{|A\\cap B|}{|A\\cup B|}')}; ${M('\\GIoU = \\IoU - \\frac{|C\\setminus(A\\cup B)|}{|C|}')}<br>
+            • ${M('\\Dice = \\frac{2\\IoU}{1+\\IoU} \\ge \\IoU')}; Focal Loss: ${M('-(1-p_t)^\\gamma \\ln p_t')}<br>
+            • DETR: Macar 1-1 Eşleştirme ⇒ NMS gerekmez!<br>
+            • Mask R-CNN: RoIAlign (Bilinear, sıfır kuantizasyon hatası!)
+          </div>
+        </div>
+        <div class="box-def" style="margin:0;">
+          <div class="sec-label" style="color:var(--emerald-hi);">4. ViT, CLIP, NeRF &amp; 3DGS</div>
+          <div style="font-size:13.5px;line-height:1.85;">
+            • ViT Token: ${M('N = HW/P^2 + 1')}; Swin W-MSA: ${M('\\mathcal{O}(N M^2)')} (doğrusal!)<br>
+            • CLIP InfoNCE: ${M('N')} pozitif, ${M('N^2 - N')} negatif; MAE: %75 maskeleme!<br>
+            • Epipolar: ${M('\\mathbf{x}\'^T F \\mathbf{x} = 0')} (${M('\\rank(F)=2')}); ${M('E = [\\mathbf{t}]_\\times R')}<br>
+            • NeRF: ${M('\\hat{C} = \\sum T_i \\alpha_i c_i')}; 3DGS: ${M('\\Sigma = R S S^T R^T')} (100+ FPS!)
+          </div>
+        </div>
+      </div>
+
+      <div class="box-trap" style="margin:0;">
+        <div class="sec-label" style="color:var(--amber);">⚠️ En Sık Düşülen 8 Bilgisayarlı Görü Tuzağı</div>
+        <ol style="padding-left:18px;font-size:13.5px;line-height:1.8;">
+          <li>OpenCV görüntüleri <strong>BGR</strong> okur; PyTorch <strong>(N, C, H, W)</strong> bekler — kanal sırasını unutma!</li>
+          <li>CNN parametre sayısı görüntü boyutu ${M('W, H')}'den bağımsızdır, ama FLOPs ${M('H \\times W')} ile orantılıdır!</li>
+          <li>Transposed Conv'da ${M('K')} sayısı ${M('S')}'ye bölünmüyorsa <strong>Checkerboard</strong> bozulması oluşur!</li>
+          <li>RF özyinelemesinde ${M('(k_l - 1)')} terimini ${M('j_l')} ile değil <strong>${M('j_{l-1}')}</strong> ile çarp!</li>
+          <li>NMS her sınıf için ayrı uygulanır; aynı gerçek nesneye düşen 2. tahmin daima <strong>FP</strong> sayılır!</li>
+          <li>ViT'de yama boyutunu yarıya indirmek Attention maliyetini 4 değil <strong>16 kat</strong> artırır!</li>
+          <li>Fundamental matris ${M('F')} her zaman <strong>rank-2 (${M('\\det F = 0')})</strong> olmak zorundadır!</li>
+          <li>3DGS'te kovaryans matrisinin pozitif yarı-tanımlı kalması için ${M('\\Sigma = R S S^T R^T')} ayrışımı şarttır!</li>
+        </ol>
+      </div>
+    </div>`;
+}
+
+// ============================================================================
+// 8. MODULE MANAGER MODAL
+// ============================================================================
+function openModuleModal() { document.getElementById('moduleModal').classList.add('open'); }
+function closeModuleModal() { document.getElementById('moduleModal').classList.remove('open'); }
+function importModuleJSON() {
+  const txt = document.getElementById('jsonImportArea').value.trim();
+  if (!txt) { showToast('Lütfen geçerli bir JSON modül paketi yapıştır.'); return; }
+  try {
+    const parsed = JSON.parse(txt);
+    if (!parsed.title) throw new Error('title alanı eksik');
+    localStorage.setItem('omega_custom_module_' + Date.now(), txt);
+    showToast(`"${parsed.title}" modülü doğrulandı ve yerel depoya kaydedildi!`);
+    closeModuleModal();
+  } catch (err) {
+    showToast('Geçersiz JSON formatı: ' + err.message);
+  }
+}
+function exportCurrentSummary() {
+  const el = document.createElement('textarea');
+  el.value = JSON.stringify(state, null, 2);
+  document.body.appendChild(el);
+  el.select();
+  try { document.execCommand('copy'); showToast('Modül 11 ilerleme JSON verisi panoya kopyalandı!'); }
+  catch (e) { showToast('Kopyalama desteklenmedi.'); }
+  document.body.removeChild(el);
+}
+
+// ============================================================================
+// 9. BOOT
+// ============================================================================
+window.onload = function () {
+  updateHUD();
+  renderWorkspace();
+  window.addEventListener('resize', () => {
+    if (activeTab === 'labs') initActiveLab();
+  });
+};
+</script>
+</body>
+</html>

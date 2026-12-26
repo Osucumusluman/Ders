@@ -1,0 +1,2030 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OMEGA Akademi — Modül 10: Yapay Sinir Ağları (ANN) &amp; Derin Öğrenme Matematiği (İTÜ YZVM 302 • MIT 6.S191)</title>
+<style>
+  :root {
+    --bg: #060812;
+    --bg2: #0c1022;
+    --card: #11172e;
+    --elev: #182142;
+    --border: #24305e;
+    --border-hi: #374a8c;
+    --text: #e2e8f0;
+    --muted: #94a3b8;
+    --blue: #3b82f6;
+    --blue-hi: #60a5fa;
+    --pink: #ec4899;
+    --pink-hi: #f472b6;
+    --emerald: #10b981;
+    --amber: #f59e0b;
+    --rose: #f43f5e;
+    --cyan: #22d3ee;
+    --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    --font-mono: 'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Consolas, monospace;
+    --font-math: 'Cambria Math', 'STIX Two Math', Georgia, 'Times New Roman', serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    min-height: 100%;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-sans);
+    line-height: 1.62;
+    overflow-x: hidden;
+  }
+  body {
+    background-image:
+      radial-gradient(circle at 12% 7%, rgba(59,130,246,0.14) 0%, transparent 38%),
+      radial-gradient(circle at 88% 12%, rgba(236,72,153,0.12) 0%, transparent 38%),
+      radial-gradient(circle at 50% 94%, rgba(16,185,129,0.08) 0%, transparent 40%);
+  }
+
+  ::-webkit-scrollbar { width: 7px; height: 7px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: #1f2b52; border-radius: 99px; }
+  ::-webkit-scrollbar-thumb:hover { background: #324682; }
+
+  /* Offline Crisp Neural Networks Math Engine */
+  .m { font-family: var(--font-math); font-style: italic; color: #f8fafc; font-size: 1.05em; }
+  .m .op { font-style: normal; font-family: var(--font-math); }
+  .m .bf { font-style: normal; font-weight: 700; font-family: var(--font-math); }
+  .m sub, .m sup { font-size: 0.72em; line-height: 0; position: relative; vertical-align: baseline; font-style: normal; }
+  .m sup { top: -0.48em; }
+  .m sub { bottom: -0.24em; }
+  .m .sqrt { display: inline-flex; align-items: baseline; margin: 0 2px; }
+  .m .sqrt-rad { font-style: normal; font-size: 1.12em; line-height: 1; margin-right: 1px; }
+  .m .sqrt-in { border-top: 1.4px solid #cbd5e1; padding: 0 3px; line-height: 1.25; }
+  .m .overbar { border-top: 1.3px solid #f8fafc; padding-top: 1px; display: inline-block; line-height: 1.05; }
+  .mono { font-family: var(--font-mono); }
+
+  .frac {
+    display: inline-flex; flex-direction: column; align-items: center;
+    vertical-align: middle; margin: 0 3px; font-size: 0.92em; line-height: 1.15;
+    font-family: var(--font-math); font-style: italic;
+  }
+  .frac > span:first-child { border-bottom: 1.4px solid #cbd5e1; padding: 0 4px 1px; }
+  .frac > span:last-child { padding: 1px 4px 0; }
+
+  .vec {
+    display: inline-flex; flex-direction: column; align-items: center;
+    vertical-align: middle; padding: 2px 6px; margin: 0 3px;
+    border-left: 1.8px solid #94a3b8; border-right: 1.8px solid #94a3b8;
+    border-radius: 5px; font-family: var(--font-math); font-size: 0.92em; line-height: 1.25;
+    color: #f8fafc; background: rgba(12, 16, 34, 0.55);
+  }
+  .mat {
+    display: inline-grid; gap: 2px 10px; align-items: center; justify-items: center;
+    vertical-align: middle; padding: 4px 8px; margin: 2px 4px;
+    border-left: 2px solid #94a3b8; border-right: 2px solid #94a3b8;
+    border-radius: 6px; font-family: var(--font-math); font-size: 0.93em; line-height: 1.25;
+    color: #f8fafc; background: rgba(12, 16, 34, 0.55);
+  }
+
+  /* Top HUD */
+  .topbar {
+    position: sticky; top: 0; z-index: 40;
+    background: rgba(6, 8, 18, 0.93); backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+  }
+  .topbar-inner {
+    max-width: 1360px; margin: 0 auto; padding: 10px 18px;
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+  }
+  .brand { display: flex; align-items: center; gap: 11px; }
+  .logo {
+    width: 38px; height: 38px; border-radius: 11px; display: grid; place-items: center;
+    font-weight: 900; font-size: 19px; color: #fff;
+    background: linear-gradient(135deg, var(--blue), var(--pink), var(--emerald));
+    box-shadow: 0 4px 16px rgba(59,130,246,0.38);
+  }
+  .hud-group { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .pill {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 5px 10px; border-radius: 9px; font-size: 12px; font-weight: 600;
+    background: var(--card); border: 1px solid var(--border);
+  }
+
+  /* Buttons */
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    padding: 8px 14px; border-radius: 10px; border: 1px solid var(--border-hi);
+    background: var(--elev); color: var(--text); font-size: 12.5px; font-weight: 600;
+    cursor: pointer; transition: all 0.16s ease; font-family: inherit;
+  }
+  .btn:hover:not(:disabled) { border-color: var(--blue-hi); background: #212e5c; transform: translateY(-1px); }
+  .btn:disabled { opacity: 0.42; cursor: not-allowed; }
+  .btn-sm { padding: 5px 10px; font-size: 11.5px; border-radius: 8px; }
+  .btn-blue { background: linear-gradient(135deg, #60a5fa, #2563eb); border-color: transparent; color: #fff; font-weight: 700; }
+  .btn-pink { background: linear-gradient(135deg, #f472b6, #db2777); border-color: transparent; color: #fff; font-weight: 700; }
+  .btn-emerald { background: linear-gradient(135deg, #10b981, #059669); border-color: transparent; color: #021a11; font-weight: 700; }
+  .btn-amber { background: linear-gradient(135deg, #fbbf24, #d97706); border-color: transparent; color: #190f02; font-weight: 700; }
+  .btn-rose { background: rgba(244,63,94,0.14); border-color: rgba(244,63,94,0.45); color: #fda4af; }
+
+  /* Workspace & Tabs */
+  .container { max-width: 1360px; margin: 0 auto; padding: 18px; }
+  .nav-tabs {
+    display: flex; flex-wrap: wrap; gap: 7px;
+    margin-bottom: 18px; padding-bottom: 12px; border-bottom: 1px solid var(--border);
+  }
+  .nav-tab {
+    padding: 9px 15px; border-radius: 11px; border: 1px solid var(--border);
+    background: var(--card); color: var(--muted); font-size: 13px; font-weight: 600;
+    cursor: pointer; transition: all 0.15s;
+  }
+  .nav-tab:hover { color: #fff; border-color: var(--border-hi); }
+  .nav-tab.active {
+    background: linear-gradient(135deg, rgba(59,130,246,0.26), rgba(236,72,153,0.18));
+    border-color: var(--blue-hi); color: #fff; box-shadow: 0 4px 16px rgba(59,130,246,0.18);
+  }
+
+  /* Cards & Grids */
+  .card {
+    background: rgba(17, 23, 46, 0.93); border: 1px solid var(--border);
+    border-radius: 16px; padding: 20px;
+  }
+  .card-sub {
+    background: var(--bg2); border: 1px solid var(--border);
+    border-radius: 12px; padding: 15px;
+  }
+  .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+
+  /* Textbook Layout */
+  .book-layout { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 18px; align-items: start; }
+  .toc-panel { position: sticky; top: 74px; max-height: calc(100vh - 96px); overflow-y: auto; padding: 14px; }
+  .toc-unit {
+    font-size: 11px; font-weight: 800; color: var(--blue-hi); text-transform: uppercase;
+    letter-spacing: 0.04em; margin: 12px 0 5px; padding: 0 6px;
+  }
+  .toc-unit:first-of-type { margin-top: 4px; }
+  .toc-btn {
+    width: 100%; text-align: left; display: flex; align-items: center; justify-content: space-between; gap: 6px;
+    padding: 6px 9px; border-radius: 8px; border: 1px solid transparent;
+    background: transparent; color: var(--muted); font-size: 12px; cursor: pointer;
+    margin-bottom: 2px; transition: all 0.14s; font-family: inherit;
+  }
+  .toc-btn:hover { background: var(--elev); color: var(--text); }
+  .toc-btn.active {
+    background: rgba(59,130,246,0.22); border-color: rgba(96,165,250,0.55);
+    color: #fff; font-weight: 600;
+  }
+
+  /* Pedagogical Callout Boxes */
+  .sec-label {
+    font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em;
+    margin-bottom: 6px; display: flex; align-items: center; gap: 6px;
+  }
+  .box-def {
+    background: #070a18; border: 1px solid rgba(59,130,246,0.38); border-left: 4px solid var(--blue-hi);
+    border-radius: 12px; padding: 15px 17px; margin: 14px 0;
+  }
+  .box-proof {
+    background: rgba(236,72,153,0.08); border: 1px solid rgba(236,72,153,0.34); border-left: 4px solid var(--pink-hi);
+    border-radius: 12px; padding: 15px 17px; margin: 14px 0;
+  }
+  .box-ex {
+    background: rgba(16,185,129,0.08); border: 1px solid rgba(16,185,129,0.32); border-left: 4px solid var(--emerald);
+    border-radius: 12px; padding: 15px 17px; margin: 14px 0;
+  }
+  .box-trap {
+    background: rgba(245,158,11,0.08); border: 1px solid rgba(245,158,11,0.38); border-left: 4px solid var(--amber);
+    border-radius: 12px; padding: 15px 17px; margin: 14px 0;
+  }
+  .svg-frame {
+    background: #050814; border: 1px solid var(--border); border-radius: 14px;
+    padding: 14px; margin: 14px 0; text-align: center;
+  }
+  .svg-frame figcaption { font-size: 11.5px; color: var(--muted); margin-top: 8px; }
+
+  /* Badges */
+  .badge {
+    display: inline-flex; align-items: center; padding: 2px 9px;
+    border-radius: 99px; font-size: 11px; font-weight: 700;
+  }
+  .b-blue { background: rgba(59,130,246,0.20); color: #93c5fd; border: 1px solid rgba(96,165,250,0.44); }
+  .b-pink { background: rgba(236,72,153,0.18); color: #f9a8d4; border: 1px solid rgba(244,114,182,0.42); }
+  .b-emerald { background: rgba(16,185,129,0.16); color: #6ee7b7; border: 1px solid rgba(16,185,129,0.38); }
+  .b-amber { background: rgba(245,158,11,0.18); color: #fcd34d; border: 1px solid rgba(245,158,11,0.4); }
+  .b-rose { background: rgba(244,63,94,0.18); color: #fda4af; border: 1px solid rgba(244,63,94,0.42); }
+  .b-cyan { background: rgba(34,211,238,0.16); color: #67e8f9; border: 1px solid rgba(34,211,238,0.38); }
+
+  /* Quiz Options */
+  .opt-btn {
+    width: 100%; text-align: left; padding: 13px 15px; border-radius: 11px;
+    border: 1px solid var(--border-hi); background: var(--bg2); color: var(--text);
+    font-size: 14px; cursor: pointer; transition: all 0.15s;
+    display: flex; align-items: center; gap: 10px; font-family: inherit;
+  }
+  .opt-btn:hover:not(:disabled) { border-color: var(--blue-hi); background: var(--elev); }
+  .opt-btn.correct { border-color: var(--emerald); background: rgba(16,185,129,0.18); color: #d1fae5; font-weight: 700; }
+  .opt-btn.wrong { border-color: var(--rose); background: rgba(244,63,94,0.18); color: #ffe4e6; }
+
+  /* Canvas & Controls */
+  .lab-canvas {
+    width: 100%; height: 350px; background: #040610; border: 1px solid var(--border-hi);
+    border-radius: 14px; display: block; touch-action: none;
+  }
+  .slider-row { margin-bottom: 11px; font-size: 12.5px; }
+  .slider-row label { display: flex; justify-content: space-between; color: var(--muted); margin-bottom: 3px; }
+  .slider-row b { color: #fff; font-family: var(--font-mono); }
+  input[type="range"] { width: 100%; accent-color: var(--blue-hi); cursor: pointer; }
+  input[type="number"], input[type="text"], textarea, select {
+    background: var(--bg); border: 1px solid var(--border-hi); color: #fff;
+    border-radius: 8px; padding: 6px 9px; font-family: var(--font-mono); font-size: 13px; outline: none;
+  }
+  input:focus, textarea:focus, select:focus { border-color: var(--blue-hi); }
+
+  /* Hopfield Grid */
+  .hop-grid {
+    display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px;
+    max-width: 260px; margin: 10px auto;
+  }
+  .hop-cell {
+    aspect-ratio: 1; border-radius: 8px; border: 1px solid var(--border-hi);
+    cursor: pointer; transition: all 0.15s;
+  }
+  .hop-cell.on { background: linear-gradient(135deg, #60a5fa, #ec4899); border-color: #93c5fd; box-shadow: 0 0 12px rgba(96,165,250,0.4); }
+  .hop-cell.off { background: #0b0f20; }
+
+  /* Modal & Toast */
+  .modal-bg {
+    position: fixed; inset: 0; z-index: 60; background: rgba(4,6,14,0.82); backdrop-filter: blur(6px);
+    display: none; align-items: center; justify-content: center; padding: 16px;
+  }
+  .modal-bg.open { display: flex; }
+  .modal-box {
+    width: 100%; max-width: 820px; max-height: 88vh; overflow-y: auto;
+    background: var(--card); border: 1px solid var(--border-hi); border-radius: 16px; padding: 22px;
+  }
+  .toast {
+    position: fixed; bottom: 20px; right: 20px; z-index: 90;
+    background: #0d1329; border: 1px solid var(--blue-hi); color: #fff;
+    padding: 11px 16px; border-radius: 12px; font-size: 13px; font-weight: 600;
+    box-shadow: 0 12px 30px rgba(0,0,0,0.55); transform: translateY(100px); opacity: 0;
+    transition: all 0.25s; pointer-events: none;
+  }
+  .toast.show { transform: translateY(0); opacity: 1; }
+
+  @media (max-width: 980px) {
+    .book-layout { grid-template-columns: 1fr; }
+    .toc-panel { position: static; max-height: 230px; }
+    .grid-2, .grid-3 { grid-template-columns: 1fr; }
+  }
+  @media print {
+    body { background: #fff !important; color: #000 !important; }
+    .topbar, .nav-tabs, .no-print { display: none !important; }
+    .card, .card-sub, .box-def, .box-trap, .box-ex, .box-proof {
+      background: #fff !important; color: #000 !important;
+      border-color: #999 !important; box-shadow: none !important;
+    }
+    .m, .vec, .mat { color: #000 !important; border-color: #000 !important; background: transparent !important; }
+    .m .sqrt-in, .frac > span:first-child, .m .overbar { border-color: #000 !important; }
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <div class="logo">σ</div>
+      <div>
+        <div style="font-weight:800;font-size:15px;color:#fff;letter-spacing:-0.01em;">
+          OMEGA Akademi <span style="color:var(--blue-hi);">• Modül 10: Yapay Sinir Ağları (ANN) &amp; Derin Öğrenme Matematiği</span>
+        </div>
+        <div style="font-size:11px;color:var(--muted);">Sıfırdan İTÜ YZVM 302 &amp; MIT 6.S191 / Goodfellow Seviyesine • %100 Çevrimdışı</div>
+      </div>
+    </div>
+    <div class="hud-group">
+      <button class="btn btn-sm btn-blue" onclick="openModuleModal()">📦 YZVM Yol Haritası</button>
+      <div class="pill"><span style="color:var(--amber);">⚡</span><span class="mono" id="hudXP">0 XP</span><span style="color:var(--muted);">|</span><span id="hudLvl" style="color:var(--blue-hi);">Lv. 1</span></div>
+      <div class="pill" title="Doğru Serisi">🔥 <span class="mono" id="hudStreak" style="color:var(--amber);">0</span></div>
+      <div class="pill"><span style="color:var(--muted);">Çözülen:</span> <span class="mono" id="hudSolved">0</span> (<span class="mono" id="hudAcc" style="color:var(--emerald);">0%</span>)</div>
+      <button class="btn btn-sm btn-rose" id="resetBtn" onclick="confirmReset()">Sıfırla</button>
+    </div>
+  </div>
+</header>
+
+<main class="container">
+  <nav class="nav-tabs">
+    <button class="nav-tab active" data-tab="book" onclick="switchTab('book')">📖 1. Ders Kitabı (7 Ünite • 28 Sayfa)</button>
+    <button class="nav-tab" data-tab="labs" onclick="switchTab('labs')">⚡ 2. Canlı ANN Labları (5 Simülasyon)</button>
+    <button class="nav-tab" data-tab="quiz" onclick="switchTab('quiz')">🎯 3. Sıralı Soru Bankası (Kolay → Zor)</button>
+    <button class="nav-tab" data-tab="classic" onclick="switchTab('classic')">✍️ 4. Klasik Vize/Final Arşivi (14 Soru)</button>
+    <button class="nav-tab" data-tab="cheat" onclick="switchTab('cheat')">📄 5. A4 ANN, Autograd &amp; Tuzak Özeti</button>
+  </nav>
+
+  <section id="workspace"></section>
+</main>
+
+<!-- MODULE MANAGER & YZVM ROADMAP MODAL -->
+<div id="moduleModal" class="modal-bg" onclick="if(event.target===this) closeModuleModal()">
+  <div class="modal-box">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;padding-bottom:10px;border-bottom:1px solid var(--border);">
+      <h2 style="font-size:18px;font-weight:800;color:#fff;">📦 OMEGA Akademi — YZVM Uzmanlık Yol Haritası</h2>
+      <button class="btn btn-sm" onclick="closeModuleModal()">✕ Kapat</button>
+    </div>
+    <p style="font-size:13.5px;color:var(--muted);margin-bottom:14px;">
+      Temel Matematik &amp; Fizik (Modül 1–8) ve Genel ML/DL Köprüsü (Modül 9) tamamlandı. Geri kalan tüm YZVM uzmanlıkları birbirine bağlı <strong>6 derinlikli modül</strong> halinde sınıflandırıldı:
+    </p>
+    <div class="grid-2" style="margin-bottom:16px;">
+      <div class="card-sub" style="border-color:var(--emerald);">
+        <span class="badge b-emerald" style="margin-bottom:6px;">✓ MODÜL 1–9 TAMAMLANDI</span>
+        <div style="font-weight:700;color:#fff;">Temel Bilimler + ML/DL Çekirdek</div>
+        <div style="font-size:12px;color:var(--muted);">252 Sayfa • 45 Lab • 126 Klasik Soru</div>
+      </div>
+      <div class="card-sub" style="border-color:var(--blue-hi);">
+        <span class="badge b-blue" style="margin-bottom:6px;">● AKTİF MODÜL 10</span>
+        <div style="font-weight:700;color:#fff;">ANN / MLP &amp; Derin Öğrenme Matematiği</div>
+        <div style="font-size:12px;color:var(--muted);">Perceptron, Autograd, Init/Norm, NTK, Hopfield, KAN</div>
+      </div>
+      <div class="card-sub">
+        <span class="badge b-pink" style="margin-bottom:6px;">MODÜL 11 (SIRADAKİ)</span>
+        <div style="font-weight:700;color:#fff;">Bilgisayarlı Görü (CNN, ViT &amp; Vizyon)</div>
+        <div style="font-size:12px;color:var(--muted);">Conv, ResNet, YOLO, U-Net, SAM, ViT, CLIP, NeRF/3DGS</div>
+      </div>
+      <div class="card-sub">
+        <span class="badge b-cyan" style="margin-bottom:6px;">MODÜL 12</span>
+        <div style="font-weight:700;color:#fff;">Dizi Modelleri (RNN/LSTM), NLP &amp; LLM</div>
+        <div style="font-size:12px;color:var(--muted);">BPTT, LSTM/GRU, Transformer, RoPE, FlashAttn, LoRA, DPO</div>
+      </div>
+      <div class="card-sub">
+        <span class="badge b-amber" style="margin-bottom:6px;">MODÜL 13</span>
+        <div style="font-weight:700;color:#fff;">Üretken YZ (VAE/GAN/Diffusion) &amp; GNN</div>
+        <div style="font-size:12px;color:var(--muted);">ELBO, WGAN, Flows, DDPM, Flow Matching, GCN/GAT</div>
+      </div>
+      <div class="card-sub">
+        <span class="badge b-amber" style="margin-bottom:6px;">MODÜL 14 &amp; 15</span>
+        <div style="font-weight:700;color:#fff;">RL &amp; Zaman Serileri • Veri Müh. &amp; MLOps</div>
+        <div style="font-size:12px;color:var(--muted);">DQN/PPO/MCTS/ARIMA • Python/Algo, SQL/NoSQL, Spark/vLLM</div>
+      </div>
+    </div>
+    <div class="card-sub">
+      <div class="sec-label" style="color:var(--blue-hi);">İlerleme Yedekleme &amp; JSON Modül İçe Aktar</div>
+      <textarea id="jsonImportArea" rows="3" style="width:100%;margin-bottom:10px;" placeholder='{"title":"Yeni Ders Modülü","units":[]}'></textarea>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="btn btn-blue btn-sm" onclick="importModuleJSON()">Modülü Doğrula &amp; Kaydet</button>
+        <button class="btn btn-sm" onclick="exportCurrentSummary()">Modül 10 İlerlemesini Kopyala</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script>
+// ============================================================================
+// 1. OFFLINE ANN & DEEP LEARNING MATH ENGINE (ZERO RAW LATEX LEAKS)
+// ============================================================================
+const TEX_SYMS = {
+  '\\alpha':'α','\\beta':'β','\\gamma':'γ','\\delta':'δ','\\epsilon':'ε','\\varepsilon':'ε',
+  '\\zeta':'ζ','\\eta':'η','\\theta':'θ','\\iota':'ι','\\kappa':'κ','\\lambda':'λ',
+  '\\mu':'μ','\\nu':'ν','\\xi':'ξ','\\pi':'π','\\rho':'ρ','\\sigma':'σ',
+  '\\tau':'τ','\\upsilon':'υ','\\phi':'φ','\\varphi':'φ','\\chi':'χ','\\psi':'ψ','\\omega':'ω',
+  '\\Gamma':'Γ','\\Delta':'Δ','\\Theta':'Θ','\\Lambda':'Λ','\\Xi':'Ξ','\\Pi':'Π',
+  '\\Sigma':'Σ','\\Phi':'Φ','\\Psi':'Ψ','\\Omega':'Ω','\\ell':'ℓ',
+  '\\odot':'⊙','\\otimes':'⊗','\\oplus':'⊕','\\sim':' ~ ','\\propto':' ∝ ','\\perp':' ⊥ ',
+  '\\gg':' ≫ ','\\ll':' ≪ ','\\iff':' ⇔ ','\\implies':' ⇒ ','\\to':' → ','\\rightarrow':' → ',
+  '\\leftarrow':' ← ','\\leftrightarrow':' ↔ ','\\mapsto':' ↦ ',
+  '\\le':' ≤ ','\\leq':' ≤ ','\\ge':' ≥ ','\\geq':' ≥ ','\\neq':' ≠ ','\\approx':' ≈ ','\\equiv':' ≡ ',
+  '\\pm':' ± ','\\mp':' ∓ ','\\infty':'∞','\\partial':'∂','\\nabla':'∇',
+  '\\in':' ∈ ','\\notin':' ∉ ','\\subset':' ⊂ ','\\subseteq':' ⊆ ','\\forall':'∀','\\exists':'∃',
+  '\\cdot':'·','\\times':'×','\\dots':'…','\\cdots':'⋯','\\ldots':'…','\\mid':' ∣ ',
+  '\\circ':' ∘ ','\\left':'','\\right':'','\\big':'','\\Big':'','\\lfloor':'⌊','\\rfloor':'⌋',
+  '\\sum':'∑','\\prod':'∏','\\int':'∫',
+  '\\quad':'&emsp;','\\qquad':'&emsp;&emsp;',
+  '\\argmin':'<span class="op">arg min</span>','\\argmax':'<span class="op">arg max</span>',
+  '\\softmax':'<span class="op">softmax</span>','\\ReLU':'<span class="op">ReLU</span>',
+  '\\GELU':'<span class="op">GELU</span>','\\SiLU':'<span class="op">SiLU</span>',
+  '\\Var':'<span class="op">Var</span>','\\Bias':'<span class="op">Bias</span>',
+  '\\MSE':'<span class="op">MSE</span>','\\ECE':'<span class="op">ECE</span>',
+  '\\sign':'<span class="op">sign</span>','\\cos':'<span class="op">cos</span>',
+  '\\sin':'<span class="op">sin</span>','\\tanh':'<span class="op">tanh</span>',
+  '\\log':'<span class="op">log</span>','\\ln':'<span class="op">ln</span>','\\exp':'<span class="op">exp</span>',
+  '\\lim':'<span class="op">lim</span>','\\max':'<span class="op">max</span>','\\min':'<span class="op">min</span>',
+  '\\det':'<span class="op">det</span>','\\tr':'<span class="op">tr</span>'
+};
+const BB_MAP = { R:'ℝ', C:'ℂ', Z:'ℤ', N:'ℕ', E:'𝔼', P:'ℙ' };
+const CAL_MAP = { L:'ℒ', N:'𝒩', O:'𝒪', D:'𝒟', H:'ℋ', X:'𝒳', Y:'𝒴', F:'ℱ' };
+
+function readBraceGroup(str, openIdx) {
+  if (str[openIdx] !== '{') return null;
+  let depth = 0;
+  for (let i = openIdx; i < str.length; i++) {
+    if (str[i] === '{') depth++;
+    else if (str[i] === '}') {
+      depth--;
+      if (depth === 0) return { content: str.slice(openIdx + 1, i), end: i + 1 };
+    }
+  }
+  return null;
+}
+function replaceTex1(str, cmd, renderFn) {
+  let out = str, idx;
+  while ((idx = out.indexOf(cmd + '{')) !== -1) {
+    const g = readBraceGroup(out, idx + cmd.length);
+    if (!g) break;
+    out = out.slice(0, idx) + renderFn(g.content) + out.slice(g.end);
+  }
+  return out;
+}
+function replaceTex2(str, cmd, renderFn) {
+  let out = str, idx;
+  while ((idx = out.indexOf(cmd + '{')) !== -1) {
+    const g1 = readBraceGroup(out, idx + cmd.length);
+    if (!g1) break;
+    let next = g1.end;
+    while (out[next] === ' ') next++;
+    const g2 = readBraceGroup(out, next);
+    if (!g2) break;
+    out = out.slice(0, idx) + renderFn(g1.content, g2.content) + out.slice(g2.end);
+  }
+  return out;
+}
+function replaceScriptGroup(str, sym, tag) {
+  let out = str, idx;
+  while ((idx = out.indexOf(sym + '{')) !== -1) {
+    const g = readBraceGroup(out, idx + 1);
+    if (!g) break;
+    out = out.slice(0, idx) + `<${tag}>${renderMathTex(g.content)}</${tag}>` + out.slice(g.end);
+  }
+  return out;
+}
+function renderMathTex(raw) {
+  let s = String(raw == null ? '' : raw);
+  s = s.replace(/\\\{/g, '&#123;').replace(/\\\}/g, '&#125;').replace(/\\\|/g, '‖');
+  s = replaceTex2(s, '\\frac', (a, b) => `<span class="frac"><span>${renderMathTex(a)}</span><span>${renderMathTex(b)}</span></span>`);
+  s = replaceTex1(s, '\\sqrt', a => `<span class="sqrt"><span class="sqrt-rad">√</span><span class="sqrt-in">${renderMathTex(a)}</span></span>`);
+  s = replaceTex1(s, '\\overline', a => `<span class="overbar">${renderMathTex(a)}</span>`);
+  s = replaceTex1(s, '\\bar', a => `<span class="overbar">${renderMathTex(a)}</span>`);
+  s = replaceTex1(s, '\\hat', a => `${renderMathTex(a)}&#770;`);
+  s = replaceTex1(s, '\\tilde', a => `${renderMathTex(a)}&#771;`);
+  s = replaceTex1(s, '\\text', a => `<span class="op">${a}</span>`);
+  s = replaceTex1(s, '\\mathrm', a => `<span class="op">${a}</span>`);
+  s = replaceTex1(s, '\\mathbf', a => `<span class="bf">${renderMathTex(a)}</span>`);
+  s = replaceTex1(s, '\\boldsymbol', a => `<span class="bf">${renderMathTex(a)}</span>`);
+  s = replaceTex1(s, '\\mathbb', a => `<span class="op">${BB_MAP[a.trim()] || a}</span>`);
+  s = replaceTex1(s, '\\mathcal', a => `<span class="op">${CAL_MAP[a.trim()] || a}</span>`);
+  s = replaceTex1(s, '\\underbrace', a => `(${renderMathTex(a)})`);
+  s = replaceScriptGroup(s, '^', 'sup');
+  s = replaceScriptGroup(s, '_', 'sub');
+  s = s.replace(/\\[a-zA-Z]+/g, m => (Object.prototype.hasOwnProperty.call(TEX_SYMS, m) ? TEX_SYMS[m] : m.slice(1)));
+  s = s.replace(/\\,/g, '&thinsp;').replace(/\\;/g, '&nbsp;').replace(/\\ /g, '&nbsp;').replace(/\\!/g, '');
+  s = s.replace(/\|\|/g, '‖');
+  s = s.replace(/\^([A-Za-z0-9α-ωΑ-Ω∞±\*+'])/g, '<sup>$1</sup>');
+  s = s.replace(/_([A-Za-z0-9α-ωΑ-Ω])/g, '<sub>$1</sub>');
+  return s;
+}
+const M = s => `<span class="m">${renderMathTex(s)}</span>`;
+const VEC = arr => `<span class="vec">${arr.map(x => `<span>${renderMathTex(x)}</span>`).join('')}</span>`;
+const MAT = rows => `<span class="mat" style="grid-template-columns:repeat(${rows[0].length},auto)">${rows.flat().map(x => `<span>${renderMathTex(x)}</span>`).join('')}</span>`;
+
+// ============================================================================
+// 2. STATE, STORAGE & UTILITIES
+// ============================================================================
+const STORE_KEY = 'omega_ann_dl_module10_v1';
+let state = loadState();
+let activeTab = 'book';
+let currentPage = 0; // 0..27
+let activeLab = 'xorfold';
+let resetArmed = false;
+
+let quiz = {
+  active: false, mode: 'unit', unitIdx: 0, questions: [], idx: 0,
+  correct: 0, answered: false, chosen: -1, showHint: false, finished: false,
+  timerSec: 0, timerId: null
+};
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORE_KEY);
+    if (raw) return JSON.parse(raw);
+  } catch (e) {}
+  return { xp: 0, streak: 0, solved: 0, correct: 0, readPages: {}, microDone: {}, missed: [] };
+}
+function saveState() {
+  try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (e) {}
+}
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(window._tId);
+  window._tId = setTimeout(() => t.classList.remove('show'), 2500);
+}
+function updateHUD() {
+  const lvl = Math.floor(state.xp / 250) + 1;
+  const acc = state.solved > 0 ? Math.round((state.correct / state.solved) * 100) : 0;
+  document.getElementById('hudXP').textContent = state.xp + ' XP';
+  document.getElementById('hudLvl').textContent = 'Lv. ' + lvl;
+  document.getElementById('hudStreak').textContent = state.streak;
+  document.getElementById('hudSolved').textContent = state.solved;
+  document.getElementById('hudAcc').textContent = acc + '%';
+}
+function confirmReset() {
+  const btn = document.getElementById('resetBtn');
+  if (!resetArmed) {
+    resetArmed = true;
+    btn.textContent = 'Emin misin? (Tıkla)';
+    setTimeout(() => { resetArmed = false; btn.textContent = 'Sıfırla'; }, 3500);
+    return;
+  }
+  resetArmed = false;
+  btn.textContent = 'Sıfırla';
+  stopTimer();
+  state = { xp: 0, streak: 0, solved: 0, correct: 0, readPages: {}, microDone: {}, missed: [] };
+  saveState(); updateHUD(); renderWorkspace();
+  showToast('Modül 10 ilerlemesi sıfırlandı.');
+}
+function stopTimer() { if (quiz.timerId) { clearInterval(quiz.timerId); quiz.timerId = null; } }
+const rInt = (a, b) => Math.floor(Math.random() * (b - a + 1)) + a;
+const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+const shuffle = arr => {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+};
+
+// ============================================================================
+// 3. INLINE SVG DIAGRAMS FOR ANN & DEEP LEARNING FOUNDATIONS
+// ============================================================================
+function getSVG(kind) {
+  const wrap = (inner, cap) => `<figure class="svg-frame"><svg viewBox="0 0 420 175" style="width:100%;max-width:460px;height:auto;">${inner}</svg><figcaption>${cap}</figcaption></figure>`;
+  switch (kind) {
+    case 'xor_fold':
+      return wrap(`
+        <rect x="24" y="24" width="136" height="126" rx="10" fill="#0c1022" stroke="#374a8c" stroke-width="1.6"/>
+        <circle cx="54" cy="120" r="7" fill="#f43f5e"/><circle cx="130" cy="52" r="7" fill="#f43f5e"/>
+        <circle cx="54" cy="52" r="7" fill="#10b981"/><circle cx="130" cy="120" r="7" fill="#10b981"/>
+        <text x="40" y="18" fill="#94a3b8" font-size="11">Giriş Uzayı (x₁, x₂) — Ayrılmaz!</text>
+        <text x="174" y="92" fill="#fbbf24" font-size="14" font-weight="bold">h = ReLU(Wx+b) →</text>
+        <rect x="275" y="24" width="125" height="126" rx="10" fill="#0c1022" stroke="#60a5fa" stroke-width="1.8"/>
+        <circle cx="300" cy="125" r="7" fill="#f43f5e"/>
+        <circle cx="372" cy="125" r="7" fill="#f43f5e"/>
+        <circle cx="336" cy="56" r="8" fill="#10b981"/>
+        <line x1="282" y1="90" x2="394" y2="90" stroke="#60a5fa" stroke-width="2.6" stroke-dasharray="5,3"/>
+        <text x="278" y="18" fill="#93c5fd" font-size="11">Gizli Uzay (h₁, h₂) — Doğruyla Ayrıldı!</text>
+      `, 'Şekil 1: Gizli katman giriş uzayını doğrusal olmayan şekilde katlayarak XOR noktalarını tek doğruyla ayrılabilir kılar.');
+    case 'autograd_dag':
+      return wrap(`
+        <circle cx="44" cy="50" r="18" fill="#182142" stroke="#60a5fa" stroke-width="2"/><text x="38" y="54" fill="#fff" font-size="12">x</text>
+        <circle cx="44" cy="124" r="18" fill="#182142" stroke="#f472b6" stroke-width="2"/><text x="37" y="128" fill="#fff" font-size="12">W</text>
+        <rect x="115" y="64" width="66" height="46" rx="9" fill="#182142" stroke="#10b981" stroke-width="2"/><text x="128" y="92" fill="#6ee7b7" font-size="11.5" font-weight="bold">z=Wx+b</text>
+        <rect x="220" y="64" width="62" height="46" rx="9" fill="#182142" stroke="#fbbf24" stroke-width="2"/><text x="235" y="92" fill="#fcd34d" font-size="12" font-weight="bold">φ(z)</text>
+        <circle cx="352" cy="87" r="22" fill="rgba(244,63,94,0.22)" stroke="#f43f5e" stroke-width="2.2"/><text x="346" y="92" fill="#fda4af" font-size="14" font-weight="bold">ℒ</text>
+        <line x1="62" y1="56" x2="115" y2="78" stroke="#64748b" stroke-width="2"/>
+        <line x1="62" y1="118" x2="115" y2="96" stroke="#64748b" stroke-width="2"/>
+        <line x1="181" y1="87" x2="220" y2="87" stroke="#64748b" stroke-width="2"/>
+        <line x1="282" y1="87" x2="330" y2="87" stroke="#64748b" stroke-width="2"/>
+        <path d="M 330 132 L 75 132" fill="none" stroke="#ec4899" stroke-width="2.2" stroke-dasharray="5,3"/>
+        <text x="112" y="154" fill="#f9a8d4" font-size="11.5" font-family="Georgia">← Ters-Mod AD (VJP): Tek geri geçişte TÜM ∇W!</text>
+        <text x="148" y="34" fill="#93c5fd" font-size="11.5">İleri Geçiş (Aktivasyonları Önbellekle) →</text>
+      `, 'Şekil 2: Ters-Mod Otomatik Türev (Reverse-Mode AD) — yerel Jakobiyen-Vektör çarpımlarıyla O(1) maliyette tüm gradyanlar.');
+    case 'signal_flow':
+      return wrap(`
+        <line x1="35" y1="145" x2="390" y2="145" stroke="#475569" stroke-width="1.5"/>
+        <line x1="35" y1="18" x2="35" y2="145" stroke="#475569" stroke-width="1.5"/>
+        <path d="M 45 85 Q 140 80 375 24" fill="none" stroke="#f43f5e" stroke-width="2.4" stroke-dasharray="5,3"/>
+        <path d="M 45 85 Q 140 138 375 143" fill="none" stroke="#f59e0b" stroke-width="2.4" stroke-dasharray="5,3"/>
+        <line x1="45" y1="85" x2="375" y2="85" stroke="#10b981" stroke-width="3"/>
+        <text x="230" y="34" fill="#fda4af" font-size="11">Büyük Init → Patlayan (∞)</text>
+        <text x="215" y="76" fill="#6ee7b7" font-size="11.5" font-weight="bold">He / Xavier Init → Sabit Varyans = 1 ✓</text>
+        <text x="225" y="135" fill="#fcd34d" font-size="11">Küçük Init → Kaybolan (0)</text>
+        <text x="165" y="164" fill="#94a3b8" font-size="10.5">Katman Derinliği l = 1, 2, …, L</text>
+      `, 'Şekil 3: Derin ağlarda sinyal ve gradyan varyansı — yanlış başlatmada üstel patlama veya sönme oluşur.');
+    case 'double_descent':
+      return wrap(`
+        <line x1="35" y1="145" x2="395" y2="145" stroke="#475569" stroke-width="1.5"/>
+        <line x1="35" y1="18" x2="35" y2="145" stroke="#475569" stroke-width="1.5"/>
+        <line x1="210" y1="18" x2="210" y2="145" stroke="#f43f5e" stroke-width="1.6" stroke-dasharray="4,4"/>
+        <path d="M 45 35 Q 125 135 210 22 Q 260 135 385 112" fill="none" stroke="#60a5fa" stroke-width="3"/>
+        <path d="M 45 45 Q 150 138 210 142 L 385 142" fill="none" stroke="#10b981" stroke-width="2" stroke-dasharray="4,3"/>
+        <text x="72" y="128" fill="#6ee7b7" font-size="10.5">Eğitim Hatası → 0</text>
+        <text x="155" y="162" fill="#fda4af" font-size="10.5" font-weight="bold">İnterpolasyon Eşiği (p ≈ n)</text>
+        <text x="255" y="96" fill="#93c5fd" font-size="11" font-weight="bold">Modern Aşırı-Parametreli Rejim</text>
+      `, 'Şekil 4: Double Descent Olgusu — klasik U-eğrisinden sonra interpolasyon eşiği aşılınca test hatası tekrar düşer.');
+    case 'norm_axes':
+      return wrap(`
+        <rect x="28" y="34" width="105" height="92" rx="10" fill="rgba(59,130,246,0.14)" stroke="#60a5fa" stroke-width="2"/>
+        <rect x="64" y="42" width="24" height="76" rx="4" fill="rgba(59,130,246,0.48)"/>
+        <text x="38" y="148" fill="#93c5fd" font-size="11.5" font-weight="bold">BatchNorm (N ekseni)</text>
+        <rect x="160" y="34" width="105" height="92" rx="10" fill="rgba(236,72,153,0.14)" stroke="#f472b6" stroke-width="2"/>
+        <rect x="168" y="68" width="89" height="24" rx="4" fill="rgba(236,72,153,0.48)"/>
+        <text x="168" y="148" fill="#f9a8d4" font-size="11.5" font-weight="bold">LayerNorm (C ekseni)</text>
+        <rect x="292" y="34" width="105" height="92" rx="10" fill="rgba(16,185,129,0.14)" stroke="#10b981" stroke-width="2"/>
+        <rect x="300" y="50" width="42" height="28" rx="4" fill="rgba(16,185,129,0.48)"/>
+        <text x="296" y="148" fill="#6ee7b7" font-size="11.5" font-weight="bold">GroupNorm (Grup C/G)</text>
+        <text x="148" y="20" fill="#94a3b8" font-size="11">Tensör (Satır: Batch N • Sütun: Özellik/Kanal C)</text>
+      `, 'Şekil 5: Normalizasyon eksenleri — BatchNorm örnekler arası, LayerNorm/RMSNorm tek örneğin özellikleri içinde normalleştirir.');
+    case 'hopfield_kan':
+      return wrap(`
+        <circle cx="95" cy="52" r="14" fill="#182142" stroke="#60a5fa" stroke-width="2"/><text x="90" y="56" fill="#fff" font-size="11">s₁</text>
+        <circle cx="170" cy="52" r="14" fill="#182142" stroke="#60a5fa" stroke-width="2"/><text x="165" y="56" fill="#fff" font-size="11">s₂</text>
+        <circle cx="95" cy="122" r="14" fill="#182142" stroke="#f472b6" stroke-width="2"/><text x="90" y="126" fill="#fff" font-size="11">s₃</text>
+        <circle cx="170" cy="122" r="14" fill="#182142" stroke="#f472b6" stroke-width="2"/><text x="165" y="126" fill="#fff" font-size="11">s₄</text>
+        <line x1="109" y1="52" x2="156" y2="52" stroke="#10b981" stroke-width="1.8"/>
+        <line x1="109" y1="122" x2="156" y2="122" stroke="#10b981" stroke-width="1.8"/>
+        <line x1="95" y1="66" x2="95" y2="108" stroke="#10b981" stroke-width="1.8"/>
+        <line x1="170" y1="66" x2="170" y2="108" stroke="#10b981" stroke-width="1.8"/>
+        <line x1="105" y1="62" x2="160" y2="112" stroke="#fbbf24" stroke-width="1.4" stroke-dasharray="3,3"/>
+        <line x1="160" y1="62" x2="105" y2="112" stroke="#fbbf24" stroke-width="1.4" stroke-dasharray="3,3"/>
+        <text x="64" y="158" fill="#93c5fd" font-size="11">Hopfield (Simetrik W, E = −½sᵀWs)</text>
+        <path d="M 245 45 Q 290 140 330 120 T 395 45" fill="none" stroke="#f472b6" stroke-width="2.6"/>
+        <circle cx="322" cy="118" r="5" fill="#10b981"/>
+        <text x="260" y="158" fill="#f9a8d4" font-size="11">Enerji Vadisi (Çekici Bellek)</text>
+      `, 'Şekil 6: Hopfield Ağı (2024 Nobel Fizik Ödülü!) — simetrik bağlantılarla enerji vadilerine (hatıralara) yuvarlanma.');
+    default:
+      return '';
+  }
+}
+
+// ============================================================================
+// 4. TEXTBOOK DATA: 7 UNITS x 4 PAGES = 28 ORIGINAL PAGES
+// ============================================================================
+const UNITS = [
+  'Ünite 1: Perceptron, XOR & MLP Mimarisi',
+  'Ünite 2: Evrensel Yaklaşım, Aktivasyon & Kayıp',
+  'Ünite 3: Autograd, Hesaplama Grafı & Backprop',
+  'Ünite 4: Sinyal Akışı, Init, Norm & Skip',
+  'Ünite 5: Derin Optimizasyon & Kayıp Yüzeyleri',
+  'Ünite 6: Düzenlileştirme, Kalibrasyon & Teori',
+  'Ünite 7: Hopfield, RBFN, SOM, KAN & Donanım'
+];
+
+const PAGES = [
+  // UNIT 1 (0..3)
+  {
+    u:0, title:'1. McCulloch-Pitts Nöronu & Rosenblatt Perceptron’u', svg:'xor_fold',
+    intuition:`1943'te McCulloch ve Pitts beynin nöronunu ilk kez matematiksel bir mantık kapısı olarak modelledi; 1958'de Frank Rosenblatt buna <strong>veriden ağırlık öğrenme kuralı</strong> ekleyerek tarihin ilk yapay sinir ağı olan <strong>Perceptron</strong>'u icat etti!`,
+    def:`• <strong>Perceptron Modeli:</strong> ${M('\\hat{y} = \\sign(\\mathbf{w}^T \\mathbf{x} + b) \\in \\{-1, +1\\}')}.<br>• <strong>Karar Hiperdüzlemi:</strong> ${M('\\mathbf{w}^T \\mathbf{x} + b = 0')} (${M('\\mathbf{w}')} düzleme dik normal vektör, ${M('b')} orijinden kaydırma!).<br>• <strong>Perceptron Öğrenme Kuralı (Hata yapılınca ${M('y_i(\\mathbf{w}^T\\mathbf{x}_i + b) \\le 0')}):</strong><br>${M('\\mathbf{w} \\leftarrow \\mathbf{w} + \\eta y_i \\mathbf{x}_i')}, &nbsp; ${M('b \\leftarrow b + \\eta y_i')}.`,
+    proof:`Hata yapılan bir pozitif örnekte (${M('y_i = +1')}), ${M('\\mathbf{w}_{\\text{yeni}}^T \\mathbf{x}_i = (\\mathbf{w} + \\eta \\mathbf{x}_i)^T \\mathbf{x}_i = \\mathbf{w}^T \\mathbf{x}_i + \\eta ||\\mathbf{x}_i||^2 > \\mathbf{w}^T \\mathbf{x}_i')} — yani her güncelleme skoru doğru işarete doğru kesin olarak iter!`,
+    example:`AND kapısı (${M('x_1, x_2 \\in \\{0, 1\\}')}): ${M('w_1 = 1, w_2 = 1, b = -1.5')} seçersen yalnızca ${M('(1,1)')} için ${M('1 + 1 - 1.5 = +0.5 > 0')} çıkar!`,
+    trap:`Perceptron yalnızca <strong>doğrusal olarak ayrılabilir</strong> verilerde durur; veri doğrusal ayrılabilir değilse ağırlıklar sonsuza dek salınır ve asla durmaz!`,
+    microQ:`Perceptron'un karar sınırı ${M('\\mathbf{w}^T \\mathbf{x} + b = 0')} geometrik olarak ${M('\\mathbb{R}^d')} uzayında nedir?`,
+    microOpts:['w vektörüne dik bir (d−1)-boyutlu hiperdüzlem','Bir küre','Bir parabol','Her zaman orijinden geçen bir doğru'], microAns:0
+  },
+  {
+    u:0, title:'2. Perceptron Yakınsama Teoremi (Novikoff) & Adaline', svg:'xor_fold',
+    intuition:`Perceptron öğrenme algoritması doğrusal olarak ayrılabilir bir veride gerçekten <strong>sonlu adımda</strong> durup çözümü bulmayı garantiler mi? 1962'de Novikoff bunu 5 satırlık zarif bir eşitsizlikle ispatladı!`,
+    def:`<strong>Novikoff Teoremi:</strong> Veriler ${M('||\\mathbf{x}_i|| \\le R')} yarıçapında ve birim ${M('\\mathbf{w}^*')} ile ${M('\\gamma > 0')} marjla ayrılabiliyorsa (${M('y_i(\\mathbf{w}^{*T}\\mathbf{x}_i) \\ge \\gamma')}), Perceptron en fazla <strong>${M('k \\le \\left(\\frac{R}{\\gamma}\\right)^2')}</strong> hata yaparak kesin durur!<br>• <strong>Adaline (Widrow-Hoff / Delta Kuralı):</strong> Kesikli ${M('\\sign')} yerine sürekli doğrusal çıktı ${M('z = \\mathbf{w}^T\\mathbf{x}')} üzerinden MSE gradyanıyla günceller: ${M('\\Delta\\mathbf{w} = \\eta(y - z)\\mathbf{x}')}.`,
+    proof:`${M('k')} hata sonunda 1) ${M('\\mathbf{w}_k \\cdot \\mathbf{w}^* \\ge k\\gamma')} (alt sınır), 2) ${M('||\\mathbf{w}_k||^2 \\le k R^2')} (üst sınır). Cauchy-Schwarz ile ${M('k\\gamma \\le ||\\mathbf{w}_k|| \\le \\sqrt{k}\\,R \\implies k \\le (R/\\gamma)^2')} ✓!`,
+    example:`Adaline, modern Gradient Descent tabanlı sinir ağlarının gerçek atasıdır — çünkü basamak fonksiyonu yerine türevlenebilir MSE kaybı kullanır!`,
+    trap:`Perceptron bulduğu ilk geçerli sınırda durur (marjı küçük olabilir!); SVM ise tüm olası sınırlar arasından marjı ${M('\\gamma')} maksimize edeni seçer!`,
+    microQ:`Novikoff Yakınsama Teoremi'ne göre marjı ${M('\\gamma')} yarıya düşen (iki sınıf birbirine 2 kat yaklaşan) bir veride Perceptron'un maksimum hata sınırı kaç katına çıkar?`,
+    microOpts:['4 katına ((R/γ)²)','2 katına','Değişmez','Yarıya iner'], microAns:0
+  },
+  {
+    u:0, title:'3. XOR Krizi & Gizli Katmanla Uzay Katlama Geometrisi', svg:'xor_fold',
+    intuition:`1969'da Minsky ve Papert <em>Perceptrons</em> kitabında tek katmanlı Perceptron'un basit <strong>XOR</strong> kapısını bile çözemeyeceğini ispatladı ve "1. Yapay Zeka Kışı" başladı. Peki bir gizli katman eklendiğinde sihirli olarak ne değişir?`,
+    def:`XOR: ${M('(0,0)\\to 0, \\; (1,1)\\to 0, \\; (0,1)\\to 1, \\; (1,0)\\to 1')}.<br>Tek doğru imkansızdır: ${M('b < 0')}, ${M('w_1+b > 0')}, ${M('w_2+b > 0')} iken son ikisini topla: ${M('w_1 + w_2 + 2b > 0 \\implies w_1 + w_2 + b > -b > 0')} — yani ${M('(1,1)')}'in 0 çıkmasıyla ÇELİŞİR!<br><strong>Gizli Katman Çözümü:</strong> ${M('h_1 = \\ReLU(x_1 + x_2 - 0.5)')}, ${M('h_2 = \\ReLU(x_1 + x_2 - 1.5)')}, çıkış ${M('y = h_1 - 2h_2')}!`,
+    proof:`<strong>Geometrik Yorum (Temsil Öğrenme / Representation Learning):</strong> Gizli katman ${M('\\mathbf{h} = \\phi(W_1\\mathbf{x} + \\mathbf{b}_1)')}, giriş uzayını büküp katlayarak ${M('(0,0)')} ve ${M('(1,1)')} noktalarını yeni uzayda bir tarafa, ${M('(0,1)')} ve ${M('(1,0)')}'ı diğer tarafa taşır — son katman sadece basit bir doğru çizer!`,
+    example:`Lab 1'de canlı dene! Tek Perceptron XOR'da %50-75'te takılırken 2 gizli nöronlu MLP uzayı katlayıp %100 ayırır!`,
+    trap:`İki doğrusal katmanı aktivasyonsuz art arda koymak XOR'u ASLA çözemez: ${M('W_2(W_1 x) = (W_2 W_1) x')} yine tek bir doğrudur!`,
+    microQ:`Tek bir gizli katmanın XOR problemini çözebilmesinin geometrik mekanizması nedir?`,
+    microOpts:['Giriş uzayını doğrusal olmayan dönüşümle yeni bir özellik uzayına haritalayıp doğrusal ayrılabilir hale getirmesi','Veri sayısını artırması','Öğrenme oranını küçültmesi','Bias terimini silmesi'], microAns:0
+  },
+  {
+    u:0, title:'4. Çok Katmanlı Algılayıcı (MLP) Matris Formülasyonu & Parametreler', svg:'autograd_dag',
+    intuition:`Tek tek nöronlarla uğraşmak yerine bir mini-batch'teki ${M('B')} veriyi tek bir matris ${M('X \\in \\mathbb{R}^{B \\times d_0}')} olarak paketleyip GPU'da dev matris çarpımlarıyla (GEMM) paralel geçiririz!`,
+    def:`${M('L')} katmanlı Feedforward ANN (MLP):<br>${M('Z^{(l)} = A^{(l-1)} W^{(l)} + \\mathbf{1}_B (\\mathbf{b}^{(l)})^T')}, &nbsp; ${M('A^{(l)} = \\phi^{(l)}(Z^{(l)})')} (${M('A^{(0)} = X')}).<br>• Ağırlık boyutu: ${M('W^{(l)} \\in \\mathbb{R}^{d_{l-1} \\times d_l}')}, Bias: ${M('\\mathbf{b}^{(l)} \\in \\mathbb{R}^{d_l}')}.<br>• <strong>Toplam Parametre:</strong> ${M('P = \\sum_{l=1}^{L} (d_{l-1} \\cdot d_l + d_l)')}.`,
+    proof:`Her katmanda ileri geçiş FLOPs (çarpma-toplama) maliyeti tek örnek için yaklaşık ${M('2\\, d_{l-1} d_l')}, ${M('B')} boyutlu batch için ${M('2 B\\, d_{l-1} d_l')}'dir (1 çarpma + 1 toplama = 2 FLOPs).`,
+    example:`${M('784 \\to 256 \\to 128 \\to 10')} MNIST MLP'sinde parametre sayısı: ${M('(784\\cdot 256 + 256) + (256\\cdot 128 + 128) + (128\\cdot 10 + 10) = 200.960 + 32.896 + 1.290 = 235.146')} parametre!`,
+    trap:`Giriş katmanı bir "ağırlık katmanı" sayılmaz: 2 gizli katman + 1 çıkış katmanı olan ağ <strong>3-katmanlı (L=3) MLP</strong>'dir!`,
+    microQ:`Giriş boyutu 10, gizli katmanı 20 nöron ve çıkışı 3 nöron olan 2-katmanlı MLP'de (bias dahil) toplam kaç eğitilebilir parametre vardır?`,
+    microOpts:['283 (10·20+20 + 20·3+3)','260','270','293'], microAns:0
+  },
+
+  // UNIT 2 (4..7)
+  {
+    u:1, title:'5. Evrensel Yaklaşım Teoremi & Derinliğin Üstel Gücü', svg:'xor_fold',
+    intuition:`Tek bir gizli katman teorik olarak evrendeki her sürekli fonksiyonu öğrenebiliyorsa, neden 100+ katmanlı <strong>Derin Öğrenme</strong> yapıyoruz? Cevap: <strong>Parametre Verimliliği ve Üstel Bölge Sayısı!</strong>`,
+    def:`• <strong>Cybenko / Hornik / Leshno Teoremi:</strong> Tek gizli katmanlı bir MLP, aktivasyon fonksiyonu ${M('\\phi')} bir <strong>polinom olmadığı</strong> sürece kompakt ${M('K \\subset \\mathbb{R}^d')} üzerindeki HER sürekli fonksiyonu istenilen ${M('\\varepsilon > 0')} hassasiyetinde yakınsayabilir!<br>• <strong>Parçalı Doğrusal Bölgeler (Montúfar et al.):</strong> Genişliği ${M('n')} ve derinliği ${M('L')} olan bir ReLU ağının oluşturabildiği doğrusal bölge sayısı derinlikle <strong>üstel (${M('\\Omega((n/d)^{d(L-1)})')})</strong> büyür!`,
+    proof:`Eğer ${M('\\phi(z)')} bir ${M('k')}. derece polinom olsaydı, tek gizli katman ne kadar geniş olursa olsun yalnızca en fazla ${M('k')}. derece polinomlar üretebilirdi — ${M('\\sin(x)')} veya ${M('e^x')}'i asla yakınsayamazdı!`,
+    example:`${M('d=1')} için sığ 1 katmanlı 100 ReLU nöronu en fazla 101 kırılma (büküm) yapabilir; ama derin katmanlarda testere dişi katlamasıyla aynı parametre sayısıyla milyonlarca kırılma üretilebilir!`,
+    trap:`Evrensel Yaklaşım yalnızca <strong>temsil kapasitesini (expressivity)</strong> söyler; optimizasyonun o ağırlıkları bulacağını veya test verisinde genelleyeceğini GARANTİLEMEZ!`,
+    microQ:`Leshno-Lin-Pinkus teoremine göre tek gizli katmanlı bir MLP'nin Evrensel Yaklaştırıcı olabilmesi için aktivasyon fonksiyonu ${M('\\phi')} hangi şartı sağlamalıdır?`,
+    microOpts:['Polinom olmamalıdır (non-polynomial)','Sınırlı olmalıdır','Sadece Sigmoid olmalıdır','Türevlenebilir olmak zorundadır'], microAns:0
+  },
+  {
+    u:1, title:'6. Klasik Aktivasyonlar: Sigmoid, Tanh & Doygunluk Analizi', svg:'signal_flow',
+    intuition:`1986–2010 arasında sinir ağları hep Sigmoid ve Tanh ile kuruldu. Matematiksel olarak pürüzsüz olmalarına rağmen neden 5 katmandan derin ağları eğitmeyi neredeyse imkansız kıldılar?`,
+    def:`• <strong>Sigmoid:</strong> ${M('\\sigma(z) = \\frac{1}{1+e^{-z}} \\in (0, 1)')}, türev: ${M('\\sigma\'(z) = \\sigma(z)(1 - \\sigma(z)) \\le \\frac{1}{4}')}.<br>• <strong>Tanh:</strong> ${M('\\tanh(z) = \\frac{e^z - e^{-z}}{e^z + e^{-z}} = 2\\sigma(2z) - 1 \\in (-1, 1)')}, türev: ${M('\\tanh\'(z) = 1 - \\tanh^2(z) \\le 1')}.`,
+    proof:`<strong>Sigmoid’in 2 Büyük Hastalığı:</strong><br>1) <strong>Doygunluk (Saturation):</strong> ${M('|z| > 5')} iken ${M('\\sigma\'(z) \\approx 0')} ⇒ geriye akan gradyan 0 ile çarpılıp ölür!<br>2) <strong>Sıfır-Merkezli Olmama:</strong> Çıktı ${M('a > 0')} hep pozitiftir ⇒ ${M('\\frac{\\partial \\mathcal{L}}{\\partial w_j} = \\delta \\cdot a_j')} tüm ${M('j')}'ler için aynı işareti alır (tüm ağırlıklar ya hep artar ya hep azalır → verimsiz zikzak!).`,
+    example:`Tanh sıfır-merkezli olduğu için gizli katmanlarda Sigmoid'den daima üstündür; ancak yine de ${M('|z| > 3')} doygunluk bölgesinde türevi 0'a çöker.`,
+    trap:`Sigmoid gizli katmanlarda terk edilmiştir ama <strong>ikili sınıflandırma çıkış katmanında</strong> (olasılık üretmek için) ve LSTM/GRU kapılarında (0-1 arası geçiş oranı için) hâlâ vazgeçilmezdir!`,
+    microQ:`Tanh aktivasyon fonksiyonunun türevi ${M('\\tanh\'(z) = 1 - \\tanh^2(z)')} hangi noktada maksimum değerini (1.0) alır?`,
+    microOpts:['z = 0','z = +∞','z = 1','z = −1'], microAns:0
+  },
+  {
+    u:1, title:'7. Modern Aktivasyonlar: ReLU, Leaky, GELU, SiLU & SwiGLU', svg:'signal_flow',
+    intuition:`2012 AlexNet devrimini ateşleyen tek satırlık değişiklik: Sigmoid yerine <strong>ReLU (${M('\\max(0, z)')})</strong>! Pozitif bölgede türev tam 1 olduğu için gradyan doygunluğa uğramadan 50 katman geriye akabildi!`,
+    def:`• <strong>ReLU:</strong> ${M('\\max(0, z)')} (türev: ${M('z>0 \\to 1, \\; z<0 \\to 0')}).<br>• <strong>Leaky ReLU / PReLU:</strong> ${M('\\max(\\alpha z, z)')} (${M('\\alpha \\approx 0.01')} — Ölü ReLU'yu engeller).<br>• <strong>SiLU / Swish:</strong> ${M('z \\cdot \\sigma(z)')} (pürüzsüz, negatif bölgede hafif çukur — non-monotonic!).<br>• <strong>GELU (BERT/GPT/ViT):</strong> ${M('z \\cdot \\Phi(z) \\approx 0.5z(1 + \\tanh[\\sqrt{2/\\pi}(z + 0.044715z^3)])')}.<br>• <strong>SwiGLU (LLaMA/Gemma/PaLM):</strong> ${M('(\\SiLU(xW_1) \\odot xW_2) W_3')} (kapılı çarpımsal etkileşim!).`,
+    proof:`GELU ve SiLU neden ReLU'yu büyük modellerde geçti? Çünkü ${M('z = 0')} civarında <strong>keskin köşe yerine pürüzsüz (${M('C^\\infty')})</strong> türev sağlar ve küçük negatif girdilerde sıfır olmayan gradyan bırakarak kayıp yüzeyini pürüzsüzleştirir!`,
+    example:`Lab 4'te tüm bu 6 aktivasyonun hem kendisini hem de tam türev eğrisini yan yana incele!`,
+    trap:`SwiGLU üç ağırlık matrisi (${M('W_1, W_2, W_3')}) kullandığı için parametre sayısını standart 2 matrisli FFN (${M('4d')}) ile eşit tutmak adına gizli boyut ${M('\\frac{8}{3} d')} seçilir!`,
+    microQ:`ReLU aktivasyonunda negatif bölgede türevin 0 olması yüzünden bir nöronun eğitim boyunca bir daha hiç aktive olamamasına ne ad verilir?`,
+    microOpts:['Ölü ReLU (Dying ReLU)','Patlayan Gradyan','Double Descent','Mode Collapse'], microAns:0
+  },
+  {
+    u:1, title:'8. Çıkış Katmanı, Kayıp Fonksiyonları & Sayısal Kararlılık', svg:'autograd_dag',
+    intuition:`Ağın son katmanı ile kayıp fonksiyonu (Loss) rastgele seçilmez — <strong>Maksimum Olabilirlik (MLE)</strong> ilkesiyle çıkış dağılımına birebir eşlenir!`,
+    def:`• <strong>Regresyon (Gaussian):</strong> Lineer çıkış + <strong>MSE</strong> (${M('\\frac{1}{2}(y-\\hat{y})^2')}). Aykırı değerlere direnç için <strong>Huber / Smooth L1</strong>.<br>• <strong>İkili Sınıflandırma (Bernoulli):</strong> Sigmoid + <strong>BCE</strong> (${M('-[y\\ln\\hat{y} + (1-y)\\ln(1-\\hat{y})]')}).<br>• <strong>Çoklu Sınıf (Kategorik):</strong> Softmax + <strong>Cross-Entropy</strong> (${M('-\\sum y_k \\ln \\hat{y}_k')}).<br>• <strong>Focal Loss (Aşırı Dengesiz Sınıflar):</strong> ${M('-(1 - p_t)^\\gamma \\ln(p_t)')} (kolay örneklerin ağırlığını ezer!).`,
+    proof:`<strong>Log-Sum-Exp Sayısal Kararlılık Hilesi:</strong><br>${M('\\ln\\sum_j e^{z_j} = m + \\ln\\sum_j e^{z_j - m}')} (${M('m = \\max_j z_j')})! Bu sayede ${M('z = 1000')} iken bile <code>overflow/NaN</code> oluşmaz — PyTorch'ta bu yüzden <code>nn.BCEWithLogitsLoss</code> ve <code>nn.CrossEntropyLoss</code> ham logit alır!`,
+    example:`Huber kaybı ${M('|e| \\le \\delta')} iken kuadratik (${M('\\frac{1}{2}e^2')}, pürüzsüz türev), ${M('|e| > \\delta')} iken doğrusal (${M('\\delta(|e|-\\frac{1}{2}\\delta)')}, aykırı değerde gradyan patlamaz)!`,
+    trap:`PyTorch'ta <code>nn.CrossEntropyLoss</code> kullanırken modelin sonuna sakın ayrıca <code>Softmax</code> koyma! Çünkü <code>CrossEntropyLoss</code> içinde zaten <code>LogSoftmax + NLLLoss</code> vardır — iki kez uygularsan model öğrenemez!`,
+    microQ:`PyTorch'ta <code>nn.CrossEntropyLoss()</code> kullanırken ağın son katmanından doğrudan ne çıkmalıdır?`,
+    microOpts:['Ham aktivasyonsuz logitler (z)','Softmax çıktıları','ReLU çıktıları','Sigmoid + Argmax'], microAns:0
+  },
+
+  // UNIT 3 (8..11)
+  {
+    u:2, title:'9. İleri-Mod vs Ters-Mod Otomatik Türev (Autograd)', svg:'autograd_dag',
+    intuition:`Neden derin öğrenme kütüphanelerinin tamamı (PyTorch, JAX, TensorFlow) <strong>Ters-Mod Otomatik Türev (Reverse-Mode AD / Backpropagation)</strong> kullanır da İleri-Mod kullanmaz? Cevap fonksiyonun giriş ve çıkış boyutlarıdır!`,
+    def:`Fonksiyon ${M('f: \\mathbb{R}^n \\to \\mathbb{R}^m')}:<br>• <strong>İleri-Mod AD (JVP — Jakobiyen-Vektör):</strong> Tek geçişte Jakobiyenin <strong>1 sütununu</strong> hesaplar ⇒ tam gradyan için ${M('n')} geçiş gerekir.<br>• <strong>Ters-Mod AD (VJP — Vektör-Jakobiyen):</strong> Tek geçişte Jakobiyenin <strong>1 satırını</strong> hesaplar ⇒ tam gradyan için ${M('m')} geçiş gerekir.<br>• Derin öğrenmede ${M('n \\approx 10^{11}')} parametre, ama kayıp skalerdir (${M('m = 1')}) ⇒ <strong>Ters-Mod tam 100 milyar kat daha hızlıdır!</strong>`,
+    proof:`Sayısal türev (${M('(f(w+h)-f(w))/h')}) hem ${M('n')} ileri geçiş ister hem de kayan nokta yuvarlama hatası taşır. Sembolik türev (Mathematica gibi) ise ifade patlaması (expression swell) yaşar. Ters-Mod AD ikisinin de sorunsuz çözümüdür: tam makine hassasiyetinde ve ileri geçişin yalnızca ~2–3 katı maliyetle!`,
+    example:`${M('f: \\mathbb{R}^1 \\to \\mathbb{R}^{1000}')} (ör. zaman ${M('t')}'den 1000 çıktıya) için ise tam tersi — İleri-Mod 1000 kat hızlıdır!`,
+    trap:`Ters-Mod AD'nin tek bedeli <strong>bellektir (VRAM)</strong>: Geri geçişte yerel türevleri hesaplayabilmek için ileri geçişteki tüm ara aktivasyonları hafızada saklamak zorundasın!`,
+    microQ:`${M('10^9')} parametreden tek bir skaler kayıp (${M('\\mathcal{L} \\in \\mathbb{R}')}) üreten bir sinir ağında tüm gradyanları tek geçişte hesaplayan yöntem hangisidir?`,
+    microOpts:['Ters-Mod Otomatik Türev (Reverse-Mode AD / Backprop)','İleri-Mod Otomatik Türev','Sayısal sonlu farklar','Rastgele arama'], microAns:0
+  },
+  {
+    u:2, title:'10. Matris Kalkülüsü & Lineer Katman VJP Kuralları', svg:'autograd_dag',
+    intuition:`Skaler zincir kuralını matris boyutlarına taşırken indeks karmaşasında boğulmana hiç gerek yok! Üç basit VJP (Vector-Jacobian Product) formülü ve <strong>boyut eşleştirme testi</strong> tüm katmanları 5 saniyede çözer.`,
+    def:`Mini-batch Lineer Katman: ${M('Y = X W + \\mathbf{1}_B \\mathbf{b}^T')}, burada ${M('X \\in \\mathbb{R}^{B \\times d_{\\text{in}}}')}, ${M('W \\in \\mathbb{R}^{d_{\\text{in}} \\times d_{\\text{out}}}')}, ${M('Y \\in \\mathbb{R}^{B \\times d_{\\text{out}}}')}.<br>Üstten gelen gradyan ${M('G = \\frac{\\partial \\mathcal{L}}{\\partial Y} \\in \\mathbb{R}^{B \\times d_{\\text{out}}}')} ise:<br>1) ${M('\\frac{\\partial \\mathcal{L}}{\\partial W} = X^T G')} &nbsp; (${M('d_{\\text{in}}\\times B \\cdot B\\times d_{\\text{out}} = d_{\\text{in}}\\times d_{\\text{out}}')})<br>2) ${M('\\frac{\\partial \\mathcal{L}}{\\partial X} = G W^T')} &nbsp; (${M('B\\times d_{\\text{out}} \\cdot d_{\\text{out}}\\times d_{\\text{in}} = B\\times d_{\\text{in}}')})<br>3) ${M('\\frac{\\partial \\mathcal{L}}{\\partial \\mathbf{b}} = \\sum_{i=1}^{B} G_{i,:}')} &nbsp; (${M('d_{\\text{out}}')}).`,
+    proof:`Tek bir eleman ${M('W_{pq}')} için: ${M('\\frac{\\partial \\mathcal{L}}{\\partial W_{pq}} = \\sum_{i=1}^B \\frac{\\partial \\mathcal{L}}{\\partial Y_{iq}} \\frac{\\partial Y_{iq}}{\\partial W_{pq}} = \\sum_{i=1}^B G_{iq} X_{ip} = (X^T G)_{pq}')} ✓!`,
+    example:`Eleman-bazlı aktivasyon ${M('A = \\phi(Z)')} için geri geçiş sadece Hadamard (eleman-eleman) çarpımıdır: ${M('\\frac{\\partial \\mathcal{L}}{\\partial Z} = \\frac{\\partial \\mathcal{L}}{\\partial A} \\odot \\phi\'(Z)')}!`,
+    trap:`<strong>Altın Sınav Hilesi:</strong> Herhangi bir ${M('M')} tensörünün gradyanı ${M('\\frac{\\partial \\mathcal{L}}{\\partial M}')}, DAİMA ${M('M')} ile birebir aynı boyutta olmalıdır! Boyut tutmuyorsa transpozu yanlış yere koymuşsundur!`,
+    microQ:`${M('Y = X W')} (${M('X\\in\\mathbb{R}^{32\\times 64}, \\; W\\in\\mathbb{R}^{64\\times 10}')}) katmanında üstten gelen ${M('G = \\partial\\mathcal{L}/\\partial Y')} verildiğinde ${M('\\partial\\mathcal{L}/\\partial W')} ifadesi nedir?`,
+    microOpts:['Xᵀ G','G Xᵀ','G Wᵀ','W Gᵀ'], microAns:0
+  },
+  {
+    u:2, title:'11. Softmax Jakobiyeni & Sayısal Gradyan Kontrolü', svg:'autograd_dag',
+    intuition:`Kendi özel PyTorch/C++ katmanını yazdığında geri yayılım (backward) kodunda bir işaret veya faktör hatası yaptığını nasıl anlarsın? <strong>Merkezi Sonlu Farklar (Gradient Checking)</strong> ile analitik gradyanı sayısal gradyanla test edersin!`,
+    def:`• <strong>Softmax Jakobiyeni (${M('p_i = \\frac{e^{z_i}}{\\sum_j e^{z_j}}')}):</strong><br>${M('\\frac{\\partial p_i}{\\partial z_j} = p_i(\\delta_{ij} - p_j)')} ⇒ Matris formu: ${M('J_{\\text{softmax}} = \\mathrm{diag}(\\mathbf{p}) - \\mathbf{p}\\mathbf{p}^T')}.<br>• <strong>Merkezi Fark (Gradient Check, ${M('\\mathcal{O}(h^2)')}):</strong><br>${M('g_{\\text{num}} = \\frac{\\mathcal{L}(\\theta + h) - \\mathcal{L}(\\theta - h)}{2h}')} (${M('h \\approx 10^{-5}')}, float64!).<br>• <strong>Bağıl Hata:</strong> ${M('\\frac{||g_{\\text{ana}} - g_{\\text{num}}||}{||g_{\\text{ana}}|| + ||g_{\\text{num}}||} < 10^{-7}')} olmalı!`,
+    proof:`Tek taraflı fark ${M('(f(x+h)-f(x))/h')} yalnızca ${M('\\mathcal{O}(h)')} iken, Taylor açılımında çift kuvvetler iptal olduğundan merkezi fark ${M('\\mathcal{O}(h^2)')} — yani ${M('h=10^{-5}')} için ${M('10^{-10}')} hassasiyet verir!`,
+    example:`Softmax + Cross-Entropy birlikte türevlendiğinde ${M('J_{\\text{softmax}}')} ile ${M('-y_i/p_i')} çarpılır ve tüm çapraz terimler mucizevi biçimde sadeleşip tam <strong>${M('\\mathbf{p} - \\mathbf{y}')}</strong> kalır!`,
+    trap:`Gradient Check yaparken Dropout'u <strong>kapat</strong> (veya aynı rastgele maskeyi kullan) ve ReLU'nun tam ${M('z=0')} kırılma noktasına denk gelmemesine dikkat et!`,
+    microQ:`Sayısal gradyan kontrolünde (Gradient Checking) neden ileri fark yerine merkezi fark ${M('(f(\\theta+h)-f(\\theta-h))/(2h)')} kullanılır?`,
+    microOpts:['Hata mertebesi 𝒪(h) yerine 𝒪(h²) olduğu için çok daha hassastır','Daha az ileri geçiş gerektirir','ReLU gerektirmez','Sadece integer ile çalışır'], microAns:0
+  },
+  {
+    u:2, title:'12. Aktivasyon Belleği & Gradient Checkpointing (Rematerialization)', svg:'autograd_dag',
+    intuition:`100 katmanlı dev bir modeli eğitirken GPU VRAM'i neden ağırlıklardan çok <strong>aktivasyonlarla</strong> dolar? Çünkü geri geçiş her katmanın ileri aktivasyonunu bekler! <strong>Gradient Checkpointing</strong> hesaplamayı %33 artırarak belleği <strong>${M('\\mathcal{O}(L) \\to \\mathcal{O}(\\sqrt{L})')}</strong> düşürür!`,
+    def:`• Standart Backprop Belleği: ${M('\\mathcal{O}(L)')} (tüm ${M('L')} katmanın aktivasyonları saklanır).<br>• <strong>Checkpointing:</strong> Yalnızca her ${M('\\sqrt{L}')}. katmanın aktivasyonu (checkpoint) saklanır; geri geçişte aradaki katmanların ileri geçişi anlık olarak <strong>yeniden hesaplanır</strong>!<br>• Yeni Bellek: <strong>${M('\\mathcal{O}(\\sqrt{L})')}</strong>, Ek Süre: sadece ~1 ekstra ileri geçiş (~%33)!`,
+    proof:`${M('L = 100')} katmanlı ağda 100 aktivasyon yerine sadece 10 checkpoint + o anki bloğun 10 aktivasyonu = <strong>20 aktivasyon</strong> (5 kat bellek tasarrufu!).`,
+    example:`<strong>Gradient Accumulation:</strong> GPU belleğine 64'lük batch sığmıyorsa, 8'lik 8 mini-batch boyunca <code>loss.backward()</code> çağırıp <code>optimizer.step()</code> ve <code>zero_grad()</code> işlemini yalnızca 8 adımda bir çalıştırırsın (BatchNorm hariç tam matematiksel eşitlik!).`,
+    trap:`Gradient Accumulation yaparken her mikro-batch kaybını biriktirme sayısına (${M('K')}) böl (<code>(loss / K).backward()</code>) — yoksa etkin öğrenme oranını ${M('K')} kat büyütmüş olursun!`,
+    microQ:`${M('L')} katmanlı bir derin ağda her ${M('\\sqrt{L}')} katmanda bir Gradient Checkpointing uygulandığında aktivasyon bellek karmaşıklığı neye iner?`,
+    microOpts:['𝒪(√L)','𝒪(L²)','𝒪(1)','𝒪(L log L)'], microAns:0
+  },
+
+  // UNIT 4 (12..15)
+  {
+    u:3, title:'13. Kaybolan/Patlayan Gradyanlar & Spektral Norm Analizi', svg:'signal_flow',
+    intuition:`${M('L')} katmanlı bir ağda geriye akan gradyan, ${M('L')} adet Jakobiyen matrisinin çarpımıdır! Bir sayıyı 50 kez 0.8 ile çarparsan ${M('0.8^{50} = 0.000014')} (sıfıra çöker); 1.2 ile çarparsan ${M('1.2^{50} = 9100')} (sonsuza patlar)!`,
+    def:`${M('\\frac{\\partial \\mathcal{L}}{\\partial \\mathbf{h}^{(1)}} = \\frac{\\partial \\mathcal{L}}{\\partial \\mathbf{h}^{(L)}} \\prod_{l=2}^{L} \\mathrm{diag}(\\phi\'(\\mathbf{z}^{(l)})) (W^{(l)})^T')}.<br>• En büyük tekil değer ${M('\\sigma_{\\max}(W) < 1')} ⇒ <strong>Kaybolan Gradyan</strong>.<br>• ${M('\\sigma_{\\max}(W) > 1')} ⇒ <strong>Patlayan Gradyan</strong>.<br>• <strong>Gradient Clipping (Global Norm):</strong> ${M('||\\mathbf{g}||_2 > \\tau')} ise ${M('\\mathbf{g} \\leftarrow \\frac{\\tau}{||\\mathbf{g}||_2}\\mathbf{g}')} (yönü korur, patlamayı keser!).`,
+    proof:`Global Norm Clipping her parametreyi ayrı ayrı kesmek (Value Clipping) yerine tüm gradyan vektörünü aynı skalerle ölçeklediği için <strong>en dik iniş yönünü bozmaz</strong>!`,
+    example:`Lab 2'de 20 katmanlı ağda canlı izle! Ağırlık ölçeğini 0.05 veya 2.0 yaptığında 15. katmanda aktivasyonlar nasıl sıfıra veya sonsuza gidiyor gör!`,
+    trap:`Kaybolan gradyan durumunda eğitim kaybı sabit kalır (öğrenme durur); patlayan gradyan durumunda ise kayıp bir anda <code>NaN</code> veya <code>Inf</code> olur!`,
+    microQ:`Patlayan gradyanlara karşı Global Norm Gradient Clipping uygulandığında gradyan vektörünün hangi özelliği korunur?`,
+    microOpts:['Yönü korunur, yalnızca büyüklüğü (normu) τ ile sınırlandırılır','Büyüklüğü artar','Tüm elemanları 0 olur','Sadece bias güncellenir'], microAns:0
+  },
+  {
+    u:3, title:'14. Ağırlık Başlatma Teorisi: Xavier, He & Ortogonal Init', svg:'signal_flow',
+    intuition:`Ağdaki tüm ağırlıkları 0 (veya aynı sabit ${M('c')}) ile başlatırsan ne olur? Bir katmandaki tüm nöronlar aynı çıktıyı ve aynı gradyanı üretir — <strong>simetri asla kırılmaz!</strong> Peki rastgele başlatırken standart sapma tam olarak kaç olmalıdır?`,
+    def:`İleri varyans korunumu (${M('\\Var(z) = n_{\\text{in}}\\Var(w)\\Var(x)')}) ve geri varyans korunumu (${M('n_{\\text{out}}\\Var(w) = 1')}):<br>• <strong>Xavier / Glorot (Tanh / Sigmoid):</strong> ${M('\\Var(w) = \\frac{2}{n_{\\text{in}} + n_{\\text{out}}}')}.<br>• <strong>He / Kaiming (ReLU):</strong> ${M('\\Var(w) = \\frac{2}{n_{\\text{in}}}')} (negatif yarı kesildiği için ×2!).<br>• <strong>Ortogonal Başlatma (Saxe et al.):</strong> ${M('W^T W = I')} ⇒ tüm tekil değerler tam <strong>${M('\\sigma_i = 1')}</strong> (dinamik izometri — derin doğrusal/RNN ağlarda mükemmel!).`,
+    proof:`Ortogonal matrisle çarpılan bir vektörün normu birebir korunur (${M('||W x||_2 = ||x||_2')}); dolayısıyla 100 katman boyunca ne ileri sinyal ne geri gradyan patlar veya kaybolur!`,
+    example:`${M('n_{\\text{in}} = 1024, n_{\\text{out}} = 256')} için:<br>• Xavier: ${M('\\sigma = \\sqrt{2/1280} \\approx 0.0395')}.<br>• He (ReLU): ${M('\\sigma = \\sqrt{2/1024} \\approx 0.0442')}.`,
+    trap:`Uniform dağılım ${M('\\mathrm{Unif}(-a, a)')}'nın varyansı ${M('a^2/3')}'tür! Bu yüzden Xavier Uniform sınırı ${M('a = \\sqrt{\\frac{6}{n_{\\text{in}} + n_{\\text{out}}}}')} olur (${M('2 \\times 3 = 6')}!).`,
+    microQ:`Tüm tekil değerleri 1 olduğu için derin ağlarda dinamik izometri (sinyal normunun tam korunumu) sağlayan ağırlık başlatma yöntemi hangisidir?`,
+    microOpts:['Ortogonal Başlatma (WᵀW = I)','Sıfır Başlatma','Sabit +1 Başlatma','Çok büyük Gaussian'], microAns:0
+  },
+  {
+    u:3, title:'15. Normalizasyon Ailesi: Batch, Layer, Group & RMSNorm', svg:'norm_axes',
+    intuition:`Başlatma sadece 0. adımda sinyali dengeler; eğitim ilerledikçe ağırlıklar değişir ve aktivasyon dağılımları kayar. Normalizasyon katmanları her adımda sinyali ortalama-0, varyans-1 ekseninde tutar ve kayıp yüzeyinin <strong>Lipschitz sabitini küçülterek</strong> çok daha yüksek öğrenme oranlarına izin verir!`,
+    def:`Genel Form: ${M('\\hat{x} = \\frac{x - \\mu}{\\sqrt{\\sigma^2 + \\epsilon}}, \\quad y = \\gamma \\hat{x} + \\beta')}.<br>• <strong>BatchNorm (BN):</strong> Batch ${M('(N, H, W)')} ekseninde (CNN kralı; küçük batch'te bozulur!).<br>• <strong>LayerNorm (LN):</strong> Tek örneğin tüm kanal/özellikleri ${M('(C)')} içinde (NLP/Transformer!).<br>• <strong>GroupNorm (GN):</strong> Kanalları ${M('G')} gruba böler (batch=1 iken bile çalışır — Nesne Tespiti!).<br>• <strong>RMSNorm (LLaMA/Gemma):</strong> Ortalama çıkarmaz: ${M('y = \\frac{x}{\\sqrt{\\frac{1}{d}\\sum x_i^2 + \\epsilon}} \\odot \\gamma')}.`,
+    proof:`Santurkar et al. (MIT, 2018) gösterdi ki BatchNorm'un asıl başarısı "İç Kovaryat Kaymasını" azaltmak değil, optimizasyon kayıp yüzeyini dramatik biçimde <strong>daha pürüzsüz (smooth)</strong> yapmasıdır!`,
+    example:`BatchNorm eğitimde mini-batch ${M('\\mu_B, \\sigma_B^2')} kullanırken testte (<code>model.eval()</code>) üstel hareketli ortalama (${M('\\mu_{\\text{run}}, \\sigma_{\\text{run}}^2')}) kullanır!`,
+    trap:`BatchNorm katmanından hemen önceki Linear/Conv katmanında <strong>bias (${M('b')}) koymak tamamen gereksizdir</strong> — çünkü BatchNorm'un ortalama çıkarma adımı (${M('x - \\mu_B')}) her sabiti anında iptal eder!`,
+    microQ:`Batch boyutu çok küçük (ör. 1 veya 2) olan yüksek çözünürlüklü görüntü segmentasyonunda BatchNorm yerine hangi normalizasyon tercih edilir?`,
+    microOpts:['GroupNorm (Batch boyutundan tamamen bağımsız)','Daha küçük öğrenme oranı','Sadece Bias','Softmax'], microAns:0
+  },
+  {
+    u:3, title:'16. Residual Skip Bağlantıları & Pre-Norm vs Post-Norm', svg:'signal_flow',
+    intuition:`Ağ 50 katmanı geçtiğinde iyi başlatma ve BatchNorm bile tek başına yetmez — ağın derinleştikçe eğitim hatası bile kötüleşir! Çözüm: <strong>Residual (Artık) Bağlantı</strong> ile gradyanlara doğrudan bir otoban açmak!`,
+    def:`• <strong>Residual Blok:</strong> ${M('\\mathbf{x}_{l+1} = \\mathbf{x}_l + \\mathcal{F}(\\mathbf{x}_l; W_l)')} ⇒ ${M('\\mathbf{x}_L = \\mathbf{x}_0 + \\sum_{l=0}^{L-1} \\mathcal{F}(\\mathbf{x}_l)')}.<br>• <strong>Geri Yayılım:</strong> ${M('\\frac{\\partial \\mathcal{L}}{\\partial \\mathbf{x}_0} = \\frac{\\partial \\mathcal{L}}{\\partial \\mathbf{x}_L}\\left(I + \\frac{\\partial}{\\partial \\mathbf{x}_0}\\sum \\mathcal{F}(\\mathbf{x}_l)\\right)')} (<strong>+I</strong> otobanı!).<br>• <strong>Post-Norm:</strong> ${M('\\mathrm{LN}(x + F(x))')} vs <strong>Pre-Norm (Modern LLM):</strong> ${M('x + F(\\mathrm{LN}(x))')}.`,
+    proof:`Veit et al. gösterdi ki ${M('L')} bloklu bir ResNet, aslında uzunluğu ${M('0')}'dan ${M('L')}'ye kadar değişen <strong>${M('2^L')} farklı yolun örtük bir topluluğu (ensemble)</strong> gibi davranır!`,
+    example:`Pre-Norm mimarisinde ana residual yolu üzerinde HİÇ normalizasyon kesintisi yoktur; bu sayede 100 katmanlı dev Transformer'lar öğrenme oranı ısınması (warmup) olmadan bile kararlı eğitilir.`,
+    trap:`Çok derin Pre-Norm ağlarda (100+ katman) toplam varyans derinlikle ${M('\\propto L')} büyüyebilir — bu yüzden residual dalın çıkış ağırlıkları ${M('1/\\sqrt{2L}')} ile ölçeklenir (GPT-2 / DeepNorm)!`,
+    microQ:`Pre-Norm (${M('x + F(\\mathrm{LN}(x))')}) mimarisinin çok derin ağlarda Post-Norm'a göre daha kararlı olmasının sebebi nedir?`,
+    microOpts:['Ana residual (+x) gradyan otobanının normalizasyonla kesintiye uğramadan temiz akması','Parametre sayısını yarıya indirmesi','ReLU kullanmaması','Sadece CPU’da çalışması'], microAns:0
+  },
+
+  // UNIT 5 (16..19)
+  {
+    u:4, title:'17. Konveks-Olmayan Kayıp Yüzeyleri: Eyer Noktaları & Düz Minimumlar', svg:'double_descent',
+    intuition:`Lisede ve tek değişkenli analizde türevin sıfır olduğu noktalar genelde ya min ya max'tır. Peki 1 milyon boyutlu bir sinir ağı uzayında ${M('\\nabla \\mathcal{L} = 0')} olan kritik noktaların %99.9999'u nedir? <strong>Eyer Noktası (Saddle Point)!</strong>`,
+    def:`• <strong>Kritik Nokta Sınıflandırması (Hessian ${M('H = \\nabla^2 \\mathcal{L}')}):</strong><br>Tüm ${M('\\lambda_i > 0')} ⇒ Yerel Min; tüm ${M('\\lambda_i < 0')} ⇒ Yerel Max; bazıları +, bazıları − ⇒ <strong>Eyer Noktası</strong>!<br>• ${M('d')} boyutta her özdeğerin rastgele + olma olasılığı %50 ise yerel minimum olma ihtimali yalnızca <strong>${M('2^{-d}')}</strong>'dir (pratikte sıfır!).<br>• <strong>Düz (Flat) vs Keskin (Sharp) Minimum:</strong> Test verisi kayıp yüzeyini hafifçe kaydırdığında <strong>düz minimumlar</strong> (küçük Hessian özdeğerleri) çok daha iyi geneller!`,
+    proof:`Dauphin et al. gösterdi ki derin ağlarda neredeyse tüm gerçek yerel minimumlar zaten global minimuma çok yakın düşük kayıp değerine sahiptir — asıl yavaşlatıcı engel eyer noktalarının düz platolarıdır!`,
+    example:`<strong>SAM (Sharpness-Aware Minimization):</strong> Sadece ${M('\\mathcal{L}(\\theta)')}'yı değil, ${M('\\max_{||\\epsilon||\\le\\rho} \\mathcal{L}(\\theta + \\epsilon)')} çevresindeki en kötü kaybı minimize ederek ağı özellikle <strong>düz vadilere</strong> iter!`,
+    trap:`Mini-batch SGD'deki rastgele gradyan gürültüsü aslında bir hata değil bir <strong>özelliktir</strong>: ağı dar keskin çukurlardan dışarı zıplatıp geniş düz minimumlara taşır!`,
+    microQ:`Çok yüksek boyutlu (${M('d \\gg 1')}) sinir ağı kayıp yüzeylerinde ${M('\\nabla\\mathcal{L} = 0')} olan kritik noktaların ezici çoğunluğu hangi türdedir?`,
+    microOpts:['Eyer noktaları (Saddle Points)','Global maksimumlar','Kötü yerel minimumlar','Tekil olmayan düzlemler'], microAns:0
+  },
+  {
+    u:4, title:'18. SGD, Heavy-Ball Momentum & Nesterov (NAG) Analizi', svg:'signal_flow',
+    intuition:`Dar ve uzun bir kanyonda (Hessian koşul sayısı ${M('\\kappa = \\lambda_{\\max}/\\lambda_{\\min} \\gg 1')}) standart SGD iki duvar arasında zikzak çizer. <strong>Momentum</strong> topa fiziksel eylemsizlik verip dik salınımları iptal eder!`,
+    def:`• <strong>Heavy-Ball Momentum:</strong> ${M('v_t = \\beta v_{t-1} + g_t')}, &nbsp; ${M('\\theta_{t+1} = \\theta_t - \\eta v_t')} (${M('\\beta \\approx 0.9')}).<br>• <strong>Nesterov (NAG):</strong> ${M('v_t = \\beta v_{t-1} + \\nabla\\mathcal{L}(\\theta_t - \\eta\\beta v_{t-1})')}, &nbsp; ${M('\\theta_{t+1} = \\theta_t - \\eta v_t')}.<br>• <strong>Yakınsama Hızlanması:</strong> Standart GD ${M('\\mathcal{O}(\\kappa \\ln(1/\\varepsilon))')} adım isterken, Momentum/NAG bunu <strong>${M('\\mathcal{O}(\\sqrt{\\kappa} \\ln(1/\\varepsilon))')}</strong> adımına indirir!`,
+    proof:`${M('\\beta = 0.9')} sabit gradyan ${M('g')} altında geometrik seri toplamıyla hızı ${M('v_\\infty = \\frac{g}{1 - \\beta} = 10 g')} yapar — yani düz vadide etkin adım boyutunu 10 katına çıkarır, zıt yönlü zikzakları ise sıfırlar!`,
+    example:`Koşul sayısı ${M('\\kappa = 10.000')} olan bir kayıp vadisinde Momentum/NAG, standart GD'den tam <strong>100 kat (${M('\\sqrt{10000}')})</strong> daha az adımda minimuma ulaşır!`,
+    trap:`Nesterov (NAG) "önce momentum yönünde zıpla, sonra o ileri noktadaki eğime bakıp fren yap" prensibiyle Heavy-Ball'daki aşırı salınımı (overshoot) azaltır!`,
+    microQ:`Koşul sayısı ${M('\\kappa')} olan bir vadide Nesterov/Momentum, standart Gradient Descent'in ${M('\\mathcal{O}(\\kappa)')} iterasyon karmaşıklığını neye indirir?`,
+    microOpts:['𝒪(√κ)','𝒪(κ²)','𝒪(log κ)','𝒪(1)'], microAns:0
+  },
+  {
+    u:4, title:'19. Adaptif Optimizatörler: AdaGrad, RMSProp, AdamW & Lion', svg:'signal_flow',
+    intuition:`Doğal dil veya seyrek tablo verilerinde bazı ağırlıklar milyonlarca kez büyük gradyan alırken bazıları nadiren küçük gradyan alır. <strong>Adaptif optimizatörler</strong> geçmiş gradyan karelerinin köküne bölerek her parametreye kendi özel hızını tanır!`,
+    def:`• <strong>AdaGrad:</strong> ${M('G_t = G_{t-1} + g_t^2')} (sonsuza büyür ⇒ LR ölür!).<br>• <strong>RMSProp:</strong> ${M('v_t = \\beta_2 v_{t-1} + (1-\\beta_2)g_t^2')} (üstel unutma!).<br>• <strong>AdamW (Decoupled Weight Decay):</strong><br>${M('\\theta_{t+1} = (1 - \\eta\\lambda)\\theta_t - \\eta \\frac{\\hat{m}_t}{\\sqrt{\\hat{v}_t} + \\epsilon}')} (Weight decay adaptif bölmeden ayrı!).<br>• <strong>Adam Bellek Maliyeti:</strong> Her parametre için 2 ek durum (${M('m_t, v_t')}) tutar ⇒ SGD'nin 3 katı optimizatör VRAM'i!`,
+    proof:`<strong>AdamW neden L2+Adam'dan farklıdır?</strong> L2 cezası gradyana ${M('+\\lambda\\theta')} ekler; Adam bunu ${M('\\sqrt{\\hat{v}_t}')}'ye böldüğünde büyük gradyanlı ağırlıklar neredeyse hiç küçültülmez! AdamW cezayı doğrudan ağırlığa uygulayarak gerçek Weight Decay sağlar.`,
+    example:`<strong>Lion / Muon:</strong> Yeni nesil optimizatörler (ör. Lion) yalnızca momentumun <strong>işaretini (${M('\\sign(m_t)')})</strong> kullanarak ${M('v_t')} belleğini tamamen silip AdamW VRAM'ini yarıya indirir!`,
+    trap:`Adam'da ${M('\\epsilon')} (varsayılan ${M('10^{-8}')}) sadece sıfıra bölmeyi önlemez; büyük ${M('\\epsilon')} (ör. ${M('10^{-4}')}) adaptiviteyi azaltıp Adam'ı SGD'ye yaklaştırır!`,
+    microQ:`1 Milyar parametreli bir modeli FP32'de eğitirken AdamW optimizatörünün tuttuğu 1. ve 2. moment durumları (${M('m_t, v_t')}) toplam kaç GB bellek kaplar?`,
+    microOpts:['8 GB (2 × 1B × 4 byte)','4 GB','2 GB','16 GB'], microAns:0
+  },
+  {
+    u:4, title:'20. LR Takvimleri (Warmup/Cosine) & 2. Mertebe (L-BFGS / K-FAC)', svg:'signal_flow',
+    intuition:`Sabit bir öğrenme oranı (${M('\\eta')}) ile derin ağ eğitmek, arabanın 1. vitesinden 5. vitesine hiç geçmeden yarışmaya çalışmak gibidir: Başta nazikçe hızlan (<strong>Warmup</strong>), sonra minimuma inerken yavaşça fren yap (<strong>Cosine Decay</strong>)!`,
+    def:`• <strong>Linear Warmup:</strong> İlk ${M('T_w')} adımda ${M('\\eta: 0 \\to \\eta_{\\max}')} (rastgele başlangıçta dev gradyan patlamasını ve Adam'ın dengesiz ${M('v_t')} tahminini yatıştırır!).<br>• <strong>Cosine Annealing:</strong> ${M('\\eta_t = \\eta_{\\min} + \\frac{1}{2}(\\eta_{\\max}-\\eta_{\\min})(1 + \\cos(\\frac{\\pi t}{T}))')}.<br>• <strong>2. Mertebe Newton Adımı:</strong> ${M('\\theta_{t+1} = \\theta_t - H^{-1} g')} — Hessian ${M('H \\in \\mathbb{R}^{P\\times P}')} kurulamaz (${M('P=10^9')}!), bu yüzden <strong>L-BFGS</strong> (düşük ranklı ters Hessian) veya <strong>K-FAC</strong> (Kronecker-Factored Fisher) kullanılır!`,
+    proof:`<strong>Lineer Ölçekleme Kuralı (Goyal et al.):</strong> Batch boyutu ${M('B')} katına çıkarıldığında (dağıtık çok-GPU eğitiminde), SGD için öğrenme oranı ${M('\\eta \\propto B')} (Adam için ${M('\\eta \\propto \\sqrt{B}')}) artırılır + Warmup eklenir!`,
+    example:`Smith'in <strong>1Cycle Politikası</strong>, eğitim ortasında öğrenme oranını yüksek tutarak (Super-Convergence) ağı keskin yerel çukurlardan atlatır ve sonunda hızla dibe oturtur.`,
+    trap:`Cosine Decay uygularken <strong>Weight Decay</strong>'i de LR ile orantılı tutup tutmadığına dikkat et — AdamW'de PyTorch zaten ${M('\\eta\\lambda\\theta')} çarparak otomatik ölçekler!`,
+    microQ:`Büyük Transformer ve derin ANN eğitimlerinin ilk adımlarında neden Learning Rate Warmup (0'dan başlayıp yükseltme) kullanılır?`,
+    microOpts:['Başlangıçtaki rastgele ağırlıkların ve Adam momentlerinin yarattığı kararsız gradyan şokunu önlemek için','Eğitimi yavaşlatmak için','Dropout’u kapatmak için','Parametre sayısını azaltmak için'], microAns:0
+  },
+
+  // UNIT 6 (20..23)
+  {
+    u:5, title:'21. Klasik Düzenlileştirme: Weight Decay, Early Stopping & Augmentation', svg:'double_descent',
+    intuition:`Bir sinir ağı milyonlarca parametreyle eğitim verisindeki piksel gürültüsünü bile kolayca ezberleyebilir. Düzenlileştirme (Regularization), eğitim hatasını artırma pahasına <strong>test (genelleme) hatasını düşüren</strong> her türlü kısıttır!`,
+    def:`• <strong>Erken Durdurma (Early Stopping):</strong> Doğrulama (Validation) kaybı artmaya başladığı an eğitimi durdurmak — kuadratik yüzeyde matematiksel olarak <strong>L2 Regularization ile eşdeğerdir</strong> (${M('\\tau \\sim 1/(\\eta T)')})!<br>• <strong>Veri Artırma (Data Augmentation):</strong> Kedi fotoğrafını çevirmek, kırpmak, renk kaydırmak — ağa <strong>simetri değişmezliği</strong> öğretir!<br>• <strong>Parametre Paylaşımı:</strong> CNN/RNN'de aynı ağırlığı farklı konumlarda kullanmak.`,
+    proof:`Erken durdurmada ağırlıklar ${M('0')}'dan başlayıp sınırlı ${M('T')} adım ilerlediği için, küçük özdeğerli (gürültülü) yönlerde hiç büyüyemez — tıpkı L2 (Tikhonov) filtresi gibi yalnızca büyük özdeğerli gerçek sinyali öğrenir!`,
+    example:`Sayısal tablo verisinde bile girişe küçük Gaussian gürültü (${M('x + \\epsilon')}) eklemek, 2. derece Taylor açılımıyla ağırlıkların L2 normunu cezalandırmaya eşdeğerdir!`,
+    trap:`Erken durdurma kararını ASLA <strong>Test Seti</strong> üzerinde verme! Karar yalnızca <strong>Validation Seti</strong> ile verilir; test seti en sonda sadece 1 kez açılır!`,
+    microQ:`Kuadratik bir kayıp yüzeyinde 0'dan başlayan Gradient Descent'i erken durdurmak (Early Stopping) matematiksel olarak hangi düzenlileştirmeye benzer etki yapar?`,
+    microOpts:['L2 Regularization (Weight Decay)','Dropout','Softmax Temperature','MaxPooling'], microAns:0
+  },
+  {
+    u:5, title:'22. Stokastik Düzenlileştirme: Inverted Dropout, DropPath & Mixup', svg:'double_descent',
+    intuition:`Eğer iki nöron birbirinin hatasını örtbas etmek için aşırı bağımlı hale gelirse (<strong>Co-adaptation</strong>), yeni veride ağ çöker. <strong>Dropout</strong> (Srivastava &amp; Hinton, 2014) her eğitim adımında nöronların rastgele ${M('p')} oranını fişten çekerek her nöronu tek başına güçlü olmaya zorlar!`,
+    def:`• <strong>Inverted Dropout:</strong> ${M('m_j \\sim \\mathrm{Bern}(1 - p)')}, &nbsp; eğitimde ${M('\\tilde{h}_j = \\frac{m_j}{1 - p} h_j')} ⇒ ${M('\\mathbb{E}[\\tilde{h}_j] = h_j')}; testte hiç ölçekleme gerekmez!<br>• <strong>Stochastic Depth (DropPath):</strong> Derin ResNet/ViT'te tek nöron yerine tüm bir Residual bloğu ${M('F(x)')} rastgele atlar!<br>• <strong>Mixup (Zhang et al.):</strong> İki örneği ve etiketini doğrusal karıştırır:<br>${M('\\tilde{x} = \\lambda x_i + (1-\\lambda) x_j, \\quad \\tilde{y} = \\lambda y_i + (1-\\lambda) y_j')} (${M('\\lambda \\sim \\mathrm{Beta}(\\alpha, \\alpha)')}).`,
+    proof:`${M('n')} nöronlu bir ağda Dropout, ağırlıkları paylaşan <strong>${M('2^n')} farklı alt-ağın üstel topluluğunu (ensemble)</strong> eşzamanlı eğitip testte geometrik ortalamasını almak gibidir!`,
+    example:`<strong>Monte Carlo (MC) Dropout:</strong> Test aşamasında bile Dropout'u açık bırakıp aynı girdiyi 50 kez geçirirsen, çıktıların varyansı sana modelin <strong>epistemik belirsizliğini (Bayesyen yaklaşım!)</strong> verir!`,
+    trap:`BatchNorm ve Dropout aynı katmanda birlikte kullanıldığında "Varyans Kayması" (Variance Shift) çatışması yaratabilir — modern CNN'lerde genelde sadece son FC katmanında Dropout bırakılır.`,
+    microQ:`Test aşamasında Dropout'u açık tutup aynı girdiyi birçok kez ileri geçirerek modelin belirsizliğini ölçen Bayesyen yaklaşıma ne ad verilir?`,
+    microOpts:['Monte Carlo (MC) Dropout','Early Stopping','Weight Decay','Mixup'], microAns:0
+  },
+  {
+    u:5, title:'23. Model Kalibrasyonu, Label Smoothing & Temperature Scaling', svg:'double_descent',
+    intuition:`Modern derin sinir ağları çok yüksek doğruluk (Accuracy) alabilir ama tehlikeli bir huyu vardır: <strong>Aşırı Özgüven (Overconfidence)!</strong> Yanlış bildiği bir görüntüye bile "%99.8 eminim" diyebilir (otonom sürüş ve tıpta ölümcül!).`,
+    def:`• <strong>Kalibrasyon Şartı:</strong> Model "%80 eminim" dediğinde o tahminlerin gerçekten %80'i doğru olmalıdır (Ölçüt: <strong>ECE — Expected Calibration Error</strong>).<br>• <strong>Label Smoothing (${M('\\epsilon \\approx 0.1')}):</strong> Keskin one-hot ${M('[0, 1, 0]')} yerine yumuşak hedef ${M('y_k^{\\text{LS}} = (1-\\epsilon)y_k + \\frac{\\epsilon}{K}')} kullanılır ⇒ logitlerin sonsuza patlamasını önler!<br>• <strong>Temperature Scaling (Guo et al., 2017):</strong> Eğitilmiş modelin logitlerini validation setinde öğrenilen tek bir skaler ${M('T > 1')} ile böl: ${M('\\hat{p} = \\softmax(\\mathbf{z} / T)')}!`,
+    proof:`Temperature Scaling ${M('z_k / T')} pozitif skaler bölme olduğundan ${M('\\argmax')} sıralamasını (Accuracy'yi) <strong>HİÇ DEĞİŞTİRMEZ</strong>, ama olasılık kalibrasyon hatasını (ECE) dramatik biçimde düzeltir!`,
+    example:`10 sınıflı bir problemde ${M('\\epsilon = 0.1')} Label Smoothing ile doğru sınıfın hedefi ${M('0.9 + 0.01 = 0.91')}, diğer 9 yanlış sınıfın hedefi ${M('0.01')} olur!`,
+    trap:`Cross-Entropy + sert one-hot etiketler, modeli doğru sınıfın logitini ${M('+\\infty')}'a itmeye zorlayarak aşırı özgüvene yol açar — Label Smoothing bunu zarifçe frenler.`,
+    microQ:`Eğitilmiş bir sınıflandırıcının doğruluğunu (Accuracy) hiç değiştirmeden olasılık kalibrasyonunu düzelten en basit son-işlem yöntemi hangisidir?`,
+    microOpts:['Temperature Scaling (softmax(z / T))','Ağırlıkları sıfırlamak','Eğitim verisini silmek','ReLU’yu Sigmoid yapmak'], microAns:0
+  },
+  {
+    u:5, title:'24. Modern Derin Öğrenme Teorisi: Double Descent, Grokking & NTK', svg:'double_descent',
+    intuition:`Klasik istatistik der ki "parametre sayısı veri sayısını geçerse model overfit olup ölür". Peki 100 Milyon parametreli bir ağ 50.000 görüntüyle nasıl şahane genelliyor?! Son 7 yılda bu gizemi çözen 4 büyük teori keşfedildi!`,
+    def:`• <strong>Double Descent (Belkin et al., 2019):</strong> Parametre sayısı ${M('p \\approx n')} (interpolasyon eşiği) noktasında test hatası zirve yapar; ama ${M('p \\gg n')} aşırı-parametreli bölgede <strong>minimum-norm örtük düzenlileştirme</strong> sayesinde test hatası tekrar düşer!<br>• <strong>Grokking (Power et al., 2022):</strong> Model önce eğitim verisini %100 ezberler (test %0), uzun süre Weight Decay ile eğitime devam edilince aniden genelleme %100'e sıçrar!<br>• <strong>Lottery Ticket Hipotezi:</strong> Büyük rastgele ağın içinde, baştaki ağırlıklarıyla tek başına eğitilince tüm ağ kadar iyi olan küçük bir "kazanan piyango bileti" alt-ağı saklıdır!<br>• <strong>Neural Tangent Kernel (NTK, Jacot 2018):</strong> Genişlik ${M('m \\to \\infty')} limitinde sinir ağı eğitimi sabit bir Kernel Regresyonuna dönüşür!`,
+    proof:`Aşırı-parametreli lineer sistemde (${M('p > n')}) sonsuz tane 0-hatalı çözüm vardır; 0'dan başlayan Gradient Descent bunların arasından her zaman <strong>en küçük L2 normlu (${M('\\min ||w||_2')}) en pürüzsüz çözümü</strong> seçer (Implicit Bias of SGD)!`,
+    example:`Grokking olgusu, LLM'lerin önce ezberleyip belli bir ölçek/hesaplama eşiğinden sonra aniden akıl yürütme (emergent capabilities) kazanmasının temel modellerinden biridir.`,
+    trap:`NTK ("Lazy Training") sonsuz genişlikte ağırlıkların neredeyse hiç hareket etmediğini varsayar; oysa gerçek sonlu genişlikli derin ağların gücü <strong>Feature Learning</strong> (temsil öğrenme) yapabilmelerinden gelir!`,
+    microQ:`Aşırı-parametreli bir sinir ağında eğitim verisi %100 ezberlendikten çok uzun süre sonra test başarısının aniden %100'e sıçraması olgusuna ne ad verilir?`,
+    microOpts:['Grokking','Vanishing Gradient','Mode Collapse','Data Leakage'], microAns:0
+  },
+
+  // UNIT 7 (24..27)
+  {
+    u:6, title:'25. Hopfield Ağları (2024 Nobel!), RBFN & Boltzmann Makineleri', svg:'hopfield_kan',
+    intuition:`Tüm sinir ağları ileri beslemeli (MLP) değildir! 1982'de John Hopfield (2024 Nobel Fizik Ödülü!) istatistiksel fizikteki spin camlarını (Ising Modeli) kullanarak <strong>Çağrışımsal Bellek (Associative Memory)</strong> ağı kurdu — bozuk bir fotoğrafı veriyorsun, ağ enerji vadisine yuvarlanarak temiz anıyı geri getiriyor!`,
+    def:`• <strong>Hopfield Ağı (Simetrik ${M('W_{ij}=W_{ji}, W_{ii}=0')}):</strong><br>Hebb Öğrenmesi (${M('P')} hatıra ${M('\\boldsymbol{\\xi}^\\mu \\in \\{-1, +1\\}^N')}): ${M('W = \\frac{1}{N}\\sum_{\\mu=1}^P \\boldsymbol{\\xi}^\\mu (\\boldsymbol{\\xi}^\\mu)^T')}.<br><strong>Lyapunov Enerji Fonksiyonu:</strong> ${M('E(\\mathbf{s}) = -\\frac{1}{2} \\mathbf{s}^T W \\mathbf{s}')} (her asenkron güncelleme ${M('s_i \\leftarrow \\sign(\\sum_j W_{ij} s_j)')}$ enerjiyi kesin azaltır!).<br>• <strong>Kapasite:</strong> Klasik Hopfield ${M('\\approx 0.138 N')} hatıra tutar; Modern Sürekli Hopfield (Ramsauer 2020) ise <strong>üstel kapasitelidir ve güncelleme kuralı Transformer Self-Attention ile birebir aynıdır!</strong><br>• <strong>RBFN:</strong> ${M('y(x) = \\sum_j w_j \\exp(-\\gamma ||x - c_j||^2)')} (yerel Gaussian tepeler).`,
+    proof:`${M('s_i')} değiştiğinde enerji farkı ${M('\\Delta E = -\\Delta s_i \\sum_j W_{ij} s_j \\le 0')} — enerji asla artamaz ve sonlu durum olduğundan ağ kesinlikle bir yerel minimuma (hatıraya) oturur! (Lab 5'te canlı test et!).`,
+    example:`Geoffrey Hinton'ın <strong>Boltzmann Makinesi</strong> (2024 Nobel ortağı!), Hopfield ağına sıcaklık ${M('T')} ve stokastik örnekleme (${M('P(s) \\propto e^{-E(s)/T}')}) ekleyerek ilk derin üretken olasılıksal ağları doğurdu!`,
+    trap:`Klasik Hopfield ağına ${M('0.138 N')}'den fazla desen yüklersen hatıralar birbirine karışıp sahte (spurious) enerji çukurları oluşur!`,
+    microQ:`Klasik ${M('N')} nöronlu bir Hopfield ağında asenkron güncellemelerin mutlaka bir kararlı duruma yakınsamasını garanti eden enerji fonksiyonu hangisidir?`,
+    microOpts:['E(s) = −½ sᵀ W s  (her adımda ΔE ≤ 0)','E(s) = +‖W‖₁','E(s) = CrossEntropy(s)','E(s) = det(W)'], microAns:0
+  },
+  {
+    u:6, title:'26. Kohonen SOM & Autoencoder (Lineer AE = PCA İspatı!)', svg:'xor_fold',
+    intuition:`Etiket (${M('y')}) olmadan gözetimsiz temsiller öğrenen iki klasik ANN mimarisi: Beynin duyu haritalarından esinlenen <strong>Self-Organizing Maps (SOM)</strong> ve girdiyi darboğazdan geçirip kendine geri kuran <strong>Autoencoder (AE)</strong>!`,
+    def:`• <strong>Kohonen SOM:</strong> Rekabetçi öğrenmeyle en yakın nöron (BMU — Best Matching Unit) ve 2D ızgaradaki komşuları girdiye çekilir: ${M('\\mathbf{w}_j \\leftarrow \\mathbf{w}_j + \\eta h_{j, \\text{BMU}}(t)(\\mathbf{x} - \\mathbf{w}_j)')} (topoloji koruyan haritalama!).<br>• <strong>Autoencoder:</strong> Encoder ${M('z = f(x) \\in \\mathbb{R}^k')} (${M('k \\ll d')}) → Decoder ${M('\\hat{x} = g(z)')}, kayıp ${M('||x - \\hat{x}||_2^2')}.<br>• <strong>Baldi-Hornik Teoremi:</strong> Lineer aktivasyonlu ve MSE kayıplı bir Autoencoder'ın (${M('\\hat{X} = X W_1 W_2')}) global optimumu tam olarak <strong>PCA alt uzayını</strong> öğrenir!`,
+    proof:`Rank-${M('k')} matris ${M('W_1 W_2')} ile ${M('||X - X W_1 W_2||_F^2')} minimize etmek, Modül 1'deki <strong>Eckart-Young SVD Teoremi</strong> gereği ilk ${M('k')} temel bileşenin (PCA) izdüşümüdür!`,
+    example:`Autoencoder'a doğrusal olmayan (ReLU/GELU) katmanlar ve gürültü giderme (Denoising AE) eklendiğinde PCA'nın açamadığı eğri veri manifoldlarını öğrenir!`,
+    trap:`Autoencoder'ın gizli boyutu ${M('k \\ge d')} (overcomplete) ise ağ hiçbir şey öğrenmeden basitçe birim fonksiyonu (${M('g(f(x)) = x')}) ezberler! Bunu önlemek için seyreltiklik (Sparse AE) veya gürültü (Denoising AE) şarttır.`,
+    microQ:`Aktivasyon fonksiyonları doğrusal (lineer) ve kaybı MSE olan ${M('k')} darboğazlı bir Autoencoder'ın öğrendiği alt uzay hangi klasik yönteme eşdeğerdir?`,
+    microOpts:['İlk k bileşenli PCA (Temel Bileşen Analizi)','K-Means','Naive Bayes','SVM'], microAns:0
+  },
+  {
+    u:6, title:'27. MLP’nin Rönesansı: MLP-Mixer, KAN & Tabular Deep Learning', svg:'hopfield_kan',
+    intuition:`2021–2026 arasında saf MLP'ler iki dev yenilikle sahneye geri döndü: Google'ın <strong>MLP-Mixer</strong>'ı (konvolüsyon ve attention olmadan sadece MLP ile görüntü sınıflandırma!) ve MIT'nin 2024'te duyurduğu <strong>KAN (Kolmogorov-Arnold Networks)</strong>!`,
+    def:`• <strong>MLP-Mixer:</strong> Görüntü yamalarını (1) Token-Mixing MLP (satırlar arası uzamsal karışım) ve (2) Channel-Mixing MLP (sütunlar arası kanal karışımı) ile işler.<br>• <strong>Kolmogorov-Arnold Temsil Teoremi (1957):</strong> Her çok değişkenli sürekli fonksiyon, tek değişkenli sürekli fonksiyonların toplamı ve bileşkesiyle yazılabilir: ${M('f(x_1,\\dots,x_n) = \\sum_{q=1}^{2n+1} \\Phi_q\\left(\\sum_{p=1}^n \\phi_{q,p}(x_p)\\right)')}.<br>• <strong>KAN Mimarisi:</strong> MLP'de sabit aktivasyonlar <strong>düğümlerde</strong>, öğrenilebilir ağırlıklar kenarlardadır; <strong>KAN</strong>'da ise öğrenilebilir <strong>B-Spline aktivasyon fonksiyonları doğrudan KENARLARDA</strong> durur, düğümler sadece toplar!`,
+    proof:`KAN'ın fizik ve bilimsel makine öğrenmesindeki (AI for Science) süper gücü: Kenarlardaki spline eğrileri sembolik formüllere (${M('\\sin x, x^2, \\ln x')}) kolayca çevrilip insan tarafından okunabilir yasalar keşfedebilir!`,
+    example:`<strong>TabPFN / FT-Transformer:</strong> Tablo verilerinde uzun yıllar XGBoost rakipsizdi; ancak sayısal gömme (Periodic Embeddings) ve Attention/MLP hibritleri artık tablo verilerinde de ağaçlarla yarışıyor.`,
+    trap:`KAN her problemde MLP'yi ezmez: B-spline değerlendirmesi GPU'da standart matris çarpımından (GEMM) daha yavaştır; bu yüzden büyük LLM'lerde hâlâ SwiGLU MLP liderdir.`,
+    microQ:`MIT tarafından tanıtılan Kolmogorov-Arnold Networks (KAN) mimarisinin klasik MLP'den temel yapısal farkı nedir?`,
+    microOpts:['Öğrenilebilir (spline) aktivasyon fonksiyonlarının düğümlerde değil doğrudan kenarlarda bulunması','Geri yayılım kullanmaması','Sadece 1 nöron içermesi','Yalnızca doğrusal olması'], microAns:0
+  },
+  {
+    u:6, title:'28. Pratik ANN Mühendisliği: Hata Ayıklama, BF16 & GPU Roofline', svg:'autograd_dag',
+    intuition:`Teoriyi kusursuz bilsen bile gerçek bir sinir ağı eğitirken ilk denemede %90 ihtimalle model öğrenmez! Andrej Karpathy'nin "Sinir Ağı Eğitme Reçetesi" ve GPU donanım farkındalığı seni iyi bir teorisyenden <strong>dünya sınıfı bir YZVM mühendisine</strong> dönüştürür.`,
+    def:`• <strong>3 Altın Hata Ayıklama Kuralı:</strong><br>1) <strong>0. Adım Kayıp Kontrolü:</strong> ${M('K')} sınıfta rastgele başlangıç Cross-Entropy kaybı tam ${M('\\ln K')} çıkmalıdır (örn. 10 sınıfta ${M('\\ln 10 \\approx 2.302')})!<br>2) <strong>Tek Batch Ezber Testi (Overfit 1 Batch):</strong> Tüm veriyi eğitmeden önce sadece 16 örnekle eğitim kaybını <strong>0.000</strong>'a indiremiyorsan kodunda kesin bug vardır!<br>• <strong>BF16 (BFloat16) vs FP16:</strong> BF16, FP32 ile <strong>aynı 8-bit üs aralığına</strong> sahiptir ⇒ FP16'daki gibi GradScaler'a gerek kalmadan taşma (overflow) yapmaz!<br>• <strong>GPU Roofline:</strong> Büyük matris çarpımları <strong>Compute-Bound</strong> (FLOPs sınırlı), element-wise işlemler (ReLU, LayerNorm) ise <strong>Memory-Bandwidth Bound</strong>'dur (bu yüzden <code>torch.compile</code> kernel fusion yapar!).`,
+    proof:`Aritmetik Yoğunluk = ${M('\\frac{\\text{FLOPs}}{\\text{Taşınan Byte}}')}. Bir ReLU katmanı her sayıyı VRAM'den okuyup tek karşılaştırma yapıp geri yazar (düşük yoğunluk → GPU %95 boş bekler!); Kernel Fusion bunu bir önceki çarpımla birleştirip SRAM içinde bitirir!`,
+    example:`${M('1000')} sınıflı ImageNet eğitiminde 0. adımda kayıp ${M('\\ln(1000) \\approx 6.91')} yerine ${M('14.2')} çıkıyorsa: ya ağırlık başlatman aşırı büyüktür ya da Softmax'ı iki kez uygulamışsındır!`,
+    trap:`Veri yükleyiciyi (DataLoader) karıştırmadan (<code>shuffle=False</code>) sıralı etiketlerle eğitmek, ağırlıkların her batch'te tek sınıfa kayıp eğitimi bozmasına yol açar!`,
+    microQ:`10 sınıflı bir sınıflandırma ağında ağırlıklar düzgün başlatıldığında eğitimin 0. adımında (hiç güncelleme yapılmadan) beklenen Cross-Entropy kaybı yaklaşık kaçtır?`,
+    microOpts:['ln(10) ≈ 2.30','0.00','10.0','0.10'], microAns:0
+  }
+];
+
+// ============================================================================
+// 5. SEQUENTIAL QUESTION BANK (UNIT 1..7, EASY -> MEDIUM -> HARD)
+// ============================================================================
+function buildMCQ(unitIdx, diff, q, correct, distractors, hint, steps) {
+  const cStr = String(correct);
+  const set = new Set([cStr]);
+  for (const d of distractors) {
+    if (set.size >= 4) break;
+    const s = String(d);
+    if (s !== cStr && s !== 'NaN') set.add(s);
+  }
+  let k = 1;
+  while (set.size < 4) set.add(String(k++));
+  const opts = shuffle([...set]);
+  return { unitIdx, unitName: UNITS[unitIdx], diff, q, opts, ansIdx: opts.indexOf(cStr), hint, steps };
+}
+
+function generateQuestion(unitIdx, diff) {
+  // UNIT 1: Perceptron, XOR & MLP
+  if (unitIdx === 0) {
+    if (diff === 'Kolay') {
+      const d0 = pick([4, 8, 12]), d1 = pick([5, 10, 16]), d2 = pick([2, 3, 4]);
+      const p = (d0 * d1 + d1) + (d1 * d2 + d2);
+      return buildMCQ(0, diff,
+        `${d0} → ${d1} → ${d2} mimarisindeki 2-katmanlı bir MLP'de (bias terimleri dahil) toplam kaç eğitilebilir parametre vardır?`,
+        p, [d0*d1 + d1*d2, p - d2, p + d0],
+        `Her katman için ${M('d_{\\text{in}}\\cdot d_{\\text{out}} + d_{\\text{out}}')} topla.`,
+        `Katman 1: ${d0}×${d1}+${d1} = ${d0*d1+d1}; Katman 2: ${d1}×${d2}+${d2} = ${d1*d2+d2} ⇒ Toplam = ${p}.`);
+    }
+    if (diff === 'Orta') {
+      const R = pick([4, 6, 8]), gam = pick([0.5, 1, 2]);
+      const k = Math.round(Math.pow(R / gam, 2));
+      return buildMCQ(0, diff,
+        `Novikoff Teoremi'ne göre veriler ${M(`R = ${R}`)} yarıçapı içinde ve ${M(`\\gamma = ${gam}`)} marjla ayrılabiliyorsa Perceptron en fazla kaç hata yaparak durur?`,
+        k, [R / gam, Math.round(R * R / gam), k * 2],
+        `Novikoff üst sınırı: ${M('k \\le (R / \\gamma)^2')}.`,
+        `${M(`\\left(\\frac{${R}}{${gam}}\\right)^2 = (${R/gam})^2 = ${k}`)} hata.`);
+    }
+    return buildMCQ(0, diff,
+      `Perceptron güncelleme kuralında ${M('\\mathbf{w} = (1, -2)^T, b = 0')} iken ${M('\\mathbf{x} = (2, 1)^T')} (${M('y = +1')}) örneği yanlış sınıflandırılmıştır (${M('\\eta = 1')}). Güncelleme sonrası yeni ${M('\\mathbf{w}')} nedir?`,
+      '(3, −1)ᵀ', ['(−1, −3)ᵀ', '(2, 1)ᵀ', '(1, −2)ᵀ'],
+      `${M('\\mathbf{w}_{\\text{yeni}} = \\mathbf{w} + \\eta y \\mathbf{x}')}.`,
+      `${M('(1, -2)^T + 1\\cdot(+1)\\cdot(2, 1)^T = (3, -1)^T')}.`);
+  }
+
+  // UNIT 2: Universal Approximation, Activations & Losses
+  if (unitIdx === 1) {
+    if (diff === 'Kolay') {
+      const z = pick([-3.5, -1.2, 2.4, 4.0]);
+      const ans = z > 0 ? z : Number((0.1 * z).toFixed(2));
+      return buildMCQ(1, diff,
+        `${M('\\alpha = 0.1')} eğimli Leaky ReLU (${M('\\max(0.1z, z)')}) fonksiyonunun ${M(`z = ${z}`)} noktasındaki çıktısı kaçtır?`,
+        ans, [0, z > 0 ? -z : z, Math.abs(z)],
+        `${M('z > 0')} ise ${M('z')}, ${M('z < 0')} ise ${M('0.1z')}.`,
+        `${M(`z = ${z}`)} için çıktı = ${ans}.`);
+    }
+    if (diff === 'Orta') {
+      const s = pick([0.2, 0.5, 0.8]);
+      const der = Number((s * (1 - s)).toFixed(2));
+      return buildMCQ(1, diff,
+        `Bir Sigmoid nöronunun ileri çıktısı ${M(`\\sigma(z) = ${s}`)} ise bu noktadaki yerel türevi ${M('\\sigma\'(z)')} kaçtır?`,
+        der, [s, Number((1 - s).toFixed(2)), Number((s * s).toFixed(2))],
+        `${M('\\sigma\'(z) = \\sigma(z)(1 - \\sigma(z))')}.`,
+        `${M(`${s} \\times (1 - ${s}) = ${der}`)}.`);
+    }
+    return buildMCQ(1, diff,
+      `Log-Sum-Exp sayısal kararlılık hilesinde ${M('\\ln(e^{z_1} + e^{z_2})')} hesaplanırken taşmayı (overflow) önlemek için tüm logitlerden hangi değer çıkarılır?`,
+      M('m = \\max(z_1, z_2)'), [M('\\min(z_1, z_2)'), M('\\sum z_j'), '0'],
+      `${M('m + \\ln(e^{z_1-m} + e^{z_2-m})')} ile en büyük üs 0 olur!`,
+      `En büyük logit ${M('m = \\max_j z_j')} çıkarıldığında tüm üsler ${M('\\le 0')} olur ve ${M('e^0 = 1')} taşma asla yaşanmaz.`);
+  }
+
+  // UNIT 3: Autograd, Computational Graphs & Backprop
+  if (unitIdx === 2) {
+    if (diff === 'Kolay') {
+      const a = rInt(2, 5), b = rInt(2, 5), g = rInt(2, 4);
+      return buildMCQ(2, diff,
+        `Hesaplama grafında ${M('z = a + b')} toplama kapısına üstten gelen gradyan ${M(`\\frac{\\partial\\mathcal{L}}{\\partial z} = ${g}`)} ise ${M('\\frac{\\partial\\mathcal{L}}{\\partial a}')} ve ${M('\\frac{\\partial\\mathcal{L}}{\\partial b}')} sırasıyla kaçtır?`,
+        `${g} ve ${g}`, [`${g*b} ve ${g*a}`, `${g/2} ve ${g/2}`, `1 ve 1`],
+        `Toplama kapısı üstten gelen gradyanı her iki kola aynen dağıtır!`,
+        `${M('\\frac{\\partial z}{\\partial a} = 1, \\; \\frac{\\partial z}{\\partial b} = 1')} ⇒ ikisi de ${g}.`);
+    }
+    if (diff === 'Orta') {
+      const B = pick([16, 32, 64]), din = pick([128, 256]), dout = pick([10, 64]);
+      return buildMCQ(2, diff,
+        `${M(`X \\in \\mathbb{R}^{${B}\\times ${din}}`)} ve ${M(`W \\in \\mathbb{R}^{${din}\\times ${dout}}`)} için ${M('Y = XW')} katmanında geri yayılım gradyanı ${M('\\frac{\\partial\\mathcal{L}}{\\partial X} = G W^T')} matrisinin boyutu nedir?`,
+        `${B} × ${din}`, [`${din} × ${dout}`, `${B} × ${dout}`, `${dout} × ${din}`],
+        `${M('\\frac{\\partial\\mathcal{L}}{\\partial X}')} her zaman ${M('X')} ile aynı boyuttadır!`,
+        `${M(`(${B}\\times ${dout}) \\cdot (${dout}\\times ${din}) = ${B}\\times ${din}`)}.`);
+    }
+    return buildMCQ(2, diff,
+      `Merkezi sonlu farklar (${M('\\frac{f(x+h)-f(x-h)}{2h}')}) ile yapılan Gradient Checking'de adım boyutu ${M('h')} 10 kat küçültülürse kesme (truncation) hatası kaç kat azalır?`,
+      '100 kat (𝒪(h²))', ['10 kat (𝒪(h))', '1000 kat', 'Değişmez'],
+      `Merkezi fark 2. mertebeden doğrudur.`,
+      `${M('(h/10)^2 = h^2 / 100')} ⇒ kesme hatası 100 kat azalır.`);
+  }
+
+  // UNIT 4: Signal Flow, Init, Norm & Skip
+  if (unitIdx === 3) {
+    if (diff === 'Kolay') {
+      const nin = pick([100, 200, 400]), nout = pick([100, 200, 400]);
+      const v = Number((2 / (nin + nout)).toFixed(4));
+      return buildMCQ(3, diff,
+        `${nin} girişli, ${nout} çıkışlı bir Tanh katmanı için Xavier (Glorot) başlatmasının hedef ağırlık varyansı ${M('\\frac{2}{n_{\\text{in}}+n_{\\text{out}}}')} kaçtır?`,
+        v, [Number((2 / nin).toFixed(4)), Number((1 / (nin+nout)).toFixed(4)), 1],
+        `${M('\\Var(w) = \\frac{2}{n_{\\text{in}} + n_{\\text{out}}}')}.`,
+        `${M(`\\frac{2}{${nin} + ${nout}} = ${v}`)}.`);
+    }
+    if (diff === 'Orta') {
+      return buildMCQ(3, diff,
+        `Bir Linear (veya Conv) katmanının hemen ardından <strong>BatchNorm</strong> geliyorsa, Linear katmana bias vektörü (${M('b')}) eklemek neden gereksizdir?`,
+        'BatchNorm ortalama çıkarma (x − μ_B) adımında her sabit bias’ı tam olarak iptal eder',
+        ['BatchNorm tüm ağırlıkları sıfırlar', 'Bias türevlenemez', 'PyTorch hata verir'],
+        `${M('(Wx + b) - \\mathbb{E}[Wx + b] = Wx - \\mathbb{E}[Wx]')}.`,
+        `Sabit ${M('b')} ortalamadan çıkarıldığında yok olur; kaydırma görevini zaten BatchNorm'un ${M('\\beta')} parametresi üstlenir!`);
+    }
+    return buildMCQ(3, diff,
+      `RMSNorm (LLaMA / Gemma) katmanı klasik LayerNorm'a göre hangi işlemi atlayarak %10–40 hız kazanır?`,
+      'Ortalama hesaplayıp çıkarma (re-centering / x − μ) adımını atlar',
+      ['Karekök almayı atlar', 'Ölçekleme parametresi γ’yı siler', 'Sadece ilk 10 nöronu normalize eder'],
+      `${M('\\mathrm{RMS}(x) = \\sqrt{\\frac{1}{d}\\sum x_i^2}')} formülüne bak!`,
+      `RMSNorm yalnızca yeniden ölçekleme (re-scaling) yapar; ortalama çıkarma adımını atlayarak bellek erişimini azaltır.`);
+  }
+
+  // UNIT 5: Deep Optimization & Loss Landscapes
+  if (unitIdx === 4) {
+    if (diff === 'Kolay') {
+      const beta = pick([0.8, 0.9, 0.95]);
+      const mult = Math.round(1 / (1 - beta));
+      return buildMCQ(4, diff,
+        `Heavy-Ball Momentum'da (${M(`\\beta = ${beta}`)}) sabit bir gradyan ${M('g')} boyunca uzun vadede biriken hız ${M('v_\\infty = \\frac{g}{1-\\beta}')} ham gradyanın kaç katı olur?`,
+        `${mult} katı`, [`${beta} katı`, `${mult / 2} katı`, '1 katı'],
+        `Geometrik seri toplamı: ${M('1 + \\beta + \\beta^2 + \\dots = \\frac{1}{1-\\beta}')}.`,
+        `${M(`\\frac{1}{1 - ${beta}} = ${mult}`)} katı.`);
+    }
+    if (diff === 'Orta') {
+      const k = pick([100, 400, 900, 10000]);
+      return buildMCQ(4, diff,
+        `Hessian koşul sayısı ${M(`\\kappa = ${k}`)} olan bir kayıp vadisinde Nesterov/Momentum, standart Gradient Descent'e göre yakınsama hızında yaklaşık kaç katlık teorik iyileşme (${M('\\kappa \\to \\sqrt{\\kappa}')}) sağlar?`,
+        `${Math.sqrt(k)} kat`, [`${k} kat`, `${k/2} kat`, '2 kat'],
+        `${M('\\kappa / \\sqrt{\\kappa} = \\sqrt{\\kappa}')}.`,
+        `${M(`\\sqrt{${k}} = ${Math.sqrt(k)}`)} kat daha az adım!`);
+    }
+    return buildMCQ(4, diff,
+      `SAM (Sharpness-Aware Minimization) optimizatörü neden standart SGD/Adam'dan daha iyi genelleme performansı verebilir?`,
+      'Ağı dar/keskin çukurlar yerine geniş ve düz (flat) minimum vadilerine yönlendirdiği için',
+      ['Öğrenme oranını sonsuz yaptığı için', 'Eğitim verisini iki katına çıkardığı için', 'Gradyan hesaplamadığı için'],
+      `Düz minimumlarda test verisindeki küçük kaymalar kaybı çok az artırır.`,
+      `SAM, komşuluktaki en kötü kaybı (${M('\\max_{||\\epsilon||\\le\\rho}\\mathcal{L}(\\theta+\\epsilon)')}) minimize ederek düz minimum bulur.`);
+  }
+
+  // UNIT 6: Regularization, Calibration & Modern Theory
+  if (unitIdx === 5) {
+    if (diff === 'Kolay') {
+      const K = pick([4, 5, 10]), eps = 0.1;
+      const target = Number(((1 - eps) + eps / K).toFixed(3));
+      return buildMCQ(5, diff,
+        `${K} sınıflı bir problemde ${M('\\epsilon = 0.1')} Label Smoothing uygulandığında DOĞRU sınıfın yeni hedef değeri ${M('(1-\\epsilon) + \\epsilon/K')} kaç olur?`,
+        target, [1.0, Number((1 - eps).toFixed(3)), Number((eps / K).toFixed(3))],
+        `${M('y_{\\text{doğru}} = (1 - 0.1) + 0.1/K')}.`,
+        `${M(`0.9 + \\frac{0.1}{${K}} = ${target}`)}.`);
+    }
+    if (diff === 'Orta') {
+      return buildMCQ(5, diff,
+        `Aşırı-parametreli bir sinir ağında (${M('p \\gg n')}) Double Descent olgusunun 2. iniş bölgesinde test hatasının tekrar düşmesinin temel sebebi nedir?`,
+        '0-hatalı sonsuz çözüm içinden SGD’nin örtük olarak en küçük normlu (en pürüzsüz) çözümü seçmesi',
+        ['Modelin hiç parametre kullanmaması', 'Eğitim hatasının artması', 'Test verisinin eğitime karışması'],
+        `Implicit Bias of Gradient Descent!`,
+        `İnterpolasyon eşiği aşıldığında fazladan kapasite, veriyi gürültüsüz ve en küçük normla (pürüzsüz) interpole etmeye imkan tanır.`);
+    }
+    return buildMCQ(5, diff,
+      `Temperature Scaling (${M('\\softmax(\\mathbf{z} / T)')}, ${M('T > 1')}) uygulandığında bir sınıflandırıcının Top-1 Accuracy ve ECE (Kalibrasyon Hatası) metrikleri nasıl değişir?`,
+      'Top-1 Accuracy kesinlikle değişmez, aşırı özgüvenli modelde ECE düşer (iyileşir)',
+      ['Accuracy artar, ECE bozulur', 'İkisi de sıfırlanır', 'Accuracy yarıya iner'],
+      `Pozitif ${M('T')} ile bölmek en büyük logit indeksini (${M('\\argmax')}) değiştirmez!`,
+      `${M('T > 1')} dağılımı yumuşatarak aşırı özgüveni törpüler ama sıralamayı koruduğundan Top-1 Accuracy aynı kalır.`);
+  }
+
+  // UNIT 7: Hopfield, AE, KAN & Hardware
+  if (diff === 'Kolay') {
+    const K = pick([5, 10, 20, 100]);
+    const val = Number(Math.log(K).toFixed(2));
+    return buildMCQ(6, diff,
+      `${K} sınıflı bir sinir ağını düzgün başlattığında 0. adımda (eğitim başlamadan) beklenen Cross-Entropy kaybı ${M('\\ln K')} yaklaşık kaçtır?`,
+      val, [0, K, Number((1 / K).toFixed(2))],
+      `Her sınıf ${M('1/K')} olasılık alır ⇒ ${M('-\\ln(1/K) = \\ln K')}.`,
+      `${M(`\\ln(${K}) \\approx ${val}`)}.`);
+  }
+  if (diff === 'Orta') {
+    const N = pick([100, 200, 500]);
+    const cap = Math.round(0.138 * N);
+    return buildMCQ(6, diff,
+      `${N} nöronlu klasik bir Hopfield çağrışımsal bellek ağı (${M('\\approx 0.138 N')}) karışma olmadan yaklaşık kaç bağımsız desen depolayabilir?`,
+      `~${cap} desen`, [`${N} desen`, `${N * N} desen`, `~${Math.round(N / 2)} desen`],
+      `Klasik Hopfield bellek kapasitesi: ${M('P_{\\max} \\approx 0.138 N')}.`,
+      `${M(`0.138 \\times ${N} \\approx ${cap}`)} desen.`);
+  }
+  return buildMCQ(6, diff,
+    `Derin öğrenme eğitiminde <strong>BF16 (BFloat16)</strong> formatının <strong>FP16</strong>'ya göre çok daha kararlı (GradScaler gerektirmeden) olmasının donanımsal sebebi nedir?`,
+    'FP32 ile aynı 8-bit üs (exponent) aralığına sahip olduğu için sayısal taşma (overflow/underflow) yaşamaması',
+    ['Daha fazla bit (32 bit) kullanması', 'Sadece tam sayıları tutması', 'Mantissa bit sayısının 23 olması'],
+    `FP16: 5-bit üs (max ~65504); BF16: 8-bit üs (max ~3.4×10³⁸, tıpkı FP32!).`,
+    `BF16 dinamik aralığı FP32 ile aynıdır (8-bit exponent, 7-bit mantissa), bu yüzden gradyan ölçekleme olmadan kararlı çalışır.`);
+}
+
+// ============================================================================
+// 6. 14 CLASSIC WRITTEN EXAM ARCHIVE (İTÜ YZVM 302 / MIT 6.S191 / GOODFELLOW)
+// ============================================================================
+const CLASSIC_EXAMS = [
+  { id:'an1', unit:1, tag:'Vize • 14 Puan', q:`${M('(0,0)\\to 0, (1,1)\\to 0, (0,1)\\to 1, (1,0)\\to 1')} XOR fonksiyonunun tek bir doğrusal Perceptron (${M('w_1 x_1 + w_2 x_2 + b')}) ile çözülemeyeceğini eşitsizliklerle kesin olarak ispatlayın.`, hint:`4 noktadan gelen 4 eşitsizliği yaz ve ortadaki ikisini taraf tarafa topla!`, sol:`1) ${M('(0,0)\\to 0 \\implies b < 0')}.<br>2) ${M('(0,1)\\to 1 \\implies w_2 + b > 0')}.<br>3) ${M('(1,0)\\to 1 \\implies w_1 + b > 0')}.<br>4) (2)+(3) topla: ${M('w_1 + w_2 + 2b > 0 \\implies w_1 + w_2 + b > -b > 0')}.<br>Ama ${M('(1,1)\\to 0')} şartı ${M('w_1 + w_2 + b < 0')} gerektirir — <strong>ÇELİŞKİ!</strong> ✓` },
+  { id:'an2', unit:1, tag:'Vize • 15 Puan', q:`Novikoff Perceptron Yakınsama Teoremi'nin (${M('k \\le (R/\\gamma)^2')}) tam ispatını ${M('\\mathbf{w}_0 = \\mathbf{0}')} ve ${M('\\eta = 1')} için yapın.`, hint:`${M('k')}. hatadan sonra hem ${M('\\mathbf{w}_k \\cdot \\mathbf{w}^*')} alt sınırını hem ${M('||\\mathbf{w}_k||^2')} üst sınırını tümevarımla yaz!`, sol:`1) ${M('\\mathbf{w}_k \\cdot \\mathbf{w}^* = (\\mathbf{w}_{k-1} + y_i\\mathbf{x}_i)\\cdot\\mathbf{w}^* \\ge \\mathbf{w}_{k-1}\\cdot\\mathbf{w}^* + \\gamma \\implies \\mathbf{w}_k\\cdot\\mathbf{w}^* \\ge k\\gamma')}.<br>2) Hata anında ${M('y_i(\\mathbf{w}_{k-1}\\cdot\\mathbf{x}_i) \\le 0')} ⇒ ${M('||\\mathbf{w}_k||^2 = ||\\mathbf{w}_{k-1}||^2 + 2 y_i(\\mathbf{w}_{k-1}\\cdot\\mathbf{x}_i) + ||\\mathbf{x}_i||^2 \\le ||\\mathbf{w}_{k-1}||^2 + R^2 \\implies ||\\mathbf{w}_k||^2 \\le k R^2')}.<br>3) Cauchy-Schwarz (${M('||\\mathbf{w}^*||=1')}): ${M('k\\gamma \\le \\mathbf{w}_k\\cdot\\mathbf{w}^* \\le ||\\mathbf{w}_k|| \\le \\sqrt{k}\\,R \\implies k \\le (R/\\gamma)^2')} ✓!` },
+  { id:'an3', unit:2, tag:'Vize • 12 Puan', q:`SiLU / Swish aktivasyon fonksiyonu ${M('f(z) = z \\cdot \\sigma(z)')} için türevini ${M('f\'(z) = f(z) + \\sigma(z)(1 - f(z))')} biçiminde türetip ${M('f\'(0)')} değerini bulun.`, hint:`Çarpım kuralı + ${M('\\sigma\'(z) = \\sigma(z)(1 - \\sigma(z))')}.`, sol:`${M('f\'(z) = \\sigma(z) + z\\sigma(z)(1 - \\sigma(z)) = \\sigma(z) + f(z) - f(z)\\sigma(z) = f(z) + \\sigma(z)(1 - f(z))')} ✓.<br>${M('z = 0')} için: ${M('f(0) = 0, \\; \\sigma(0) = 0.5 \\implies f\'(0) = 0.5')}.` },
+  { id:'an4', unit:2, tag:'Vize • 14 Puan', q:`Softmax + Cross-Entropy kaybı ${M('\\mathcal{L} = -\\sum_{i=1}^K y_i \\ln p_i')} (${M('p_i = e^{z_i}/\\sum e^{z_j}')}) için Softmax Jakobiyenini kullanarak ${M('\\frac{\\partial\\mathcal{L}}{\\partial z_k} = p_k - y_k')} olduğunu ispatlayın.`, hint:`${M('\\frac{\\partial p_i}{\\partial z_k} = p_i(\\delta_{ik} - p_k)')} ve ${M('\\sum_{i=1}^K y_i = 1')}.`, sol:`${M('\\frac{\\partial\\mathcal{L}}{\\partial z_k} = -\\sum_{i=1}^K \\frac{y_i}{p_i} p_i(\\delta_{ik} - p_k) = -\\sum_{i=1}^K y_i\\delta_{ik} + p_k\\sum_{i=1}^K y_i = -y_k + p_k(1) = p_k - y_k')} ✓!` },
+  { id:'an5', unit:3, tag:'Vize • 14 Puan', q:`Tek nöronlu hesaplama grafında ${M('x = 2, \\; w = -1, \\; b = 3')}, ${M('z = wx + b')}, ${M('a = \\sigma(z)')}, ${M('y = 1')} ve ${M('\\mathcal{L} = \\frac{1}{2}(a - y)^2')}. İleri geçiş değerlerini ve geri yayılımla ${M('\\frac{\\partial\\mathcal{L}}{\\partial w}')} ifadesini hesaplayın.`, hint:`${M('z = 1, \\; \\sigma(1) \\approx 0.731')}.`, sol:`1) İleri: ${M('z = (-1)(2) + 3 = 1')}, ${M('a = \\sigma(1) \\approx 0.731')}, ${M('\\mathcal{L} \\approx 0.036')}.<br>2) Geri: ${M('\\frac{\\partial\\mathcal{L}}{\\partial a} = a - y \\approx -0.269')}, ${M('\\frac{\\partial a}{\\partial z} = a(1-a) \\approx 0.1966')}.<br>3) ${M('\\frac{\\partial\\mathcal{L}}{\\partial w} = (-0.269)(0.1966)(2) \\approx -0.106')}.` },
+  { id:'an6', unit:3, tag:'Vize • 12 Puan', q:`${M('L = 100')} katmanlı bir ağda her katmanın aktivasyonu 40 MB yer kaplıyor. Standart Backprop ile ${M('\\sqrt{L} = 10')} aralıklı Gradient Checkpointing'in toplam aktivasyon bellek tüketimini karşılaştırın.`, hint:`Standart: ${M('L \\times 40')}; Checkpointing: ${M('(L/\\sqrt{L} + \\sqrt{L}) \\times 40')}.`, sol:`• Standart Backprop: ${M('100 \\times 40\\text{ MB} = 4.000\\text{ MB} = 4.0\\text{ GB}')}.<br>• Checkpointing: ${M('10')} checkpoint + aktif blokta en fazla ${M('10')} aktivasyon = ${M('20 \\times 40\\text{ MB} = 800\\text{ MB}')} (5 kat tasarruf!).` },
+  { id:'an7', unit:4, tag:'Vize • 15 Puan', q:`BatchNorm katmanında ${M('\\hat{x}_i = (x_i - \\mu_B)/\\sigma_B')} (${M('B')} elemanlı mini-batch) için neden geri yayılım gradyanı ${M('\\sum_i \\frac{\\partial\\mathcal{L}}{\\partial x_i} = 0')} ve ${M('\\sum_i \\hat{x}_i \\frac{\\partial\\mathcal{L}}{\\partial x_i} = 0')} özelliklerini sağlar?`, hint:`${M('x_i \\to x_i + c')} kaydırması ve ${M('x_i \\to \\alpha x_i')} ölçeklemesi ${M('\\hat{x}_i')}'yi HİÇ değiştirmez!`, sol:`BatchNorm çıktısı öteleme-değişmez (${M('\\hat{x}(x+c) = \\hat{x}(x)')}) ve ölçek-değişmezdir (${M('\\hat{x}(\\alpha x) = \\hat{x}(x)')}).<br>Zincir kuralıyla ${M('c')} ve ${M('\\alpha')}'ya göre türev 0 olduğundan sırasıyla ${M('\\sum \\frac{\\partial\\mathcal{L}}{\\partial x_i} = 0')} ve ${M('\\sum \\hat{x}_i \\frac{\\partial\\mathcal{L}}{\\partial x_i} = 0')} (gradyanın hem ortalaması hem ölçek yönü projeksiyonla temizlenir!) ✓.` },
+  { id:'an8', unit:4, tag:'Final • 14 Puan', q:`Uniform dağılım ${M('w \\sim \\mathrm{Unif}(-a, a)')} için varyans ${M('\\Var(w) = a^2/3')} kullanarak Xavier Uniform ve He Uniform sınır formüllerini (${M('a')}) türetin.`, hint:`${M('a^2/3 = \\text{hedef varyans}')} eşitliğini ${M('a')} için çöz!`, sol:`• Xavier: ${M('\\frac{a^2}{3} = \\frac{2}{n_{\\text{in}} + n_{\\text{out}}} \\implies a = \\sqrt{\\frac{6}{n_{\\text{in}} + n_{\\text{out}}}}')}.<br>• He (ReLU): ${M('\\frac{a^2}{3} = \\frac{2}{n_{\\text{in}}} \\implies a = \\sqrt{\\frac{6}{n_{\\text{in}}}}')} ✓.` },
+  { id:'an9', unit:5, tag:'Final • 14 Puan', q:`Adam optimizatöründe ${M('m_0 = 0')}, ${M('m_t = \\beta_1 m_{t-1} + (1-\\beta_1) g_t')} için tüm ${M('g_i')} sabit ${M('g')} beklentiliyse ${M('\\mathbb{E}[m_t] = (1 - \\beta_1^t) g')} olduğunu gösterip sapma düzeltmesini türetin.`, hint:`${M('m_t = (1-\\beta_1)\\sum_{i=1}^t \\beta_1^{t-i} g_i')} geometrik seri toplamı!`, sol:`${M('\\mathbb{E}[m_t] = (1-\\beta_1) g \\sum_{k=0}^{t-1} \\beta_1^k = (1-\\beta_1) g \\frac{1-\\beta_1^t}{1-\\beta_1} = (1-\\beta_1^t) g')}.<br>Sapmasız tahminci: ${M('\\hat{m}_t = \\frac{m_t}{1 - \\beta_1^t} \\implies \\mathbb{E}[\\hat{m}_t] = g')} ✓!` },
+  { id:'an10', unit:5, tag:'Final • 14 Puan', q:`Adam + L2 Regularization ile <strong>AdamW</strong> arasındaki farkı tek bir güncelleme denkleminde yazıp büyük gradyanlı ağırlıklarda neden farklı davrandıklarını açıklayın.`, hint:`L2'de ${M('\\lambda\\theta_t')} gradyanın içine girer ve ${M('\\sqrt{\\hat{v}_t}')}'ye bölünür; AdamW'de bölünmez!`, sol:`• Adam + L2: ${M('\\theta_{t+1} = \\theta_t - \\eta \\frac{\\hat{m}_t + \\lambda\\theta_t}{\\sqrt{\\hat{v}_t}+\\epsilon}')} (büyük ${M('\\hat{v}_t')} ağırlık cezasını bastırır!).<br>• AdamW: ${M('\\theta_{t+1} = \\theta_t - \\eta\\lambda\\theta_t - \\eta \\frac{\\hat{m}_t}{\\sqrt{\\hat{v}_t}+\\epsilon}')} (tüm ağırlıklara eşit oranda gerçek sönümleme!).` },
+  { id:'an11', unit:6, tag:'Final • 14 Puan', q:`Aşırı-parametreli lineer modelde (${M('X\\in\\mathbb{R}^{n\\times p}, p > n')}) ${M('w_0 = 0')} başlangıcından Gradient Descent'in neden mutlaka <strong>minimum L2 normlu</strong> çözümü bulduğunu ispatlayın.`, hint:`Her GD adımı ${M('\\nabla L = X^T r')} olduğundan ${M('w_t')} daima ${M('X')} satır uzayı ${M('C(X^T)')} içinde kalır!`, sol:`1) ${M('w_0 = 0 \\in C(X^T)')} ve her adım ${M('\\Delta w \\in C(X^T) \\implies w^* \\in C(X^T) = N(X)^\\perp')}.<br>2) Başka herhangi bir 0-hatalı çözüm ${M('w = w^* + v')} (${M('v \\in N(X)')}) için Pisagor: ${M('||w||_2^2 = ||w^*||_2^2 + ||v||_2^2 \\ge ||w^*||_2^2')} ✓!` },
+  { id:'an12', unit:6, tag:'Final • 12 Puan', q:`4 sınıflı bir modelin ham logitleri ${M('z = (4, 2, 0, 0)')} iken ${M('T = 1')} ve ${M('T = 2')} için Softmax en yüksek sınıf olasılıklarını karşılaştırın (${M('e^2 \\approx 7.39, e^1 \\approx 2.72')}).`, hint:`Önce ${M('z/T')} hesapla ve maksimumu çıkar.`, sol:`• ${M('T=1')}: ${M('(1, e^{-2}, e^{-4}, e^{-4}) \\approx (1, 0.135, 0.018, 0.018)')} ⇒ ${M('p_1 \\approx 1 / 1.171 = 0.854')} (%85.4).<br>• ${M('T=2')}: ${M('(1, e^{-1}, e^{-2}, e^{-2}) \\approx (1, 0.368, 0.135, 0.135)')} ⇒ ${M('p_1 \\approx 1 / 1.638 = 0.610')} (%61.0 — daha kalibreli!).` },
+  { id:'an13', unit:7, tag:'Final • 15 Puan', q:`Hopfield ağında simetrik ${M('W_{ij} = W_{ji}, W_{ii} = 0')} için ${M('E(\\mathbf{s}) = -\\frac{1}{2}\\sum_{i,j} W_{ij} s_i s_j')} enerjisinin tek bir nöron ${M('s_k')} güncellendiğinde (${M('s_k\' = \\sign(\\sum_j W_{kj} s_j)')}) asla artmadığını (${M('\\Delta E \\le 0')}) ispatlayın.`, hint:`${M('E')} içinden yalnızca ${M('s_k')} içeren terimleri ayır (${M('-s_k \\sum_j W_{kj} s_j')}).`, sol:`${M('s_k')} içeren terimler toplamı ${M('-\\frac{1}{2}(2 s_k \\sum_j W_{kj} s_j) = -s_k h_k')} (${M('h_k = \\sum_j W_{kj} s_j')}).<br>Güncelleme farkı: ${M('\\Delta E = -(s_k\' - s_k) h_k')}. Eğer ${M('s_k\' = +1, s_k = -1')} ise ${M('h_k > 0 \\implies \\Delta E = -2 h_k < 0')}; tersi durumda ${M('h_k < 0 \\implies \\Delta E = +2 h_k < 0')} ⇒ daima ${M('\\Delta E \\le 0')} ✓!` },
+  { id:'an14', unit:7, tag:'Final • 12 Puan', q:`Lineer Autoencoder'da ${M('d = 100')} girişten ${M('k = 10')} gizli boyuta kodlayıp tekrar 100 boyuta dönen ağda (${M('W_1\\in\\mathbb{R}^{100\\times 10}, W_2\\in\\mathbb{R}^{10\\times 100}')}) ağırlık bağlama (Tied Weights: ${M('W_2 = W_1^T')}) yapılırsa parametre sayısı kaçtan kaça iner?`, hint:`Bias hariç ${M('W_1')} ve ${M('W_2')} eleman sayılarını hesapla.`, sol:`• Bağımsız ağırlıklar: ${M('100\\cdot 10 + 10\\cdot 100 = 2.000')} ağırlık.<br>• Tied Weights (${M('W_2 = W_1^T')}): Yalnızca ${M('1.000')} ağırlık (%50 tasarruf + güçlü düzenlileştirme!).` }
+];
+
+// ============================================================================
+// 7. MAIN TAB ROUTER & RENDERERS
+// ============================================================================
+function switchTab(t) {
+  stopTimer();
+  activeTab = t;
+  document.querySelectorAll('.nav-tab').forEach(b => b.classList.toggle('active', b.dataset.tab === t));
+  if (t === 'quiz' && !quiz.active) startQuiz('unit', 0);
+  else renderWorkspace();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function renderWorkspace() {
+  const ws = document.getElementById('workspace');
+  if (activeTab === 'book') ws.innerHTML = renderBook();
+  else if (activeTab === 'labs') { ws.innerHTML = renderLabs(); setTimeout(() => initActiveLab(), 30); }
+  else if (activeTab === 'quiz') ws.innerHTML = renderQuiz();
+  else if (activeTab === 'classic') ws.innerHTML = renderClassic();
+  else if (activeTab === 'cheat') ws.innerHTML = renderCheat();
+}
+
+// --- TAB 1: 28-PAGE TEXTBOOK ---
+function renderBook() {
+  const p = PAGES[currentPage];
+  const isRead = !!state.readPages[currentPage];
+  const readCount = Object.keys(state.readPages).length;
+  const pct = Math.round((readCount / PAGES.length) * 100);
+  const mDone = !!state.microDone[currentPage];
+
+  return `
+    <div class="book-layout">
+      <aside class="card toc-panel">
+        <div style="display:flex;justify-content:space-between;font-size:11.5px;color:var(--muted);margin-bottom:6px;">
+          <span>Kitap İlerlemesi</span><b style="color:var(--blue-hi);">${readCount}/28 (%${pct})</b>
+        </div>
+        <div style="height:6px;background:var(--bg);border-radius:99px;overflow:hidden;margin-bottom:12px;">
+          <div style="height:100%;width:${pct}%;background:linear-gradient(90deg,var(--blue),var(--pink),var(--emerald));transition:width 0.3s;"></div>
+        </div>
+        ${UNITS.map((uName, ui) => `
+          <div class="toc-unit">${uName}</div>
+          ${PAGES.map((pg, idx) => pg.u !== ui ? '' : `
+            <button class="toc-btn ${idx === currentPage ? 'active' : ''}" onclick="goPage(${idx})">
+              <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${pg.title}</span>
+              ${state.readPages[idx] ? '<span style="color:var(--emerald);font-weight:800;">✓</span>' : ''}
+            </button>
+          `).join('')}
+        `).join('')}
+      </aside>
+
+      <article class="card">
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;padding-bottom:12px;margin-bottom:16px;border-bottom:1px solid var(--border);">
+          <span class="badge b-blue">${UNITS[p.u]}</span>
+          <span class="mono" style="font-size:12px;color:var(--muted);">Sayfa ${currentPage + 1} / 28</span>
+        </div>
+
+        <h1 style="font-size:23px;font-weight:800;color:#fff;margin-bottom:12px;">${p.title}</h1>
+
+        <div class="sec-label" style="color:var(--blue-hi);">1. Sezgisel &amp; Geometrik Mantık</div>
+        <p style="font-size:15px;color:var(--text);margin-bottom:10px;">${p.intuition}</p>
+        ${getSVG(p.svg)}
+
+        <div class="box-def">
+          <div class="sec-label" style="color:var(--blue-hi);">2. Matematiksel Formülasyon &amp; Kilit Denklemler</div>
+          <div style="font-size:15px;line-height:1.85;">${p.def}</div>
+        </div>
+
+        <div class="box-proof">
+          <div class="sec-label" style="color:var(--pink-hi);">3. İspat / Teorik Temel</div>
+          <div style="font-size:14.5px;">${p.proof}</div>
+        </div>
+
+        <div class="box-ex">
+          <div class="sec-label" style="color:var(--emerald);">4. Örnek &amp; Mühendislik Uygulaması</div>
+          <div style="font-size:14.5px;">${p.example}</div>
+        </div>
+
+        <div class="box-trap">
+          <div class="sec-label" style="color:var(--amber);">⚠️ İTÜ / MIT Sınav &amp; Pratik Tuzağı</div>
+          <div style="font-size:14.5px;">${p.trap}</div>
+        </div>
+
+        <div class="card-sub" style="margin-top:18px;">
+          <div class="sec-label" style="color:var(--blue-hi);">🎯 Anladım mı? Mikro Kontrol (+15 XP)</div>
+          <p style="font-size:14.5px;font-weight:600;color:#fff;margin-bottom:12px;">${p.microQ}</p>
+          <div class="grid-2">
+            ${p.microOpts.map((opt, oi) => `
+              <button class="opt-btn ${mDone && oi === p.microAns ? 'correct' : ''}" onclick="checkMicro(${currentPage}, ${oi}, this)">
+                <span style="color:var(--muted);font-family:var(--font-mono);">${['A','B','C','D'][oi]})</span>
+                <span>${opt}</span>
+              </button>
+            `).join('')}
+          </div>
+        </div>
+
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-top:22px;padding-top:16px;border-top:1px solid var(--border);">
+          <button class="btn" ${currentPage === 0 ? 'disabled' : ''} onclick="goPage(${currentPage - 1})">← Önceki Sayfa</button>
+          <button class="btn ${isRead ? 'btn-emerald' : 'btn-pink'}" onclick="markRead(${currentPage})">${isRead ? '✓ Sayfa Tamamlandı' : 'Sayfayı Okudum (+10 XP)'}</button>
+          <button class="btn btn-blue" ${currentPage === PAGES.length - 1 ? 'disabled' : ''} onclick="goPage(${currentPage + 1})">Sonraki Sayfa →</button>
+        </div>
+      </article>
+    </div>
+  `;
+}
+function goPage(i) { currentPage = Math.max(0, Math.min(PAGES.length - 1, i)); renderWorkspace(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+function markRead(i) {
+  if (!state.readPages[i]) { state.readPages[i] = true; state.xp += 10; saveState(); updateHUD(); showToast('Sayfa tamamlandı! +10 XP'); }
+  renderWorkspace();
+}
+function checkMicro(pageIdx, chosen, btn) {
+  const p = PAGES[pageIdx];
+  if (chosen === p.microAns) {
+    btn.classList.add('correct');
+    if (!state.microDone[pageIdx]) {
+      state.microDone[pageIdx] = true; state.xp += 15; saveState(); updateHUD();
+      showToast('Harika! Mikro Kontrol doğru (+15 XP)');
+    }
+  } else {
+    btn.classList.add('wrong');
+    setTimeout(() => btn.classList.remove('wrong'), 700);
+  }
+}
+
+// --- TAB 2: 5 DEDICATED ANN & DEEP LEARNING CANVAS LABS ---
+function renderLabs() {
+  const labButtons = [
+    ['xorfold', '1. XOR Uzay Katlama (Giriş vs Gizli Uzay)'],
+    ['signalflow', '2. 20-Katmanlı Sinyal & Gradyan Akışı'],
+    ['autograd', '3. Adım Adım Autograd Hesaplama Grafı'],
+    ['actder', '4. Aktivasyon & Türev Analizörü'],
+    ['hopfield', '5. 5×5 Hopfield Çağrışımsal Bellek']
+  ];
+  let content = '';
+  if (activeLab === 'xorfold') {
+    content = `
+      <div class="grid-2">
+        <div><canvas id="labCanvas" class="lab-canvas"></canvas></div>
+        <div class="card-sub">
+          <h3 style="font-size:15px;color:#fff;margin-bottom:10px;">Gizli Katmanla Uzay Katlama (${M('\\mathbf{h} = \\ReLU(W\\mathbf{x} + \\mathbf{b})')})</h3>
+          <p style="font-size:12.5px;color:var(--muted);margin-bottom:10px;">Solda giriş uzayı ${M('(x_1, x_2)')}, sağda ise 2 ReLU nöronunun ürettiği <strong>gizli uzay ${M('(h_1, h_2)')}</strong>! Katlama oranını 0%'dan 100%'e kaydırarak XOR'un nasıl tek doğruyla ayrılır hale geldiğini izle.</p>
+          <div class="slider-row"><label>Gizli Katman Bükme Karışımı <b id="v_xf">100%</b></label><input id="sl_xf" type="range" min="0" max="100" step="2" value="100"></div>
+          <div class="slider-row"><label>Nöron 2 Eşiği b₂ <b id="v_xb2">-1.5</b></label><input id="sl_xb2" type="range" min="-2.0" max="-0.2" step="0.1" value="-1.5"></div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;margin:8px 0;">
+            <button class="btn btn-sm btn-rose" onclick="sl_xf.value=0;sl_xf.dispatchEvent(new Event('input'))">0% (Tek Perceptron — Ayrılmaz)</button>
+            <button class="btn btn-sm btn-emerald" onclick="sl_xf.value=100;sl_xb2.value=-1.5;sl_xf.dispatchEvent(new Event('input'))">100% (MLP — Tam Ayrıldı ✓)</button>
+          </div>
+          <div id="labReadout" class="box-def" style="margin:8px 0 0;font-size:13px;"></div>
+        </div>
+      </div>`;
+  } else if (activeLab === 'signalflow') {
+    content = `
+      <div class="grid-2">
+        <div><canvas id="labCanvas" class="lab-canvas"></canvas></div>
+        <div class="card-sub">
+          <h3 style="font-size:15px;color:#fff;margin-bottom:10px;">20-Katmanlı Ağda Sinyal &amp; Gradyan Akışı</h3>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;">
+            <select id="sl_sfAct">
+              <option value="relu" selected>ReLU</option>
+              <option value="tanh">Tanh</option>
+              <option value="sigmoid">Sigmoid</option>
+            </select>
+            <select id="sl_sfInit">
+              <option value="he" selected>He / Kaiming (√(2/n))</option>
+              <option value="xavier">Xavier / Glorot (√(1/n))</option>
+              <option value="small">Çok Küçük (0.05)</option>
+              <option value="large">Çok Büyük (2.2)</option>
+            </select>
+          </div>
+          <div style="margin:10px 0;">
+            <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:13px;color:#fff;">
+              <input id="chk_sfSkip" type="checkbox" style="width:16px;height:16px;accent-color:var(--emerald);">
+              <span>🛣️ Residual Skip Bağlantısı (+x) Aktif Et</span>
+            </label>
+          </div>
+          <button class="btn btn-sm btn-blue" onclick="initActiveLab()" style="margin-bottom:10px;">🎲 Yeni Rastgele Ağ Örnekle</button>
+          <div id="labReadout" class="box-def" style="margin:0;font-size:13px;"></div>
+        </div>
+      </div>`;
+  } else if (activeLab === 'autograd') {
+    content = `
+      <div class="grid-2">
+        <div><canvas id="labCanvas" class="lab-canvas"></canvas></div>
+        <div class="card-sub">
+          <h3 style="font-size:15px;color:#fff;margin-bottom:10px;">Autograd DAG: ${M('z = w_1 x_1 + b, \\; a = \\sigma(z), \\; \\mathcal{L} = \\frac{1}{2}(a-y)^2')}</h3>
+          <div class="slider-row"><label>Giriş x₁ <b id="v_agx">2.0</b></label><input id="sl_agx" type="range" min="-3" max="3" step="0.2" value="2.0"></div>
+          <div class="slider-row"><label>Ağırlık w₁ <b id="v_agw">-0.6</b></label><input id="sl_agw" type="range" min="-2.5" max="2.5" step="0.1" value="-0.6"></div>
+          <div class="slider-row"><label>Bias b <b id="v_agb">1.0</b></label><input id="sl_agb" type="range" min="-2.5" max="2.5" step="0.1" value="1.0"></div>
+          <div class="slider-row"><label>Hedef y <b id="v_agy">1.0</b></label><input id="sl_agy" type="range" min="0" max="1" step="0.5" value="1.0"></div>
+          <button class="btn btn-sm btn-emerald" onclick="agOneStep()" style="margin:6px 0 10px;">⚡ 1 Backprop Adımı Uygula (η = 0.5)</button>
+          <div id="labReadout" class="box-def" style="margin:0;font-size:13px;"></div>
+        </div>
+      </div>`;
+  } else if (activeLab === 'actder') {
+    content = `
+      <div class="grid-2">
+        <div><canvas id="labCanvas" class="lab-canvas"></canvas></div>
+        <div class="card-sub">
+          <h3 style="font-size:15px;color:#fff;margin-bottom:10px;">Aktivasyon ${M('\\phi(z)')} &amp; Tam Türevi ${M('\\phi\'(z)')}</h3>
+          <div style="margin-bottom:10px;">
+            <select id="sl_adFn" style="width:100%;">
+              <option value="gelu" selected>GELU (BERT / GPT — Pürüzsüz)</option>
+              <option value="silu">SiLU / Swish (LLaMA SwiGLU)</option>
+              <option value="relu">ReLU (z &lt; 0 iken türev = 0!)</option>
+              <option value="leaky">Leaky ReLU (α = 0.1)</option>
+              <option value="tanh">Tanh (Sıfır-Merkezli, max türev 1.0)</option>
+              <option value="sigmoid">Sigmoid (Max türev yalnızca 0.25!)</option>
+            </select>
+          </div>
+          <div class="slider-row"><label>Test Noktası z <b id="v_adz">0.0</b></label><input id="sl_adz" type="range" min="-4.5" max="4.5" step="0.1" value="0"></div>
+          <div id="labReadout" class="box-def" style="margin:10px 0 0;font-size:13.5px;"></div>
+        </div>
+      </div>`;
+  } else {
+    content = `
+      <div class="grid-2">
+        <div class="card-sub" style="text-align:center;">
+          <h3 style="font-size:15px;color:#fff;margin-bottom:6px;">5×5 Hopfield Ağı (25 Nöron • 3 Kayıtlı Hatıra)</h3>
+          <p style="font-size:12px;color:var(--muted);margin-bottom:8px;">Piksellere tıklayarak deseni boz, ardından <strong>Geri Çağır (Recall)</strong> ile enerji vadisine inişi izle!</p>
+          <div id="hopGrid" class="hop-grid"></div>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:12px;">
+            <button class="btn btn-sm btn-blue" onclick="hopLoad(0)">Hatıra: "T"</button>
+            <button class="btn btn-sm btn-blue" onclick="hopLoad(1)">Hatıra: "X"</button>
+            <button class="btn btn-sm btn-blue" onclick="hopLoad(2)">Hatıra: "O"</button>
+            <button class="btn btn-sm btn-amber" onclick="hopNoise()">🎲 %28 Gürültü Ekle</button>
+            <button class="btn btn-sm btn-emerald" onclick="hopRecall()">⚡ Hatırayı Geri Çağır (ΔE ≤ 0)</button>
+          </div>
+        </div>
+        <div class="card-sub">
+          <h3 style="font-size:15px;color:#fff;margin-bottom:10px;">Hopfield Lyapunov Enerji Grafiği</h3>
+          <canvas id="labCanvas" class="lab-canvas" style="height:240px;"></canvas>
+          <div id="labReadout" class="box-def" style="margin:10px 0 0;font-size:13.5px;"></div>
+        </div>
+      </div>`;
+  }
+
+  return `
+    <div class="card">
+      <div style="display:flex;flex-wrap:wrap;gap:7px;margin-bottom:16px;padding-bottom:12px;border-bottom:1px solid var(--border);">
+        ${labButtons.map(([id, lbl]) => `<button class="btn btn-sm ${activeLab === id ? 'btn-blue' : ''}" onclick="activeLab='${id}';renderWorkspace();">${lbl}</button>`).join('')}
+      </div>
+      ${content}
+    </div>
+  `;
+}
+
+function getCanvasCtx() {
+  const c = document.getElementById('labCanvas');
+  if (!c) return null;
+  const dpr = window.devicePixelRatio || 1;
+  const rect = c.getBoundingClientRect();
+  c.width = Math.max(280, rect.width) * dpr;
+  c.height = Math.max(200, rect.height) * dpr;
+  const ctx = c.getContext('2d');
+  ctx.scale(dpr, dpr);
+  return { canvas: c, ctx, W: rect.width, H: rect.height };
+}
+
+// Hopfield 5x5 memories: T, X, O (+1 / -1)
+const HOP_MEMS = [
+  [1,1,1,1,1, -1,-1,1,-1,-1, -1,-1,1,-1,-1, -1,-1,1,-1,-1, -1,-1,1,-1,-1], // T
+  [1,-1,-1,-1,1, -1,1,-1,1,-1, -1,-1,1,-1,-1, -1,1,-1,1,-1, 1,-1,-1,-1,1], // X
+  [-1,1,1,1,-1, 1,-1,-1,-1,1, 1,-1,-1,-1,1, 1,-1,-1,-1,1, -1,1,1,1,-1]    // O
+];
+const HOP_W = Array.from({ length: 25 }, (_, i) => Array.from({ length: 25 }, (_, j) => {
+  if (i === j) return 0;
+  return HOP_MEMS.reduce((s, p) => s + p[i] * p[j], 0) / 25;
+}));
+let hopState = [...HOP_MEMS[0]];
+let hopEnergyHist = [];
+
+function hopEnergy(s) {
+  let e = 0;
+  for (let i = 0; i < 25; i++) for (let j = 0; j < 25; j++) e += HOP_W[i][j] * s[i] * s[j];
+  return -0.5 * e;
+}
+
+function initActiveLab() {
+  const g = getCanvasCtx();
+  if (!g) return;
+  const { ctx, W, H } = g;
+
+  // LAB 1: XOR SPACE FOLDING
+  if (activeLab === 'xorfold') {
+    const pts = [[0,0,0],[1,1,0],[0,1,1],[1,0,1]];
+    const draw = () => {
+      const mix = (+sl_xf.value) / 100, b2 = +sl_xb2.value;
+      v_xf.textContent = sl_xf.value + '%'; v_xb2.textContent = b2.toFixed(1);
+      ctx.clearRect(0, 0, W, H);
+
+      const pad = 42, pw = W - 2*pad, ph = H - 2*pad;
+      const mapPt = (x1, x2) => {
+        const h1 = Math.max(0, x1 + x2 - 0.5);
+        const h2 = Math.max(0, x1 + x2 + b2);
+        return [(1 - mix)*x1 + mix*(h1 / 1.5), (1 - mix)*x2 + mix*(h2 / 1.0)];
+      };
+      const tx = u => pad + u * pw, ty = v => H - pad - v * ph;
+
+      // Warped coordinate grid showing space folding!
+      ctx.strokeStyle = 'rgba(96,165,250,0.22)'; ctx.lineWidth = 1.2;
+      for (let i = 0; i <= 6; i++) {
+        const c = i / 6;
+        ctx.beginPath();
+        for (let j = 0; j <= 20; j++) { const [u, v] = mapPt(c, j/20); j===0?ctx.moveTo(tx(u),ty(v)):ctx.lineTo(tx(u),ty(v)); }
+        ctx.stroke();
+        ctx.beginPath();
+        for (let j = 0; j <= 20; j++) { const [u, v] = mapPt(j/20, c); j===0?ctx.moveTo(tx(u),ty(v)):ctx.lineTo(tx(u),ty(v)); }
+        ctx.stroke();
+      }
+
+      // Linear separator in hidden space when folded
+      if (mix > 0.75 && b2 < -1.0) {
+        ctx.strokeStyle = '#60a5fa'; ctx.lineWidth = 2.6; ctx.setLineDash([6,4]);
+        ctx.beginPath(); ctx.moveTo(tx(0.18), ty(0)); ctx.lineTo(tx(0.78), ty(0.85)); ctx.stroke(); ctx.setLineDash([]);
+      }
+
+      // Plot 4 XOR corners
+      pts.forEach(([x1, x2, lbl]) => {
+        const [u, v] = mapPt(x1, x2);
+        ctx.fillStyle = lbl === 1 ? '#10b981' : '#f43f5e';
+        ctx.beginPath(); ctx.arc(tx(u), ty(v), 9, 0, Math.PI*2); ctx.fill();
+        ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.stroke();
+        ctx.fillStyle = '#fff'; ctx.font = 'bold 11px monospace';
+        ctx.fillText(`(${x1},${x2})→${lbl}`, tx(u) + 12, ty(v) + 4);
+      });
+
+      const sep = mix > 0.8 && b2 < -1.0;
+      labReadout.innerHTML = `<b>Durum:</b> ${sep ? '<span class="badge b-emerald">✓ DOĞRUSAL AYRILABİLİR! (Yeşil noktalar çizginin sol-üstünde, kırmızılar sağ-altta)</span>' : '<span class="badge b-rose">✗ DOĞRUSAL AYRILAMAZ (Karışımı %100 yapıp uzayı katla!)</span>'}<br>
+        <b>Gizli Nöronlar:</b> ${M('h_1 = \\ReLU(x_1 + x_2 - 0.5)')}, &nbsp; ${M(`h_2 = \\ReLU(x_1 + x_2 + (${b2.toFixed(1)}))`)}`;
+    };
+    sl_xf.oninput = draw; sl_xb2.oninput = draw;
+    draw();
+  }
+
+  // LAB 2: 20-LAYER SIGNAL & GRADIENT FLOW SIMULATOR
+  else if (activeLab === 'signalflow') {
+    const L = 20, D = 32;
+    const randn = () => {
+      let u = 0, v = 0; while (u === 0) u = Math.random(); while (v === 0) v = Math.random();
+      return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
+    };
+    const draw = () => {
+      const act = sl_sfAct.value, init = sl_sfInit.value, skip = chk_sfSkip.checked;
+      const f = z => act === 'relu' ? Math.max(0, z) : act === 'tanh' ? Math.tanh(z) : 1 / (1 + Math.exp(-Math.max(-15, Math.min(15, z))));
+      const df = z => {
+        if (act === 'relu') return z > 0 ? 1 : 0;
+        if (act === 'tanh') { const t = Math.tanh(z); return 1 - t*t; }
+        const s = 1 / (1 + Math.exp(-Math.max(-15, Math.min(15, z)))); return s * (1 - s);
+      };
+      const scale = init === 'he' ? Math.sqrt(2 / D) : init === 'xavier' ? Math.sqrt(1 / D) : init === 'small' ? 0.05 : 2.2 / Math.sqrt(D);
+
+      const Ws = [], zs = [], acts = [], actStds = [];
+      let h = Array.from({ length: D }, () => randn());
+      const std = arr => {
+        const mu = arr.reduce((a,b)=>a+b,0)/arr.length;
+        return Math.sqrt(arr.reduce((a,b)=>a+(b-mu)*(b-mu),0)/arr.length);
+      };
+      actStds.push(std(h));
+
+      for (let l = 0; l < L; l++) {
+        const Wmat = Array.from({ length: D }, () => Array.from({ length: D }, () => randn() * scale));
+        Ws.push(Wmat);
+        const z = new Array(D).fill(0);
+        for (let i = 0; i < D; i++) {
+          let s = 0; for (let j = 0; j < D; j++) s += Wmat[i][j] * h[j];
+          z[i] = Math.max(-50, Math.min(50, s));
+        }
+        zs.push(z);
+        const nh = z.map((v, i) => skip ? 0.7 * h[i] + 0.5 * f(v) : f(v));
+        acts.push(nh);
+        actStds.push(std(nh));
+        h = nh;
+      }
+
+      // Backward gradient norm propagation
+      const gradNorms = new Array(L + 1).fill(0);
+      let gvec = Array.from({ length: D }, () => randn() / Math.sqrt(D));
+      const norm = arr => Math.sqrt(arr.reduce((a,b)=>a+b*b,0));
+      gradNorms[L] = norm(gvec);
+      for (let l = L - 1; l >= 0; l--) {
+        const dz = gvec.map((gv, i) => gv * (skip ? 0.5 : 1.0) * df(zs[l][i]));
+        const prevG = new Array(D).fill(0);
+        for (let j = 0; j < D; j++) {
+          let s = 0; for (let i = 0; i < D; i++) s += Ws[l][i][j] * dz[i];
+          prevG[j] = skip ? 0.7 * gvec[j] + s : s;
+        }
+        gvec = prevG.map(v => Math.max(-1e4, Math.min(1e4, v)));
+        gradNorms[l] = norm(gvec);
+      }
+
+      ctx.clearRect(0, 0, W, H);
+      const padL = 42, padB = 34, pw = W - 64, ph = H - 64;
+      ctx.strokeStyle = '#334155'; ctx.lineWidth = 1.4;
+      ctx.beginPath(); ctx.moveTo(padL, H - padB); ctx.lineTo(W - 20, H - padB); ctx.moveTo(padL, 20); ctx.lineTo(padL, H - padB); ctx.stroke();
+
+      // Plot log10 scale from -6 to +3
+      const mapY = val => {
+        const lg = Math.log10(Math.max(1e-6, Math.min(1e3, val)));
+        return H - padB - ((lg + 6) / 9) * ph;
+      };
+      // Ideal line y = 1 (log10 = 0)
+      ctx.strokeStyle = 'rgba(16,185,129,0.45)'; ctx.setLineDash([5,4]); ctx.beginPath();
+      ctx.moveTo(padL, mapY(1)); ctx.lineTo(W - 20, mapY(1)); ctx.stroke(); ctx.setLineDash([]);
+
+      // Activation Std curve (blue)
+      ctx.strokeStyle = '#60a5fa'; ctx.lineWidth = 2.6; ctx.beginPath();
+      actStds.forEach((v, i) => { const px = padL + (i / L)*pw, py = mapY(v); i===0?ctx.moveTo(px,py):ctx.lineTo(px,py); });
+      ctx.stroke();
+
+      // Gradient Norm curve (pink)
+      ctx.strokeStyle = '#f472b6'; ctx.lineWidth = 2.6; ctx.beginPath();
+      gradNorms.forEach((v, i) => { const px = padL + (i / L)*pw, py = mapY(v); i===0?ctx.moveTo(px,py):ctx.lineTo(px,py); });
+      ctx.stroke();
+
+      ctx.fillStyle = '#94a3b8'; ctx.font = '11px monospace';
+      ctx.fillText('10⁰ (İdeal)', 4, mapY(1) + 4); ctx.fillText('10⁻⁶', 4, H - padB); ctx.fillText('10⁺³', 4, 26);
+
+      const g0 = gradNorms[0];
+      const badge = g0 < 0.01 ? '<span class="badge b-amber">KAYBOLAN GRADYAN! (1. Katman Öğrenemez)</span>'
+        : g0 > 50 ? '<span class="badge b-rose">PATLAYAN GRADYAN! (NaN Riski!)</span>'
+        : '<span class="badge b-emerald">SAĞLIKLI SİNYAL & GRADYAN AKIŞI ✓</span>';
+      labReadout.innerHTML = `<b style="color:var(--blue-hi);">● Aktivasyon Std (20. katman):</b> ${actStds[L].toExponential(2)}<br>
+        <b style="color:var(--pink-hi);">● Gradyan Normu (1. katman):</b> ${g0.toExponential(2)}<br>${badge}`;
+    };
+    [sl_sfAct, sl_sfInit, chk_sfSkip].forEach(el => el.oninput = draw);
+    draw();
+  }
+
+  // LAB 3: INTERACTIVE AUTOGRAD COMPUTATIONAL GRAPH
+  else if (activeLab === 'autograd') {
+    const draw = () => {
+      const x = +sl_agx.value, w = +sl_agw.value, b = +sl_agb.value, y = +sl_agy.value;
+      v_agx.textContent = x.toFixed(1); v_agw.textContent = w.toFixed(2); v_agb.textContent = b.toFixed(1); v_agy.textContent = y.toFixed(1);
+
+      // Forward
+      const u = w * x;
+      const z = u + b;
+      const a = 1 / (1 + Math.exp(-z));
+      const loss = 0.5 * (a - y) * (a - y);
+      // Backward
+      const dL_da = a - y;
+      const dL_dz = dL_da * a * (1 - a);
+      const dL_du = dL_dz;
+      const dL_db = dL_dz;
+      const dL_dw = dL_du * x;
+      const dL_dx = dL_du * w;
+
+      ctx.clearRect(0, 0, W, H);
+      const nodes = [
+        { x: W*0.12, y: H*0.26, title:'x₁', val:x, grad:dL_dx, col:'#60a5fa' },
+        { x: W*0.12, y: H*0.56, title:'w₁', val:w, grad:dL_dw, col:'#f472b6' },
+        { x: W*0.12, y: H*0.84, title:'b', val:b, grad:dL_db, col:'#f472b6' },
+        { x: W*0.36, y: H*0.40, title:'× (u)', val:u, grad:dL_du, col:'#10b981' },
+        { x: W*0.56, y: H*0.58, title:'+ (z)', val:z, grad:dL_dz, col:'#10b981' },
+        { x: W*0.74, y: H*0.58, title:'σ(z)', val:a, grad:dL_da, col:'#fbbf24' },
+        { x: W*0.90, y: H*0.58, title:'ℒ', val:loss, grad:1.0, col:'#f43f5e' }
+      ];
+      const edges = [[0,3],[1,3],[3,4],[2,4],[4,5],[5,6]];
+      ctx.strokeStyle = '#475569'; ctx.lineWidth = 2;
+      edges.forEach(([i, j]) => { ctx.beginPath(); ctx.moveTo(nodes[i].x, nodes[i].y); ctx.lineTo(nodes[j].x, nodes[j].y); ctx.stroke(); });
+
+      nodes.forEach(nd => {
+        ctx.fillStyle = '#0c1022'; ctx.strokeStyle = nd.col; ctx.lineWidth = 2.4;
+        ctx.beginPath(); ctx.roundRect(nd.x - 32, nd.y - 24, 64, 48, 9); ctx.fill(); ctx.stroke();
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#fff'; ctx.font = 'bold 11px sans-serif'; ctx.fillText(nd.title, nd.x, nd.y - 8);
+        ctx.fillStyle = '#93c5fd'; ctx.font = '10.5px monospace'; ctx.fillText(nd.val.toFixed(2), nd.x, nd.y + 6);
+        ctx.fillStyle = '#f9a8d4'; ctx.fillText('∇' + nd.grad.toFixed(2), nd.x, nd.y + 19);
+      });
+
+      labReadout.innerHTML = `<b style="color:var(--blue-hi);">İleri (Mavi):</b> ${M(`z = ${z.toFixed(2)}, \\; a = ${a.toFixed(3)}, \\; \\mathcal{L} = ${loss.toFixed(4)}`)}<br>
+        <b style="color:var(--pink-hi);">Geri (Pembe):</b> ${M(`\\frac{\\partial\\mathcal{L}}{\\partial w_1} = ${dL_dw.toFixed(4)}`)} &nbsp;|&nbsp; ${M(`\\frac{\\partial\\mathcal{L}}{\\partial b} = ${dL_db.toFixed(4)}`)}`;
+    };
+    window.agOneStep = () => {
+      const x = +sl_agx.value, w = +sl_agw.value, b = +sl_agb.value, y = +sl_agy.value;
+      const a = 1 / (1 + Math.exp(-(w*x + b)));
+      const dz = (a - y) * a * (1 - a);
+      sl_agw.value = Math.max(-2.5, Math.min(2.5, w - 0.5 * dz * x)).toFixed(2);
+      sl_agb.value = Math.max(-2.5, Math.min(2.5, b - 0.5 * dz)).toFixed(2);
+      draw();
+    };
+    [sl_agx, sl_agw, sl_agb, sl_agy].forEach(el => el.oninput = draw);
+    draw();
+  }
+
+  // LAB 4: ACTIVATION & EXACT DERIVATIVE ANALYZER
+  else if (activeLab === 'actder') {
+    const sig = z => 1 / (1 + Math.exp(-z));
+    const gelu = z => 0.5 * z * (1 + Math.tanh(Math.sqrt(2 / Math.PI) * (z + 0.044715 * z*z*z)));
+    const fns = {
+      gelu: { f: gelu, df: z => (gelu(z + 1e-4) - gelu(z - 1e-4)) / 2e-4, note: 'Pürüzsüz, z≈−0.75’te hafif negatif eğimli (non-monotonic).' },
+      silu: { f: z => z * sig(z), df: z => { const s = sig(z); return s + z*s*(1-s); }, note: 'Swish / SiLU: LLaMA SwiGLU katmanının çekirdeği.' },
+      relu: { f: z => Math.max(0, z), df: z => z > 0 ? 1 : 0, note: 'Pozitifte sabit türev 1; negatifte 0 (Ölü ReLU riski!).' },
+      leaky: { f: z => z > 0 ? z : 0.1 * z, df: z => z > 0 ? 1 : 0.1, note: 'Negatifte 0.1 türev bırakarak nöron ölümünü engeller.' },
+      tanh: { f: z => Math.tanh(z), df: z => 1 - Math.tanh(z)**2, note: 'Sıfır-merkezli ama |z|>3 uçlarında doygunluğa girer.' },
+      sigmoid: { f: sig, df: z => { const s = sig(z); return s * (1 - s); }, note: 'Türevi en fazla 0.25! 20 katmanda (0.25)²⁰ ≈ 10⁻¹².' }
+    };
+    const draw = () => {
+      const k = sl_adFn.value, z0 = +sl_adz.value;
+      v_adz.textContent = z0.toFixed(1);
+      const { f, df, note } = fns[k];
+      const tx = z => ((z + 4.8) / 9.6) * W;
+      const ty = y => H * 0.62 - y * (H * 0.14);
+
+      ctx.clearRect(0, 0, W, H);
+      ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.moveTo(0, ty(0)); ctx.lineTo(W, ty(0)); ctx.moveTo(tx(0), 0); ctx.lineTo(tx(0), H); ctx.stroke();
+
+      // f(z) blue
+      ctx.strokeStyle = '#60a5fa'; ctx.lineWidth = 2.8; ctx.beginPath();
+      for (let z = -4.6; z <= 4.6; z += 0.06) { z === -4.6 ? ctx.moveTo(tx(z), ty(f(z))) : ctx.lineTo(tx(z), ty(f(z))); }
+      ctx.stroke();
+
+      // f'(z) pink
+      ctx.strokeStyle = '#f472b6'; ctx.lineWidth = 2.4; ctx.setLineDash([5,3]); ctx.beginPath();
+      for (let z = -4.6; z <= 4.6; z += 0.06) { z === -4.6 ? ctx.moveTo(tx(z), ty(df(z))) : ctx.lineTo(tx(z), ty(df(z))); }
+      ctx.stroke(); ctx.setLineDash([]);
+
+      // Markers at z0
+      ctx.fillStyle = '#60a5fa'; ctx.beginPath(); ctx.arc(tx(z0), ty(f(z0)), 6, 0, Math.PI*2); ctx.fill();
+      ctx.fillStyle = '#f472b6'; ctx.beginPath(); ctx.arc(tx(z0), ty(df(z0)), 6, 0, Math.PI*2); ctx.fill();
+
+      labReadout.innerHTML = `<b style="color:var(--blue-hi);">● φ(${z0.toFixed(1)}) = ${f(z0).toFixed(3)}</b> &nbsp;|&nbsp; <b style="color:var(--pink-hi);">● Türev φ'(${z0.toFixed(1)}) = ${df(z0).toFixed(3)}</b><br>${note}`;
+    };
+    sl_adFn.onchange = draw; sl_adz.oninput = draw;
+    draw();
+  }
+
+  // LAB 5: 5x5 HOPFIELD ASSOCIATIVE MEMORY
+  else {
+    const drawEnergy = () => {
+      ctx.clearRect(0, 0, W, H);
+      const padL = 36, padB = 26, pw = W - 54, ph = H - 48;
+      ctx.strokeStyle = '#334155'; ctx.beginPath(); ctx.moveTo(padL, H - padB); ctx.lineTo(W - 18, H - padB); ctx.moveTo(padL, 16); ctx.lineTo(padL, H - padB); ctx.stroke();
+      if (hopEnergyHist.length > 0) {
+        const minE = Math.min(-18, ...hopEnergyHist) - 1, maxE = Math.max(2, ...hopEnergyHist) + 1;
+        ctx.strokeStyle = '#10b981'; ctx.lineWidth = 2.6; ctx.beginPath();
+        hopEnergyHist.forEach((e, i) => {
+          const px = padL + (i / Math.max(1, hopEnergyHist.length - 1)) * pw;
+          const py = H - padB - ((e - minE) / (maxE - minE)) * ph;
+          i === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py);
+        });
+        ctx.stroke();
+      }
+      const curE = hopEnergy(hopState);
+      const sims = HOP_MEMS.map(m => m.reduce((a, v, i) => a + (v === hopState[i] ? 1 : 0), 0));
+      const names = ['"T"', '"X"', '"O"'];
+      const best = sims.indexOf(Math.max(...sims));
+      labReadout.innerHTML = `<b>Anlık Hopfield Enerjisi ${M('E = -\\frac{1}{2}s^T W s')}:</b> <b style="color:var(--emerald);">${curE.toFixed(2)}</b><br>
+        <b>En Yakın Hatıra:</b> ${names[best]} (${sims[best]}/25 piksel eşleşme ✓)`;
+    };
+    const renderGrid = () => {
+      const box = document.getElementById('hopGrid');
+      if (!box) return;
+      box.innerHTML = hopState.map((v, i) => `<div class="hop-cell ${v === 1 ? 'on' : 'off'}" onclick="hopToggle(${i})"></div>`).join('');
+      drawEnergy();
+    };
+    window.hopToggle = i => { hopState[i] *= -1; hopEnergyHist.push(hopEnergy(hopState)); renderGrid(); };
+    window.hopLoad = idx => { hopState = [...HOP_MEMS[idx]]; hopEnergyHist = [hopEnergy(hopState)]; renderGrid(); };
+    window.hopNoise = () => {
+      for (let i = 0; i < 25; i++) if (Math.random() < 0.28) hopState[i] *= -1;
+      hopEnergyHist = [hopEnergy(hopState)]; renderGrid();
+    };
+    window.hopRecall = () => {
+      // Asynchronous updates guaranteeing ΔE <= 0!
+      for (let pass = 0; pass < 3; pass++) {
+        for (let i = 0; i < 25; i++) {
+          let h = 0;
+          for (let j = 0; j < 25; j++) h += HOP_W[i][j] * hopState[j];
+          const nv = h >= 0 ? 1 : -1;
+          if (nv !== hopState[i]) {
+            hopState[i] = nv;
+            hopEnergyHist.push(hopEnergy(hopState));
+          }
+        }
+      }
+      renderGrid();
+      showToast('Hopfield ağı minimum enerji vadisine oturdu (ΔE ≤ 0)!');
+    };
+    if (!hopEnergyHist.length) hopEnergyHist = [hopEnergy(hopState)];
+    renderGrid();
+  }
+}
+
+// --- TAB 3: PEDAGOGICALLY ORDERED QUESTION BANK ---
+function startQuiz(mode, unitIdx = 0) {
+  stopTimer();
+  let qs = [], timer = 0;
+
+  if (mode === 'missed') {
+    qs = [...state.missed];
+    if (!qs.length) { showToast('Yanlışlarım defterin boş — harikasın!'); return; }
+  } else if (mode === 'unit') {
+    const plan = ['Kolay','Kolay','Kolay','Kolay','Orta','Orta','Orta','Zor','Zor','Zor'];
+    qs = plan.map(d => generateQuestion(unitIdx, d));
+  } else if (mode === 'midterm') {
+    timer = 40 * 60;
+    for (let u = 0; u < 4; u++) ['Kolay','Kolay','Orta','Orta','Zor','Zor'].forEach(d => qs.push(generateQuestion(u, d)));
+  } else {
+    timer = 60 * 60;
+    for (let u = 0; u < 7; u++) ['Kolay','Kolay','Orta','Orta','Zor'].forEach(d => qs.push(generateQuestion(u, d)));
+  }
+
+  quiz = { active: true, mode, unitIdx, questions: qs, idx: 0, correct: 0, answered: false, chosen: -1, showHint: false, finished: false, timerSec: timer, timerId: null };
+  if (timer > 0) {
+    quiz.timerId = setInterval(() => {
+      quiz.timerSec--;
+      const el = document.getElementById('qTimer');
+      if (el) el.textContent = fmtClock(quiz.timerSec);
+      if (quiz.timerSec <= 0) { stopTimer(); quiz.finished = true; renderWorkspace(); }
+    }, 1000);
+  }
+  renderWorkspace();
+}
+function fmtClock(s) { return `${String(Math.floor(s/60)).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`; }
+
+function answerQuiz(i) {
+  if (quiz.answered) return;
+  const q = quiz.questions[quiz.idx];
+  quiz.answered = true; quiz.chosen = i;
+  const ok = i === q.ansIdx;
+  state.solved++;
+  if (ok) {
+    quiz.correct++; state.correct++; state.streak++; state.xp += 15;
+    state.missed = state.missed.filter(m => m.q !== q.q);
+    showToast('Doğru! +15 XP');
+  } else {
+    state.streak = 0; state.xp += 3;
+    if (!state.missed.some(m => m.q === q.q)) state.missed.push(q);
+    showToast('Yanlış — Yanlışlarım Defterine eklendi (+3 XP)');
+  }
+  saveState(); updateHUD(); renderWorkspace();
+}
+function nextQuizQ() {
+  if (quiz.idx + 1 >= quiz.questions.length) { stopTimer(); quiz.finished = true; }
+  else { quiz.idx++; quiz.answered = false; quiz.chosen = -1; quiz.showHint = false; }
+  renderWorkspace();
+}
+function getGrade(pct) {
+  if (pct >= 90) return 'AA'; if (pct >= 85) return 'BA'; if (pct >= 80) return 'BB';
+  if (pct >= 75) return 'CB'; if (pct >= 70) return 'CC'; if (pct >= 60) return 'DC';
+  if (pct >= 50) return 'DD'; return 'FF';
+}
+
+function renderQuiz() {
+  const header = `
+    <div class="card" style="margin-bottom:16px;">
+      <div class="sec-label" style="color:var(--blue-hi);">1. Ünite Bazlı Testler (10 Soru: 4 Kolay → 3 Orta → 3 Zor)</div>
+      <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px;">
+        ${UNITS.map((u, i) => `<button class="btn btn-sm ${quiz.mode==='unit'&&quiz.unitIdx===i?'btn-blue':''}" onclick="startQuiz('unit',${i})">${u}</button>`).join('')}
+      </div>
+      <div class="sec-label" style="color:var(--pink-hi);">2. Süreli İTÜ YZVM 302 / MIT 6.S191 Sınav Simülasyonları</div>
+      <div style="display:flex;flex-wrap:wrap;gap:7px;">
+        <button class="btn btn-sm ${quiz.mode==='midterm'?'btn-amber':''}" onclick="startQuiz('midterm')">Vize Simülasyonu (Ünite 1-4 • 24 Soru • 40dk)</button>
+        <button class="btn btn-sm ${quiz.mode==='final'?'btn-emerald':''}" onclick="startQuiz('final')">Final Simülasyonu (Ünite 1-7 • 35 Soru • 60dk)</button>
+        <button class="btn btn-sm btn-rose" onclick="startQuiz('missed')">Yanlışlarım Defteri (${state.missed.length})</button>
+      </div>
+    </div>`;
+
+  if (quiz.finished) {
+    const pct = Math.round((quiz.correct / quiz.questions.length) * 100);
+    return header + `
+      <div class="card" style="text-align:center;padding:34px;">
+        <div style="font-size:44px;margin-bottom:8px;">${pct >= 75 ? '🏆' : '⚡'}</div>
+        <h2 style="font-size:22px;color:#fff;margin-bottom:6px;">Sınav Tamamlandı!</h2>
+        <p style="font-size:16px;margin-bottom:18px;">Doğru: <b style="color:var(--emerald);">${quiz.correct} / ${quiz.questions.length}</b> (%${pct}) • Harf Notu: <b style="color:var(--blue-hi);">${getGrade(pct)}</b></p>
+        <button class="btn btn-blue" onclick="startQuiz('${quiz.mode}', ${quiz.unitIdx})">Yeni Sayılarla Tekrar Çöz</button>
+      </div>`;
+  }
+
+  const q = quiz.questions[quiz.idx];
+  if (!q) return header;
+  const dCls = q.diff === 'Kolay' ? 'b-emerald' : q.diff === 'Orta' ? 'b-amber' : 'b-rose';
+
+  return header + `
+    <div class="card">
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:14px;">
+        <div style="display:flex;gap:8px;align-items:center;">
+          <span class="badge ${dCls}">${q.diff}</span>
+          <span class="badge b-blue">${q.unitName}</span>
+        </div>
+        <div class="mono" style="font-size:12.5px;display:flex;gap:12px;">
+          ${quiz.timerSec > 0 ? `<span style="color:var(--amber);">⏱ <b id="qTimer">${fmtClock(quiz.timerSec)}</b></span>` : ''}
+          <span>Soru ${quiz.idx + 1} / ${quiz.questions.length} • Doğru: <b style="color:var(--emerald);">${quiz.correct}</b></span>
+        </div>
+      </div>
+
+      <div class="card-sub" style="font-size:15.5px;font-weight:600;color:#fff;margin-bottom:15px;">${q.q}</div>
+
+      <div class="grid-2" style="margin-bottom:14px;">
+        ${q.opts.map((o, i) => {
+          let cls = '';
+          if (quiz.answered) {
+            if (i === q.ansIdx) cls = 'correct';
+            else if (i === quiz.chosen) cls = 'wrong';
+          }
+          return `<button class="opt-btn ${cls}" ${quiz.answered ? 'disabled' : ''} onclick="answerQuiz(${i})">
+            <span class="mono" style="color:var(--muted);">${['A','B','C','D'][i]})</span><span>${o}</span>
+          </button>`;
+        }).join('')}
+      </div>
+
+      ${!quiz.answered ? `
+        <button class="btn btn-sm" onclick="quiz.showHint=!quiz.showHint;renderWorkspace();">💡 İpucu ${quiz.showHint ? 'Gizle' : 'Göster'}</button>
+        ${quiz.showHint ? `<div class="box-trap" style="margin-top:10px;font-size:13.5px;">${q.hint}</div>` : ''}
+      ` : `
+        <div class="box-def" style="margin-bottom:14px;">
+          <div class="sec-label" style="color:var(--blue-hi);">Adım Adım Çözüm</div>
+          <div style="font-size:14.5px;">${q.steps}</div>
+        </div>
+        <button class="btn btn-blue" onclick="nextQuizQ()">${quiz.idx + 1 >= quiz.questions.length ? 'Sonucu Gör →' : 'Sonraki Soru →'}</button>
+      `}
+    </div>`;
+}
+
+// --- TAB 4: 14 CLASSIC WRITTEN EXAMS ---
+function renderClassic() {
+  return `
+    <div style="display:flex;flex-direction:column;gap:14px;">
+      <div class="card-sub" style="font-size:13.5px;color:var(--muted);">
+        Gerçek İTÜ YZVM 302, MIT 6.S191 ve Goodfellow <em>Deep Learning</em> standartlarında hazırlanmış 14 klasik ispat ve türetme sorusu. Önce kağıt-kalemle çözmeyi dene, ardından ipucu ve tam çözümü aç.
+      </div>
+      ${CLASSIC_EXAMS.map((ex, i) => `
+        <div class="card">
+          <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
+            <span class="badge b-blue">Soru ${i + 1}</span>
+            <span class="badge b-pink">Ünite ${ex.unit}</span>
+            <span class="badge b-amber">${ex.tag}</span>
+          </div>
+          <div style="font-size:15px;font-weight:600;color:#fff;margin-bottom:12px;">${ex.q}</div>
+          <details style="margin-bottom:8px;">
+            <summary style="cursor:pointer;font-size:13px;font-weight:600;color:var(--amber);">💡 İpucu Aç</summary>
+            <div class="box-trap" style="margin-top:8px;font-size:14px;">${ex.hint}</div>
+          </details>
+          <details>
+            <summary style="cursor:pointer;font-size:13px;font-weight:600;color:var(--emerald);">✅ Tam Yazılı Çözümü Göster</summary>
+            <div class="box-ex" style="margin-top:8px;font-size:14px;line-height:1.75;">${ex.sol}</div>
+          </details>
+        </div>
+      `).join('')}
+    </div>`;
+}
+
+// --- TAB 5: PRINTABLE A4 SUMMARY ---
+function renderCheat() {
+  return `
+    <div class="card">
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:16px;padding-bottom:12px;border-bottom:1px solid var(--border);">
+        <div>
+          <h2 style="font-size:20px;font-weight:800;color:#fff;">📄 Yapay Sinir Ağları (ANN) &amp; Derin Öğrenme Matematiği — A4 Özeti</h2>
+          <p style="font-size:12.5px;color:var(--muted);">Vize ve final öncesi tek sayfalık yazdırılabilir başvuru kartı.</p>
+        </div>
+        <button class="btn btn-blue no-print" onclick="window.print()">🖨️ A4 Yazdır / PDF</button>
+      </div>
+
+      <div class="grid-2" style="margin-bottom:16px;">
+        <div class="box-def" style="margin:0;">
+          <div class="sec-label" style="color:var(--blue-hi);">1. Perceptron, MLP &amp; Aktivasyonlar</div>
+          <div style="font-size:13.5px;line-height:1.85;">
+            • Novikoff Sınırı: ${M('k \\le (R/\\gamma)^2')}; Parametre: ${M('\\sum (d_{l-1}d_l + d_l)')}<br>
+            • Sigmoid: ${M('\\sigma\' = \\sigma(1-\\sigma) \\le 0.25')}; Tanh: ${M('1 - \\tanh^2 \\le 1')}<br>
+            • SiLU: ${M('z\\sigma(z)')}; GELU: ${M('z\\Phi(z)')}; SwiGLU: ${M('(\\SiLU(xW_1)\\odot xW_2)W_3')}<br>
+            • Log-Sum-Exp: ${M('m + \\ln\\sum e^{z_j - m}')} (${M('m = \\max z_j')})
+          </div>
+        </div>
+        <div class="box-def" style="margin:0;">
+          <div class="sec-label" style="color:var(--blue-hi);">2. Autograd, Init &amp; Normalizasyon</div>
+          <div style="font-size:13.5px;line-height:1.85;">
+            • VJP (${M('Y=XW')}): ${M('dW = X^T G')}, ${M('dX = G W^T')}, ${M('db = \\sum_B G')}<br>
+            • Gradient Check: ${M('(f(\\theta+h)-f(\\theta-h))/(2h)')} (${M('\\mathcal{O}(h^2)')})<br>
+            • Xavier: ${M('\\frac{2}{n_{\\text{in}}+n_{\\text{out}}}')}; He (ReLU): ${M('\\frac{2}{n_{\\text{in}}}')}; Ortogonal: ${M('W^TW=I')}<br>
+            • Pre-Norm: ${M('x + F(\\mathrm{LN}(x))')}; Checkpointing: ${M('\\mathcal{O}(\\sqrt{L})')} bellek
+          </div>
+        </div>
+        <div class="box-def" style="margin:0;">
+          <div class="sec-label" style="color:var(--blue-hi);">3. Optimizasyon &amp; Modern Teori</div>
+          <div style="font-size:13.5px;line-height:1.85;">
+            • Momentum/NAG: ${M('\\mathcal{O}(\\kappa) \\to \\mathcal{O}(\\sqrt{\\kappa})')}; hız ${M('v_\\infty = \\frac{g}{1-\\beta}')}<br>
+            • AdamW: ${M('(1-\\eta\\lambda)\\theta_t - \\eta \\hat{m}_t / (\\sqrt{\\hat{v}_t}+\\epsilon)')}<br>
+            • Label Smoothing: ${M('(1-\\epsilon)y_k + \\epsilon/K')}; Temp Scaling: ${M('\\softmax(z/T)')}<br>
+            • Double Descent: ${M('p \\gg n')} rejiminde minimum-norm SGD genellemesi!
+          </div>
+        </div>
+        <div class="box-def" style="margin:0;">
+          <div class="sec-label" style="color:var(--blue-hi);">4. Özel ANN’ler &amp; Pratik Donanım</div>
+          <div style="font-size:13.5px;line-height:1.85;">
+            • Hopfield: ${M('E = -\\frac{1}{2}s^T W s')} (${M('\\Delta E \\le 0')}), kapasite ${M('\\approx 0.138 N')}<br>
+            • Lineer AE (MSE) = PCA; KAN: Kenarlarda öğrenilebilir B-Spline!<br>
+            • 0. Adım Kontrolü: ${M('K')} sınıfta ${M('\\mathcal{L}_0 \\approx \\ln K')}<br>
+            • BF16 = FP32 ile aynı 8-bit üs aralığı (overflow yok!)
+          </div>
+        </div>
+      </div>
+
+      <div class="box-trap" style="margin:0;">
+        <div class="sec-label" style="color:var(--amber);">⚠️ En Sık Düşülen 8 ANN &amp; Derin Öğrenme Tuzağı</div>
+        <ol style="padding-left:18px;font-size:13.5px;line-height:1.8;">
+          <li><code>nn.CrossEntropyLoss</code> kullanırken ağın sonuna ekstra <code>Softmax</code> KOYMA (ham logit ver)!</li>
+          <li>BatchNorm öncesi katmana <code>bias=True</code> koymak gereksizdir (ortalama çıkarmada iptal olur)!</li>
+          <li>Gradient Accumulation yaparken mikro-batch kaybını mutlaka biriktirme sayısı ${M('K')}'ya böl!</li>
+          <li>Gradient Check yaparken Dropout'u kapat ve float64 + merkezi fark kullan!</li>
+          <li>Erken durdurma (Early Stopping) kararını asla Test Setiyle değil, <strong>Validation Setiyle</strong> ver!</li>
+          <li>BatchNorm/Dropout varken değerlendirmede <code>model.eval()</code> ve <code>torch.no_grad()</code> unutma!</li>
+          <li>Yeni bir ağ eğitirken tüm veriye saldırmadan önce mutlaka <strong>"Tek Batch Ezber Testi"</strong> yap!</li>
+          <li>Aşırı-parametreli ağlarda 0. adım kaybı ${M('\\ln K')}'dan çok farklıysa başlatma ölçeğin bozuktur!</li>
+        </ol>
+      </div>
+    </div>`;
+}
+
+// ============================================================================
+// 8. MODULE MANAGER MODAL
+// ============================================================================
+function openModuleModal() { document.getElementById('moduleModal').classList.add('open'); }
+function closeModuleModal() { document.getElementById('moduleModal').classList.remove('open'); }
+function importModuleJSON() {
+  const txt = document.getElementById('jsonImportArea').value.trim();
+  if (!txt) { showToast('Lütfen geçerli bir JSON modül paketi yapıştır.'); return; }
+  try {
+    const parsed = JSON.parse(txt);
+    if (!parsed.title) throw new Error('title alanı eksik');
+    localStorage.setItem('omega_custom_module_' + Date.now(), txt);
+    showToast(`"${parsed.title}" modülü doğrulandı ve yerel depoya kaydedildi!`);
+    closeModuleModal();
+  } catch (err) {
+    showToast('Geçersiz JSON formatı: ' + err.message);
+  }
+}
+function exportCurrentSummary() {
+  const el = document.createElement('textarea');
+  el.value = JSON.stringify(state, null, 2);
+  document.body.appendChild(el);
+  el.select();
+  try { document.execCommand('copy'); showToast('Modül 10 ilerleme JSON verisi panoya kopyalandı!'); }
+  catch (e) { showToast('Kopyalama desteklenmedi.'); }
+  document.body.removeChild(el);
+}
+
+// ============================================================================
+// 9. BOOT
+// ============================================================================
+window.onload = function () {
+  updateHUD();
+  renderWorkspace();
+  window.addEventListener('resize', () => {
+    if (activeTab === 'labs') initActiveLab();
+  });
+};
+</script>
+</body>
+</html>
