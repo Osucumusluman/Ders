@@ -1,0 +1,2020 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OMEGA Akademi — Modül 2: Kuantum Fiziği (İTÜ FIZ 311E / MIT 8.04–8.05)</title>
+<style>
+  :root {
+    --bg: #070b14;
+    --bg2: #0d1323;
+    --card: #121a2e;
+    --elev: #18233e;
+    --border: #243254;
+    --border-hi: #364b78;
+    --text: #e2e8f0;
+    --muted: #94a3b8;
+    --cyan: #38bdf8;
+    --emerald: #10b981;
+    --violet: #a78bfa;
+    --amber: #f59e0b;
+    --rose: #f43f5e;
+    --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    --font-mono: 'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Consolas, monospace;
+    --font-math: 'Cambria Math', 'STIX Two Math', Georgia, 'Times New Roman', serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    min-height: 100%;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-sans);
+    line-height: 1.62;
+    overflow-x: hidden;
+  }
+  body {
+    background-image:
+      radial-gradient(circle at 12% 8%, rgba(167,139,250,0.11) 0%, transparent 38%),
+      radial-gradient(circle at 88% 12%, rgba(56,189,248,0.10) 0%, transparent 38%),
+      radial-gradient(circle at 50% 94%, rgba(244,63,94,0.06) 0%, transparent 40%);
+  }
+
+  ::-webkit-scrollbar { width: 7px; height: 7px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: #1e293b; border-radius: 99px; }
+  ::-webkit-scrollbar-thumb:hover { background: #334155; }
+
+  /* Crisp Offline Math & Dirac Bra-Ket Rendering */
+  .m { font-family: var(--font-math); font-style: italic; color: #f8fafc; font-size: 1.05em; }
+  .m .op { font-style: normal; font-family: var(--font-math); }
+  .m .bf { font-style: normal; font-weight: 700; font-family: var(--font-math); }
+  .m sub, .m sup { font-size: 0.72em; line-height: 0; position: relative; vertical-align: baseline; font-style: normal; }
+  .m sup { top: -0.48em; }
+  .m sub { bottom: -0.24em; }
+  .m .sqrt { display: inline-flex; align-items: baseline; margin: 0 2px; }
+  .m .sqrt-rad { font-style: normal; font-size: 1.12em; line-height: 1; margin-right: 1px; }
+  .m .sqrt-in { border-top: 1.4px solid #cbd5e1; padding: 0 3px; line-height: 1.25; }
+  .mono { font-family: var(--font-mono); }
+
+  .frac {
+    display: inline-flex; flex-direction: column; align-items: center;
+    vertical-align: middle; margin: 0 3px; font-size: 0.92em; line-height: 1.15;
+    font-family: var(--font-math); font-style: italic;
+  }
+  .frac > span:first-child { border-bottom: 1.4px solid #cbd5e1; padding: 0 4px 1px; }
+  .frac > span:last-child { padding: 1px 4px 0; }
+
+  .vec {
+    display: inline-flex; flex-direction: column; align-items: center;
+    vertical-align: middle; padding: 2px 6px; margin: 0 3px;
+    border-left: 1.8px solid #94a3b8; border-right: 1.8px solid #94a3b8;
+    border-radius: 5px; font-family: var(--font-math); font-size: 0.92em; line-height: 1.25;
+    color: #f8fafc; background: rgba(15, 23, 42, 0.45);
+  }
+  .mat {
+    display: inline-grid; gap: 2px 10px; align-items: center; justify-items: center;
+    vertical-align: middle; padding: 4px 8px; margin: 2px 4px;
+    border-left: 2px solid #94a3b8; border-right: 2px solid #94a3b8;
+    border-radius: 6px; font-family: var(--font-math); font-size: 0.93em; line-height: 1.25;
+    color: #f8fafc; background: rgba(15, 23, 42, 0.45);
+  }
+
+  /* Top Navigation HUD */
+  .topbar {
+    position: sticky; top: 0; z-index: 40;
+    background: rgba(7, 11, 20, 0.92); backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+  }
+  .topbar-inner {
+    max-width: 1360px; margin: 0 auto; padding: 10px 18px;
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+  }
+  .brand { display: flex; align-items: center; gap: 11px; }
+  .logo {
+    width: 38px; height: 38px; border-radius: 11px; display: grid; place-items: center;
+    font-weight: 900; font-size: 20px; color: #050a14;
+    background: linear-gradient(135deg, var(--violet), var(--cyan), var(--emerald));
+    box-shadow: 0 4px 16px rgba(167,139,250,0.32);
+  }
+  .hud-group { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .pill {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 5px 10px; border-radius: 9px; font-size: 12px; font-weight: 600;
+    background: var(--card); border: 1px solid var(--border);
+  }
+
+  /* Buttons */
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    padding: 8px 14px; border-radius: 10px; border: 1px solid var(--border-hi);
+    background: var(--elev); color: var(--text); font-size: 12.5px; font-weight: 600;
+    cursor: pointer; transition: all 0.16s ease; font-family: inherit;
+  }
+  .btn:hover:not(:disabled) { border-color: var(--violet); background: #223055; transform: translateY(-1px); }
+  .btn:disabled { opacity: 0.42; cursor: not-allowed; }
+  .btn-sm { padding: 5px 10px; font-size: 11.5px; border-radius: 8px; }
+  .btn-cyan { background: linear-gradient(135deg, #38bdf8, #0284c7); border-color: transparent; color: #04131f; font-weight: 700; }
+  .btn-emerald { background: linear-gradient(135deg, #10b981, #059669); border-color: transparent; color: #03170f; font-weight: 700; }
+  .btn-violet { background: linear-gradient(135deg, #a78bfa, #7c3aed); border-color: transparent; color: #fff; font-weight: 700; }
+  .btn-amber { background: linear-gradient(135deg, #f59e0b, #d97706); border-color: transparent; color: #190f02; font-weight: 700; }
+  .btn-rose { background: rgba(244,63,94,0.14); border-color: rgba(244,63,94,0.45); color: #fda4af; }
+
+  /* Workspace & Tabs */
+  .container { max-width: 1360px; margin: 0 auto; padding: 18px; }
+  .nav-tabs {
+    display: flex; flex-wrap: wrap; gap: 7px;
+    margin-bottom: 18px; padding-bottom: 12px; border-bottom: 1px solid var(--border);
+  }
+  .nav-tab {
+    padding: 9px 15px; border-radius: 11px; border: 1px solid var(--border);
+    background: var(--card); color: var(--muted); font-size: 13px; font-weight: 600;
+    cursor: pointer; transition: all 0.15s;
+  }
+  .nav-tab:hover { color: #fff; border-color: var(--border-hi); }
+  .nav-tab.active {
+    background: linear-gradient(135deg, rgba(167,139,250,0.22), rgba(56,189,248,0.15));
+    border-color: var(--violet); color: #fff; box-shadow: 0 4px 16px rgba(167,139,250,0.14);
+  }
+
+  /* Cards & Grids */
+  .card {
+    background: rgba(18, 26, 46, 0.92); border: 1px solid var(--border);
+    border-radius: 16px; padding: 20px;
+  }
+  .card-sub {
+    background: var(--bg2); border: 1px solid var(--border);
+    border-radius: 12px; padding: 15px;
+  }
+  .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+
+  /* Textbook Layout */
+  .book-layout { display: grid; grid-template-columns: 290px minmax(0, 1fr); gap: 18px; align-items: start; }
+  .toc-panel { position: sticky; top: 74px; max-height: calc(100vh - 96px); overflow-y: auto; padding: 14px; }
+  .toc-unit {
+    font-size: 11px; font-weight: 800; color: var(--violet); text-transform: uppercase;
+    letter-spacing: 0.04em; margin: 12px 0 5px; padding: 0 6px;
+  }
+  .toc-unit:first-of-type { margin-top: 4px; }
+  .toc-btn {
+    width: 100%; text-align: left; display: flex; align-items: center; justify-content: space-between; gap: 6px;
+    padding: 6px 9px; border-radius: 8px; border: 1px solid transparent;
+    background: transparent; color: var(--muted); font-size: 12px; cursor: pointer;
+    margin-bottom: 2px; transition: all 0.14s; font-family: inherit;
+  }
+  .toc-btn:hover { background: var(--elev); color: var(--text); }
+  .toc-btn.active {
+    background: rgba(167,139,250,0.18); border-color: rgba(167,139,250,0.5);
+    color: #fff; font-weight: 600;
+  }
+
+  /* Pedagogical Callout Boxes */
+  .sec-label {
+    font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em;
+    margin-bottom: 6px; display: flex; align-items: center; gap: 6px;
+  }
+  .box-def {
+    background: #070b14; border: 1px solid rgba(56,189,248,0.3); border-left: 4px solid var(--cyan);
+    border-radius: 12px; padding: 15px 17px; margin: 14px 0;
+  }
+  .box-proof {
+    background: rgba(167,139,250,0.08); border: 1px solid rgba(167,139,250,0.32); border-left: 4px solid var(--violet);
+    border-radius: 12px; padding: 15px 17px; margin: 14px 0;
+  }
+  .box-ex {
+    background: rgba(16,185,129,0.07); border: 1px solid rgba(16,185,129,0.3); border-left: 4px solid var(--emerald);
+    border-radius: 12px; padding: 15px 17px; margin: 14px 0;
+  }
+  .box-trap {
+    background: rgba(245,158,11,0.08); border: 1px solid rgba(245,158,11,0.38); border-left: 4px solid var(--amber);
+    border-radius: 12px; padding: 15px 17px; margin: 14px 0;
+  }
+  .svg-frame {
+    background: #060a13; border: 1px solid var(--border); border-radius: 14px;
+    padding: 14px; margin: 14px 0; text-align: center;
+  }
+  .svg-frame figcaption { font-size: 11.5px; color: var(--muted); margin-top: 8px; }
+
+  /* Badges */
+  .badge {
+    display: inline-flex; align-items: center; padding: 2px 9px;
+    border-radius: 99px; font-size: 11px; font-weight: 700;
+  }
+  .b-cyan { background: rgba(56,189,248,0.16); color: #7dd3fc; border: 1px solid rgba(56,189,248,0.35); }
+  .b-emerald { background: rgba(16,185,129,0.16); color: #6ee7b7; border: 1px solid rgba(16,185,129,0.35); }
+  .b-amber { background: rgba(245,158,11,0.16); color: #fcd34d; border: 1px solid rgba(245,158,11,0.35); }
+  .b-rose { background: rgba(244,63,94,0.16); color: #fda4af; border: 1px solid rgba(244,63,94,0.35); }
+  .b-violet { background: rgba(167,139,250,0.18); color: #ddd6fe; border: 1px solid rgba(167,139,250,0.38); }
+
+  /* Quiz Options */
+  .opt-btn {
+    width: 100%; text-align: left; padding: 13px 15px; border-radius: 11px;
+    border: 1px solid var(--border-hi); background: var(--bg2); color: var(--text);
+    font-size: 14px; cursor: pointer; transition: all 0.15s;
+    display: flex; align-items: center; gap: 10px; font-family: inherit;
+  }
+  .opt-btn:hover:not(:disabled) { border-color: var(--violet); background: var(--elev); }
+  .opt-btn.correct { border-color: var(--emerald); background: rgba(16,185,129,0.18); color: #d1fae5; font-weight: 700; }
+  .opt-btn.wrong { border-color: var(--rose); background: rgba(244,63,94,0.18); color: #ffe4e6; }
+
+  /* Canvas & Controls */
+  .lab-canvas {
+    width: 100%; height: 350px; background: #050811; border: 1px solid var(--border-hi);
+    border-radius: 14px; display: block; touch-action: none;
+  }
+  .slider-row { margin-bottom: 11px; font-size: 12.5px; }
+  .slider-row label { display: flex; justify-content: space-between; color: var(--muted); margin-bottom: 3px; }
+  .slider-row b { color: #fff; font-family: var(--font-mono); }
+  input[type="range"] { width: 100%; accent-color: var(--violet); cursor: pointer; }
+  input[type="number"], input[type="text"], textarea, select {
+    background: var(--bg); border: 1px solid var(--border-hi); color: #fff;
+    border-radius: 8px; padding: 6px 9px; font-family: var(--font-mono); font-size: 13px; outline: none;
+  }
+  input:focus, textarea:focus, select:focus { border-color: var(--violet); }
+
+  /* Modal & Toast */
+  .modal-bg {
+    position: fixed; inset: 0; z-index: 60; background: rgba(4,7,14,0.82); backdrop-filter: blur(6px);
+    display: none; align-items: center; justify-content: center; padding: 16px;
+  }
+  .modal-bg.open { display: flex; }
+  .modal-box {
+    width: 100%; max-width: 760px; max-height: 88vh; overflow-y: auto;
+    background: var(--card); border: 1px solid var(--border-hi); border-radius: 16px; padding: 22px;
+  }
+  .toast {
+    position: fixed; bottom: 20px; right: 20px; z-index: 90;
+    background: #0f172a; border: 1px solid var(--violet); color: #fff;
+    padding: 11px 16px; border-radius: 12px; font-size: 13px; font-weight: 600;
+    box-shadow: 0 12px 30px rgba(0,0,0,0.55); transform: translateY(100px); opacity: 0;
+    transition: all 0.25s; pointer-events: none;
+  }
+  .toast.show { transform: translateY(0); opacity: 1; }
+
+  @media (max-width: 980px) {
+    .book-layout { grid-template-columns: 1fr; }
+    .toc-panel { position: static; max-height: 230px; }
+    .grid-2, .grid-3 { grid-template-columns: 1fr; }
+  }
+  @media print {
+    body { background: #fff !important; color: #000 !important; }
+    .topbar, .nav-tabs, .no-print { display: none !important; }
+    .card, .card-sub, .box-def, .box-trap, .box-ex, .box-proof {
+      background: #fff !important; color: #000 !important;
+      border-color: #999 !important; box-shadow: none !important;
+    }
+    .m, .vec, .mat { color: #000 !important; border-color: #000 !important; background: transparent !important; }
+    .m .sqrt-in, .frac > span:first-child { border-color: #000 !important; }
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <div class="logo">ψ</div>
+      <div>
+        <div style="font-weight:800;font-size:15px;color:#fff;letter-spacing:-0.01em;">
+          OMEGA Akademi <span style="color:var(--violet);">• Modül 2: Kuantum Fiziği</span>
+        </div>
+        <div style="font-size:11px;color:var(--muted);">Sıfırdan İTÜ FIZ 311E &amp; MIT 8.04 / 8.05 Seviyesine • %100 Çevrimdışı</div>
+      </div>
+    </div>
+    <div class="hud-group">
+      <button class="btn btn-sm btn-violet" onclick="openModuleModal()">📦 Modül Yöneticisi</button>
+      <div class="pill"><span style="color:var(--amber);">⚡</span><span class="mono" id="hudXP">0 XP</span><span style="color:var(--muted);">|</span><span id="hudLvl" style="color:var(--cyan);">Lv. 1</span></div>
+      <div class="pill" title="Doğru Serisi">🔥 <span class="mono" id="hudStreak" style="color:var(--amber);">0</span></div>
+      <div class="pill"><span style="color:var(--muted);">Çözülen:</span> <span class="mono" id="hudSolved">0</span> (<span class="mono" id="hudAcc" style="color:var(--emerald);">0%</span>)</div>
+      <button class="btn btn-sm btn-rose" id="resetBtn" onclick="confirmReset()">Sıfırla</button>
+    </div>
+  </div>
+</header>
+
+<main class="container">
+  <nav class="nav-tabs">
+    <button class="nav-tab active" data-tab="book" onclick="switchTab('book')">📖 1. Ders Kitabı (7 Ünite • 28 Sayfa)</button>
+    <button class="nav-tab" data-tab="labs" onclick="switchTab('labs')">⚛️ 2. Kuantum Labları (5 Simülasyon)</button>
+    <button class="nav-tab" data-tab="quiz" onclick="switchTab('quiz')">🎯 3. Sıralı Soru Bankası (Kolay → Zor)</button>
+    <button class="nav-tab" data-tab="classic" onclick="switchTab('classic')">✍️ 4. Klasik Vize/Final Arşivi (14 Soru)</button>
+    <button class="nav-tab" data-tab="cheat" onclick="switchTab('cheat')">📄 5. A4 Postüla, Formül &amp; Tuzak Özeti</button>
+  </nav>
+
+  <section id="workspace"></section>
+</main>
+
+<!-- MODULE MANAGER MODAL -->
+<div id="moduleModal" class="modal-bg" onclick="if(event.target===this) closeModuleModal()">
+  <div class="modal-box">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;padding-bottom:10px;border-bottom:1px solid var(--border);">
+      <h2 style="font-size:18px;font-weight:800;color:#fff;">📦 OMEGA Modüler Ders Motoru</h2>
+      <button class="btn btn-sm" onclick="closeModuleModal()">✕ Kapat</button>
+    </div>
+    <p style="font-size:13.5px;color:var(--muted);margin-bottom:14px;">
+      Her dersi tek başına İTÜ &amp; MIT derinliğinde inşa ediyoruz. Bu dosyada tüm kapasite <strong>Modül 2: Kuantum Fiziği</strong> (Griffiths / MIT 8.04–8.05) müfredatına ayrılmıştır.
+    </p>
+    <div class="grid-2" style="margin-bottom:16px;">
+      <div class="card-sub" style="border-color:var(--cyan);">
+        <span class="badge b-cyan" style="margin-bottom:6px;">✓ TAMAMLANDI</span>
+        <div style="font-weight:700;color:#fff;">Modül 1: Lineer Cebir</div>
+        <div style="font-size:12px;color:var(--muted);">omega_akademi_lineer_cebir.html (28 Sayfa • 5 Lab)</div>
+      </div>
+      <div class="card-sub" style="border-color:var(--emerald);">
+        <span class="badge b-emerald" style="margin-bottom:6px;">● AKTİF MODÜL</span>
+        <div style="font-weight:700;color:#fff;">Modül 2: Kuantum Fiziği</div>
+        <div style="font-size:12px;color:var(--muted);">28 Özgün Sayfa • 5 Kuantum Labı • 14 Klasik Soru</div>
+      </div>
+      <div class="card-sub" style="grid-column:1 / -1;">
+        <span class="badge b-violet" style="margin-bottom:6px;">SIRADAKİ MODÜLLER</span>
+        <div style="font-size:12.5px;color:var(--text);">• Modül 3: Diferansiyel Denklemler (ODE &amp; PDE) &nbsp; • Modül 4: Soyut Cebir &amp; Tensör Analizi &nbsp; • Modül 5: Reel &amp; Kompleks Analiz</div>
+      </div>
+    </div>
+    <div class="card-sub">
+      <div class="sec-label" style="color:var(--violet);">İlerleme Yedekleme &amp; JSON Modül İçe Aktar</div>
+      <textarea id="jsonImportArea" rows="3" style="width:100%;margin-bottom:10px;" placeholder='{"title":"Yeni Ders Modülü","units":[]}'></textarea>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="btn btn-violet btn-sm" onclick="importModuleJSON()">Modülü Doğrula &amp; Kaydet</button>
+        <button class="btn btn-sm" onclick="exportCurrentSummary()">Kuantum İlerlemesini Kopyala</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script>
+// ============================================================================
+// 1. ROCK-SOLID OFFLINE LATEX + DIRAC BRA-KET MATH ENGINE
+// ============================================================================
+const TEX_SYMS = {
+  '\\alpha':'α','\\beta':'β','\\gamma':'γ','\\delta':'δ','\\epsilon':'ε','\\varepsilon':'ε',
+  '\\zeta':'ζ','\\eta':'η','\\theta':'θ','\\iota':'ι','\\kappa':'κ','\\lambda':'λ',
+  '\\mu':'μ','\\nu':'ν','\\xi':'ξ','\\pi':'π','\\rho':'ρ','\\sigma':'σ',
+  '\\tau':'τ','\\upsilon':'υ','\\phi':'φ','\\varphi':'φ','\\chi':'χ','\\psi':'ψ','\\omega':'ω',
+  '\\Gamma':'Γ','\\Delta':'Δ','\\Theta':'Θ','\\Lambda':'Λ','\\Xi':'Ξ','\\Pi':'Π',
+  '\\Sigma':'Σ','\\Phi':'Φ','\\Psi':'Ψ','\\Omega':'Ω','\\hbar':'ℏ','\\ell':'ℓ',
+  '\\dagger':'†','\\otimes':'⊗','\\oplus':'⊕','\\propto':' ∝ ','\\star':'*',
+  '\\langle':'⟨','\\rangle':'⟩','\\vert':'|','\\Vert':'‖',
+  '\\iff':' ⇔ ','\\implies':' ⇒ ','\\to':' → ','\\rightarrow':' → ','\\leftarrow':' ← ','\\leftrightarrow':' ↔ ',
+  '\\le':' ≤ ','\\leq':' ≤ ','\\ge':' ≥ ','\\geq':' ≥ ','\\neq':' ≠ ','\\approx':' ≈ ','\\equiv':' ≡ ',
+  '\\perp':' ⊥ ','\\pm':' ± ','\\mp':' ∓ ','\\infty':'∞','\\partial':'∂','\\nabla':'∇',
+  '\\in':' ∈ ','\\notin':' ∉ ','\\subset':' ⊂ ','\\subseteq':' ⊆ ','\\cup':' ∪ ','\\cap':' ∩ ',
+  '\\setminus':' ∖ ','\\emptyset':'∅','\\forall':'∀','\\exists':'∃',
+  '\\cdot':'·','\\times':'×','\\dots':'…','\\cdots':'⋯','\\ldots':'…','\\mid':' ∣ ',
+  '\\sum':'∑','\\prod':'∏','\\int':'∫','\\oint':'∮',
+  '\\quad':'&emsp;','\\qquad':'&emsp;&emsp;',
+  '\\det':'<span class="op">det</span>','\\dim':'<span class="op">dim</span>',
+  '\\rank':'<span class="op">rank</span>','\\tr':'<span class="op">Tr</span>',
+  '\\cos':'<span class="op">cos</span>','\\sin':'<span class="op">sin</span>','\\tan':'<span class="op">tan</span>',
+  '\\cosh':'<span class="op">cosh</span>','\\sinh':'<span class="op">sinh</span>','\\tanh':'<span class="op">tanh</span>',
+  '\\log':'<span class="op">log</span>','\\ln':'<span class="op">ln</span>','\\exp':'<span class="op">exp</span>',
+  '\\lim':'<span class="op">lim</span>','\\max':'<span class="op">max</span>','\\min':'<span class="op">min</span>',
+  '\\Re':'<span class="op">Re</span>','\\Im':'<span class="op">Im</span>'
+};
+const BB_MAP = { R:'ℝ', C:'ℂ', Z:'ℤ', N:'ℕ', Q:'ℚ', H:'ℋ' };
+
+function readBraceGroup(str, openIdx) {
+  if (str[openIdx] !== '{') return null;
+  let depth = 0;
+  for (let i = openIdx; i < str.length; i++) {
+    if (str[i] === '{') depth++;
+    else if (str[i] === '}') {
+      depth--;
+      if (depth === 0) return { content: str.slice(openIdx + 1, i), end: i + 1 };
+    }
+  }
+  return null;
+}
+function replaceTex1(str, cmd, renderFn) {
+  let out = str, idx;
+  while ((idx = out.indexOf(cmd + '{')) !== -1) {
+    const g = readBraceGroup(out, idx + cmd.length);
+    if (!g) break;
+    out = out.slice(0, idx) + renderFn(g.content) + out.slice(g.end);
+  }
+  return out;
+}
+function replaceTex2(str, cmd, renderFn) {
+  let out = str, idx;
+  while ((idx = out.indexOf(cmd + '{')) !== -1) {
+    const g1 = readBraceGroup(out, idx + cmd.length);
+    if (!g1) break;
+    let next = g1.end;
+    while (out[next] === ' ') next++;
+    const g2 = readBraceGroup(out, next);
+    if (!g2) break;
+    out = out.slice(0, idx) + renderFn(g1.content, g2.content) + out.slice(g2.end);
+  }
+  return out;
+}
+function replaceScriptGroup(str, sym, tag) {
+  let out = str, idx;
+  while ((idx = out.indexOf(sym + '{')) !== -1) {
+    const g = readBraceGroup(out, idx + 1);
+    if (!g) break;
+    out = out.slice(0, idx) + `<${tag}>${renderMathTex(g.content)}</${tag}>` + out.slice(g.end);
+  }
+  return out;
+}
+function renderMathTex(raw) {
+  let s = String(raw == null ? '' : raw);
+  s = s.replace(/\\\{/g, '&#123;').replace(/\\\}/g, '&#125;');
+  s = replaceTex2(s, '\\frac', (a, b) => `<span class="frac"><span>${renderMathTex(a)}</span><span>${renderMathTex(b)}</span></span>`);
+  s = replaceTex1(s, '\\sqrt', a => `<span class="sqrt"><span class="sqrt-rad">√</span><span class="sqrt-in">${renderMathTex(a)}</span></span>`);
+  s = replaceTex1(s, '\\text', a => `<span class="op">${a}</span>`);
+  s = replaceTex1(s, '\\mathrm', a => `<span class="op">${a}</span>`);
+  s = replaceTex1(s, '\\mathbf', a => `<span class="bf">${renderMathTex(a)}</span>`);
+  s = replaceTex1(s, '\\mathbb', a => `<span class="op">${BB_MAP[a.trim()] || a}</span>`);
+  s = replaceTex1(s, '\\hat', a => `${renderMathTex(a)}&#770;`);
+  s = replaceTex1(s, '\\bar', a => `${renderMathTex(a)}&#772;`);
+  s = replaceTex1(s, '\\vec', a => `${renderMathTex(a)}&#8407;`);
+  s = replaceTex1(s, '\\tilde', a => `${renderMathTex(a)}&#771;`);
+  s = replaceScriptGroup(s, '^', 'sup');
+  s = replaceScriptGroup(s, '_', 'sub');
+  s = s.replace(/\\[a-zA-Z]+/g, m => (Object.prototype.hasOwnProperty.call(TEX_SYMS, m) ? TEX_SYMS[m] : m.slice(1)));
+  s = s.replace(/\\,/g, '&thinsp;').replace(/\\;/g, '&nbsp;').replace(/\\ /g, '&nbsp;').replace(/\\!/g, '');
+  s = s.replace(/\|\|/g, '‖');
+  s = s.replace(/\^([A-Za-z0-9α-ωΑ-Ω∞±\*+†])/g, '<sup>$1</sup>');
+  s = s.replace(/_([A-Za-z0-9α-ωΑ-Ωℓ])/g, '<sub>$1</sub>');
+  return s;
+}
+const M = s => `<span class="m">${renderMathTex(s)}</span>`;
+const VEC = arr => `<span class="vec">${arr.map(x => `<span>${renderMathTex(x)}</span>`).join('')}</span>`;
+const MAT = rows => `<span class="mat" style="grid-template-columns:repeat(${rows[0].length},auto)">${rows.flat().map(x => `<span>${renderMathTex(x)}</span>`).join('')}</span>`;
+
+// ============================================================================
+// 2. STATE, STORAGE & UTILITIES
+// ============================================================================
+const STORE_KEY = 'omega_qm_module2_v1';
+let state = loadState();
+let activeTab = 'book';
+let currentPage = 0; // 0..27
+let activeLab = 'well';
+let resetArmed = false;
+let animFrameId = null;
+
+let quiz = {
+  active: false, mode: 'unit', unitIdx: 0, questions: [], idx: 0,
+  correct: 0, answered: false, chosen: -1, showHint: false, finished: false,
+  timerSec: 0, timerId: null
+};
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORE_KEY);
+    if (raw) return JSON.parse(raw);
+  } catch (e) {}
+  return { xp: 0, streak: 0, solved: 0, correct: 0, readPages: {}, microDone: {}, missed: [] };
+}
+function saveState() {
+  try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (e) {}
+}
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(window._tId);
+  window._tId = setTimeout(() => t.classList.remove('show'), 2500);
+}
+function updateHUD() {
+  const lvl = Math.floor(state.xp / 250) + 1;
+  const acc = state.solved > 0 ? Math.round((state.correct / state.solved) * 100) : 0;
+  document.getElementById('hudXP').textContent = state.xp + ' XP';
+  document.getElementById('hudLvl').textContent = 'Lv. ' + lvl;
+  document.getElementById('hudStreak').textContent = state.streak;
+  document.getElementById('hudSolved').textContent = state.solved;
+  document.getElementById('hudAcc').textContent = acc + '%';
+}
+function confirmReset() {
+  const btn = document.getElementById('resetBtn');
+  if (!resetArmed) {
+    resetArmed = true;
+    btn.textContent = 'Emin misin? (Tıkla)';
+    setTimeout(() => { resetArmed = false; btn.textContent = 'Sıfırla'; }, 3500);
+    return;
+  }
+  resetArmed = false;
+  btn.textContent = 'Sıfırla';
+  stopTimer();
+  stopAnim();
+  state = { xp: 0, streak: 0, solved: 0, correct: 0, readPages: {}, microDone: {}, missed: [] };
+  saveState(); updateHUD(); renderWorkspace();
+  showToast('Kuantum Fiziği ilerlemesi sıfırlandı.');
+}
+function stopTimer() { if (quiz.timerId) { clearInterval(quiz.timerId); quiz.timerId = null; } }
+function stopAnim() { if (animFrameId) { cancelAnimationFrame(animFrameId); animFrameId = null; } }
+const rInt = (a, b) => Math.floor(Math.random() * (b - a + 1)) + a;
+const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+const shuffle = arr => {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+};
+
+// ============================================================================
+// 3. INLINE SVG DIAGRAMS FOR QUANTUM TEXTBOOK
+// ============================================================================
+function getSVG(kind) {
+  const wrap = (inner, cap) => `<figure class="svg-frame"><svg viewBox="0 0 420 175" style="width:100%;max-width:460px;height:auto;">${inner}</svg><figcaption>${cap}</figcaption></figure>`;
+  switch (kind) {
+    case 'double_slit':
+      return wrap(`
+        <rect x="115" y="15" width="8" height="46" fill="#64748b"/>
+        <rect x="115" y="75" width="8" height="26" fill="#64748b"/>
+        <rect x="115" y="115" width="8" height="46" fill="#64748b"/>
+        <circle cx="40" cy="88" r="6" fill="#f59e0b"/>
+        <text x="18" y="112" fill="#f59e0b" font-size="11">Kaynak</text>
+        <path d="M 125 68 Q 210 68 330 45" fill="none" stroke="#38bdf8" stroke-width="1.6" stroke-dasharray="4,3"/>
+        <path d="M 125 68 Q 210 78 330 88" fill="none" stroke="#38bdf8" stroke-width="2"/>
+        <path d="M 125 108 Q 210 98 330 88" fill="none" stroke="#a78bfa" stroke-width="2"/>
+        <path d="M 125 108 Q 210 112 330 132" fill="none" stroke="#a78bfa" stroke-width="1.6" stroke-dasharray="4,3"/>
+        <line x1="335" y1="18" x2="335" y2="158" stroke="#475569" stroke-width="2"/>
+        <path d="M 335 20 Q 350 32 335 45 Q 375 66 335 88 Q 395 88 335 88 Q 375 110 335 132 Q 350 144 335 156" fill="rgba(16,185,129,0.25)" stroke="#10b981" stroke-width="2"/>
+        <text x="278" y="166" fill="#10b981" font-size="11" font-family="Georgia">P = |ψ₁ + ψ₂|²</text>
+      `, 'Şekil 1: Çift yarık deneyi — olasılıklar değil, karmaşık olasılık genlikleri (ψ₁ + ψ₂) toplanır.');
+    case 'well_levels':
+      return wrap(`
+        <line x1="65" y1="20" x2="65" y2="152" stroke="#94a3b8" stroke-width="3"/>
+        <line x1="355" y1="20" x2="355" y2="152" stroke="#94a3b8" stroke-width="3"/>
+        <line x1="65" y1="152" x2="355" y2="152" stroke="#94a3b8" stroke-width="3"/>
+        <line x1="65" y1="132" x2="355" y2="132" stroke="#334155" stroke-dasharray="4,3"/>
+        <line x1="65" y1="92" x2="355" y2="92" stroke="#334155" stroke-dasharray="4,3"/>
+        <line x1="65" y1="42" x2="355" y2="42" stroke="#334155" stroke-dasharray="4,3"/>
+        <path d="M 65 132 Q 210 92 355 132" fill="none" stroke="#10b981" stroke-width="2.5"/>
+        <path d="M 65 92 Q 137.5 52 210 92 T 355 92" fill="none" stroke="#38bdf8" stroke-width="2.5"/>
+        <path d="M 65 42 Q 113 10 161 42 T 258 42 T 355 42" fill="none" stroke="#a78bfa" stroke-width="2.5"/>
+        <text x="16" y="136" fill="#10b981" font-size="11" font-family="Georgia">E₁ (n=1)</text>
+        <text x="16" y="96" fill="#38bdf8" font-size="11" font-family="Georgia">4E₁ (n=2)</text>
+        <text x="16" y="46" fill="#a78bfa" font-size="11" font-family="Georgia">9E₁ (n=3)</text>
+        <text x="58" y="168" fill="#94a3b8" font-size="11">x = 0</text>
+        <text x="342" y="168" fill="#94a3b8" font-size="11">x = L</text>
+      `, 'Şekil 2: 1D Sonsuz Potansiyel Kuyusunda kuantize enerji seviyeleri (Eₙ = n²E₁) ve düğüm sayıları (n−1).');
+    case 'tunnel':
+      return wrap(`
+        <rect x="165" y="38" width="85" height="112" fill="rgba(244,63,94,0.16)" stroke="#f43f5e" stroke-width="2"/>
+        <line x1="25" y1="150" x2="395" y2="150" stroke="#475569" stroke-width="1.5"/>
+        <line x1="25" y1="90" x2="395" y2="90" stroke="#f59e0b" stroke-width="1.4" stroke-dasharray="5,4"/>
+        <path d="M 25 90 Q 45 50 65 90 T 105 90 T 145 90 T 165 72" fill="none" stroke="#38bdf8" stroke-width="2.5"/>
+        <path d="M 165 72 Q 195 108 250 132" fill="none" stroke="#f43f5e" stroke-width="2.5"/>
+        <path d="M 250 132 Q 268 122 286 132 T 322 132 T 358 132 T 394 132" fill="none" stroke="#10b981" stroke-width="2.5"/>
+        <text x="193" y="30" fill="#fda4af" font-size="12" font-family="Georgia">V₀ > E</text>
+        <text x="32" y="44" fill="#38bdf8" font-size="11">Gelen + Yansıyan</text>
+        <text x="172" y="143" fill="#f43f5e" font-size="10">e^(−κx)</text>
+        <text x="285" y="114" fill="#10b981" font-size="11">Geçen (T > 0)</text>
+      `, 'Şekil 3: Kuantum Tünelleme — bariyer içinde dalga fonksiyonu üstel azalır, karşıya sıfırdan farklı genlikle sızar.');
+    case 'qho':
+      return wrap(`
+        <path d="M 75 18 Q 210 270 345 18" fill="none" stroke="#64748b" stroke-width="2.2"/>
+        <line x1="145" y1="126" x2="275" y2="126" stroke="#10b981" stroke-width="1.8"/>
+        <line x1="120" y1="90" x2="300" y2="90" stroke="#38bdf8" stroke-width="1.8"/>
+        <line x1="98" y1="54" x2="322" y2="54" stroke="#a78bfa" stroke-width="1.8"/>
+        <path d="M 130 126 Q 210 88 290 126" fill="none" stroke="#10b981" stroke-width="2.2"/>
+        <text x="330" y="130" fill="#10b981" font-size="11">½ℏω (n=0)</text>
+        <text x="330" y="94" fill="#38bdf8" font-size="11">3/2 ℏω (n=1)</text>
+        <text x="330" y="58" fill="#a78bfa" font-size="11">5/2 ℏω (n=2)</text>
+        <text x="15" y="90" fill="#f59e0b" font-size="11">â† ↑  â ↓</text>
+      `, 'Şekil 4: Kuantum Harmonik Salınıcı — eşit aralıklı (ΔE = ℏω) enerji basamakları ve merdiven operatörleri.');
+    case 'bloch':
+      return wrap(`
+        <circle cx="210" cy="88" r="64" fill="rgba(167,139,250,0.08)" stroke="#64748b" stroke-width="1.8"/>
+        <ellipse cx="210" cy="88" rx="64" ry="20" fill="none" stroke="#475569" stroke-dasharray="4,3"/>
+        <line x1="210" y1="16" x2="210" y2="160" stroke="#94a3b8" stroke-width="1.4"/>
+        <line x1="138" y1="88" x2="282" y2="88" stroke="#94a3b8" stroke-width="1.4"/>
+        <line x1="210" y1="88" x2="255" y2="42" stroke="#38bdf8" stroke-width="3"/>
+        <circle cx="255" cy="42" r="5" fill="#10b981"/>
+        <text x="202" y="14" fill="#fff" font-size="12">|0⟩ (+z)</text>
+        <text x="202" y="172" fill="#fff" font-size="12">|1⟩ (−z)</text>
+        <text x="288" y="92" fill="#94a3b8" font-size="11">|+i⟩ (y)</text>
+        <text x="262" y="42" fill="#38bdf8" font-size="12" font-family="Georgia">|ψ⟩</text>
+        <text x="222" y="64" fill="#f59e0b" font-size="11">θ</text>
+      `, 'Şekil 5: Bloch Küresi — tek bir kübitin (|ψ⟩ = cos(θ/2)|0⟩ + e^(iφ)sin(θ/2)|1⟩) geometrik temsili.');
+    case 'hydrogen':
+      return wrap(`
+        <circle cx="110" cy="88" r="8" fill="#f43f5e"/>
+        <circle cx="110" cy="88" r="26" fill="none" stroke="#38bdf8" stroke-width="1.5" stroke-dasharray="3,3"/>
+        <circle cx="110" cy="88" r="52" fill="none" stroke="#a78bfa" stroke-width="1.5" stroke-dasharray="3,3"/>
+        <text x="102" y="92" fill="#fff" font-size="10">p⁺</text>
+        <line x1="220" y1="145" x2="380" y2="145" stroke="#10b981" stroke-width="2.5"/>
+        <line x1="220" y1="68" x2="380" y2="68" stroke="#38bdf8" stroke-width="2.5"/>
+        <line x1="220" y1="42" x2="380" y2="42" stroke="#a78bfa" stroke-width="2.5"/>
+        <line x1="220" y1="22" x2="380" y2="22" stroke="#64748b" stroke-dasharray="4,3"/>
+        <line x1="300" y1="68" x2="300" y2="145" stroke="#f59e0b" stroke-width="2"/>
+        <text x="225" y="139" fill="#10b981" font-size="11">n=1 (−13.6 eV)</text>
+        <text x="225" y="62" fill="#38bdf8" font-size="11">n=2 (−3.4 eV)</text>
+        <text x="225" y="37" fill="#a78bfa" font-size="11">n=3 (−1.51 eV)</text>
+        <text x="310" y="112" fill="#f59e0b" font-size="11">hν = 10.2 eV</text>
+      `, 'Şekil 6: Hidrojen atomu enerji spektrumu Eₙ = −13.6/n² eV ve Lyman-α foton emisyonu.');
+    default:
+      return '';
+  }
+}
+
+// ============================================================================
+// 4. TEXTBOOK DATA: 7 UNITS x 4 PAGES = 28 ORIGINAL PAGES
+// ============================================================================
+const UNITS = [
+  'Ünite 1: Kuantumun Doğuşu & Dalga-Parçacık',
+  'Ünite 2: Dalga Fonksiyonu & Schrödinger',
+  'Ünite 3: 1D Potansiyeller, Tünelleme & QHO',
+  'Ünite 4: Hilbert Uzayı, Dirac & Komütatörler',
+  'Ünite 5: 3D, Açısal Momentum & Hidrojen',
+  'Ünite 6: Spin-1/2, Pauli Matrisleri & Bloch',
+  'Ünite 7: Pertürbasyon, Dolanıklık & Kübitler'
+];
+
+const PAGES = [
+  // UNIT 1 (0..3)
+  {
+    u:0, title:'1. Kara Cisim Işıması ve Planck Kuantizasyonu', svg:'double_slit',
+    intuition:`1900 yılında klasik fizik neredeyse tamamlanmış sanılıyordu; ta ki fırının içindeki sıcak ışımayı açıklayamayana kadar! Klasik Rayleigh-Jeans yasası yüksek frekanslarda enerjinin sonsuza gittiğini (<strong>Morötesi Felaket / Ultraviolet Catastrophe</strong>) öngörüyordu. Max Planck, çaresiz bir hamleyle enerjinin sürekli değil, yalnızca ${M('h\\nu')} paketleri (kuanta) halinde alınıp verilebileceğini varsaydı ve modern fizik doğdu.`,
+    def:`Planck Enerji Kuantumu: ${M('E = n h \\nu = n \\hbar \\omega')} (${M('n = 0, 1, 2, \\dots')}).<br>Planck Sabiti: ${M('h = 6.626 \\times 10^{-34}\\text{ J}\\cdot\\text{s}')}, indirgenmiş sabit: ${M('\\hbar = \\frac{h}{2\\pi} \\approx 1.055 \\times 10^{-34}\\text{ J}\\cdot\\text{s}')}.`,
+    proof:`Yüksek frekanslarda ${M('h\\nu \\gg k_B T')} olduğundan tek bir kuantum bile termal enerjiyle uyarılamaz; Boltzmann faktörü ${M('e^{-h\\nu / k_B T} \\to 0')} ile spektrum üstel olarak bastırılır ve morötesi felaket tamamen ortadan kalkar.`,
+    example:`Dalga boyu ${M('\\lambda = 500\\text{ nm}')} olan yeşil bir fotonun enerjisi: ${M('E = \\frac{hc}{\\lambda} \\approx \\frac{1240\\text{ eV}\\cdot\\text{nm}}{500\\text{ nm}} = 2.48\\text{ eV}')}. (Pratik sınav kısayolu: ${M('hc \\approx 1240\\text{ eV}\\cdot\\text{nm}')}!)`,
+    trap:`Frekans ${M('\\nu')} ile açısal frekans ${M('\\omega = 2\\pi\\nu')} arasındaki ${M('2\\pi')} faktörünü karıştırma: ${M('E = h\\nu = \\hbar\\omega')}.`,
+    microQ:`Klasik Rayleigh-Jeans yasasının yüksek frekanslarda sonsuz enerji öngörmesine ne ad verilir?`,
+    microOpts:['Morötesi Felaket (Ultraviolet Catastrophe)','Compton Kayması','Zeeman Etkisi','Tünelleme'], microAns:0
+  },
+  {
+    u:0, title:'2. Fotoelektrik Etki ve Compton Saçılması', svg:'double_slit',
+    intuition:`Klasik dalga teorisine göre ışığın şiddetini artırırsan metalden elektron koparabilmen gerekirdi. Oysa deneyde kırmızı ışık ne kadar parlak olursa olsun hiç elektron koparamıyor, zayıf bir mor ışık ise anında koparıyordu! Einstein (1905), ışığın kendisinin de enerji paketlerinden (<strong>foton</strong>) oluştuğunu öne sürdü; Compton (1923) ise fotonların momentum taşıdığını bilardo çarpışması gibi kanıtladı.`,
+    def:`Fotoelektrik Denklem: ${M('K_{\\max} = h\\nu - \\phi = e V_{\\text{dur}}')} (${M('\\phi')}: iş fonksiyonu).<br>Foton Momentumu: ${M('p = \\frac{E}{c} = \\frac{h}{\\lambda} = \\hbar k')}.<br>Compton Kayması: ${M('\\Delta\\lambda = \\lambda\' - \\lambda = \\frac{h}{m_e c}(1 - \\cos\\theta)')}.`,
+    proof:`Compton saçılmasında göreli enerji ve momentum korunumu yazıldığında, saçılan fotonun dalga boyunun açıya bağlı olarak tam ${M('\\lambda_C = \\frac{h}{m_e c} \\approx 2.43\\text{ pm}')} ölçeğinde uzadığı görülür.`,
+    example:`İş fonksiyonu ${M('\\phi = 2.0\\text{ eV}')} olan metale ${M('3.5\\text{ eV}')} fotonlar gönderilirse kopan elektronların maksimum kinetik enerjisi ${M('K_{\\max} = 3.5 - 2.0 = 1.5\\text{ eV}')} ve durdurma gerilimi ${M('V_{\\text{dur}} = 1.5\\text{ V}')} olur.`,
+    trap:`Işık şiddetini (parlaklığını) artırmak tek bir fotonun enerjisini DEĞİŞTİRMEZ; yalnızca saniyede gelen foton sayısını (dolayısıyla fotoelektrik akımı) artırır!`,
+    microQ:`Compton saçılmasında geri saçılan (${M('\\theta = 180^\\circ')}) fotonun dalga boyu kayması ${M('\\Delta\\lambda')} kaç ${M('\\lambda_C')} olur?`,
+    microOpts:['2 λ_C','λ_C','0','½ λ_C'], microAns:0
+  },
+  {
+    u:0, title:'3. De Broglie Madde Dalgaları ve Çift Yarık Girişimi', svg:'double_slit',
+    intuition:`Eğer dalga sandığımız ışık parçacık (foton) gibi davranabiliyorsa, parçacık sandığımız elektronlar da dalga gibi davranabilir mi? Louis de Broglie (1924) "Evet!" dedi. Çift yarık deneyinde elektronlar ekrana teker teker gönderilse bile zamanla bir <strong>dalga girişim deseni</strong> oluşturur.`,
+    def:`De Broglie Dalga Boyu: ${M('\\lambda = \\frac{h}{p} = \\frac{h}{mv}')}.<br>Girişim Olasılığı: ${M('P(x) = |\\psi_1(x) + \\psi_2(x)|^2 = |\\psi_1|^2 + |\\psi_2|^2 + 2\\Re(\\psi_1^* \\psi_2)')}.`,
+    proof:`Klasik olasılıkta sonuç ${M('P_1 + P_2')} olurdu; kuantumda sondaki <strong>girişim çapraz terimi</strong> ${M('2\\Re(\\psi_1^*\\psi_2)')} yapıcı ve yıkıcı saçakları yaratır. Hangi yarıktan geçtiğini ölçersen bu çapraz terim yok olur!`,
+    example:`${M('100\\text{ V}')} ile hızlandırılmış bir elektronun kinetik enerjisi ${M('100\\text{ eV}')}, de Broglie dalga boyu ${M('\\lambda \\approx \\frac{1.226}{\\sqrt{100}}\\text{ nm} \\approx 0.123\\text{ nm}')} (atomlar arası mesafe mertebesinde — elektron kırınımı mümkün!).`,
+    trap:`Elektron ekrana her zaman tek bir nokta olarak çarpar (parçacık); fakat nerede çarpacağının olasılık dağılımı dalga gibi girişim yapar!`,
+    microQ:`Çift yarık deneyinde hangi yarıktan geçildiğini belirleyen bir dedektör açılırsa ekranda ne görülür?`,
+    microOpts:['Girişim deseni kaybolur, klasik iki şerit (|ψ₁|²+|ψ₂|²) oluşur','Girişim saçakları iki katına çıkar','Elektronlar durur','Tek bir çizgi oluşur'], microAns:0
+  },
+  {
+    u:0, title:'4. Dalga Paketleri, Grup Hızı ve Fourier Belirsizliği', svg:'double_slit',
+    intuition:`Tek bir düzlem dalga ${M('e^{i(kx-\\omega t)}')} tüm uzaya (-∞'dan +∞'a) yayıldığı için yerel bir parçacığı temsil edemez. Parçacığı belirli bir bölgede lokalize etmek için farklı dalga sayılarındaki (${M('k')}) dalgaları üst üste bindirip bir <strong>Dalga Paketi (Wave Packet)</strong> kurarız.`,
+    def:`Dalga Paketi: ${M('\\psi(x,0) = \\frac{1}{\\sqrt{2\\pi}}\\int_{-\\infty}^{\\infty} \\phi(k) e^{ikx}\\,dk')}.<br>Faz Hızı: ${M('v_p = \\frac{\\omega}{k}')}, &nbsp; <strong>Grup Hızı:</strong> ${M('v_g = \\frac{d\\omega}{dk}')}.<br>Fourier Kısıtı: ${M('\\Delta x \\cdot \\Delta k \\ge \\frac{1}{2}')}.`,
+    proof:`Serbest kuantum parçacığı için dispersiyon ilişkisi ${M('E = \\frac{p^2}{2m} \\implies \\omega(k) = \\frac{\\hbar k^2}{2m}')}. Türevini alırsak: ${M('v_g = \\frac{d\\omega}{dk} = \\frac{\\hbar k}{m} = \\frac{p}{m} = v_{\\text{klasik}}')}. Parçacığın gerçek hızı faz hızı değil, <strong>grup hızıdır</strong>!`,
+    example:`${M('v_p = \\frac{\\omega}{k} = \\frac{\\hbar k}{2m} = \\frac{1}{2} v_g')}! Yani serbest parçacıkta faz hızı klasik hızın yarısıdır, zarf (grup) hızı tam klasik hıza eşittir.`,
+    trap:`Konum uzayında paketi ne kadar daraltırsan (${M('\\Delta x \\to 0')}), Fourier dönüşümü gereği o kadar geniş ${M('\\Delta k')} (momentum) bileşeni gerekir — Heisenberg belirsizliğinin matematiksel kökeni budur!`,
+    microQ:`Serbest bir kuantum parçacığının klasik hızı (${M('p/m')}) hangisine eşittir?`,
+    microOpts:['Grup hızı v_g = dω/dk','Faz hızı v_p = ω/k','Işık hızı c','2 v_g'], microAns:0
+  },
+
+  // UNIT 2 (4..7)
+  {
+    u:1, title:'5. Dalga Fonksiyonu, Born Yorumu ve Normalizasyon', svg:'well_levels',
+    intuition:`Kuantum mekaniğinde bir parçacığın tüm fiziksel bilgisi karmaşık değerli ${M('\\Psi(x,t)')} dalga fonksiyonunda saklıdır. Max Born'un istatistiksel yorumuna göre ${M('|\\Psi(x,t)|^2\\,dx')}, t anında parçacığı ${M('[x, x+dx]')} aralığında bulma olasılığıdır.`,
+    def:`Normalizasyon Şartı: ${M('\\int_{-\\infty}^{\\infty} |\\Psi(x,t)|^2\\,dx = 1')}.<br>Kuadratik İntegrallenebilirlik: ${M('\\Psi \\in L^2(\\mathbb{R})')} (sonsuzda ${M('\\Psi \\to 0')} olmalı).`,
+    proof:`Schrödinger denklemi ${M('\\Psi')}'ye göre lineer ve homojendir: ${M('\\Psi')} bir çözümse ${M('A\\Psi')} de çözümdür. ${M('A')} normalizasyon sabitini toplam olasılığı 1 yapmak için seçeriz. Üstelik t=0'da normalize edilen durum, tüm ${M('t > 0')} zamanlarında otomatik olarak normalize kalır!`,
+    example:`${M('\\psi(x) = A e^{-\\alpha x^2}')} için ${M('\\int_{-\\infty}^{\\infty} |A|^2 e^{-2\\alpha x^2}\\,dx = |A|^2 \\sqrt{\\frac{\\pi}{2\\alpha}} = 1 \\implies A = \\left(\\frac{2\\alpha}{\\pi}\\right)^{1/4}')}.`,
+    trap:`${M('\\Psi(x,t)')}'nin kendisi olasılık DEĞİLDİR (negatif veya karmaşık olabilir)! Mutlak karesi ${M('|\\Psi|^2 = \\Psi^* \\Psi')} olasılık yoğunluğudur ve 1D'de birimi ${M('\\text{m}^{-1}')}'dir.`,
+    microQ:`1D bir dalga fonksiyonunun normalizasyon integrali ${M('\\int_{-\\infty}^{\\infty} |\\psi(x)|^2\\,dx')} kaça eşit olmalıdır?`,
+    microOpts:['1','0','ℏ','∞'], microAns:0
+  },
+  {
+    u:1, title:'6. Zamana Bağlı Schrödinger Denklemi ve Olasılık Akısı', svg:'tunnel',
+    intuition:`Klasik mekanikte sistemin geleceğini Newton'un ${M('F = ma')} yasası belirler. Kuantum mekaniğinde aynı rolü Erwin Schrödinger'in (1926) dalga denklemi üstlenir. Olasılık yoktan var edilemez; bir bölgede olasılık azalıyorsa sınırlarından dışarı <strong>olasılık akısı (J)</strong> akıyor demektir.`,
+    def:`Zamana Bağlı Schrödinger Denklemi (TDSE):<br>${M('i\\hbar \\frac{\\partial \\Psi}{\\partial t} = -\\frac{\\hbar^2}{2m} \\frac{\\partial^2 \\Psi}{\\partial x^2} + V(x)\\Psi = \\hat{H}\\Psi')}.<br>Süreklilik Denklemi: ${M('\\frac{\\partial \\rho}{\\partial t} + \\frac{\\partial J}{\\partial x} = 0')}, &nbsp; ${M('J = \\frac{\\hbar}{2mi}(\\Psi^* \\frac{\\partial \\Psi}{\\partial x} - \\Psi \\frac{\\partial \\Psi^*}{\\partial x})')}.`,
+    proof:`${M('\\frac{d}{dt}\\int_{-\\infty}^{\\infty} |\\Psi|^2\\,dx = -\\int_{-\\infty}^{\\infty} \\frac{\\partial J}{\\partial x}\\,dx = -[J(x)]_{-\\infty}^{\\infty} = 0')}! İşte normalizasyonun zamanla korunmasının tam ispatı budur.`,
+    example:`Sağa giden düzlem dalga ${M('\\psi(x) = A e^{ikx}')} için olasılık akısı: ${M('J = \\frac{\\hbar k}{m}|A|^2 = v |A|^2')} (hız × yoğunluk!). Reel bir dalga fonksiyonu için ise ${M('J = 0')} çıkar.`,
+    trap:`TDSE zaman türevinde 1. mertebe (${M('\\partial/\\partial t')}), uzay türevinde 2. mertebedir (${M('\\partial^2/\\partial x^2')}) ve katsayısındaki ${M('i')} sayesinde difüzyon değil, salınımlı (üniter) dalga evrimi üretir!`,
+    microQ:`Tamamen reel bir dalga fonksiyonu (${M('\\psi^*(x) = \\psi(x)')}) için olasılık akısı ${M('J')} kaçtır?`,
+    microOpts:['0','v|ψ|²','ℏk/m','1'], microAns:0
+  },
+  {
+    u:1, title:'7. Zamandan Bağımsız Schrödinger (TISE) ve Durağan Durumlar', svg:'well_levels',
+    intuition:`Potansiyel ${M('V(x)')} zamana bağlı değilse, değişkenlere ayırma (${M('\\Psi(x,t) = \\psi(x)\\varphi(t)')}) yaparak denklemi bir özdeğer problemine dönüştürürüz. Bu çözümlerin olasılık yoğunluğu ${M('|\\Psi(x,t)|^2')} zamanla HİÇ değişmediği için bunlara <strong>Durağan Durumlar (Stationary States)</strong> denir.`,
+    def:`TISE: ${M('-\\frac{\\hbar^2}{2m}\\frac{d^2\\psi}{dx^2} + V(x)\\psi = E\\psi')} &nbsp; (${M('\\hat{H}\\psi_n = E_n\\psi_n')}).<br>Zaman Çarpanı: ${M('\\varphi_n(t) = e^{-i E_n t / \\hbar}')}.<br>Genel Çözüm: ${M('\\Psi(x,t) = \\sum_{n} c_n \\psi_n(x) e^{-i E_n t / \\hbar}')}.`,
+    proof:`Tek bir enerji öz-durumu için ${M('|\\Psi_n(x,t)|^2 = |\\psi_n(x) e^{-iE_n t/\\hbar}|^2 = |\\psi_n(x)|^2')} (zaman yok oldu!). Fakat <strong>iki farklı enerji</strong> süperpoze edilirse ${M('|c_1\\psi_1 e^{-iE_1 t/\\hbar} + c_2\\psi_2 e^{-iE_2 t/\\hbar}|^2')} içinde ${M('\\cos((E_2 - E_1)t/\\hbar)')} vuru terimi çıkar ve olasılık dalgalanır!`,
+    example:`${M('\\Psi(x,0) = \\frac{1}{\\sqrt{2}}(\\psi_1 + \\psi_2)')} durumunda enerji ölçüldüğünde %50 ihtimalle ${M('E_1')}, %50 ihtimalle ${M('E_2')} çıkar; ${M('t')} anındaki durum ${M('\\frac{1}{\\sqrt{2}}(\\psi_1 e^{-iE_1 t/\\hbar} + \\psi_2 e^{-iE_2 t/\\hbar})')} olur.`,
+    trap:`EN SIK VİZE HATASI: Genel bir süperpozisyonun zaman evriminde tüm ifadeyi tek bir ${M('e^{-iEt/\\hbar}')} ile ÇARPMA! Her enerji öz-durumu KENDİ enerjisi ${M('E_n')} ile faz kazanır!`,
+    microQ:`İki farklı enerji öz-durumunun (${M('E_1 \\neq E_2')}) süperpozisyonunda olasılık yoğunluğu ${M('|\\Psi(x,t)|^2')} hangi açısal frekansla salınır?`,
+    microOpts:['(E₂ − E₁) / ℏ','(E₂ + E₁) / ℏ','E₁ / ℏ','0 (Salınmaz)'], microAns:0
+  },
+  {
+    u:1, title:'8. Beklenen Değerler, Operatörler ve Ehrenfest Teoremi', svg:'qho',
+    intuition:`Kuantumda tek bir ölçüm sonucu rastgeledir; ama aynı şekilde hazırlanmış binlerce sistemde ölçüm yaparsak ortalamayı kesin hesaplayabiliriz (<strong>Beklenen Değer ⟨Q⟩</strong>). Ehrenfest Teoremi, bu ortalamaların klasik Newton yasalarına birebir uyduğunu ispatlar!`,
+    def:`Konum ve Momentum Operatörleri: ${M('\\hat{x} = x')}, &nbsp; ${M('\\hat{p} = -i\\hbar \\frac{\\partial}{\\partial x}')}.<br>Beklenen Değer: ${M('\\langle Q \\rangle = \\int_{-\\infty}^{\\infty} \\Psi^* \\hat{Q} \\Psi\\,dx')}.<br><strong>Ehrenfest Teoremi:</strong> ${M('\\frac{d\\langle x \\rangle}{dt} = \\frac{\\langle p \\rangle}{m}')}, &nbsp; ${M('\\frac{d\\langle p \\rangle}{dt} = \\left\\langle -\\frac{dV}{dx} \\right\\rangle')}.`,
+    proof:`${M('\\langle x \\rangle')} ifadesinin zamana göre türevi alınıp TDSE yerine konur ve iki kez kısmi integral uygulanırsa ${M('\\frac{d\\langle x\\rangle}{dt} = \\frac{1}{m}\\int \\Psi^*(-i\\hbar\\frac{\\partial}{\\partial x})\\Psi\\,dx = \\frac{\\langle p\\rangle}{m}')} çıkar!`,
+    example:`Simetrik bir potansiyelde (${M('V(-x)=V(x)')}) enerji öz-durumları ya çift ya tektir; dolayısıyla ${M('|\\psi_n(x)|^2')} çift fonksiyondur ve ${M('\\langle x \\rangle = 0')} olur (tek fonksiyonun simetrik integrali 0!).`,
+    trap:`Beklenen değer ${M('\\langle Q \\rangle')} tek bir ölçümde elde etmeyi "en çok beklediğin" değer DEĞİLDİR (hatta hiç çıkmayan bir ortalama olabilir); çok sayıda özdeş ölçümün istatistiksel ortalamasıdır!`,
+    microQ:`Konum uzayında 1D momentum operatörü ${M('\\hat{p}')} aşağıdakilerden hangisidir?`,
+    microOpts:['−iℏ ∂/∂x','+iℏ ∂/∂x','−ℏ² ∂²/∂x²','m · dx/dt'], microAns:0
+  },
+
+  // UNIT 3 (8..11)
+  {
+    u:2, title:'9. 1D Sonsuz Potansiyel Kuyusu (Kutudaki Parçacık)', svg:'well_levels',
+    intuition:`Kuantum mekaniğinin "Merhaba Dünya"sı: ${M('0 < x < L')} arasında serbest, duvarlarda (${M('x=0, L')}) sonsuz potansiyel bariyerine hapsedilmiş parçacık. Sınır koşulları dalga boyunu sadece yarım dalga katlarına zorlayarak <strong>enerji kuantizasyonunu</strong> kendiliğinden doğurur.`,
+    def:`Öz-fonksiyonlar: ${M('\\psi_n(x) = \\sqrt{\\frac{2}{L}} \\sin\\left(\\frac{n\\pi x}{L}\\right)')} (${M('n = 1, 2, 3, \\dots')}).<br>Enerji Özdeğerleri: ${M('E_n = \\frac{n^2 \\pi^2 \\hbar^2}{2m L^2} = n^2 E_1')}.<br>Ortonormallik: ${M('\\int_0^L \\psi_m^*(x)\\psi_n(x)\\,dx = \\delta_{mn}')}.`,
+    proof:`İçeride ${M('V=0')} olduğundan ${M('\\psi\'\' = -k^2\\psi')} (${M('k = \\sqrt{2mE}/\\hbar')}) ⇒ ${M('\\psi(x) = A\\sin(kx) + B\\cos(kx)')}. ${M('\\psi(0)=0 \\implies B=0')}. ${M('\\psi(L)=0 \\implies \\sin(kL)=0 \\implies kL = n\\pi')}.`,
+    example:`Taban enerjisi ${M('E_1 = 3\\text{ eV}')} ise ${M('n=3')} seviyesinin enerjisi ${M('E_3 = 9 \\cdot 3 = 27\\text{ eV}')}. ${M('n=3')} → ${M('n=1')} geçişinde salınan foton enerjisi ${M('\\Delta E = 27 - 3 = 24\\text{ eV}')}.`,
+    trap:`${M('n = 0')} yasaktır! Çünkü ${M('\\psi_0(x) = 0')} olur ve normalize edilemez. Parçacığın enerjisi asla 0 olamaz (Sıfır Noktası Enerjisi ${M('E_1 > 0')} — Heisenberg belirsizliğinin sonucu!).`,
+    microQ:`1D sonsuz kuyunun genişliği ${M('L')} iki katına çıkarılırsa taban enerjisi ${M('E_1')} nasıl değişir?`,
+    microOpts:['1/4 katına iner','Yarıya iner','2 katına çıkar','4 katına çıkar'], microAns:0
+  },
+  {
+    u:2, title:'10. Sonlu Potansiyel Kuyusu ve Dirac Delta Potansiyeli', svg:'tunnel',
+    intuition:`Gerçek dünyada hiçbir duvar sonsuz yükseklikte değildir. Sonlu kuyuda (${M('V_0 < \\infty')}) parçacığın dalga fonksiyonu duvarların dışına (klasik olarak yasak bölgeye) <strong>üstel kuyruk (${M('e^{-\\kappa |x|}')})</strong> şeklinde taşar!`,
+    def:`Bağlı Durum (${M('E < 0')}): Kuyu dışında ${M('\\psi(x) \\propto e^{-\\kappa |x|}')}, &nbsp; ${M('\\kappa = \\frac{\\sqrt{2m(V_0 - E)}}{\\hbar}')}.<br>Dirac Delta Kuyusu ${M('V(x) = -\\alpha \\delta(x)')}: Tek bir bağlı durum vardır, ${M('E = -\\frac{m\\alpha^2}{2\\hbar^2}')}.`,
+    proof:`Delta potansiyelinde ${M('\\psi')} süreklidir ama türevi ${M('x=0')}'da sıçrama yapar: ${M('\\Delta\\left(\\frac{d\\psi}{dx}\\right) = -\\frac{2m\\alpha}{\\hbar^2}\\psi(0)')}. Bu koşul ${M('\\kappa = \\frac{m\\alpha}{\\hbar^2}')} ve tek enerjiyi verir.`,
+    example:`Sonlu kuyuda dalga fonksiyonu duvarlara sızdığı için etkin dalga boyu biraz daha uzundur; bu nedenle sonlu kuyunun taban enerjisi, aynı genişlikteki sonsuz kuyudan DAİMA <strong>daha düşüktür</strong>!`,
+    trap:`1D'de çekici herhangi bir sonlu simetrik kuyu (ne kadar sığ olursa olsun!) her zaman <strong>en az 1 bağlı duruma</strong> sahiptir; 3D'de ise bu garanti yoktur!`,
+    microQ:`Çekici Dirac delta potansiyeli ${M('V(x) = -\\alpha\\delta(x)')} (${M('\\alpha > 0')}) kaç adet bağlı duruma sahiptir?`,
+    microOpts:['Tam 1 adet','Sonsuz adet','0 adet','2 adet'], microAns:0
+  },
+  {
+    u:2, title:'11. Potansiyel Bariyeri ve Kuantum Tünelleme', svg:'tunnel',
+    intuition:`Klasik bir topun enerjisi ${M('E')}, tepenin yüksekliği ${M('V_0')}'dan küçükse top asla karşıya geçemez (%100 yansır). Kuantumda ise dalga fonksiyonu bariyerin içinde ${M('e^{-\\kappa x}')} şeklinde sönümlenir ve bariyer yeterince inceyse karşı tarafa <strong>sıfırdan farklı bir olasılıkla (${M('T > 0')})</strong> geçer!`,
+    def:`Dikdörtgen Bariyer (${M('E < V_0')}, genişlik ${M('a')}):<br>${M('T^{-1} = 1 + \\frac{V_0^2}{4E(V_0 - E)}\\sinh^2(\\kappa a)')}, &nbsp; ${M('\\kappa = \\frac{\\sqrt{2m(V_0 - E)}}{\\hbar}')}.<br>Kalın bariyer yaklaşımı (${M('\\kappa a \\gg 1')}): ${M('T \\approx \\frac{16E(V_0-E)}{V_0^2} e^{-2\\kappa a}')}.`,
+    proof:`Bariyerin iki sınırında (${M('x=0')} ve ${M('x=a')}) ${M('\\psi')} ve ${M('\\psi\'')} süreklilik şartları yazılıp olasılık akıları oranı ${M('T = J_{\\text{geçen}}/J_{\\text{gelen}}')} hesaplanır. Daima ${M('R + T = 1')} (olasılık korunumu).`,
+    example:`Güneş'teki proton füzyonu, radyoaktif alfa bozunması (Gamow teorisi), Flash SSD bellekler ve Taramalı Tünelleme Mikroskobu (STM) doğrudan kuantum tünelleme ile çalışır.`,
+    trap:`${M('E > V_0')} olduğunda bile klasik fizikten farklı olarak kuantum parçacığı kısmen yansıyabilir (${M('R > 0')})! Yalnızca özel rezonans enerjilerinde (${M('ka = n\\pi')}) %100 geçiş (${M('T = 1')}) olur.`,
+    microQ:`Kuantum tünellemede yansıma (${M('R')}) ve geçiş (${M('T')}) katsayıları arasındaki temel korunum ilişkisi nedir?`,
+    microOpts:['R + T = 1','R − T = 1','R · T = 1','R = T'], microAns:0
+  },
+  {
+    u:2, title:'12. Kuantum Harmonik Salınıcı (QHO) ve Merdiven Operatörleri', svg:'qho',
+    intuition:`Fizikteki her kararlı denge noktası (molekül titreşimleri, kristal fononları, hatta kuantum alan teorisindeki fotonlar!) Taylor açılımıyla bir parabol (${M('V(x) = \\frac{1}{2}m\\omega^2 x^2')}) gibi davranır. Dirac'ın dahiyane <strong>Merdiven Operatörleri (${M('\\hat{a}, \\hat{a}^\\dagger')})</strong> diferansiyel denklem çözmeden tüm spektrumu 3 satırda verir!`,
+    def:`Yok Etme ve Yaratma Operatörleri: ${M('\\hat{a}_{\\pm} = \\frac{1}{\\sqrt{2\\hbar m\\omega}}(\\mp i\\hat{p} + m\\omega \\hat{x})')} (${M('\\hat{a} = \\hat{a}_- , \\; \\hat{a}^\\dagger = \\hat{a}_+')}).<br>Komütatör: ${M('[\\hat{a}, \\hat{a}^\\dagger] = 1')}. &nbsp; Hamiltonyen: ${M('\\hat{H} = \\hbar\\omega(\\hat{a}^\\dagger \\hat{a} + \\frac{1}{2})')}.<br>Enerji: ${M('E_n = (n + \\frac{1}{2})\\hbar\\omega')} (${M('n = 0, 1, 2, \\dots')}).`,
+    proof:`${M('\\hat{a}|n\\rangle = \\sqrt{n}|n-1\\rangle')}, ${M('\\hat{a}^\\dagger|n\\rangle = \\sqrt{n+1}|n+1\\rangle')}. Enerji negatif olamayacağından bir taban durum ${M('|0\\rangle')} için ${M('\\hat{a}|0\\rangle = 0')} olmalıdır ⇒ ${M('E_0 = \\frac{1}{2}\\hbar\\omega')}!`,
+    example:`${M('\\hat{a}|0\\rangle = 0')} denklemi 1. mertebe basit ODE'dir: ${M('\\psi_0(x) = \\left(\\frac{m\\omega}{\\pi\\hbar}\\right)^{1/4} e^{-m\\omega x^2 / (2\\hbar)}')} (tam bir Gaussian!).`,
+    trap:`Sonsuz kuyuda ${M('n')} 1'den başlar ve seviyeler ${M('n^2')} ile açılır; Harmonik salınıcıda ise ${M('n')} <strong>0'dan başlar</strong> ve tüm enerji basamakları <strong>eşit aralıklıdır (${M('\\Delta E = \\hbar\\omega')})</strong>!`,
+    microQ:`Kuantum Harmonik Salınıcının taban durumu (${M('n=0')}) enerjisi kaçtır?`,
+    microOpts:['½ ℏω','0','ℏω','3/2 ℏω'], microAns:0
+  },
+
+  // UNIT 4 (12..15)
+  {
+    u:3, title:'13. Hilbert Uzayı ve Dirac Bra-Ket Notasyonu', svg:'bloch',
+    intuition:`Modül 1 (Lineer Cebir) burada kuantumun ana diline dönüşür! Bir kuantum durumu artık soyut kompleks bir iç-çarpım uzayı olan <strong>Hilbert Uzayı (${M('\\mathbb{H}')})</strong> içinde bir sütun vektörü (<strong>Ket ${M('|\\psi\\rangle')}</strong>) olarak temsil edilir. Eşlenik transpozu ise satır vektörü (<strong>Bra ${M('\\langle\\psi|')}</strong>) olur.`,
+    def:`İç Çarpım (Bracket): ${M('\\langle \\phi | \\psi \\rangle = \\int \\phi^*(x)\\psi(x)\\,dx = \\langle \\psi | \\phi \\rangle^*')}.<br>Tamlık (Resolution of Identity): ${M('\\sum_n |n\\rangle\\langle n| = \\hat{I}')}.<br>Genişleme: ${M('|\\psi\\rangle = \\sum_n c_n |n\\rangle')}, &nbsp; ${M('c_n = \\langle n | \\psi \\rangle')}.`,
+    proof:`${M('|\\psi\\rangle\\langle\\psi|')} dış çarpımı bir <strong>izdüşüm operatörüdür</strong> (${M('\\hat{P}^2 = \\hat{P}')}). Lineer Cebir'de gördüğümüz ${M('u u^T')} yapısının kompleks genellemesidir!`,
+    example:`İki boyutlu bir uzayda ${M('|\\psi\\rangle = ')} ${VEC(['1','i'])} ise Bra vektörü ${M('\\langle\\psi| = (1, -i)')} olur! (Kompleks eşlenik almayı unutma!) Norm karesi: ${M('\\langle\\psi|\\psi\\rangle = 1\\cdot 1 + (-i)(i) = 2')}.`,
+    trap:`Bra alırken skaler katsayıların da kompleks eşleniği alınır: ${M('c|\\psi\\rangle \\leftrightarrow \\langle\\psi| c^*')}!`,
+    microQ:`${M('|\\psi\\rangle = 3i|0\\rangle + 4|1\\rangle')} vektörünün norm karesi ${M('\\langle\\psi|\\psi\\rangle')} kaçtır?`,
+    microOpts:['25','7','−7','16'], microAns:0
+  },
+  {
+    u:3, title:'14. Hermitik Operatörler ve Kuantum Gözlenebilirleri', svg:'bloch',
+    intuition:`Laboratuvarda ölçtüğümüz enerji, konum, momentum ve spin gibi fiziksel büyüklüklerin (<strong>Observables</strong>) ölçüm sonuçları her zaman <strong>REEL sayı</strong> çıkmalıdır. Lineer Cebir'deki Spektral Teorem'in kompleks versiyonu bize bunun için operatörün <strong>Hermitik (${M('\\hat{A}^\\dagger = \\hat{A}')})</strong> olması gerektiğini söyler!`,
+    def:`Hermitik (Öz-eşlenik) Operatör: ${M('\\langle \\phi | \\hat{A}\\psi \\rangle = \\langle \\hat{A}\\phi | \\psi \\rangle \\iff \\hat{A}^\\dagger = \\hat{A}')}.<br>3 Altın Teorem: 1) Tüm özdeğerler <strong>reeldir</strong>. 2) Farklı özdeğerlerin özvektörleri <strong>diktir</strong>. 3) Özvektörler tam bir baz oluşturur.`,
+    proof:`${M('\\hat{A}|a\\rangle = a|a\\rangle')} olsun. ${M('a\\langle a|a\\rangle = \\langle a|\\hat{A}|a\\rangle = \\langle \\hat{A}a|a\\rangle = a^*\\langle a|a\\rangle \\implies a = a^*')} (Reel!).`,
+    example:`${M('\\hat{p} = -i\\hbar\\frac{d}{dx}')} Hermitiktir (çünkü kısmi integralden gelen eksi, ${M('i^* = -i')} ile birbirini götürür!), fakat ${M('\\frac{d}{dx}')} tek başına Hermitik DEĞİLDİR!`,
+    trap:`${M('(\\hat{A}\\hat{B})^\\dagger = \\hat{B}^\\dagger \\hat{A}^\\dagger')} (sıra ters döner!). İki Hermitik operatörün çarpımı ${M('\\hat{A}\\hat{B}')} yalnızca komüte ediyorlarsa (${M('[\\hat{A},\\hat{B}]=0')}) Hermitiktir!`,
+    microQ:`Hermitik bir operatörün özdeğerleri hakkında ne söylenebilir?`,
+    microOpts:['Her zaman reel sayılardır','Her zaman sanal (imajiner) sayılardır','Her zaman sıfırdır','Her zaman pozitiftir'], microAns:0
+  },
+  {
+    u:3, title:'15. Komütatörler ve Genelleştirilmiş Belirsizlik İlkesi', svg:'double_slit',
+    intuition:`Klasik dünyada bir nesnenin hem konumunu hem hızını aynı anda kusursuz ölçebilirsin. Kuantumda iki gözlenebilirin aynı anda kesin değere sahip olabilmesi için operatörlerinin <strong>komüte etmesi (${M('[\\hat{A}, \\hat{B}] = 0')})</strong> şarttır. Komüte etmiyorlarsa aralarında kaçınılmaz bir belirsizlik bağıntısı doğar!`,
+    def:`Komütatör: ${M('[\\hat{A}, \\hat{B}] = \\hat{A}\\hat{B} - \\hat{B}\\hat{A}')}.<br>Kanonik Komütasyon: ${M('[\\hat{x}, \\hat{p}] = i\\hbar')}.<br><strong>Robertson Belirsizlik İlkesi:</strong> ${M('\\sigma_A \\sigma_B \\ge \\left|\\frac{1}{2i}\\langle [\\hat{A}, \\hat{B}] \\rangle\\right|')}.`,
+    proof:`Test fonksiyonu ${M('f(x)')} üzerine uygula: ${M('[\\hat{x},\\hat{p}]f = x(-i\\hbar f\') - (-i\\hbar)(xf)\' = -i\\hbar xf\' + i\\hbar(f + xf\') = i\\hbar f')}. Bunu Robertson eşitsizliğine koyunca meşhur ${M('\\sigma_x \\sigma_p \\ge \\frac{\\hbar}{2}')} çıkar!`,
+    example:`${M('[\\hat{x}^2, \\hat{p}] = \\hat{x}[\\hat{x},\\hat{p}] + [\\hat{x},\\hat{p}]\\hat{x} = 2i\\hbar\\hat{x}')} (Çarpım kuralı: ${M('[AB, C] = A[B,C] + [A,C]B')}).`,
+    trap:`Heisenberg belirsizliği ölçüm cihazının bozukluğundan kaynaklanmaz! Parçacık aynı anda hem kesin ${M('x')} hem kesin ${M('p')} öz-durumunda <strong>var olamaz</strong>.`,
+    microQ:`${M('[\\hat{x}, \\hat{p}]')} kanonik komütatörünün değeri nedir?`,
+    microOpts:['iℏ','−iℏ','0','ℏ/2'], microAns:0
+  },
+  {
+    u:3, title:'16. Zaman Gelişim Operatörü ve Kuantum Ölçüm Postülası', svg:'bloch',
+    intuition:`Kuantum sistemleri iki farklı kurala göre evrilir: 1) Ölçüm yapılmıyorken <strong>üniter ve deterministik</strong> olarak Schrödinger denklemiyle akar. 2) Ölçüm yapıldığında durum aniden ölçülen özdeğerin öz-durumuna <strong>çöker (Wavefunction Collapse)</strong>.`,
+    def:`Üniter Zaman Gelişimi (sabit ${M('\\hat{H}')}): ${M('|\\psi(t)\\rangle = \\hat{U}(t)|\\psi(0)\\rangle = e^{-i\\hat{H}t/\\hbar}|\\psi(0)\\rangle')}.<br>Üniterlik: ${M('\\hat{U}^\\dagger \\hat{U} = \\hat{I}')} (olasılık korunumu!).<br>Born Kuralı: ${M('P(a_n) = |\\langle a_n | \\psi \\rangle|^2')}.`,
+    proof:`Bir gözlenebilirin beklenen değerinin zamana göre değişimi: ${M('\\frac{d\\langle Q\\rangle}{dt} = \\frac{i}{\\hbar}\\langle [\\hat{H}, \\hat{Q}] \\rangle + \\left\\langle \\frac{\\partial \\hat{Q}}{\\partial t} \\right\\rangle')}. Eğer ${M('[\\hat{H}, \\hat{Q}] = 0')} ise ${M('Q')} bir <strong>korunan büyüklüktür</strong> (Noether'in kuantum karşılığı)!`,
+    example:`Serbest parçacıkta ${M('[\\hat{H}, \\hat{p}] = 0')} olduğundan momentumun beklenen değeri zamanla sabit kalır.`,
+    trap:`Ölçümden hemen sonra aynı ölçümü saniyesinde tekrarlarsan %100 aynı sonucu alırsın (çünkü durum artık ${M('|a_n\\rangle')} öz-durumundadır)!`,
+    microQ:`Zamana açıkça bağlı olmayan bir ${M('\\hat{Q}')} gözlenebilirinin korunan büyüklük olması için hangi şart gerekir?`,
+    microOpts:['[Ĥ, Q̂] = 0','[Ĥ, Q̂] = iℏ','Q̂ = 0','Ĥ = Q̂'], microAns:0
+  },
+
+  // UNIT 5 (16..19)
+  {
+    u:4, title:'17. 3D Schrödinger Denklemi ve Küresel Koordinatlar', svg:'hydrogen',
+    intuition:`Gerçek atomlar 3 boyutludur ve Coulomb çekimi yalnızca merkeze olan uzaklığa (${M('r')}) bağlıdır (Merkezi Potansiyel). Bu küresel simetriyi değerlendirmek için ${M('(x,y,z)')} yerine ${M('(r,\\theta,\\phi)')} kullanırız ve dalga fonksiyonunu radyal ve açısal kısımlara ayırırız.`,
+    def:`Değişkenlere Ayırma: ${M('\\psi(r,\\theta,\\phi) = R(r) Y_{\\ell}^m(\\theta,\\phi)')}.<br>Radyal Denklem (${M('u(r) = r R(r)')}): ${M('-\\frac{\\hbar^2}{2m}\\frac{d^2 u}{dr^2} + \\left[V(r) + \\frac{\\hbar^2 \\ell(\\ell+1)}{2m r^2}\\right] u = E u')}.`,
+    proof:`${M('u(r) = r R(r)')} dönüşümü 3D radyal denklemi bildiğimiz 1D Schrödinger denklemine dönüştürür; fazladan gelen ${M('\\frac{\\hbar^2\\ell(\\ell+1)}{2mr^2}')} terimi <strong>santrifüj bariyeridir</strong>!`,
+    example:`${M('\\ell = 0')} (s-orbitali) için santrifüj bariyeri sıfırdır; bu yüzden s-elektronları çekirdeğin tam merkezinde (${M('r=0')}) bulunma olasılığına sahiptir, p/d elektronları ise sıfırdır.`,
+    trap:`3D normalizasyon hacim elemanı ${M('d^3r = r^2 \\sin\\theta\\,dr\\,d\\theta\\,d\\phi')}! ${M('r^2')} çarpanını unutmak en yaygın 3D integral hatasıdır!`,
+    microQ:`3D küresel koordinatlarda radyal olasılık yoğunluğu ${M('P(r)\\,dr')} hangi ifadeye eşittir?`,
+    microOpts:['|R(r)|² r² dr','|R(r)|² dr','|R(r)| r dr','4π |R(r)| dr'], microAns:0
+  },
+  {
+    u:4, title:'18. Açısal Momentum Cebiri ve Küresel Harmonikler', svg:'hydrogen',
+    intuition:`Açısal momentumun 3 bileşeni (${M('\\hat{L}_x, \\hat{L}_y, \\hat{L}_z')}) birbiriyle komüte ETMEZ; dolayısıyla bir elektronun açısal momentum vektörünün 3 bileşenini aynı anda asla bilemeyiz! Sadece toplam büyüklüğünün karesi (${M('\\hat{L}^2')}) ve tek bir eksendeki izdüşümü (${M('\\hat{L}_z')}) aynı anda ölçülebilir.`,
+    def:`Komütasyon: ${M('[\\hat{L}_x, \\hat{L}_y] = i\\hbar \\hat{L}_z')} (döngüsel), &nbsp; ${M('[\\hat{L}^2, \\hat{L}_z] = 0')}.<br>Özdeğer Denklemleri:<br>${M('\\hat{L}^2 Y_\\ell^m = \\hbar^2 \\ell(\\ell+1) Y_\\ell^m')}, &nbsp; ${M('\\hat{L}_z Y_\\ell^m = m\\hbar Y_\\ell^m')}.<br>İzinli değerler: ${M('\\ell = 0,1,2,\\dots')}, &nbsp; ${M('m = -\\ell, \\dots, +\\ell')} (${M('2\\ell+1')} adet).`,
+    proof:`Harmonik salınıcıdaki gibi ${M('\\hat{L}_{\\pm} = \\hat{L}_x \\pm i\\hat{L}_y')} yükseltme/alçaltma operatörleri tanımlanarak ${M('m')} değerlerinin ${M('-\\ell')} ile ${M('+\\ell')} arasında 1'er adımla sınırlı olduğu saf cebirle ispatlanır!`,
+    example:`${M('\\ell = 2')} (d-orbitali) için ${M('|L| = \\sqrt{2(3)}\\hbar = \\sqrt{6}\\hbar')} ve ${M('L_z')} 5 farklı değer alabilir: ${M('-2\\hbar, -\\hbar, 0, +\\hbar, +2\\hbar')}.`,
+    trap:`DİKKAT: ${M('\\hat{L}^2')}'nin özdeğeri ${M('\\ell^2\\hbar^2')} DEĞİL, ${M('\\ell(\\ell+1)\\hbar^2')}'dir! Dolayısıyla ${M('|L_z|_{\\max} = \\ell\\hbar < \\sqrt{\\ell(\\ell+1)}\\hbar')} — vektör asla tam z-eksenine hizalanamaz!`,
+    microQ:`${M('\\ell = 3')} (f-orbitali) için ${M('\\hat{L}^2')} özdeğeri ve olası ${M('m')} sayısı sırasıyla kaçtır?`,
+    microOpts:['12 ℏ² ve 7','9 ℏ² ve 6','12 ℏ² ve 6','6 ℏ² ve 7'], microAns:0
+  },
+  {
+    u:4, title:'19. Hidrojen Atomu: Enerji Spektrumu ve Bohr Yarıçapı', svg:'hydrogen',
+    intuition:`Tek proton ve tek elektrondan oluşan Hidrojen atomu, kuantum mekaniğinin doğada tam analitik çözülebilen başyapıtıdır. Radyal denklemin sonsuzda ıraksamaması şartı, baş kuantum sayısı ${M('n')}'yi ve tüm kimyanın periyodik tablosunu doğurur!`,
+    def:`Coulomb Potansiyeli: ${M('V(r) = -\\frac{e^2}{4\\pi\\epsilon_0 r}')}.<br>Enerji Düzeyleri: ${M('E_n = -\\frac{13.6\\text{ eV}}{n^2}')} (${M('n = 1, 2, 3, \\dots')}).<br>Bohr Yarıçapı: ${M('a_0 = \\frac{4\\pi\\epsilon_0 \\hbar^2}{m_e e^2} \\approx 0.529\\text{ Å}')}.`,
+    proof:`${M('u(r)')}'nin ${M('r\\to\\infty')} asimptotik davranışı ${M('e^{-\\kappa r}')} olup kalan polinom (Laguerre) sonlu terimde kesilmelidir; bu kesilme şartı ${M('\\kappa = \\frac{1}{n a_0}')} ve dolayısıyla ${M('E_n \\propto -1/n^2')} verir.`,
+    example:`Taban durum (1s): ${M('\\psi_{100}(r) = \\frac{1}{\\sqrt{\\pi a_0^3}} e^{-r/a_0}')}. Elektronun en olası bulunduğu yarıçap ${M('P(r) = 4r^2 e^{-2r/a_0}/a_0^3')} maksimumundan tam ${M('r = a_0')} çıkar (ama ortalama ${M('\\langle r \\rangle = 1.5\\,a_0')})!`,
+    trap:`Hidrojenin 1s durumunda en olası yarıçap ${M('a_0')} iken, beklenen (ortalama) yarıçap ${M('\\langle r \\rangle = \\frac{3}{2}a_0')} olur — ikisini karıştırma!`,
+    microQ:`Hidrojen atomunda ${M('n = 2')} durumundan ${M('n = 1')} durumuna inen elektron kaç eV enerjili foton salar?`,
+    microOpts:['10.2 eV','13.6 eV','3.4 eV','1.89 eV'], microAns:0
+  },
+  {
+    u:4, title:'20. Dejenerelik (Eş-Enerjililik) ve Seçim Kuralları', svg:'hydrogen',
+    intuition:`Hidrojen atomunda enerji ${M('E_n')} yalnızca ${M('n')}'ye bağlıdır; ${M('\\ell')} ve ${M('m')}'ye bağlı değildir! Yani aynı enerjiyi paylaşan birden fazla farklı kuantum durumu (<strong>Dejenerelik / Degeneracy</strong>) vardır.`,
+    def:`Kuantum Sayıları Kısıtları: ${M('n \\ge 1')}, &nbsp; ${M('0 \\le \\ell \\le n-1')}, &nbsp; ${M('-\\ell \\le m \\le +\\ell')}.<br>Dejenerelik: Spin hariç ${M('\\sum_{\\ell=0}^{n-1}(2\\ell+1) = n^2')}; Spin dahil ${M('2n^2')}.<br>Elektrik Dipol Seçim Kuralları: ${M('\\Delta\\ell = \\pm 1')}, &nbsp; ${M('\\Delta m = 0, \\pm 1')}.`,
+    proof:`Fotonun kendi içsel spini 1 (${M('\\hbar')}) olduğundan açısal momentum korunumu ve parite gereği bir elektron foton salarken yörünge açısal momentumunu tam 1 birim (${M('\\Delta\\ell = \\pm 1')}) değiştirmek zorundadır!`,
+    example:`${M('n = 3')} kabuğu: ${M('\\ell=0')} (1 durum, 3s) + ${M('\\ell=1')} (3 durum, 3p) + ${M('\\ell=2')} (5 durum, 3d) = ${M('3^2 = 9')} yörünge durumu (spinle 18 elektron!).`,
+    trap:`${M('2s \\to 1s')} tek-foton geçişi (${M('\\Delta\\ell = 0')}) yasaktır (metastabil durum)! Ancak çok-elektronlu atomlarda elektron-elektron itmesi yüzünden ${M('2s')} ve ${M('2p')} dejenereliği bozulur.`,
+    microQ:`Hidrojen atomunda ${M('n = 3')} enerji düzeyinin spin HARİÇ ve spin DAHİL dejenereliği sırasıyla kaçtır?`,
+    microOpts:['9 ve 18','3 ve 6','6 ve 12','9 ve 9'], microAns:0
+  },
+
+  // UNIT 6 (20..23)
+  {
+    u:5, title:'21. Stern-Gerlach Deneyi ve İçsel Spin-1/2', svg:'bloch',
+    intuition:`1922'de Stern ve Gerlach gümüş atomlarını homojen olmayan bir manyetik alandan geçirdi. Klasik fizik ekranda sürekli bir şerit beklerken, atomlar keskin biçimde <strong>yalnızca 2 noktaya</strong> ayrıldı! Elektronların uzayda dönmekten bağımsız, tamamen kuantumsal içsel bir açısal momentumu vardır: <strong>Spin (${M('s = 1/2')})</strong>.`,
+    def:`Spin-1/2 Özdeğerleri:<br>${M('\\hat{S}^2 |s, m_s\\rangle = \\frac{3}{4}\\hbar^2 |s, m_s\\rangle')}, &nbsp; ${M('\\hat{S}_z |\\uparrow\\rangle = +\\frac{\\hbar}{2}|\\uparrow\\rangle')}, &nbsp; ${M('\\hat{S}_z |\\downarrow\\rangle = -\\frac{\\hbar}{2}|\\downarrow\\rangle')}.`,
+    proof:`Yörünge açısal momentumu ${M('\\ell')} daima tam sayı olduğu için ${M('2\\ell+1')} her zaman tek sayıdır (1, 3, 5...). 2'ye yarılma ancak yarı-tam sayı ${M('s = 1/2')} (${M('2s+1 = 2')}) ile açıklanabilir!`,
+    example:`Spin-1/2 durumu 2 bileşenli bir <strong>Spinor</strong> ile temsil edilir: ${M('|\\uparrow\\rangle = ')} ${VEC([1,0])}, ${M('|\\downarrow\\rangle = ')} ${VEC([0,1])}.`,
+    trap:`Elektronu kendi ekseni etrafında dönen küçük bir top gibi DÜŞÜNME! Ekvator hızı ışık hızını aşardı. Spin, Lorentz simetrisinden doğan (Dirac denklemi) temel bir içsel özelliktir.`,
+    microQ:`Spin-1/2 bir elektron için ${M('\\hat{S}^2')} operatörünün özdeğeri kaçtır?`,
+    microOpts:['(3/4) ℏ²','(1/4) ℏ²','(1/2) ℏ²','ℏ²'], microAns:0
+  },
+  {
+    u:5, title:'22. Pauli Matrisleri ve Spin Operatörleri', svg:'bloch',
+    intuition:`Spin-1/2 iki boyutlu bir Hilbert uzayında (${M('\\mathbb{C}^2')}) yaşadığı için tüm spin operatörleri 2×2 matrislerdir. Wolfgang Pauli'nin 3 ünlü matrisi sadece kuantum mekaniğinin değil, modern <strong>Kuantum Bilgisayar Kapılarının (X, Y, Z)</strong> de temelidir!`,
+    def:`${M('\\hat{\\mathbf{S}} = \\frac{\\hbar}{2}\\boldsymbol{\\sigma}')}:<br>${M('\\sigma_x = ')} ${MAT([[0,1],[1,0]])}, &nbsp; ${M('\\sigma_y = ')} ${MAT([[0,'-i'],['i',0]])}, &nbsp; ${M('\\sigma_z = ')} ${MAT([[1,0],[0,-1]])}.<br>Özellikler: ${M('\\sigma_i^2 = I')}, &nbsp; ${M('\\tr(\\sigma_i) = 0')}, &nbsp; ${M('\\det(\\sigma_i) = -1')}, &nbsp; ${M('[\\sigma_x,\\sigma_y] = 2i\\sigma_z')}.`,
+    proof:`${M('\\sigma_x')} özvektörleri: ${M('|+x\\rangle = \\frac{1}{\\sqrt{2}}')} ${VEC([1,1])} (${M('+1')}) ve ${M('|-x\\rangle = \\frac{1}{\\sqrt{2}}')} ${VEC([1,-1])} (${M('-1')}). Herhangi bir Pauli matrisi hem Hermitik (${M('\\sigma^\\dagger = \\sigma')}) hem Üniterdir (${M('\\sigma^2 = I')})!`,
+    example:`${M('|\\uparrow\\rangle = |+z\\rangle')} durumundaki bir elektronun ${M('S_x')} bileşenini ölçersek: ${M('P(+\\frac{\\hbar}{2}) = |\\langle +x | +z \\rangle|^2 = \\left|\\frac{1}{\\sqrt{2}}\\right|^2 = \\frac{1}{2}')} (%50)!`,
+    trap:`İki farklı Pauli matrisi anti-komüte eder: ${M('\\sigma_x \\sigma_y = -\\sigma_y \\sigma_x = i\\sigma_z')}! Sırayı değiştirirsen eksi işareti gelir.`,
+    microQ:`${M('\\sigma_x \\sigma_y')} matris çarpımı aşağıdakilerden hangisine eşittir?`,
+    microOpts:['i σ_z','−i σ_z','σ_z','I'], microAns:0
+  },
+  {
+    u:5, title:'23. Bloch Küresi ve Larmor Presesyonu', svg:'bloch',
+    intuition:`Global faz (${M('e^{i\\gamma}')}) fiziksel ölçümleri etkilemez; bu sayede normalize edilmiş HER spin-1/2 (kübit) durumu 3D uzayda birim yarıçaplı <strong>Bloch Küresi</strong> üzerindeki tek bir ${M('(\\theta, \\phi)')} noktasına karşılık gelir!`,
+    def:`Bloch Parametrizasyonu: ${M('|\\psi\\rangle = \\cos(\\frac{\\theta}{2})|0\\rangle + e^{i\\phi}\\sin(\\frac{\\theta}{2})|1\\rangle')}.<br>Manyetik Alanda Hamiltonyen: ${M('\\hat{H} = -\\gamma B_0 \\hat{S}_z = \\frac{\\hbar\\omega_0}{2}\\sigma_z')}.<br>Beklenen Değerler: ${M('(\\langle\\sigma_x\\rangle, \\langle\\sigma_y\\rangle, \\langle\\sigma_z\\rangle) = (\\sin\\theta\\cos\\phi, \\sin\\theta\\sin\\phi, \\cos\\theta)')}.`,
+    proof:`Z-yönündeki sabit manyetik alan altında zaman evrimi ${M('|\\psi(t)\\rangle = \\cos(\\frac{\\theta}{2})e^{-i\\omega_0 t/2}|0\\rangle + e^{i(\\phi + \\omega_0 t/2)}\\sin(\\frac{\\theta}{2})|1\\rangle')} olur. Göreceli faz ${M('\\phi(t) = \\phi + \\omega_0 t')} ile spin vektörü z-ekseni etrafında <strong>Larmor frekansı ${M('\\omega_0')}</strong> ile döner (MR cihazlarının prensibi!).`,
+    example:`Kuzey kutbu (${M('\\theta=0')}): ${M('|0\\rangle')}. Güney kutbu (${M('\\theta=\\pi')}): ${M('|1\\rangle')}. Ekvator (${M('\\theta=\\pi/2')}): %50-%50 süperpozisyon durumları (${M('|+\\rangle, |-\\rangle, |+i\\rangle, |-i\\rangle')})!`,
+    trap:`Bloch küresinde iki dik (orthogonal) durum (${M('|0\\rangle')} ve ${M('|1\\rangle')}) aralarında 90° değil, <strong>180° (zıt kutuplar)</strong> açıyla durur; çünkü formülde ${M('\\theta/2')} vardır!`,
+    microQ:`Bloch küresinde ${M('|0\\rangle')} ve ${M('|1\\rangle')} dik durumları arasındaki geometrik açı kaç derecedir?`,
+    microOpts:['180° (Zıt kutuplar)','90°','45°','360°'], microAns:0
+  },
+  {
+    u:5, title:'24. Özdeş Parçacıklar: Bozonlar, Fermiyonlar ve Pauli İlkesi', svg:'hydrogen',
+    intuition:`Klasik dünyada iki bilardo topunu boyayıp takip edebilirsin; kuantumda iki elektron <strong>kesinlikle ayırt edilemez</strong>! İki özdeş parçacığın yerini değiştirdiğimizde (${M('\\hat{P}_{12}')}) olasılık yoğunluğu aynı kalmalı, yani dalga fonksiyonu ya aynı (+1) ya da eksi (−1) işareti almalıdır.`,
+    def:`Simetrik (Bozon, tam spin 0,1,2...): ${M('\\Psi(r_2, r_1) = +\\Psi(r_1, r_2)')}.<br>Antisimetrik (Fermiyon, yarı-tam spin 1/2, 3/2...): ${M('\\Psi(r_2, r_1) = -\\Psi(r_1, r_2)')}.<br>Slater Determinantı: ${M('\\Psi_A = \\frac{1}{\\sqrt{2}}[\\psi_a(1)\\psi_b(2) - \\psi_b(1)\\psi_a(2)]')}.`,
+    proof:`Eğer iki fermiyon aynı kuantum durumuna (${M('\\psi_a = \\psi_b')}) girmeye çalışırsa: ${M('\\Psi_A = \\frac{1}{\\sqrt{2}}[\\psi_a(1)\\psi_a(2) - \\psi_a(1)\\psi_a(2)] = 0')}! İşte <strong>Pauli Dışlama İlkesi</strong> ve maddenin katılığı buradan gelir.`,
+    example:`İki spin-1/2 parçacığının toplam spini: 3 simetrik <strong>Triplet (${M('s=1')})</strong> durum ve 1 antisimetrik <strong>Singlet (${M('s=0')})</strong> durum: ${M('\\frac{1}{\\sqrt{2}}(|\\uparrow\\downarrow\\rangle - |\\downarrow\\uparrow\\rangle)')}.`,
+    trap:`Elektronların toplam dalga fonksiyonu (${M('\\Psi_{\\text{uzay}} \\times \\chi_{\\text{spin}}')}) antisimetrik olmalıdır! Yani spinleri antisimetrik (Singlet) ise uzay kısımları <strong>simetrik</strong> olmak zorundadır!`,
+    microQ:`Aynı kuantum durumunu sınırsız sayıda işgal edebilen (Bose-Einstein yoğuşması yapabilen) parçacık sınıfı hangisidir?`,
+    microOpts:['Bozonlar (Tam sayı spin)','Fermiyonlar (Yarı-tam spin)','Yalnızca elektronlar','Kuarklar'], microAns:0
+  },
+
+  // UNIT 7 (24..27)
+  {
+    u:6, title:'25. Zamandan Bağımsız Pertürbasyon Teorisi', svg:'qho',
+    intuition:`Hidrojen ve Harmonik Salınıcı dışında doğadaki neredeyse hiçbir sistemin tam analitik çözümü yoktur! Çözümünü bildiğimiz ${M('\\hat{H}^0')} sistemine küçük bir bozucu etki (${M('\\lambda \\hat{H}\'')}) eklendiğinde enerji ve durumlardaki kaymayı seri açılımıyla hesaplarız.`,
+    def:`${M('\\hat{H} = \\hat{H}^0 + \\lambda \\hat{H}\'')}.<br><strong>1. Mertebe Enerji Kayması:</strong> ${M('E_n^{(1)} = \\langle \\psi_n^0 | \\hat{H}\' | \\psi_n^0 \\rangle')}.<br><strong>2. Mertebe Enerji Kayması:</strong> ${M('E_n^{(2)} = \\sum_{m \\neq n} \\frac{|\\langle \\psi_m^0 | \\hat{H}\' | \\psi_n^0 \\rangle|^2}{E_n^0 - E_m^0}')}.`,
+    proof:`1. mertebe kayma basitçe bozucu potansiyelin bozulmamış durumdaki beklenen değeridir! 2. mertebe terim ise taban durum (${M('n=0')}) için payda daima ${M('E_0^0 - E_m^0 < 0')} olduğundan taban enerjisini HER ZAMAN aşağı çeker!`,
+    example:`1D sonsuz kuyunun tabanına sabit ${M('V_0')} eklenirse: ${M('E_n^{(1)} = \\langle \\psi_n^0 | V_0 | \\psi_n^0 \\rangle = V_0')} (tam beklediğimiz gibi tüm seviyeler ${M('V_0')} kadar yukarı kayar!).`,
+    trap:`Eğer ${M('E_n^0')} dejenereli (eş-enerjili) bir seviye ise 2. mertebede payda ${M('0')} olur ve formül patlar! Bu durumda <strong>Dejenere Pertürbasyon Teorisi</strong> (${M('W_{ij} = \\langle \\psi_i|\\hat{H}\'|\\psi_j\\rangle')} matrisini köşegenleştirme) uygulanır!`,
+    microQ:`Dejenere olmayan 1. mertebe pertürbasyon teorisinde enerji kayması ${M('E_n^{(1)}')} nedir?`,
+    microOpts:['⟨ψₙ⁰ | Ĥ\' | ψₙ⁰⟩','0','∑ |⟨ψₘ|Ĥ\'|ψₙ⟩|²','Eₙ⁰ / 2'], microAns:0
+  },
+  {
+    u:6, title:'26. Varyasyonel İlke (Rayleigh-Ritz) ve WKB Yaklaşımı', svg:'qho',
+    intuition:`Bozucu etki küçük değilse (ör. Helyum atomu gibi elektronların birbirini güçlü ittiği sistemler) pertürbasyon çalışmaz. <strong>Varyasyonel İlke</strong> şaşırtıcı derecede güçlü bir üst sınır verir: Hangi deneme fonksiyonunu seçersen seç, enerji beklenen değeri ASLA gerçek taban enerjisinden küçük olamaz!`,
+    def:`Varyasyonel Teorem: Herhangi bir normalize ${M('|\\psi\\rangle')} için ${M('E_{\\text{gs}} \\le \\langle \\psi | \\hat{H} | \\psi \\rangle')}.<br>WKB Tünelleme: ${M('T \\approx \\exp\\left(-\\frac{2}{\\hbar}\\int_{x_1}^{x_2} \\sqrt{2m(V(x)-E)}\\,dx\\right)')}.`,
+    proof:`${M('|\\psi\\rangle = \\sum c_n |n\\rangle')} açıldığında ${M('\\langle \\hat{H}\\rangle = \\sum |c_n|^2 E_n \\ge E_{\\text{gs}} \\sum |c_n|^2 = E_{\\text{gs}}')}! Parametreli bir deneme fonksiyonu ${M('\\psi(x; b)')} seçip ${M('\\frac{d\\langle\\hat{H}\\rangle}{db} = 0')} ile en iyi üst sınırı buluruz.`,
+    example:`Helyum atomunun gerçek taban enerjisi ${M('-79.0\\text{ eV}')}'dir. Sadece etkin çekirdek yükünü ${M('Z_{\\text{eff}}')} parametre yapıp varyasyonel ilke uygularsan 1 sayfada ${M('-77.5\\text{ eV}')} (%2 hata!) bulursun.`,
+    trap:`Varyasyonel ilke doğrudan <strong>taban durumu (${M('E_{\\text{gs}}')})</strong> için geçerlidir; uyarılmış durumlar için deneme fonksiyonunun taban duruma dik (${M('\\langle \\psi | \\psi_{\\text{gs}} \\rangle = 0')}) seçilmesi gerekir.`,
+    microQ:`Varyasyonel ilkeye göre herhangi bir deneme dalga fonksiyonu ile hesaplanan ${M('\\langle\\psi|\\hat{H}|\\psi\\rangle')} değeri gerçek taban enerjisi ${M('E_{\\text{gs}}')} ile nasıl kıyaslanır?`,
+    microOpts:['Daima E_gs\'ye büyük veya eşittir (≥ E_gs)','Daima küçüktür (< E_gs)','Her zaman tam eşittir','Negatif olmak zorundadır'], microAns:0
+  },
+  {
+    u:6, title:'27. Kuantum Dolanıklık (Entanglement), EPR ve Bell Eşitsizliği', svg:'bloch',
+    intuition:`İki parçacıklı bir durum, tek tek parçacıkların çarpımı olarak (${M('|\\psi_A\\rangle \\otimes |\\psi_B\\rangle')}) yazılamıyorsa bu iki parçacık <strong>Dolanık (Entangled)</strong> durumdadır. Einstein bunu "uzaktan hayaletimsi etki" diye eleştirmiş (EPR, 1935), fakat John Bell (1964) bunun deneyle test edilebileceğini gösterdi ve 2022 Nobel Fizik Ödülü ile kuantum mekaniğinin haklılığı kesinleşti!`,
+    def:`Bell Durumu (Maksimum Dolanık): ${M('|\\Phi^+\\rangle = \\frac{1}{\\sqrt{2}}(|00\\rangle + |11\\rangle)')}.<br>CHSH Bell Eşitsizliği:<br>• Yerel Gizli Değişkenler (Klasik): ${M('|S| \\le 2')}.<br>• Kuantum Mekaniği (Tsirelson Sınırı): ${M('|S| = 2\\sqrt{2} \\approx 2.828 > 2')}.`,
+    proof:`${M('|\\Phi^+\\rangle = (a|0\\rangle+b|1\\rangle)\\otimes(c|0\\rangle+d|1\\rangle) = ac|00\\rangle + ad|01\\rangle + bc|10\\rangle + bd|11\\rangle')} yazmaya çalışalım: ${M('ad=0, bc=0')} iken ${M('ac=bd=1/\\sqrt{2}')} mümkün DEĞİLDİR (çelişki!). Dolayısıyla çarpım durumu olarak ayrılamaz!`,
+    example:`${M('|\\Phi^+\\rangle')} çiftinden Alice kendi kübitini ölçüp ${M('|0\\rangle')} bulursa, ışık yılları uzaktaki Bob'un kübiti anında ${M('|0\\rangle')} korelasyonunu gösterir. Ancak Bob'un ölçümü önceden rastgele göründüğü için bu yolla <strong>ışıktan hızlı bilgi iletilemez</strong>!`,
+    trap:`Dolanıklık ışıktan hızlı iletişim (No-Communication Theorem) SAĞLAMAZ; ancak Kuantum Kriptografi (BB84/E91) ve Kuantum Işınlama (Teleportation) için temel yakıttır!`,
+    microQ:`${M('|\\Phi^+\\rangle = \\frac{1}{\\sqrt{2}}(|00\\rangle + |11\\rangle)')} Bell durumu hakkında hangisi doğrudur?`,
+    microOpts:['İki ayrı kübit durumunun tensör çarpımı olarak yazılamaz (Dolanıktır)','Çarpım (separable) durumudur','Normalize değildir','Yalnızca klasik olasılık dağılımıdır'], microAns:0
+  },
+  {
+    u:6, title:'28. Kuantum Hesaplama: Kübitler, Kapılar ve YZ Köprüsü', svg:'bloch',
+    intuition:`Klasik bilgisayarlar 0 veya 1 bitleriyle çalışır; kuantum bilgisayarlar ise <strong>üniter matrisler (Kuantum Kapıları)</strong> kullanarak kübitlerin süperpozisyon ve dolanıklık genliklerini girişime sokar! Yanlış cevapların genlikleri birbirini yıkıcı girişimle yok ederken doğru cevabın genliği büyür.`,
+    def:`Temel Tek-Kübit Kapıları:<br>${M('H = \\frac{1}{\\sqrt{2}}')} ${MAT([[1,1],[1,-1]])} (Hadamard), &nbsp; ${M('X = ')} ${MAT([[0,1],[1,0]])} (NOT), &nbsp; ${M('Z = ')} ${MAT([[1,0],[0,-1]])} (Faz).<br>Hadamard Etkisi: ${M('H|0\\rangle = |+\\rangle = \\frac{|0\\rangle+|1\\rangle}{\\sqrt{2}}')}.<br>İki-Kübit CNOT: Kontrol 1 ise hedefi çevirir → ${M('\\text{CNOT}(H \\otimes I)|00\\rangle = |\\Phi^+\\rangle')}!`,
+    proof:`${M('H^2 = I')} (Hadamard kendi tersidir!). Kuantum algoritmalarında ${M('n')} kübit aynı anda ${M('2^n')} boyutlu Hilbert uzayında paralel genlik taşır. Grover araması ${M('O(\\sqrt{N})')}, Shor çarpanlara ayırma (QFT) ise üstel hızlanma sağlar.`,
+    example:`${M('|0\\rangle')} durumuna sırasıyla ${M('H')}, sonra ${M('Z')}, sonra tekrar ${M('H')} uygularsan: ${M('H Z H |0\\rangle = X |0\\rangle = |1\\rangle')}! (Lineer Cebir matris çarpımı!)`,
+    trap:`No-Cloning Teoremi: Bilinmeyen keyfi bir kuantum durumunu (${M('|\\psi\\rangle \\to |\\psi\\rangle|\\psi\\rangle')}) kopyalayan üniter bir kapı YOKTUR (lineerlikle çelişir)!`,
+    microQ:`${M('|0\\rangle')} durumuna Hadamard (${M('H')}) kapısı uygulandığında elde edilen durum nedir?`,
+    microOpts:['(|0⟩ + |1⟩) / √2','|1⟩','(|0⟩ − |1⟩) / √2','|0⟩'], microAns:0
+  }
+];
+
+// ============================================================================
+// 5. SEQUENTIAL QUESTION BANK (UNIT 1..7, EASY -> MEDIUM -> HARD)
+// ============================================================================
+function buildMCQ(unitIdx, diff, q, correct, distractors, hint, steps) {
+  const cStr = String(correct);
+  const set = new Set([cStr]);
+  for (const d of distractors) {
+    if (set.size >= 4) break;
+    const s = String(d);
+    if (s !== cStr && s !== 'NaN') set.add(s);
+  }
+  let k = 1;
+  while (set.size < 4) set.add(String(k++));
+  const opts = shuffle([...set]);
+  return { unitIdx, unitName: UNITS[unitIdx], diff, q, opts, ansIdx: opts.indexOf(cStr), hint, steps };
+}
+
+function generateQuestion(unitIdx, diff) {
+  // UNIT 1: Dawn of Quantum
+  if (unitIdx === 0) {
+    if (diff === 'Kolay') {
+      const lam = pick([200, 310, 400, 620]);
+      const E = Number((1240 / lam).toFixed(2));
+      return buildMCQ(0, diff,
+        `Dalga boyu ${M(`\\lambda = ${lam}\\text{ nm}`)} olan bir fotonun enerjisi yaklaşık kaç eV'dir? (${M('hc \\approx 1240\\text{ eV}\\cdot\\text{nm}')})`,
+        `${E} eV`, [`${(E*2).toFixed(2)} eV`, `${(E/2).toFixed(2)} eV`, `${(E+1.5).toFixed(2)} eV`],
+        `${M('E = \\frac{hc}{\\lambda}')} formülünü kullan.`,
+        `${M(`E = \\frac{1240}{${lam}} = ${E}\\text{ eV}`)}.`);
+    }
+    if (diff === 'Orta') {
+      const E = pick([4.5, 5.2, 6.0]), phi = pick([2.0, 2.2, 2.5]);
+      const kmax = Number((E - phi).toFixed(2));
+      return buildMCQ(0, diff,
+        `İş fonksiyonu ${M(`\\phi = ${phi}\\text{ eV}`)} olan metale ${M(`${E}\\text{ eV}`)} enerjili fotonlar gönderilirse kopan elektronların maksimum kinetik enerjisi kaç eV olur?`,
+        `${kmax} eV`, [`${(E+phi).toFixed(2)} eV`, `${phi} eV`, `${E} eV`],
+        `Einstein fotoelektrik denklemi: ${M('K_{\\max} = E_{\\text{foton}} - \\phi')}.`,
+        `${M(`K_{\\max} = ${E} - ${phi} = ${kmax}\\text{ eV}`)}.`);
+    }
+    return buildMCQ(0, diff,
+      `Serbest bir kuantum parçacığı (${M('\\omega(k) = \\frac{\\hbar k^2}{2m}')}) için grup hızı ${M('v_g')} ile faz hızı ${M('v_p')} arasındaki oran ${M('v_g / v_p')} kaçtır?`,
+      '2', ['1', '1/2', '4'],
+      `${M('v_g = d\\omega/dk')} ve ${M('v_p = \\omega/k')} hesaplayıp oranla.`,
+      `${M('v_g = \\frac{\\hbar k}{m}')}, ${M('v_p = \\frac{\\hbar k}{2m} \\implies \\frac{v_g}{v_p} = 2')}.`);
+  }
+
+  // UNIT 2: Wavefunction & Schrödinger
+  if (unitIdx === 1) {
+    if (diff === 'Kolay') {
+      const a = rInt(2, 5);
+      return buildMCQ(1, diff,
+        `${M(`\\psi(x) = A`)} sabit fonksiyonu ${M(`[0, ${a}]`)} aralığında tanımlı ve dışında 0 ise normalizasyon sabiti ${M('A > 0')} kaçtır?`,
+        M(`\\frac{1}{\\sqrt{${a}}}`), [M(`\\frac{1}{${a}}`), M(`\\sqrt{${a}}`), M(`${a}`)],
+        `${M('\\int_0^a |A|^2\\,dx = 1')} şartını uygula.`,
+        `${M(`A^2 \\cdot ${a} = 1 \\implies A = \\frac{1}{\\sqrt{${a}}}`)}.`);
+    }
+    if (diff === 'Orta') {
+      const c1 = 3, c2 = 4;
+      return buildMCQ(1, diff,
+        `Normalize ${M('\\psi_1, \\psi_2')} enerji öz-durumları için ${M(`\\Psi = \\frac{1}{5}(${c1}\\psi_1 + ${c2}i\\psi_2)`)} durumunda enerji ölçüldüğünde ${M('E_2')} elde edilme olasılığı nedir?`,
+        '16/25 (%64)', ['4/5 (%80)', '9/25 (%36)', '16/5'],
+        `Born kuralı: ${M('P(E_2) = |c_2|^2')}.`,
+        `${M('c_2 = \\frac{4i}{5} \\implies |c_2|^2 = \\frac{16}{25}')} (%64).`);
+    }
+    return buildMCQ(1, diff,
+      `Zamandan bağımsız ${M('V(x)')} potansiyelinde ${M('\\Psi(x,0) = c_1\\psi_1 + c_2\\psi_2')} süperpozisyonunun ${M('t')} anındaki olasılık yoğunluğu ${M('|\\Psi(x,t)|^2')} hangi frekansla salınır?`,
+      M('\\frac{|E_2 - E_1|}{\\hbar}'), [M('\\frac{E_1 + E_2}{\\hbar}'), M('\\frac{E_1}{\\hbar}'), '0 (Salınmaz)'],
+      `Çapraz terimdeki ${M('e^{-iE_1 t/\\hbar} (e^{-iE_2 t/\\hbar})^*')} faz farkına bak.`,
+      `${M('e^{i(E_2-E_1)t/\\hbar}')} terimi ${M('\\omega_{12} = \\frac{|E_2 - E_1|}{\\hbar}')} açısal frekansıyla salınım üretir.`);
+  }
+
+  // UNIT 3: 1D Potentials, Tunneling & QHO
+  if (unitIdx === 2) {
+    if (diff === 'Kolay') {
+      const e1 = rInt(2, 5), n = rInt(2, 4);
+      return buildMCQ(2, diff,
+        `1D sonsuz kuyuda taban enerjisi ${M(`E_1 = ${e1}\\text{ eV}`)} ise ${M(`n = ${n}`)} seviyesinin enerjisi kaç eV'dir?`,
+        `${e1 * n * n} eV`, [`${e1 * n} eV`, `${e1 + n * n} eV`, `${e1 * (n + 1)} eV`],
+        `${M('E_n = n^2 E_1')}.`,
+        `${M(`E_${n} = ${n}^2 \\cdot ${e1} = ${e1 * n * n}\\text{ eV}`)}.`);
+    }
+    if (diff === 'Orta') {
+      const n = rInt(1, 5);
+      return buildMCQ(2, diff,
+        `Kuantum Harmonik Salınıcıda ${M(`|${n}\\rangle`)} durumuna yok etme operatörü ${M('\\hat{a}')} uygulandığında sonuç ne olur?`,
+        M(`\\sqrt{${n}}|${n-1}\\rangle`), [M(`${n}|${n-1}\\rangle`), M(`\\sqrt{${n+1}}|${n+1}\\rangle`), M(`|${n-1}\\rangle`)],
+        `Merdiven kuralı: ${M('\\hat{a}|n\\rangle = \\sqrt{n}|n-1\\rangle')}.`,
+        `${M(`n=${n}`)} yerine konduğunda ${M(`\\hat{a}|${n}\\rangle = \\sqrt{${n}}|${n-1}\\rangle`)}.`);
+    }
+    const n = rInt(1, 4);
+    return buildMCQ(2, diff,
+      `1D sonsuz kuyuda ${M(`n = ${n}`)} durumundaki parçacığın duvarlar hariç (${M('0 < x < L')}) iç düğüm (node) sayısı kaçtır?`,
+      n - 1, [n, n + 1, 2 * n],
+      `${M('\\sin(n\\pi x / L) = 0')} köklerini ${M('(0, L)')} açık aralığında say.`,
+      `${M(`n = ${n}`)} için içeride tam ${M(`n - 1 = ${n - 1}`)} adet düğüm noktası vardır.`);
+  }
+
+  // UNIT 4: Hilbert Space, Dirac, Commutators
+  if (unitIdx === 3) {
+    if (diff === 'Kolay') {
+      const a = rInt(1, 4), b = rInt(1, 4);
+      return buildMCQ(3, diff,
+        `${M(`|\\psi\\rangle = ${a}|0\\rangle + ${b}i|1\\rangle`)} durumunun norm karesi ${M('\\langle\\psi|\\psi\\rangle')} kaçtır?`,
+        a*a + b*b, [a*a - b*b, a + b, Math.abs(a - b)],
+        `${M('\\langle\\psi|\\psi\\rangle = |a|^2 + |b|^2')}.`,
+        `${M(`|${a}|^2 + |${b}i|^2 = ${a*a} + ${b*b} = ${a*a + b*b}`)}.`);
+    }
+    if (diff === 'Orta') {
+      return buildMCQ(3, diff,
+        `${M('[\\hat{x}^2, \\hat{p}]')} komütatörünün sonucu aşağıdakilerden hangisidir?`,
+        M('2i\\hbar \\hat{x}'), [M('i\\hbar \\hat{x}'), M('2\\hbar \\hat{x}'), '0'],
+        `Çarpım kuralı: ${M('[AB, C] = A[B,C] + [A,C]B')} ve ${M('[\\hat{x},\\hat{p}] = i\\hbar')}.`,
+        `${M('[\\hat{x}^2,\\hat{p}] = \\hat{x}[\\hat{x},\\hat{p}] + [\\hat{x},\\hat{p}]\\hat{x} = i\\hbar\\hat{x} + i\\hbar\\hat{x} = 2i\\hbar\\hat{x}')}.`);
+    }
+    return buildMCQ(3, diff,
+      `İki Hermitik operatör ${M('\\hat{A}')} ve ${M('\\hat{B}')} için ${M('i[\\hat{A}, \\hat{B}]')} operatörünün Hermitikliği hakkında ne söylenebilir?`,
+      'Her zaman Hermitiktir', ['Asla Hermitik değildir', 'Yalnızca komüte ederlerse Hermitiktir', 'Üniterdir'],
+      `${M('(i[A,B])^\\dagger = -i(B^\\dagger A^\\dagger - A^\\dagger B^\\dagger)')} hesapla.`,
+      `${M('(i(AB-BA))^\\dagger = -i(BA-AB) = i(AB-BA)')} ⇒ her zaman Hermitiktir!`);
+  }
+
+  // UNIT 5: 3D, Angular Momentum & Hydrogen
+  if (unitIdx === 4) {
+    if (diff === 'Kolay') {
+      const l = rInt(1, 4);
+      return buildMCQ(4, diff,
+        `Yörünge açısal momentum kuantum sayısı ${M(`\\ell = ${l}`)} için ${M('\\hat{L}^2')} operatörünün özdeğeri nedir?`,
+        M(`${l*(l+1)}\\hbar^2`), [M(`${l*l}\\hbar^2`), M(`${l}\\hbar^2`), M(`${2*l+1}\\hbar^2`)],
+        `Özdeğer formülü: ${M('\\ell(\\ell + 1)\\hbar^2')}.`,
+        `${M(`${l}(${l}+1)\\hbar^2 = ${l*(l+1)}\\hbar^2`)}.`);
+    }
+    if (diff === 'Orta') {
+      const n = pick([2, 3, 4]);
+      return buildMCQ(4, diff,
+        `Hidrojen atomunda ${M(`n = ${n}`)} enerji düzeyinin spin DAHİL toplam dejenereliği kaçtır?`,
+        2 * n * n, [n * n, 2 * n, n * (n - 1)],
+        `Yörünge dejenereliği ${M('n^2')}, her biri için 2 spin yönü vardır.`,
+        `Spin dahil dejenerelik: ${M(`2n^2 = 2(${n}^2) = ${2 * n * n}`)}.`);
+    }
+    return buildMCQ(4, diff,
+      `Hidrojen atomunda elektrik dipol tek-foton geçişi için aşağıdaki geçişlerden hangisi İZİNLİDİR?`,
+      M('3d \\to 2p'), [M('2s \\to 1s'), M('3d \\to 1s'), M('3p \\to 2p')],
+      `Seçim kuralı: ${M('\\Delta\\ell = \\pm 1')} (s:0, p:1, d:2).`,
+      `${M('3d (\\ell=2) \\to 2p (\\ell=1)')} geçişinde ${M('\\Delta\\ell = -1')} olduğundan izinlidir; diğerleri ${M('\\Delta\\ell = 0')} veya ${M('-2')} olduğu için yasaktır.`);
+  }
+
+  // UNIT 6: Spin-1/2, Pauli & Bloch
+  if (unitIdx === 5) {
+    if (diff === 'Kolay') {
+      return buildMCQ(5, diff,
+        `Pauli matrisi ${M('\\sigma_y = ')} ${MAT([[0,'-i'],['i',0]])} için ${M('\\sigma_y^2')} ve ${M('\\det(\\sigma_y)')} sırasıyla nedir?`,
+        `${M('I')} ve −1`, [`${M('-I')} ve +1`, `${M('I')} ve +1`, `0 ve −1`],
+        `Tüm Pauli matrisleri ${M('\\sigma_i^2 = I')} ve ${M('\\det(\\sigma_i) = -1')} sağlar.`,
+        `${M('\\sigma_y^2 = I')}, ${M('\\det(\\sigma_y) = 0 - (-i)(i) = -(1) = -1')}.`);
+    }
+    if (diff === 'Orta') {
+      return buildMCQ(5, diff,
+        `${M('|+z\\rangle = ')} ${VEC([1,0])} durumundaki bir elektronun ${M('\\hat{S}_x')} spin bileşeni ölçüldüğünde ${M('+\\frac{\\hbar}{2}')} çıkma olasılığı nedir?`,
+        '1/2 (%50)', ['1 (%100)', '0 (%0)', '1/4 (%25)'],
+        `${M('|+x\\rangle = \\frac{1}{\\sqrt{2}}(|+z\\rangle + |-z\\rangle)')} ile iç çarpımın karesini al.`,
+        `${M('P = |\\langle +x | +z \\rangle|^2 = \\left|\\frac{1}{\\sqrt{2}}\\right|^2 = \\frac{1}{2}')}.`);
+    }
+    return buildMCQ(5, diff,
+      `İki özdeş spin-1/2 fermiyonun spin durumu antisimetrik Singlet (${M('s=0')}) ise uzamsal dalga fonksiyonları nasıl olmalıdır?`,
+      'Simetrik', ['Antisimetrik', 'Sıfır', 'Karmaşık sabit'],
+      `Fermiyonların toplam dalga fonksiyonu ${M('\\Psi_{\\text{uzay}} \\cdot \\chi_{\\text{spin}}')} antisimetrik olmalıdır.`,
+      `(+1) × (−1) = −1 olması için uzamsal kısım kesinlikle simetrik olmalıdır.`);
+  }
+
+  // UNIT 7: Perturbation, Entanglement & Qubits
+  if (diff === 'Kolay') {
+    const v0 = rInt(2, 9);
+    return buildMCQ(6, diff,
+      `1D sonsuz kuyunun tüm tabanına sabit ${M(`\\hat{H}' = ${v0}\\text{ eV}`)} eklenirse 1. mertebe enerji kayması ${M('E_n^{(1)}')} kaç eV olur?`,
+      `${v0} eV`, [`${v0/2} eV`, '0 eV', `${v0*2} eV`],
+      `${M('E_n^{(1)} = \\langle \\psi_n^0 | \\hat{H}\' | \\psi_n^0 \\rangle')}.`,
+      `Sabit dışarı çıkar: ${M(`${v0}\\langle \\psi_n^0|\\psi_n^0\\rangle = ${v0}\\text{ eV}`)}.`);
+  }
+  if (diff === 'Orta') {
+    return buildMCQ(6, diff,
+      `CHSH Bell eşitsizliğinde klasik yerel gizli değişken üst sınırı ile kuantum mekaniğinin Tsirelson sınırı sırasıyla kaçtır?`,
+      M('2 \\text{ ve } 2\\sqrt{2}'), [M('1 \\text{ ve } 2'), M('2 \\text{ ve } 4'), M('\\sqrt{2} \\text{ ve } 2')],
+      `Klasik sınır ${M('|S| \\le 2')}, kuantum maksimumu ${M('2\\sqrt{2} \\approx 2.828')}.`,
+      `Kuantum dolanıklık klasik sınır olan 2'yi ${M('2\\sqrt{2}')} ile ihlal eder.`);
+  }
+  return buildMCQ(6, diff,
+    `Tek kübit kapılarıyla ${M('H Z H')} matris çarpımı hangi standart kuantum kapısına eşittir?`,
+    M('X \\text{ (Pauli-X / NOT)}'), [M('Y'), M('Z'), M('I')],
+    `Hadamard kapısı ${M('Z')} bazını ${M('X')} bazına çevirir.`,
+    `${M('H Z H = \\frac{1}{2}')}${MAT([[1,1],[1,-1]])}${MAT([[1,0],[0,-1]])}${MAT([[1,1],[1,-1]])}${M(' = ')}${MAT([[0,1],[1,0]])}${M(' = X')}.`);
+}
+
+// ============================================================================
+// 6. 14 CLASSIC WRITTEN EXAM ARCHIVE (İTÜ FIZ 311E / MIT 8.04–8.05)
+// ============================================================================
+const CLASSIC_EXAMS = [
+  { id:'q1', unit:1, tag:'Vize • 10 Puan', q:`Dalga boyu ${M('\\lambda = 0.050\\text{ nm}')} olan bir X-ışını fotonu durgun bir elektrondan ${M('90^\\circ')} açıyla Compton saçılması yapıyor. Yeni dalga boyunu bulun.`, hint:`${M('\\Delta\\lambda = \\lambda_C (1 - \\cos\\theta)')} ve ${M('\\lambda_C = 0.00243\\text{ nm}')}.`, sol:`${M('\\cos 90^\\circ = 0 \\implies \\Delta\\lambda = 0.00243\\text{ nm}')}.<br>${M('\\lambda\' = 0.050 + 0.00243 = 0.05243\\text{ nm}')}.` },
+  { id:'q2', unit:2, tag:'Vize • 15 Puan', q:`${M('\\psi(x) = A x(a - x)')} (${M('0 \\le x \\le a')}, dışında 0) dalga fonksiyonunu normalize edip ${M('\\langle x \\rangle')} değerini bulun.`, hint:`${M('x^2(a-x)^2 = a^2x^2 - 2ax^3 + x^4')} açılımını ${M('[0, a]')} aralığında entegre et.`, sol:`1) ${M('\\int_0^a x^2(a-x)^2\\,dx = a^5(\\frac{1}{3} - \\frac{2}{4} + \\frac{1}{5}) = \\frac{a^5}{30}')}.<br>2) ${M('A = \\sqrt{\\frac{30}{a^5}}')}.<br>3) Fonksiyon ${M('x = a/2')} etrafında simetrik olduğundan doğrudan ${M('\\langle x \\rangle = \\frac{a}{2}')}!` },
+  { id:'q3', unit:2, tag:'Vize • 15 Puan', q:`1D sonsuz kuyudaki bir parçacık ${M('t=0')} anında ${M('\\Psi(x,0) = \\frac{1}{\\sqrt{5}}(2\\psi_1(x) + \\psi_2(x))')} durumundadır. ${M('\\Psi(x,t)')} ifadesini ve ${M('\\langle H \\rangle')} enerji beklenen değerini bulun.`, hint:`Her öz-duruma kendi ${M('e^{-iE_n t/\\hbar}')} fazını ekle; ${M('E_2 = 4E_1')}.`, sol:`1) ${M('\\Psi(x,t) = \\frac{2}{\\sqrt{5}}\\psi_1 e^{-iE_1 t/\\hbar} + \\frac{1}{\\sqrt{5}}\\psi_2 e^{-i4E_1 t/\\hbar}')}.<br>2) ${M('P(E_1) = 4/5, \\; P(E_2) = 1/5')}.<br>3) ${M('\\langle H \\rangle = \\frac{4}{5}E_1 + \\frac{1}{5}(4E_1) = \\frac{8}{5}E_1 = 1.6\\,E_1')}.` },
+  { id:'q4', unit:3, tag:'Vize • 15 Puan', q:`1D sonsuz kuyuda (${M('[0,L]')}) taban durumundaki (${M('n=1')}) parçacığın sol yarıda (${M('[0, L/2]')}) ve orta yarıda (${M('[L/4, 3L/4]')}) bulunma olasılıklarını hesaplayın.`, hint:`${M('\\sin^2\\theta = \\frac{1 - \\cos 2\\theta}{2}')} özdeşliğini kullan.`, sol:`1) Sol yarı simetriden doğrudan ${M('P = \\frac{1}{2} = 0.50')}.<br>2) Orta yarı: ${M('\\frac{2}{L}\\int_{L/4}^{3L/4}\\sin^2(\\frac{\\pi x}{L})\\,dx = \\frac{1}{2} + \\frac{1}{\\pi} \\approx 0.818')} (%81.8!).` },
+  { id:'q5', unit:3, tag:'Vize • 15 Puan', q:`Kuantum Harmonik Salınıcıda merdiven operatörleri kullanarak ${M('|n\\rangle')} durumunda ${M('\\langle x^2 \\rangle')} beklenen değerini bulun.`, hint:`${M('\\hat{x} = \\sqrt{\\frac{\\hbar}{2m\\omega}}(\\hat{a} + \\hat{a}^\\dagger)')} yazıp karesini al; sadece ${M('\\hat{a}\\hat{a}^\\dagger')} ve ${M('\\hat{a}^\\dagger\\hat{a}')} köşegen katkı verir.`, sol:`${M('\\langle n|(\\hat{a}+\\hat{a}^\\dagger)^2|n\\rangle = \\langle n|\\hat{a}\\hat{a}^\\dagger + \\hat{a}^\\dagger\\hat{a}|n\\rangle = (n+1) + n = 2n+1')}.<br>Sonuç: ${M('\\langle x^2 \\rangle = \\frac{\\hbar}{m\\omega}(n + \\frac{1}{2})')}. (Virial Teoremi: ${M('\\langle V \\rangle = \\frac{1}{2}E_n')} ✓!)` },
+  { id:'q6', unit:3, tag:'Vize • 12 Puan', q:`Yüksekliği ${M('V_0 = 10\\text{ eV}')}, genişliği ${M('a = 0.5\\text{ nm}')} olan dikdörtgen bariyere ${M('E = 6\\text{ eV}')} enerjili elektron gönderiliyor. ${M('\\kappa a')} değerini ve tünelleme mertebesini (${M('e^{-2\\kappa a}')}) bulun.`, hint:`${M('\\kappa = \\frac{\\sqrt{2m_e(V_0-E)}}{\\hbar}')}, ${M('\\frac{\\hbar^2}{2m_e} \\approx 0.0381\\text{ eV}\\cdot\\text{nm}^2')}.`, sol:`${M('\\kappa = \\sqrt{\\frac{4}{0.0381}} \\approx 10.25\\text{ nm}^{-1} \\implies \\kappa a \\approx 5.12')}.<br>${M('e^{-2\\kappa a} \\approx e^{-10.25} \\approx 3.5 \\times 10^{-5}')}.` },
+  { id:'q7', unit:4, tag:'Vize • 12 Puan', q:`${M('[\\hat{x}, \\hat{p}] = i\\hbar')} bağıntısını kullanarak ${M('[\\hat{x}, \\hat{p}^2] = 2i\\hbar\\hat{p}')} ve ${M('[\\hat{x}, \\hat{H}] = \\frac{i\\hbar}{m}\\hat{p}')} özdeşliklerini ispatlayın.`, hint:`${M('[A, BC] = [A,B]C + B[A,C]')} ve ${M('[\\hat{x}, V(\\hat{x})] = 0')}.`, sol:`1) ${M('[\\hat{x}, \\hat{p}^2] = [\\hat{x},\\hat{p}]\\hat{p} + \\hat{p}[\\hat{x},\\hat{p}] = 2i\\hbar\\hat{p}')}.<br>2) ${M('[\\hat{x}, \\frac{\\hat{p}^2}{2m} + V(\\hat{x})] = \\frac{1}{2m}(2i\\hbar\\hat{p}) + 0 = \\frac{i\\hbar}{m}\\hat{p}')}.` },
+  { id:'q8', unit:4, tag:'Final • 12 Puan', q:`3 boyutlu bir Hilbert uzayında ${M('\\hat{A} = ')} ${MAT([[1,0,0],[0,0,1],[0,1,0]])} Hermitik operatörünün özdeğerlerini ve normalize özvektörlerini bulun.`, hint:`1. blok tek başına 1, alt 2×2 blok ${M('\\sigma_x')} matrisidir!`, sol:`Özdeğerler: ${M('a_1 = 1')} (2 kat dejenere) ve ${M('a_2 = -1')}.<br>Özvektörler: ${VEC([1,0,0])}, ${M('\\frac{1}{\\sqrt{2}}')}${VEC([0,1,1])} (${M('+1')}) ve ${M('\\frac{1}{\\sqrt{2}}')}${VEC([0,1,-1])} (${M('-1')}).` },
+  { id:'q9', unit:5, tag:'Final • 15 Puan', q:`Hidrojen atomunun 1s taban durumunda (${M('\\psi_{100} = \\frac{1}{\\sqrt{\\pi a_0^3}}e^{-r/a_0}')}) elektronun en olası yarıçapı ile ortalama yarıçapı ${M('\\langle r \\rangle')} değerini hesaplayın.`, hint:`En olası yarıçap için ${M('\\frac{d}{dr}(r^2 e^{-2r/a_0}) = 0')}; ortalama için ${M('\\int_0^\\infty r^n e^{-\\alpha r}\\,dr = n!/\\alpha^{n+1}')}.`, sol:`1) ${M('2r - \\frac{2r^2}{a_0} = 0 \\implies r_{\\text{olası}} = a_0')}.<br>2) ${M('\\langle r \\rangle = \\frac{4}{a_0^3}\\int_0^\\infty r^3 e^{-2r/a_0}\\,dr = \\frac{4}{a_0^3} \\cdot \\frac{6}{(2/a_0)^4} = \\frac{3}{2}a_0')}.` },
+  { id:'q10', unit:5, tag:'Final • 12 Puan', q:`${M('|\\psi\\rangle = \\frac{1}{\\sqrt{14}}(2 Y_1^1 - Y_1^0 + 3 Y_1^{-1})')} durumundaki parçacık için ${M('\\langle \\hat{L}^2 \\rangle')} ve ${M('\\langle \\hat{L}_z \\rangle')} hesaplayın.`, hint:`Tüm terimler ${M('\\ell = 1')} olduğundan ${M('L^2')} kesindir; ${M('L_z')} için ağırlıklı ortalama al.`, sol:`1) Hepsi ${M('\\ell=1')} ⇒ ${M('\\langle L^2 \\rangle = 1(2)\\hbar^2 = 2\\hbar^2')}.<br>2) ${M('\\langle L_z \\rangle = \\frac{4}{14}(+\\hbar) + \\frac{1}{14}(0) + \\frac{9}{14}(-\\hbar) = -\\frac{5}{14}\\hbar')}.` },
+  { id:'q11', unit:6, tag:'Final • 15 Puan', q:`${M('|\\chi\\rangle = \\frac{1}{\\sqrt{5}}')} ${VEC([1, '2i'])} spin-1/2 durumu için ${M('\\langle S_z \\rangle')} ve ${M('\\langle S_x \\rangle')} beklenen değerlerini hesaplayın.`, hint:`${M('\\langle S_i \\rangle = \\frac{\\hbar}{2}\\langle\\chi|\\sigma_i|\\chi\\rangle')}.`, sol:`1) ${M('\\langle S_z \\rangle = \\frac{\\hbar}{2}(\\frac{1}{5} - \\frac{4}{5}) = -\\frac{3}{10}\\hbar')}.<br>2) ${M('\\sigma_x|\\chi\\rangle = \\frac{1}{\\sqrt{5}}')}${VEC(['2i',1])} ⇒ ${M('\\langle\\chi|\\sigma_x|\\chi\\rangle = \\frac{1}{5}(2i - 2i) = 0 \\implies \\langle S_x \\rangle = 0')}.` },
+  { id:'q12', unit:6, tag:'Final • 12 Puan', q:`${M('t=0')} anında ${M('|+x\\rangle')} durumunda hazırlanan bir elektron ${M('\\mathbf{B} = B_0 \\hat{z}')} manyetik alanına konuyor (${M('\\hat{H} = \\frac{\\hbar\\omega_0}{2}\\sigma_z')}). ${M('t')} anında ${M('S_x = -\\frac{\\hbar}{2}')} ölçülme olasılığını bulun.`, hint:`${M('|\\chi(t)\\rangle = \\frac{1}{\\sqrt{2}}(e^{-i\\omega_0 t/2}|0\\rangle + e^{+i\\omega_0 t/2}|1\\rangle)')} ile ${M('\\langle -x |')} iç çarpımını al.`, sol:`${M('\\langle -x | \\chi(t) \\rangle = \\frac{1}{2}(e^{-i\\omega_0 t/2} - e^{i\\omega_0 t/2}) = -i\\sin(\\frac{\\omega_0 t}{2})')}.<br>Olasılık: ${M('P(-x, t) = \\sin^2(\\frac{\\omega_0 t}{2})')}.` },
+  { id:'q13', unit:7, tag:'Final • 15 Puan', q:`1D sonsuz kuyunun (${M('[0,L]')}) yalnızca sol yarısına (${M('0 < x < L/2')}) küçük bir ${M('\\hat{H}\' = V_0')} basamağı ekleniyor. 1. mertebe pertürbasyon ile ${M('E_n^{(1)}')} kaymasını bulun.`, hint:`${M('E_n^{(1)} = V_0 \\int_0^{L/2} |\\psi_n^0(x)|^2\\,dx')}.`, sol:`Tüm ${M('n')} öz-durumları ${M('L/2')} etrafında simetrik olduğundan sol yarıdaki integral tam ${M('1/2')}'dir!<br>Dolayısıyla tüm seviyeler için: ${M('E_n^{(1)} = \\frac{V_0}{2}')}.` },
+  { id:'q14', unit:7, tag:'Final • 14 Puan', q:`${M('|00\\rangle')} iki-kübit başlangıç durumuna önce 1. kübite ${M('H')} kapısı, sonra ${M('\\text{CNOT}_{1\\to 2}')} kapısı uygulandığında oluşan son durumu adım adım yazın ve dolanık olduğunu gösterin.`, hint:`${M('H|0\\rangle = \\frac{|0\\rangle+|1\\rangle}{\\sqrt{2}}')}, CNOT sadece 1. kübit 1 ise 2. kübiti çevirir.`, sol:`1) ${M('(H\\otimes I)|00\\rangle = \\frac{1}{\\sqrt{2}}(|00\\rangle + |10\\rangle)')}.<br>2) ${M('\\text{CNOT}: |00\\rangle\\to|00\\rangle, \\; |10\\rangle\\to|11\\rangle \\implies |\\Phi^+\\rangle = \\frac{1}{\\sqrt{2}}(|00\\rangle + |11\\rangle)')}.<br>3) Çarpım durumu olarak yazılamadığı için maksimum dolanık Bell durumudur.` }
+];
+
+// ============================================================================
+// 7. MAIN TAB ROUTER & RENDERERS
+// ============================================================================
+function switchTab(t) {
+  stopTimer();
+  stopAnim();
+  activeTab = t;
+  document.querySelectorAll('.nav-tab').forEach(b => b.classList.toggle('active', b.dataset.tab === t));
+  if (t === 'quiz' && !quiz.active) startQuiz('unit', 0);
+  else renderWorkspace();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function renderWorkspace() {
+  const ws = document.getElementById('workspace');
+  if (activeTab === 'book') ws.innerHTML = renderBook();
+  else if (activeTab === 'labs') { ws.innerHTML = renderLabs(); setTimeout(() => initActiveLab(), 30); }
+  else if (activeTab === 'quiz') ws.innerHTML = renderQuiz();
+  else if (activeTab === 'classic') ws.innerHTML = renderClassic();
+  else if (activeTab === 'cheat') ws.innerHTML = renderCheat();
+}
+
+// --- TAB 1: 28-PAGE TEXTBOOK ---
+function renderBook() {
+  const p = PAGES[currentPage];
+  const isRead = !!state.readPages[currentPage];
+  const readCount = Object.keys(state.readPages).length;
+  const pct = Math.round((readCount / PAGES.length) * 100);
+  const mDone = !!state.microDone[currentPage];
+
+  return `
+    <div class="book-layout">
+      <aside class="card toc-panel">
+        <div style="display:flex;justify-content:space-between;font-size:11.5px;color:var(--muted);margin-bottom:6px;">
+          <span>Kitap İlerlemesi</span><b style="color:var(--emerald);">${readCount}/28 (%${pct})</b>
+        </div>
+        <div style="height:6px;background:var(--bg);border-radius:99px;overflow:hidden;margin-bottom:12px;">
+          <div style="height:100%;width:${pct}%;background:linear-gradient(90deg,var(--violet),var(--cyan),var(--emerald));transition:width 0.3s;"></div>
+        </div>
+        ${UNITS.map((uName, ui) => `
+          <div class="toc-unit">${uName}</div>
+          ${PAGES.map((pg, idx) => pg.u !== ui ? '' : `
+            <button class="toc-btn ${idx === currentPage ? 'active' : ''}" onclick="goPage(${idx})">
+              <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${pg.title}</span>
+              ${state.readPages[idx] ? '<span style="color:var(--emerald);font-weight:800;">✓</span>' : ''}
+            </button>
+          `).join('')}
+        `).join('')}
+      </aside>
+
+      <article class="card">
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;padding-bottom:12px;margin-bottom:16px;border-bottom:1px solid var(--border);">
+          <span class="badge b-violet">${UNITS[p.u]}</span>
+          <span class="mono" style="font-size:12px;color:var(--muted);">Sayfa ${currentPage + 1} / 28</span>
+        </div>
+
+        <h1 style="font-size:23px;font-weight:800;color:#fff;margin-bottom:12px;">${p.title}</h1>
+
+        <div class="sec-label" style="color:var(--cyan);">1. Fiziksel Sezgi &amp; Tarihsel Bağlam</div>
+        <p style="font-size:15px;color:var(--text);margin-bottom:10px;">${p.intuition}</p>
+        ${getSVG(p.svg)}
+
+        <div class="box-def">
+          <div class="sec-label" style="color:var(--cyan);">2. Matematiksel Formülasyon &amp; Kilit Denklemler</div>
+          <div style="font-size:15px;line-height:1.85;">${p.def}</div>
+        </div>
+
+        <div class="box-proof">
+          <div class="sec-label" style="color:var(--violet);">3. İspat / Türetme Mantığı</div>
+          <div style="font-size:14.5px;">${p.proof}</div>
+        </div>
+
+        <div class="box-ex">
+          <div class="sec-label" style="color:var(--emerald);">4. Sayısal &amp; Fiziksel Örnek</div>
+          <div style="font-size:14.5px;">${p.example}</div>
+        </div>
+
+        <div class="box-trap">
+          <div class="sec-label" style="color:var(--amber);">⚠️ İTÜ / MIT Vize-Final Tuzağı</div>
+          <div style="font-size:14.5px;">${p.trap}</div>
+        </div>
+
+        <div class="card-sub" style="margin-top:18px;">
+          <div class="sec-label" style="color:var(--violet);">🎯 Anladım mı? Mikro Kontrol (+15 XP)</div>
+          <p style="font-size:14.5px;font-weight:600;color:#fff;margin-bottom:12px;">${p.microQ}</p>
+          <div class="grid-2">
+            ${p.microOpts.map((opt, oi) => `
+              <button class="opt-btn ${mDone && oi === p.microAns ? 'correct' : ''}" onclick="checkMicro(${currentPage}, ${oi}, this)">
+                <span style="color:var(--muted);font-family:var(--font-mono);">${['A','B','C','D'][oi]})</span>
+                <span>${opt}</span>
+              </button>
+            `).join('')}
+          </div>
+        </div>
+
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-top:22px;padding-top:16px;border-top:1px solid var(--border);">
+          <button class="btn" ${currentPage === 0 ? 'disabled' : ''} onclick="goPage(${currentPage - 1})">← Önceki Sayfa</button>
+          <button class="btn ${isRead ? 'btn-emerald' : 'btn-violet'}" onclick="markRead(${currentPage})">${isRead ? '✓ Sayfa Tamamlandı' : 'Sayfayı Okudum (+10 XP)'}</button>
+          <button class="btn btn-cyan" ${currentPage === PAGES.length - 1 ? 'disabled' : ''} onclick="goPage(${currentPage + 1})">Sonraki Sayfa →</button>
+        </div>
+      </article>
+    </div>
+  `;
+}
+function goPage(i) { currentPage = Math.max(0, Math.min(PAGES.length - 1, i)); renderWorkspace(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+function markRead(i) {
+  if (!state.readPages[i]) { state.readPages[i] = true; state.xp += 10; saveState(); updateHUD(); showToast('Sayfa tamamlandı! +10 XP'); }
+  renderWorkspace();
+}
+function checkMicro(pageIdx, chosen, btn) {
+  const p = PAGES[pageIdx];
+  if (chosen === p.microAns) {
+    btn.classList.add('correct');
+    if (!state.microDone[pageIdx]) {
+      state.microDone[pageIdx] = true; state.xp += 15; saveState(); updateHUD();
+      showToast('Harika! Mikro Kontrol doğru (+15 XP)');
+    }
+  } else {
+    btn.classList.add('wrong');
+    setTimeout(() => btn.classList.remove('wrong'), 700);
+  }
+}
+
+// --- TAB 2: 5 INTERACTIVE QUANTUM CANVAS LABS ---
+function renderLabs() {
+  const labButtons = [
+    ['well', '1. 1D Kuyu & Zaman Evrimi |Ψ(x,t)|²'],
+    ['tunnel', '2. Kuantum Tünelleme Bariyeri'],
+    ['qho', '3. Harmonik Salınıcı (QHO)'],
+    ['bloch', '4. 3D Bloch Küresi & Kübit Kapıları'],
+    ['slit', '5. Çift Yarık & Heisenberg Dalga Paketi']
+  ];
+  let content = '';
+  if (activeLab === 'well') {
+    content = `
+      <div class="grid-2">
+        <div>
+          <canvas id="labCanvas" class="lab-canvas"></canvas>
+          <p style="font-size:11.5px;color:var(--muted);margin-top:6px;">💡 Tek bir ${M('n')} seçersen ${M('|\\Psi|^2')} durağan kalır; ikinci bir seviye eklersen kuantum vuru (beating) ve ${M('\\langle x \\rangle(t)')} salınımı başlar!</p>
+        </div>
+        <div class="card-sub">
+          <h3 style="font-size:15px;color:#fff;margin-bottom:10px;">Süperpozisyon Parametreleri</h3>
+          <div class="slider-row"><label>1. Seviye n₁ <b id="v_n1">1</b></label><input id="sl_n1" type="range" min="1" max="5" step="1" value="1"></div>
+          <div class="slider-row"><label>2. Seviye n₂ <b id="v_n2">2</b></label><input id="sl_n2" type="range" min="1" max="5" step="1" value="2"></div>
+          <div class="slider-row"><label>Karışım Oranı (c₂²) <b id="v_mix">50%</b></label><input id="sl_mix" type="range" min="0" max="100" step="5" value="50"></div>
+          <div style="display:flex;gap:8px;margin:10px 0;">
+            <button class="btn btn-sm btn-emerald" id="wellToggleBtn" onclick="toggleWellPlay()">⏸ Duraklat</button>
+            <button class="btn btn-sm" onclick="sl_mix.value=0;sl_mix.dispatchEvent(new Event('input'))">Saf Durum (Durağan)</button>
+            <button class="btn btn-sm btn-violet" onclick="sl_n1.value=1;sl_n2.value=2;sl_mix.value=50;sl_mix.dispatchEvent(new Event('input'))">50-50 Süperpozisyon</button>
+          </div>
+          <div id="labReadout" class="box-def" style="margin:10px 0 0;font-size:13.5px;"></div>
+        </div>
+      </div>`;
+  } else if (activeLab === 'tunnel') {
+    content = `
+      <div class="grid-2">
+        <div><canvas id="labCanvas" class="lab-canvas"></canvas></div>
+        <div class="card-sub">
+          <h3 style="font-size:15px;color:#fff;margin-bottom:10px;">Potansiyel Bariyeri &amp; Tünelleme</h3>
+          <div class="slider-row"><label>Parçacık Enerjisi E (eV) <b id="v_tE">6.0</b></label><input id="sl_tE" type="range" min="1" max="15" step="0.2" value="6"></div>
+          <div class="slider-row"><label>Bariyer Yüksekliği V₀ (eV) <b id="v_tV">10.0</b></label><input id="sl_tV" type="range" min="2" max="15" step="0.2" value="10"></div>
+          <div class="slider-row"><label>Bariyer Genişliği a (nm) <b id="v_ta">0.20</b></label><input id="sl_ta" type="range" min="0.05" max="0.60" step="0.01" value="0.20"></div>
+          <div id="labReadout" class="box-def" style="margin:10px 0 0;font-size:13.5px;"></div>
+        </div>
+      </div>`;
+  } else if (activeLab === 'qho') {
+    content = `
+      <div class="grid-2">
+        <div><canvas id="labCanvas" class="lab-canvas"></canvas></div>
+        <div class="card-sub">
+          <h3 style="font-size:15px;color:#fff;margin-bottom:10px;">Kuantum Harmonik Salınıcı (Hermite)</h3>
+          <div class="slider-row"><label>Kuantum Sayısı n <b id="v_qn">0</b></label><input id="sl_qn" type="range" min="0" max="6" step="1" value="0"></div>
+          <div class="slider-row"><label>Frekans ω <b id="v_qw">1.0</b></label><input id="sl_qw" type="range" min="0.5" max="2.2" step="0.1" value="1.0"></div>
+          <div style="display:flex;gap:8px;margin:10px 0;">
+            <button class="btn btn-sm btn-violet" onclick="sl_qn.value=Math.min(6,+sl_qn.value+1);sl_qn.dispatchEvent(new Event('input'))">â† (Yükselt)</button>
+            <button class="btn btn-sm btn-cyan" onclick="sl_qn.value=Math.max(0,+sl_qn.value-1);sl_qn.dispatchEvent(new Event('input'))">â (Alçalt)</button>
+          </div>
+          <div id="labReadout" class="box-def" style="margin:10px 0 0;font-size:13.5px;"></div>
+        </div>
+      </div>`;
+  } else if (activeLab === 'bloch') {
+    content = `
+      <div class="grid-2">
+        <div>
+          <canvas id="labCanvas" class="lab-canvas" style="cursor:grab;"></canvas>
+          <p style="font-size:11.5px;color:var(--muted);margin-top:6px;">💡 Bloch küresini fare/parmak ile sürükleyerek 3D döndürebilir, sağdaki kapılarla kübiti anında dönüştürebilirsin!</p>
+        </div>
+        <div class="card-sub">
+          <h3 style="font-size:15px;color:#fff;margin-bottom:10px;">Tek-Kübit Kuantum Kapıları</h3>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px;">
+            <button class="btn btn-sm btn-cyan" onclick="applyGate('H')">H (Hadamard)</button>
+            <button class="btn btn-sm btn-violet" onclick="applyGate('X')">X (NOT)</button>
+            <button class="btn btn-sm btn-violet" onclick="applyGate('Y')">Y</button>
+            <button class="btn btn-sm btn-violet" onclick="applyGate('Z')">Z (Faz)</button>
+            <button class="btn btn-sm btn-emerald" onclick="applyGate('S')">S (π/2)</button>
+            <button class="btn btn-sm btn-emerald" onclick="applyGate('T')">T (π/4)</button>
+            <button class="btn btn-sm btn-amber" onclick="applyGate('RX')">R_x(π/3)</button>
+            <button class="btn btn-sm btn-rose" onclick="resetQubit()">|0⟩ Sıfırla</button>
+          </div>
+          <div id="labReadout" class="box-def" style="margin:0;font-size:13.5px;"></div>
+        </div>
+      </div>`;
+  } else {
+    content = `
+      <div class="grid-2">
+        <div><canvas id="labCanvas" class="lab-canvas"></canvas></div>
+        <div class="card-sub">
+          <h3 style="font-size:15px;color:#fff;margin-bottom:10px;">Çift Yarık &amp; Heisenberg Belirsizliği</h3>
+          <div class="slider-row"><label>Yarık Aralığı d <b id="v_sd">3.0</b></label><input id="sl_sd" type="range" min="1.2" max="6.0" step="0.2" value="3.0"></div>
+          <div class="slider-row"><label>Dalga Paketi Genişliği σ_x <b id="v_sx">0.8</b></label><input id="sl_sx" type="range" min="0.25" max="2.2" step="0.05" value="0.8"></div>
+          <div style="margin:12px 0;">
+            <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:13px;color:#fff;">
+              <input id="chk_det" type="checkbox" style="width:16px;height:16px;accent-color:var(--rose);">
+              <span>👁️ Hangi-Yol (Which-Path) Dedektörü Açık (Girişimi Çökert)</span>
+            </label>
+          </div>
+          <div id="labReadout" class="box-def" style="margin:10px 0 0;font-size:13.5px;"></div>
+        </div>
+      </div>`;
+  }
+
+  return `
+    <div class="card">
+      <div style="display:flex;flex-wrap:wrap;gap:7px;margin-bottom:16px;padding-bottom:12px;border-bottom:1px solid var(--border);">
+        ${labButtons.map(([id, lbl]) => `<button class="btn btn-sm ${activeLab === id ? 'btn-violet' : ''}" onclick="stopAnim();activeLab='${id}';renderWorkspace();">${lbl}</button>`).join('')}
+      </div>
+      ${content}
+    </div>
+  `;
+}
+
+function getCanvasCtx() {
+  const c = document.getElementById('labCanvas');
+  if (!c) return null;
+  const dpr = window.devicePixelRatio || 1;
+  const rect = c.getBoundingClientRect();
+  c.width = Math.max(300, rect.width) * dpr;
+  c.height = Math.max(240, rect.height) * dpr;
+  const ctx = c.getContext('2d');
+  ctx.scale(dpr, dpr);
+  return { canvas: c, ctx, W: rect.width, H: rect.height };
+}
+
+// Persistent Qubit state: [ar, ai, br, bi] for |ψ⟩ = a|0⟩ + b|1⟩
+let qState = [1, 0, 0, 0];
+let blochRot = { yaw: 0.55, pitch: 0.32 };
+
+function initActiveLab() {
+  stopAnim();
+  const g = getCanvasCtx();
+  if (!g) return;
+  const { canvas, ctx, W, H } = g;
+
+  // LAB 1: 1D WELL SUPERPOSITION TIME EVOLUTION
+  if (activeLab === 'well') {
+    let t = 0, playing = true;
+    window.toggleWellPlay = () => {
+      playing = !playing;
+      const b = document.getElementById('wellToggleBtn');
+      if (b) b.textContent = playing ? '⏸ Duraklat' : '▶ Oynat';
+    };
+    const updateInfo = () => {
+      const n1 = +sl_n1.value, n2 = +sl_n2.value, p2 = (+sl_mix.value)/100, p1 = 1 - p2;
+      v_n1.textContent = n1; v_n2.textContent = n2; v_mix.textContent = sl_mix.value + '%';
+      const Eavg = p1*n1*n1 + p2*n2*n2;
+      const dE = Math.abs(n2*n2 - n1*n1);
+      labReadout.innerHTML = `<b>Durum:</b> ${M(`|\\Psi\\rangle = ${Math.sqrt(p1).toFixed(2)}|${n1}\\rangle + ${Math.sqrt(p2).toFixed(2)}|${n2}\\rangle`)}<br>
+        <b>Ortalama Enerji:</b> ${M(`\\langle H \\rangle = ${Eavg.toFixed(2)}\\,E_1`)}<br>
+        <b>Vuru Frekansı:</b> ${M(`\\omega_{12} = ${dE}\\,E_1/\\hbar`)} ${p2 === 0 || n1 === n2 ? '<span class="badge b-emerald">DURAĞAN</span>' : '<span class="badge b-cyan">SALINIMLI</span>'}`;
+    };
+    [sl_n1, sl_n2, sl_mix].forEach(el => el.oninput = updateInfo);
+    updateInfo();
+
+    const loop = () => {
+      if (activeTab !== 'labs' || activeLab !== 'well') return;
+      if (playing) t += 0.035;
+      const n1 = +sl_n1.value, n2 = +sl_n2.value, p2 = (+sl_mix.value)/100, p1 = 1 - p2;
+      const c1 = Math.sqrt(p1), c2 = Math.sqrt(p2);
+      const padL = 36, padR = 36, plotW = W - padL - padR, baseY = H - 45;
+
+      ctx.clearRect(0, 0, W, H);
+      // Walls
+      ctx.strokeStyle = '#64748b'; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(padL, 25); ctx.lineTo(padL, baseY); ctx.lineTo(W - padR, baseY); ctx.lineTo(W - padR, 25); ctx.stroke();
+
+      // Compute |Ψ(x,t)|² and ⟨x⟩
+      let xMean = 0, normSum = 0;
+      ctx.fillStyle = 'rgba(167,139,250,0.22)';
+      ctx.strokeStyle = '#a78bfa'; ctx.lineWidth = 2.6;
+      ctx.beginPath(); ctx.moveTo(padL, baseY);
+      const N = 160;
+      for (let i = 0; i <= N; i++) {
+        const u = i / N; // x / L
+        const s1 = Math.sqrt(2) * Math.sin(n1 * Math.PI * u);
+        const s2 = Math.sqrt(2) * Math.sin(n2 * Math.PI * u);
+        const ph1 = -n1 * n1 * t, ph2 = -n2 * n2 * t;
+        const re = c1 * s1 * Math.cos(ph1) + c2 * s2 * Math.cos(ph2);
+        const im = c1 * s1 * Math.sin(ph1) + c2 * s2 * Math.sin(ph2);
+        const prob = re*re + im*im;
+        xMean += u * prob; normSum += prob;
+        ctx.lineTo(padL + u * plotW, baseY - prob * (H - 95) / 3.8);
+      }
+      ctx.lineTo(W - padR, baseY); ctx.closePath(); ctx.fill(); ctx.stroke();
+
+      // Draw Real part of Ψ
+      ctx.strokeStyle = 'rgba(56,189,248,0.65)'; ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      for (let i = 0; i <= N; i++) {
+        const u = i / N;
+        const s1 = Math.sqrt(2) * Math.sin(n1 * Math.PI * u);
+        const s2 = Math.sqrt(2) * Math.sin(n2 * Math.PI * u);
+        const re = c1 * s1 * Math.cos(-n1*n1*t) + c2 * s2 * Math.cos(-n2*n2*t);
+        const px = padL + u * plotW, py = H/2 - re * 42;
+        i === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+
+      // Draw ⟨x⟩ marker
+      const xm = xMean / (normSum || 1);
+      ctx.strokeStyle = '#10b981'; ctx.lineWidth = 2; ctx.setLineDash([5,4]);
+      ctx.beginPath(); ctx.moveTo(padL + xm*plotW, 25); ctx.lineTo(padL + xm*plotW, baseY); ctx.stroke(); ctx.setLineDash([]);
+      ctx.fillStyle = '#10b981'; ctx.font = '12px monospace'; ctx.fillText(`⟨x⟩ = ${xm.toFixed(2)}L`, padL + xm*plotW - 36, baseY + 22);
+
+      animFrameId = requestAnimationFrame(loop);
+    };
+    loop();
+  }
+
+  // LAB 2: QUANTUM TUNNELING BARRIER
+  else if (activeLab === 'tunnel') {
+    const draw = () => {
+      const E = +sl_tE.value, V0 = +sl_tV.value, a = +sl_ta.value;
+      v_tE.textContent = E.toFixed(1); v_tV.textContent = V0.toFixed(1); v_ta.textContent = a.toFixed(2);
+      // ℏ²/(2m_e) ≈ 0.0381 eV·nm²
+      const c0 = 0.0381;
+      const k1 = Math.sqrt(E / c0);
+      let T = 1;
+      if (E < V0) {
+        const kap = Math.sqrt((V0 - E) / c0);
+        const sh = Math.sinh(kap * a);
+        T = 1 / (1 + (V0*V0 / (4 * E * (V0 - E))) * sh * sh);
+      } else if (E > V0) {
+        const k2 = Math.sqrt((E - V0) / c0);
+        const sn = Math.sin(k2 * a);
+        T = 1 / (1 + (V0*V0 / (4 * E * (E - V0))) * sn * sn);
+      } else {
+        T = 1 / (1 + (E * a * a) / (4 * c0));
+      }
+      const R = 1 - T;
+
+      ctx.clearRect(0, 0, W, H);
+      const bStart = W * 0.42, bWidth = Math.max(18, a * W * 0.42), bEnd = bStart + bWidth;
+      const baseY = H - 35, eScale = (H - 80) / 16;
+      const yV = baseY - V0 * eScale, yE = baseY - E * eScale;
+
+      // Barrier rectangle
+      ctx.fillStyle = 'rgba(244,63,94,0.18)'; ctx.strokeStyle = '#f43f5e'; ctx.lineWidth = 2;
+      ctx.fillRect(bStart, yV, bWidth, baseY - yV); ctx.strokeRect(bStart, yV, bWidth, baseY - yV);
+
+      // Energy line
+      ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 1.5; ctx.setLineDash([5,4]);
+      ctx.beginPath(); ctx.moveTo(15, yE); ctx.lineTo(W - 15, yE); ctx.stroke(); ctx.setLineDash([]);
+
+      // Incident + reflected wave on left
+      ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2.4; ctx.beginPath();
+      const ampL = 24, ampR = ampL * Math.sqrt(T), refAmp = Math.sqrt(R);
+      for (let px = 15; px <= bStart; px += 2) {
+        const u = (px - bStart) * 0.09 * Math.sqrt(E / 6);
+        const y = yE - ampL * (Math.cos(u) + refAmp * Math.cos(-u + 0.6)) * 0.65;
+        px === 15 ? ctx.moveTo(px, y) : ctx.lineTo(px, y);
+      }
+      ctx.stroke();
+
+      // Decay/oscillation inside barrier
+      ctx.strokeStyle = '#f43f5e'; ctx.lineWidth = 2.4; ctx.beginPath();
+      const yLeftEdge = yE - ampL * (1 + refAmp * Math.cos(0.6)) * 0.65;
+      for (let px = bStart; px <= bEnd; px += 2) {
+        const f = (px - bStart) / bWidth;
+        const y = E < V0
+          ? yE + (yLeftEdge - yE) * Math.pow(Math.sqrt(T) + 0.02, f)
+          : yE - ampL * 0.75 * Math.cos(f * Math.sqrt(E - V0 + 0.2) * 3.5);
+        px === bStart ? ctx.moveTo(px, y) : ctx.lineTo(px, y);
+      }
+      ctx.stroke();
+
+      // Transmitted wave on right
+      ctx.strokeStyle = '#10b981'; ctx.lineWidth = 2.4; ctx.beginPath();
+      for (let px = bEnd; px <= W - 15; px += 2) {
+        const u = (px - bEnd) * 0.09 * Math.sqrt(E / 6);
+        const y = yE - ampR * Math.cos(u);
+        px === bEnd ? ctx.moveTo(px, y) : ctx.lineTo(px, y);
+      }
+      ctx.stroke();
+
+      labReadout.innerHTML = `<b>Durum:</b> ${E < V0 ? '<span class="badge b-rose">TÜNELLEME (E < V₀)</span>' : '<span class="badge b-emerald">BARİYER ÜSTÜ (E ≥ V₀)</span>'}<br>
+        <b>Geçiş Katsayısı ${M('T')}:</b> <b style="color:var(--emerald);">${(T*100).toFixed(2)}%</b> &nbsp;|&nbsp; <b>Yansıma ${M('R')}:</b> <b style="color:var(--cyan);">${(R*100).toFixed(2)}%</b><br>
+        <b>Korunum Kontrolü:</b> ${M('R + T = 1.000')} ✓`;
+    };
+    [sl_tE, sl_tV, sl_ta].forEach(el => el.oninput = draw);
+    draw();
+  }
+
+  // LAB 3: QUANTUM HARMONIC OSCILLATOR (HERMITE POLYNOMIALS)
+  else if (activeLab === 'qho') {
+    const hermite = (n, x) => {
+      if (n === 0) return 1;
+      if (n === 1) return 2 * x;
+      let h0 = 1, h1 = 2 * x;
+      for (let k = 2; k <= n; k++) { const h2 = 2 * x * h1 - 2 * (k - 1) * h0; h0 = h1; h1 = h2; }
+      return h1;
+    };
+    const fact = n => n <= 1 ? 1 : n * fact(n - 1);
+    const draw = () => {
+      const n = +sl_qn.value, w = +sl_qw.value;
+      v_qn.textContent = n; v_qw.textContent = w.toFixed(1);
+      ctx.clearRect(0, 0, W, H);
+      const ox = W / 2, baseY = H - 30, sx = W / 9, sy = (H - 60) / 10;
+
+      // Parabola V(x) = 0.5 * w^2 * x^2
+      ctx.strokeStyle = '#64748b'; ctx.lineWidth = 2; ctx.beginPath();
+      for (let x = -4.2; x <= 4.2; x += 0.08) {
+        const py = baseY - (0.5 * w * w * x * x) * sy;
+        x === -4.2 ? ctx.moveTo(ox + x * sx, py) : ctx.lineTo(ox + x * sx, py);
+      }
+      ctx.stroke();
+
+      // Energy line E_n = (n + 0.5) * w
+      const En = (n + 0.5) * w;
+      const yE = baseY - Math.min(9.5, En) * sy;
+      const xTurn = Math.sqrt(2 * En) / w;
+      ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 1.5; ctx.setLineDash([5,4]);
+      ctx.beginPath(); ctx.moveTo(ox - xTurn*sx, yE); ctx.lineTo(ox + xTurn*sx, yE); ctx.stroke(); ctx.setLineDash([]);
+
+      // Turning point markers
+      ctx.fillStyle = '#f59e0b';
+      ctx.beginPath(); ctx.arc(ox - xTurn*sx, yE, 4.5, 0, Math.PI*2); ctx.arc(ox + xTurn*sx, yE, 4.5, 0, Math.PI*2); ctx.fill();
+
+      // ψ_n(x) and |ψ_n(x)|²
+      const norm = 1 / Math.sqrt(Math.pow(2, n) * fact(n) * Math.sqrt(Math.PI));
+      ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2.4; ctx.beginPath();
+      for (let x = -4.2; x <= 4.2; x += 0.05) {
+        const xi = Math.sqrt(w) * x;
+        const psi = norm * Math.pow(w, 0.25) * hermite(n, xi) * Math.exp(-0.5 * xi * xi);
+        const py = yE - psi * 52;
+        x === -4.2 ? ctx.moveTo(ox + x*sx, py) : ctx.lineTo(ox + x*sx, py);
+      }
+      ctx.stroke();
+
+      ctx.fillStyle = 'rgba(167,139,250,0.22)'; ctx.strokeStyle = '#a78bfa'; ctx.lineWidth = 1.8;
+      ctx.beginPath(); ctx.moveTo(ox - 4.2*sx, yE);
+      for (let x = -4.2; x <= 4.2; x += 0.05) {
+        const xi = Math.sqrt(w) * x;
+        const psi = norm * Math.pow(w, 0.25) * hermite(n, xi) * Math.exp(-0.5 * xi * xi);
+        ctx.lineTo(ox + x*sx, yE - psi*psi * 75);
+      }
+      ctx.lineTo(ox + 4.2*sx, yE); ctx.closePath(); ctx.fill(); ctx.stroke();
+
+      labReadout.innerHTML = `<b>Enerji:</b> ${M(`E_${n} = (${n} + \\frac{1}{2})\\hbar\\omega = ${(n+0.5).toFixed(1)}\\,\\hbar\\omega`)}<br>
+        <b>Düğüm (Node) Sayısı:</b> ${n} &nbsp;|&nbsp; <b>Parite:</b> ${n % 2 === 0 ? 'Çift (+1)' : 'Tek (−1)'}<br>
+        <b>Klasik Dönüm Noktaları (sarı):</b> ${M(`x_t = \\pm ${xTurn.toFixed(2)}`)} — dışındaki mor kuyruklar klasik olarak yasak bölgeye sızan kuantum olasılığıdır!`;
+    };
+    [sl_qn, sl_qw].forEach(el => el.oninput = draw);
+    draw();
+  }
+
+  // LAB 4: INTERACTIVE 3D BLOCH SPHERE & QUANTUM GATES
+  else if (activeLab === 'bloch') {
+    const project = (x, y, z) => {
+      const cy = Math.cos(blochRot.yaw), sy = Math.sin(blochRot.yaw);
+      const cp = Math.cos(blochRot.pitch), sp = Math.sin(blochRot.pitch);
+      const x1 = x * cy - y * sy, y1 = x * sy + y * cy;
+      const y2 = y1 * cp - z * sp, z2 = y1 * sp + z * cp;
+      const R = Math.min(W, H) * 0.36;
+      return { px: W / 2 + x1 * R, py: H / 2 - z2 * R, depth: y2 };
+    };
+    const draw = () => {
+      const [ar, ai, br, bi] = qState;
+      const bx = 2 * (ar*br + ai*bi);
+      const by = 2 * (ar*bi - ai*br);
+      const bz = (ar*ar + ai*ai) - (br*br + bi*bi);
+      const p0 = ar*ar + ai*ai, p1 = br*br + bi*bi;
+
+      ctx.clearRect(0, 0, W, H);
+      const R = Math.min(W, H) * 0.36;
+      // Outer sphere silhouette
+      ctx.fillStyle = 'rgba(167,139,250,0.06)'; ctx.strokeStyle = '#475569'; ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.arc(W/2, H/2, R, 0, Math.PI*2); ctx.fill(); ctx.stroke();
+
+      // Equator & meridians
+      const drawCircle = fn => {
+        ctx.beginPath();
+        for (let t = 0; t <= Math.PI * 2 + 0.05; t += 0.1) {
+          const [x, y, z] = fn(t);
+          const p = project(x, y, z);
+          t === 0 ? ctx.moveTo(p.px, p.py) : ctx.lineTo(p.px, p.py);
+        }
+        ctx.stroke();
+      };
+      ctx.strokeStyle = 'rgba(148,163,184,0.22)'; ctx.lineWidth = 1.1;
+      drawCircle(t => [Math.cos(t), Math.sin(t), 0]);
+      drawCircle(t => [Math.cos(t), 0, Math.sin(t)]);
+      drawCircle(t => [0, Math.cos(t), Math.sin(t)]);
+
+      // Axes
+      const o = project(0,0,0);
+      const axes = [[1,0,0,'+x (|+⟩)','#10b981'],[0,1,0,'+y (|+i⟩)','#f59e0b'],[0,0,1,'|0⟩ (+z)','#38bdf8'],[0,0,-1,'|1⟩ (−z)','#94a3b8']];
+      axes.forEach(([x,y,z,lbl,col]) => {
+        const p = project(x*1.12, y*1.12, z*1.12);
+        ctx.strokeStyle = 'rgba(148,163,184,0.45)'; ctx.lineWidth = 1.2;
+        ctx.beginPath(); ctx.moveTo(o.px, o.py); ctx.lineTo(p.px, p.py); ctx.stroke();
+        ctx.fillStyle = col; ctx.font = 'bold 11.5px monospace'; ctx.fillText(lbl, p.px + 4, p.py + 4);
+      });
+
+      // State Bloch Vector
+      const pv = project(bx, by, bz);
+      ctx.strokeStyle = '#a78bfa'; ctx.lineWidth = 3.2;
+      ctx.beginPath(); ctx.moveTo(o.px, o.py); ctx.lineTo(pv.px, pv.py); ctx.stroke();
+      ctx.fillStyle = '#38bdf8'; ctx.beginPath(); ctx.arc(pv.px, pv.py, 7, 0, Math.PI*2); ctx.fill();
+      ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.8; ctx.stroke();
+
+      const fmtC = (r, i) => `${r.toFixed(2)}${i >= 0 ? '+' : ''}${i.toFixed(2)}i`;
+      labReadout.innerHTML = `<b>Durum:</b> ${M('|\\psi\\rangle = ')} (${fmtC(ar,ai)})${M('|0\\rangle')} + (${fmtC(br,bi)})${M('|1\\rangle')}<br>
+        <b>Ölçüm Olasılıkları:</b> ${M('P(|0\\rangle) = ')} <b style="color:var(--cyan);">${(p0*100).toFixed(1)}%</b> &nbsp;|&nbsp; ${M('P(|1\\rangle) = ')} <b style="color:var(--violet);">${(p1*100).toFixed(1)}%</b><br>
+        <b>Bloch Vektörü:</b> (${bx.toFixed(2)}, ${by.toFixed(2)}, ${bz.toFixed(2)})`;
+    };
+
+    const mulMat = (M2) => {
+      // M2 = [[m00r,m00i, m01r,m01i], [m10r,m10i, m11r,m11i]]
+      const [ar, ai, br, bi] = qState;
+      const cm = (r1,i1,r2,i2) => [r1*r2 - i1*i2, r1*i2 + i1*r2];
+      const [a1r,a1i] = cm(M2[0][0],M2[0][1],ar,ai), [a2r,a2i] = cm(M2[0][2],M2[0][3],br,bi);
+      const [b1r,b1i] = cm(M2[1][0],M2[1][1],ar,ai), [b2r,b2i] = cm(M2[1][2],M2[1][3],br,bi);
+      qState = [a1r+a2r, a1i+a2i, b1r+b2r, b1i+b2i];
+      draw();
+    };
+    const s2 = Math.SQRT1_2;
+    window.applyGate = gName => {
+      if (gName === 'H') mulMat([[s2,0, s2,0], [s2,0, -s2,0]]);
+      else if (gName === 'X') mulMat([[0,0, 1,0], [1,0, 0,0]]);
+      else if (gName === 'Y') mulMat([[0,0, 0,-1], [0,1, 0,0]]);
+      else if (gName === 'Z') mulMat([[1,0, 0,0], [0,0, -1,0]]);
+      else if (gName === 'S') mulMat([[1,0, 0,0], [0,0, 0,1]]);
+      else if (gName === 'T') mulMat([[1,0, 0,0], [0,0, s2,s2]]);
+      else if (gName === 'RX') { const c = Math.cos(Math.PI/6), s = Math.sin(Math.PI/6); mulMat([[c,0, 0,-s],[0,-s, c,0]]); }
+    };
+    window.resetQubit = () => { qState = [1, 0, 0, 0]; draw(); };
+
+    let dragging = false, lastX = 0, lastY = 0;
+    const onD = e => { dragging = true; const p = e.touches ? e.touches[0] : e; lastX = p.clientX; lastY = p.clientY; };
+    const onM = e => {
+      if (!dragging) return;
+      e.preventDefault();
+      const p = e.touches ? e.touches[0] : e;
+      blochRot.yaw += (p.clientX - lastX) * 0.012;
+      blochRot.pitch = Math.max(-1.3, Math.min(1.3, blochRot.pitch + (p.clientY - lastY) * 0.012));
+      lastX = p.clientX; lastY = p.clientY; draw();
+    };
+    const onU = () => { dragging = false; };
+    canvas.onmousedown = onD; window.onmousemove = onM; window.onmouseup = onU;
+    canvas.ontouchstart = onD; canvas.ontouchmove = onM; canvas.ontouchend = onU;
+    draw();
+  }
+
+  // LAB 5: DOUBLE SLIT & HEISENBERG WAVE PACKET
+  else {
+    const draw = () => {
+      const d = +sl_sd.value, sx = +sl_sx.value, detOn = chk_det.checked;
+      const sp = 0.5 / sx;
+      v_sd.textContent = d.toFixed(1); v_sx.textContent = sx.toFixed(2);
+      ctx.clearRect(0, 0, W, H);
+
+      // Top half: Double slit intensity pattern
+      const midY = H * 0.48;
+      ctx.fillStyle = '#94a3b8'; ctx.font = '11px monospace'; ctx.fillText(detOn ? 'Çift Yarık (Dedektör AÇIK — Girişim Yok)' : 'Çift Yarık Girişim Deseni |ψ₁ + ψ₂|²', 16, 20);
+      ctx.strokeStyle = detOn ? '#f43f5e' : '#10b981'; ctx.lineWidth = 2.4; ctx.beginPath();
+      for (let px = 20; px <= W - 20; px += 2) {
+        const u = ((px - W/2) / (W/2)) * 4;
+        const env = Math.exp(-u * u / 3.2);
+        const I = detOn ? env * 0.55 : env * Math.pow(Math.cos(d * u * 1.4), 2);
+        const py = midY - 12 - I * (midY - 40);
+        px === 20 ? ctx.moveTo(px, py) : ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+
+      // Bottom half: Position vs Momentum Gaussian (Heisenberg)
+      ctx.strokeStyle = '#1e293b'; ctx.beginPath(); ctx.moveTo(15, midY + 4); ctx.lineTo(W - 15, midY + 4); ctx.stroke();
+      ctx.fillStyle = '#38bdf8'; ctx.fillText(`Konum |ψ(x)|² (σ_x=${sx.toFixed(2)})`, 16, midY + 22);
+      ctx.fillStyle = '#a78bfa'; ctx.fillText(`Momentum |φ(p)|² (σ_p=${sp.toFixed(2)})`, W/2 + 12, midY + 22);
+
+      // Position Gaussian (left)
+      const cx1 = W * 0.25, cx2 = W * 0.75, botY = H - 20;
+      ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2.3; ctx.beginPath();
+      for (let i = -80; i <= 80; i += 2) {
+        const x = i / 26;
+        const val = Math.exp(-x*x / (2*sx*sx));
+        const py = botY - val * (H - midY - 52);
+        i === -80 ? ctx.moveTo(cx1 + i, py) : ctx.lineTo(cx1 + i, py);
+      }
+      ctx.stroke();
+
+      // Momentum Gaussian (right)
+      ctx.strokeStyle = '#a78bfa'; ctx.lineWidth = 2.3; ctx.beginPath();
+      for (let i = -80; i <= 80; i += 2) {
+        const p = i / 26;
+        const val = Math.exp(-p*p / (2*sp*sp));
+        const py = botY - val * (H - midY - 52);
+        i === -80 ? ctx.moveTo(cx2 + i, py) : ctx.lineTo(cx2 + i, py);
+      }
+      ctx.stroke();
+
+      labReadout.innerHTML = `<b>Heisenberg Çarpımı:</b> ${M(`\\sigma_x \\cdot \\sigma_p = ${sx.toFixed(2)} \\times ${sp.toFixed(2)} = 0.50\\,\\hbar`)} (Minimum Belirsizlik Paketi!)<br>
+        <b>Gözlem:</b> ${M('\\sigma_x')} daraldıkça ${M('\\sigma_p')} otomatik olarak genişler!`;
+    };
+    [sl_sd, sl_sx, chk_det].forEach(el => el.oninput = draw);
+    draw();
+  }
+}
+
+// --- TAB 3: PEDAGOGICALLY ORDERED QUESTION BANK ---
+function startQuiz(mode, unitIdx = 0) {
+  stopTimer();
+  let qs = [], timer = 0;
+
+  if (mode === 'missed') {
+    qs = [...state.missed];
+    if (!qs.length) { showToast('Yanlışlarım defterin boş — harikasın!'); return; }
+  } else if (mode === 'unit') {
+    const plan = ['Kolay','Kolay','Kolay','Kolay','Orta','Orta','Orta','Zor','Zor','Zor'];
+    qs = plan.map(d => generateQuestion(unitIdx, d));
+  } else if (mode === 'midterm') {
+    timer = 40 * 60;
+    for (let u = 0; u < 4; u++) ['Kolay','Kolay','Orta','Orta','Zor','Zor'].forEach(d => qs.push(generateQuestion(u, d)));
+  } else {
+    timer = 60 * 60;
+    for (let u = 0; u < 7; u++) ['Kolay','Kolay','Orta','Orta','Zor'].forEach(d => qs.push(generateQuestion(u, d)));
+  }
+
+  quiz = { active: true, mode, unitIdx, questions: qs, idx: 0, correct: 0, answered: false, chosen: -1, showHint: false, finished: false, timerSec: timer, timerId: null };
+  if (timer > 0) {
+    quiz.timerId = setInterval(() => {
+      quiz.timerSec--;
+      const el = document.getElementById('qTimer');
+      if (el) el.textContent = fmtClock(quiz.timerSec);
+      if (quiz.timerSec <= 0) { stopTimer(); quiz.finished = true; renderWorkspace(); }
+    }, 1000);
+  }
+  renderWorkspace();
+}
+function fmtClock(s) { return `${String(Math.floor(s/60)).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`; }
+
+function answerQuiz(i) {
+  if (quiz.answered) return;
+  const q = quiz.questions[quiz.idx];
+  quiz.answered = true; quiz.chosen = i;
+  const ok = i === q.ansIdx;
+  state.solved++;
+  if (ok) {
+    quiz.correct++; state.correct++; state.streak++; state.xp += 15;
+    state.missed = state.missed.filter(m => m.q !== q.q);
+    showToast('Doğru! +15 XP');
+  } else {
+    state.streak = 0; state.xp += 3;
+    if (!state.missed.some(m => m.q === q.q)) state.missed.push(q);
+    showToast('Yanlış — Yanlışlarım Defterine eklendi (+3 XP)');
+  }
+  saveState(); updateHUD(); renderWorkspace();
+}
+function nextQuizQ() {
+  if (quiz.idx + 1 >= quiz.questions.length) { stopTimer(); quiz.finished = true; }
+  else { quiz.idx++; quiz.answered = false; quiz.chosen = -1; quiz.showHint = false; }
+  renderWorkspace();
+}
+function getGrade(pct) {
+  if (pct >= 90) return 'AA'; if (pct >= 85) return 'BA'; if (pct >= 80) return 'BB';
+  if (pct >= 75) return 'CB'; if (pct >= 70) return 'CC'; if (pct >= 60) return 'DC';
+  if (pct >= 50) return 'DD'; return 'FF';
+}
+
+function renderQuiz() {
+  const header = `
+    <div class="card" style="margin-bottom:16px;">
+      <div class="sec-label" style="color:var(--violet);">1. Ünite Bazlı Testler (10 Soru: 4 Kolay → 3 Orta → 3 Zor)</div>
+      <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px;">
+        ${UNITS.map((u, i) => `<button class="btn btn-sm ${quiz.mode==='unit'&&quiz.unitIdx===i?'btn-violet':''}" onclick="startQuiz('unit',${i})">${u}</button>`).join('')}
+      </div>
+      <div class="sec-label" style="color:var(--cyan);">2. Süreli İTÜ FIZ 311E / MIT 8.04 Sınav Simülasyonları</div>
+      <div style="display:flex;flex-wrap:wrap;gap:7px;">
+        <button class="btn btn-sm ${quiz.mode==='midterm'?'btn-amber':''}" onclick="startQuiz('midterm')">Vize Simülasyonu (Ünite 1-4 • 24 Soru • 40dk)</button>
+        <button class="btn btn-sm ${quiz.mode==='final'?'btn-emerald':''}" onclick="startQuiz('final')">Final Simülasyonu (Ünite 1-7 • 35 Soru • 60dk)</button>
+        <button class="btn btn-sm btn-rose" onclick="startQuiz('missed')">Yanlışlarım Defteri (${state.missed.length})</button>
+      </div>
+    </div>`;
+
+  if (quiz.finished) {
+    const pct = Math.round((quiz.correct / quiz.questions.length) * 100);
+    return header + `
+      <div class="card" style="text-align:center;padding:34px;">
+        <div style="font-size:44px;margin-bottom:8px;">${pct >= 75 ? '🏆' : '⚛️'}</div>
+        <h2 style="font-size:22px;color:#fff;margin-bottom:6px;">Sınav Tamamlandı!</h2>
+        <p style="font-size:16px;margin-bottom:18px;">Doğru: <b style="color:var(--emerald);">${quiz.correct} / ${quiz.questions.length}</b> (%${pct}) • Harf Notu: <b style="color:var(--cyan);">${getGrade(pct)}</b></p>
+        <button class="btn btn-violet" onclick="startQuiz('${quiz.mode}', ${quiz.unitIdx})">Yeni Sayılarla Tekrar Çöz</button>
+      </div>`;
+  }
+
+  const q = quiz.questions[quiz.idx];
+  if (!q) return header;
+  const dCls = q.diff === 'Kolay' ? 'b-emerald' : q.diff === 'Orta' ? 'b-amber' : 'b-rose';
+
+  return header + `
+    <div class="card">
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:14px;">
+        <div style="display:flex;gap:8px;align-items:center;">
+          <span class="badge ${dCls}">${q.diff}</span>
+          <span class="badge b-violet">${q.unitName}</span>
+        </div>
+        <div class="mono" style="font-size:12.5px;display:flex;gap:12px;">
+          ${quiz.timerSec > 0 ? `<span style="color:var(--amber);">⏱ <b id="qTimer">${fmtClock(quiz.timerSec)}</b></span>` : ''}
+          <span>Soru ${quiz.idx + 1} / ${quiz.questions.length} • Doğru: <b style="color:var(--emerald);">${quiz.correct}</b></span>
+        </div>
+      </div>
+
+      <div class="card-sub" style="font-size:15.5px;font-weight:600;color:#fff;margin-bottom:15px;">${q.q}</div>
+
+      <div class="grid-2" style="margin-bottom:14px;">
+        ${q.opts.map((o, i) => {
+          let cls = '';
+          if (quiz.answered) {
+            if (i === q.ansIdx) cls = 'correct';
+            else if (i === quiz.chosen) cls = 'wrong';
+          }
+          return `<button class="opt-btn ${cls}" ${quiz.answered ? 'disabled' : ''} onclick="answerQuiz(${i})">
+            <span class="mono" style="color:var(--muted);">${['A','B','C','D'][i]})</span><span>${o}</span>
+          </button>`;
+        }).join('')}
+      </div>
+
+      ${!quiz.answered ? `
+        <button class="btn btn-sm" onclick="quiz.showHint=!quiz.showHint;renderWorkspace();">💡 İpucu ${quiz.showHint ? 'Gizle' : 'Göster'}</button>
+        ${quiz.showHint ? `<div class="box-trap" style="margin-top:10px;font-size:13.5px;">${q.hint}</div>` : ''}
+      ` : `
+        <div class="box-def" style="margin-bottom:14px;">
+          <div class="sec-label" style="color:var(--cyan);">Adım Adım Çözüm</div>
+          <div style="font-size:14.5px;">${q.steps}</div>
+        </div>
+        <button class="btn btn-violet" onclick="nextQuizQ()">${quiz.idx + 1 >= quiz.questions.length ? 'Sonucu Gör →' : 'Sonraki Soru →'}</button>
+      `}
+    </div>`;
+}
+
+// --- TAB 4: 14 CLASSIC WRITTEN EXAMS ---
+function renderClassic() {
+  return `
+    <div style="display:flex;flex-direction:column;gap:14px;">
+      <div class="card-sub" style="font-size:13.5px;color:var(--muted);">
+        Gerçek İTÜ FIZ 311E ve MIT 8.04 / 8.05 yazılı sınav standartlarında hazırlanmış 14 klasik soru. Önce kağıt-kalemle türetmeyi dene, ardından ipucu ve tam çözümü aç.
+      </div>
+      ${CLASSIC_EXAMS.map((ex, i) => `
+        <div class="card">
+          <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
+            <span class="badge b-violet">Soru ${i + 1}</span>
+            <span class="badge b-cyan">Ünite ${ex.unit}</span>
+            <span class="badge b-amber">${ex.tag}</span>
+          </div>
+          <div style="font-size:15px;font-weight:600;color:#fff;margin-bottom:12px;">${ex.q}</div>
+          <details style="margin-bottom:8px;">
+            <summary style="cursor:pointer;font-size:13px;font-weight:600;color:var(--amber);">💡 İpucu Aç</summary>
+            <div class="box-trap" style="margin-top:8px;font-size:14px;">${ex.hint}</div>
+          </details>
+          <details>
+            <summary style="cursor:pointer;font-size:13px;font-weight:600;color:var(--emerald);">✅ Tam Yazılı Çözümü Göster</summary>
+            <div class="box-ex" style="margin-top:8px;font-size:14px;line-height:1.75;">${ex.sol}</div>
+          </details>
+        </div>
+      `).join('')}
+    </div>`;
+}
+
+// --- TAB 5: PRINTABLE A4 SUMMARY ---
+function renderCheat() {
+  return `
+    <div class="card">
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:16px;padding-bottom:12px;border-bottom:1px solid var(--border);">
+        <div>
+          <h2 style="font-size:20px;font-weight:800;color:#fff;">📄 Kuantum Fiziği — A4 Postüla, Formül &amp; Tuzak Özeti</h2>
+          <p style="font-size:12.5px;color:var(--muted);">Sınav öncesi tek sayfalık yazdırılabilir başvuru kartı.</p>
+        </div>
+        <button class="btn btn-violet no-print" onclick="window.print()">🖨️ A4 Yazdır / PDF</button>
+      </div>
+
+      <div class="grid-2" style="margin-bottom:16px;">
+        <div class="box-def" style="margin:0;">
+          <div class="sec-label" style="color:var(--cyan);">1. Temel Denklemler &amp; 1D Potansiyeller</div>
+          <div style="font-size:13.5px;line-height:1.85;">
+            • TDSE: ${M('i\\hbar \\frac{\\partial\\Psi}{\\partial t} = \\hat{H}\\Psi')}, &nbsp; ${M('\\hat{p} = -i\\hbar\\frac{\\partial}{\\partial x}')}<br>
+            • Sonsuz Kuyu: ${M('E_n = \\frac{n^2\\pi^2\\hbar^2}{2mL^2}')} (${M('n=1,2,\\dots')})<br>
+            • QHO: ${M('E_n = (n+\\frac{1}{2})\\hbar\\omega')}, ${M('[\\hat{a},\\hat{a}^\\dagger]=1')}<br>
+            • Tünelleme: ${M('T \\approx \\frac{16E(V_0-E)}{V_0^2}e^{-2\\kappa a}')}, ${M('R+T=1')}
+          </div>
+        </div>
+        <div class="box-def" style="margin:0;">
+          <div class="sec-label" style="color:var(--cyan);">2. Hilbert Uzayı, Komütatör &amp; Belirsizlik</div>
+          <div style="font-size:13.5px;line-height:1.85;">
+            • ${M('[\\hat{x},\\hat{p}] = i\\hbar')}, &nbsp; ${M('\\sigma_x\\sigma_p \\ge \\frac{\\hbar}{2}')}<br>
+            • Robertson: ${M('\\sigma_A\\sigma_B \\ge \\left|\\frac{1}{2i}\\langle[\\hat{A},\\hat{B}]\\rangle\\right|')}<br>
+            • Born Kuralı: ${M('P(a_n) = |\\langle a_n|\\psi\\rangle|^2')}<br>
+            • Zaman Evrimi: ${M('|\\psi(t)\\rangle = e^{-i\\hat{H}t/\\hbar}|\\psi(0)\\rangle')}
+          </div>
+        </div>
+        <div class="box-def" style="margin:0;">
+          <div class="sec-label" style="color:var(--cyan);">3. Açısal Momentum, Hidrojen &amp; Spin</div>
+          <div style="font-size:13.5px;line-height:1.85;">
+            • ${M('\\hat{L}^2 Y_\\ell^m = \\hbar^2\\ell(\\ell+1)Y_\\ell^m')}, ${M('\\hat{L}_z = m\\hbar')}<br>
+            • Hidrojen: ${M('E_n = -\\frac{13.6\\text{ eV}}{n^2}')}, ${M('a_0 \\approx 0.529\\text{ Å}')}<br>
+            • Dejenerelik: ${M('n^2')} (yörünge), ${M('2n^2')} (spin dahil)<br>
+            • Pauli: ${M('\\sigma_i^2 = I')}, ${M('[\\sigma_x,\\sigma_y]=2i\\sigma_z')}
+          </div>
+        </div>
+        <div class="box-def" style="margin:0;">
+          <div class="sec-label" style="color:var(--cyan);">4. Pertürbasyon, Dolanıklık &amp; Kübitler</div>
+          <div style="font-size:13.5px;line-height:1.85;">
+            • 1. Mertebe: ${M('E_n^{(1)} = \\langle\\psi_n^0|\\hat{H}\'|\\psi_n^0\\rangle')}<br>
+            • Varyasyonel: ${M('E_{\\text{gs}} \\le \\langle\\psi|\\hat{H}|\\psi\\rangle')}<br>
+            • Bell CHSH: Klasik ${M('\\le 2')} vs Kuantum ${M('2\\sqrt{2}')}<br>
+            • Kapılar: ${M('H|0\\rangle = |+\\rangle')}, ${M('HZH = X')}
+          </div>
+        </div>
+      </div>
+
+      <div class="box-trap" style="margin:0;">
+        <div class="sec-label" style="color:var(--amber);">⚠️ En Sık Düşülen 8 Kuantum Vize / Final Tuzağı</div>
+        <ol style="padding-left:18px;font-size:13.5px;line-height:1.8;">
+          <li>Süperpozisyonda her enerji öz-durumu KENDİ enerjisi ${M('e^{-iE_n t/\\hbar}')} ile zaman evrimi geçirir!</li>
+          <li>Sonsuz kuyuda ${M('n=1,2,\\dots')} (${M('n=0')} yasak!), Harmonik salınıcıda ise ${M('n=0,1,2,\\dots')} (${M('E_0 = \\frac{1}{2}\\hbar\\omega')}).</li>
+          <li>3D radyal olasılık yoğunluğunda ${M('r^2')} hacim faktörünü (${M('|R(r)|^2 r^2 dr')}) asla unutma.</li>
+          <li>${M('\\hat{L}^2')} özdeğeri ${M('\\ell^2\\hbar^2')} değil ${M('\\ell(\\ell+1)\\hbar^2')}'dir.</li>
+          <li>Hidrojen 1s'de en olası yarıçap ${M('a_0')}, ortalama yarıçap ${M('\\langle r\\rangle = 1.5\\,a_0')}'dır.</li>
+          <li>Bra vektörü alırken skaler katsayıların kompleks eşleniğini (${M('c \\to c^*')}) almayı unutma.</li>
+          <li>Bloch küresinde dik durumlar (${M('|0\\rangle, |1\\rangle')}) 90° değil <strong>180° zıt kutuplardadır</strong>.</li>
+          <li>Dolanıklık ışıktan hızlı iletişim sağlamaz; bilinmeyen bir kübit durumu kopyalanamaz (No-Cloning).</li>
+        </ol>
+      </div>
+    </div>`;
+}
+
+// ============================================================================
+// 8. MODULE MANAGER MODAL
+// ============================================================================
+function openModuleModal() { document.getElementById('moduleModal').classList.add('open'); }
+function closeModuleModal() { document.getElementById('moduleModal').classList.remove('open'); }
+function importModuleJSON() {
+  const txt = document.getElementById('jsonImportArea').value.trim();
+  if (!txt) { showToast('Lütfen geçerli bir JSON modül paketi yapıştır.'); return; }
+  try {
+    const parsed = JSON.parse(txt);
+    if (!parsed.title) throw new Error('title alanı eksik');
+    localStorage.setItem('omega_custom_module_' + Date.now(), txt);
+    showToast(`"${parsed.title}" modülü doğrulandı ve yerel depoya kaydedildi!`);
+    closeModuleModal();
+  } catch (err) {
+    showToast('Geçersiz JSON formatı: ' + err.message);
+  }
+}
+function exportCurrentSummary() {
+  const el = document.createElement('textarea');
+  el.value = JSON.stringify(state, null, 2);
+  document.body.appendChild(el);
+  el.select();
+  try { document.execCommand('copy'); showToast('Kuantum ilerleme JSON verisi panoya kopyalandı!'); }
+  catch (e) { showToast('Kopyalama desteklenmedi.'); }
+  document.body.removeChild(el);
+}
+
+// ============================================================================
+// 9. BOOT
+// ============================================================================
+window.onload = function () {
+  updateHUD();
+  renderWorkspace();
+  window.addEventListener('resize', () => {
+    if (activeTab === 'labs') initActiveLab();
+  });
+};
+</script>
+</body>
+</html>

@@ -1,0 +1,1917 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OMEGA Akademi — Modül 5: Reel &amp; Kompleks Analiz (İTÜ MAT 313E/314E • MIT 18.100A/18.04)</title>
+<style>
+  :root {
+    --bg: #080a14;
+    --bg2: #0f1324;
+    --card: #141a30;
+    --elev: #1c2442;
+    --border: #273259;
+    --border-hi: #3b4b82;
+    --text: #e2e8f0;
+    --muted: #94a3b8;
+    --rose: #f43f5e;
+    --pink: #fb7185;
+    --cyan: #38bdf8;
+    --emerald: #10b981;
+    --violet: #a78bfa;
+    --amber: #f59e0b;
+    --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    --font-mono: 'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Consolas, monospace;
+    --font-math: 'Cambria Math', 'STIX Two Math', Georgia, 'Times New Roman', serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    min-height: 100%;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-sans);
+    line-height: 1.62;
+    overflow-x: hidden;
+  }
+  body {
+    background-image:
+      radial-gradient(circle at 12% 7%, rgba(244,63,94,0.11) 0%, transparent 38%),
+      radial-gradient(circle at 88% 12%, rgba(56,189,248,0.10) 0%, transparent 38%),
+      radial-gradient(circle at 50% 94%, rgba(167,139,250,0.08) 0%, transparent 40%);
+  }
+
+  ::-webkit-scrollbar { width: 7px; height: 7px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: #232d52; border-radius: 99px; }
+  ::-webkit-scrollbar-thumb:hover { background: #36457a; }
+
+  /* Offline Crisp Real & Complex Analysis Math Rendering */
+  .m { font-family: var(--font-math); font-style: italic; color: #f8fafc; font-size: 1.05em; }
+  .m .op { font-style: normal; font-family: var(--font-math); }
+  .m .bf { font-style: normal; font-weight: 700; font-family: var(--font-math); }
+  .m sub, .m sup { font-size: 0.72em; line-height: 0; position: relative; vertical-align: baseline; font-style: normal; }
+  .m sup { top: -0.48em; }
+  .m sub { bottom: -0.24em; }
+  .m .sqrt { display: inline-flex; align-items: baseline; margin: 0 2px; }
+  .m .sqrt-rad { font-style: normal; font-size: 1.12em; line-height: 1; margin-right: 1px; }
+  .m .sqrt-in { border-top: 1.4px solid #cbd5e1; padding: 0 3px; line-height: 1.25; }
+  .m .overbar { border-top: 1.3px solid #f8fafc; padding-top: 1px; display: inline-block; line-height: 1.05; }
+  .mono { font-family: var(--font-mono); }
+
+  .frac {
+    display: inline-flex; flex-direction: column; align-items: center;
+    vertical-align: middle; margin: 0 3px; font-size: 0.92em; line-height: 1.15;
+    font-family: var(--font-math); font-style: italic;
+  }
+  .frac > span:first-child { border-bottom: 1.4px solid #cbd5e1; padding: 0 4px 1px; }
+  .frac > span:last-child { padding: 1px 4px 0; }
+
+  .vec {
+    display: inline-flex; flex-direction: column; align-items: center;
+    vertical-align: middle; padding: 2px 6px; margin: 0 3px;
+    border-left: 1.8px solid #94a3b8; border-right: 1.8px solid #94a3b8;
+    border-radius: 5px; font-family: var(--font-math); font-size: 0.92em; line-height: 1.25;
+    color: #f8fafc; background: rgba(15, 19, 36, 0.55);
+  }
+  .mat {
+    display: inline-grid; gap: 2px 10px; align-items: center; justify-items: center;
+    vertical-align: middle; padding: 4px 8px; margin: 2px 4px;
+    border-left: 2px solid #94a3b8; border-right: 2px solid #94a3b8;
+    border-radius: 6px; font-family: var(--font-math); font-size: 0.93em; line-height: 1.25;
+    color: #f8fafc; background: rgba(15, 19, 36, 0.55);
+  }
+
+  /* Top HUD */
+  .topbar {
+    position: sticky; top: 0; z-index: 40;
+    background: rgba(8, 10, 20, 0.93); backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+  }
+  .topbar-inner {
+    max-width: 1360px; margin: 0 auto; padding: 10px 18px;
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+  }
+  .brand { display: flex; align-items: center; gap: 11px; }
+  .logo {
+    width: 38px; height: 38px; border-radius: 11px; display: grid; place-items: center;
+    font-weight: 900; font-size: 20px; color: #fff;
+    background: linear-gradient(135deg, var(--rose), var(--violet), var(--cyan));
+    box-shadow: 0 4px 16px rgba(244,63,94,0.34);
+  }
+  .hud-group { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .pill {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 5px 10px; border-radius: 9px; font-size: 12px; font-weight: 600;
+    background: var(--card); border: 1px solid var(--border);
+  }
+
+  /* Buttons */
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    padding: 8px 14px; border-radius: 10px; border: 1px solid var(--border-hi);
+    background: var(--elev); color: var(--text); font-size: 12.5px; font-weight: 600;
+    cursor: pointer; transition: all 0.16s ease; font-family: inherit;
+  }
+  .btn:hover:not(:disabled) { border-color: var(--pink); background: #242f54; transform: translateY(-1px); }
+  .btn:disabled { opacity: 0.42; cursor: not-allowed; }
+  .btn-sm { padding: 5px 10px; font-size: 11.5px; border-radius: 8px; }
+  .btn-rose-solid { background: linear-gradient(135deg, #f43f5e, #e11d48); border-color: transparent; color: #fff; font-weight: 700; }
+  .btn-cyan { background: linear-gradient(135deg, #38bdf8, #0284c7); border-color: transparent; color: #04131f; font-weight: 700; }
+  .btn-emerald { background: linear-gradient(135deg, #10b981, #059669); border-color: transparent; color: #021a11; font-weight: 700; }
+  .btn-violet { background: linear-gradient(135deg, #a78bfa, #7c3aed); border-color: transparent; color: #fff; font-weight: 700; }
+  .btn-amber { background: linear-gradient(135deg, #fbbf24, #d97706); border-color: transparent; color: #190f02; font-weight: 700; }
+  .btn-rose { background: rgba(244,63,94,0.14); border-color: rgba(244,63,94,0.45); color: #fda4af; }
+
+  /* Workspace & Tabs */
+  .container { max-width: 1360px; margin: 0 auto; padding: 18px; }
+  .nav-tabs {
+    display: flex; flex-wrap: wrap; gap: 7px;
+    margin-bottom: 18px; padding-bottom: 12px; border-bottom: 1px solid var(--border);
+  }
+  .nav-tab {
+    padding: 9px 15px; border-radius: 11px; border: 1px solid var(--border);
+    background: var(--card); color: var(--muted); font-size: 13px; font-weight: 600;
+    cursor: pointer; transition: all 0.15s;
+  }
+  .nav-tab:hover { color: #fff; border-color: var(--border-hi); }
+  .nav-tab.active {
+    background: linear-gradient(135deg, rgba(244,63,94,0.22), rgba(56,189,248,0.15));
+    border-color: var(--rose); color: #fff; box-shadow: 0 4px 16px rgba(244,63,94,0.16);
+  }
+
+  /* Cards & Grids */
+  .card {
+    background: rgba(20, 26, 48, 0.93); border: 1px solid var(--border);
+    border-radius: 16px; padding: 20px;
+  }
+  .card-sub {
+    background: var(--bg2); border: 1px solid var(--border);
+    border-radius: 12px; padding: 15px;
+  }
+  .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+
+  /* Textbook Layout */
+  .book-layout { display: grid; grid-template-columns: 295px minmax(0, 1fr); gap: 18px; align-items: start; }
+  .toc-panel { position: sticky; top: 74px; max-height: calc(100vh - 96px); overflow-y: auto; padding: 14px; }
+  .toc-unit {
+    font-size: 11px; font-weight: 800; color: var(--pink); text-transform: uppercase;
+    letter-spacing: 0.04em; margin: 12px 0 5px; padding: 0 6px;
+  }
+  .toc-unit:first-of-type { margin-top: 4px; }
+  .toc-btn {
+    width: 100%; text-align: left; display: flex; align-items: center; justify-content: space-between; gap: 6px;
+    padding: 6px 9px; border-radius: 8px; border: 1px solid transparent;
+    background: transparent; color: var(--muted); font-size: 12px; cursor: pointer;
+    margin-bottom: 2px; transition: all 0.14s; font-family: inherit;
+  }
+  .toc-btn:hover { background: var(--elev); color: var(--text); }
+  .toc-btn.active {
+    background: rgba(244,63,94,0.18); border-color: rgba(244,63,94,0.52);
+    color: #fff; font-weight: 600;
+  }
+
+  /* Pedagogical Callout Boxes */
+  .sec-label {
+    font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em;
+    margin-bottom: 6px; display: flex; align-items: center; gap: 6px;
+  }
+  .box-def {
+    background: #0a0d18; border: 1px solid rgba(244,63,94,0.34); border-left: 4px solid var(--rose);
+    border-radius: 12px; padding: 15px 17px; margin: 14px 0;
+  }
+  .box-proof {
+    background: rgba(56,189,248,0.08); border: 1px solid rgba(56,189,248,0.32); border-left: 4px solid var(--cyan);
+    border-radius: 12px; padding: 15px 17px; margin: 14px 0;
+  }
+  .box-ex {
+    background: rgba(16,185,129,0.08); border: 1px solid rgba(16,185,129,0.32); border-left: 4px solid var(--emerald);
+    border-radius: 12px; padding: 15px 17px; margin: 14px 0;
+  }
+  .box-trap {
+    background: rgba(245,158,11,0.08); border: 1px solid rgba(245,158,11,0.38); border-left: 4px solid var(--amber);
+    border-radius: 12px; padding: 15px 17px; margin: 14px 0;
+  }
+  .svg-frame {
+    background: #070a13; border: 1px solid var(--border); border-radius: 14px;
+    padding: 14px; margin: 14px 0; text-align: center;
+  }
+  .svg-frame figcaption { font-size: 11.5px; color: var(--muted); margin-top: 8px; }
+
+  /* Badges */
+  .badge {
+    display: inline-flex; align-items: center; padding: 2px 9px;
+    border-radius: 99px; font-size: 11px; font-weight: 700;
+  }
+  .b-rose { background: rgba(244,63,94,0.18); color: #fda4af; border: 1px solid rgba(244,63,94,0.42); }
+  .b-cyan { background: rgba(56,189,248,0.16); color: #7dd3fc; border: 1px solid rgba(56,189,248,0.35); }
+  .b-emerald { background: rgba(16,185,129,0.16); color: #6ee7b7; border: 1px solid rgba(16,185,129,0.38); }
+  .b-amber { background: rgba(245,158,11,0.18); color: #fcd34d; border: 1px solid rgba(245,158,11,0.4); }
+  .b-violet { background: rgba(167,139,250,0.18); color: #ddd6fe; border: 1px solid rgba(167,139,250,0.38); }
+
+  /* Quiz Options */
+  .opt-btn {
+    width: 100%; text-align: left; padding: 13px 15px; border-radius: 11px;
+    border: 1px solid var(--border-hi); background: var(--bg2); color: var(--text);
+    font-size: 14px; cursor: pointer; transition: all 0.15s;
+    display: flex; align-items: center; gap: 10px; font-family: inherit;
+  }
+  .opt-btn:hover:not(:disabled) { border-color: var(--pink); background: var(--elev); }
+  .opt-btn.correct { border-color: var(--emerald); background: rgba(16,185,129,0.18); color: #d1fae5; font-weight: 700; }
+  .opt-btn.wrong { border-color: var(--rose); background: rgba(244,63,94,0.18); color: #ffe4e6; }
+
+  /* Canvas & Controls */
+  .lab-canvas {
+    width: 100%; height: 350px; background: #050710; border: 1px solid var(--border-hi);
+    border-radius: 14px; display: block; touch-action: none;
+  }
+  .slider-row { margin-bottom: 11px; font-size: 12.5px; }
+  .slider-row label { display: flex; justify-content: space-between; color: var(--muted); margin-bottom: 3px; }
+  .slider-row b { color: #fff; font-family: var(--font-mono); }
+  input[type="range"] { width: 100%; accent-color: var(--rose); cursor: pointer; }
+  input[type="number"], input[type="text"], textarea, select {
+    background: var(--bg); border: 1px solid var(--border-hi); color: #fff;
+    border-radius: 8px; padding: 6px 9px; font-family: var(--font-mono); font-size: 13px; outline: none;
+  }
+  input:focus, textarea:focus, select:focus { border-color: var(--pink); }
+
+  /* Modal & Toast */
+  .modal-bg {
+    position: fixed; inset: 0; z-index: 60; background: rgba(4,6,14,0.82); backdrop-filter: blur(6px);
+    display: none; align-items: center; justify-content: center; padding: 16px;
+  }
+  .modal-bg.open { display: flex; }
+  .modal-box {
+    width: 100%; max-width: 780px; max-height: 88vh; overflow-y: auto;
+    background: var(--card); border: 1px solid var(--border-hi); border-radius: 16px; padding: 22px;
+  }
+  .toast {
+    position: fixed; bottom: 20px; right: 20px; z-index: 90;
+    background: #101528; border: 1px solid var(--rose); color: #fff;
+    padding: 11px 16px; border-radius: 12px; font-size: 13px; font-weight: 600;
+    box-shadow: 0 12px 30px rgba(0,0,0,0.55); transform: translateY(100px); opacity: 0;
+    transition: all 0.25s; pointer-events: none;
+  }
+  .toast.show { transform: translateY(0); opacity: 1; }
+
+  @media (max-width: 980px) {
+    .book-layout { grid-template-columns: 1fr; }
+    .toc-panel { position: static; max-height: 230px; }
+    .grid-2, .grid-3 { grid-template-columns: 1fr; }
+  }
+  @media print {
+    body { background: #fff !important; color: #000 !important; }
+    .topbar, .nav-tabs, .no-print { display: none !important; }
+    .card, .card-sub, .box-def, .box-trap, .box-ex, .box-proof {
+      background: #fff !important; color: #000 !important;
+      border-color: #999 !important; box-shadow: none !important;
+    }
+    .m, .vec, .mat { color: #000 !important; border-color: #000 !important; background: transparent !important; }
+    .m .sqrt-in, .frac > span:first-child, .m .overbar { border-color: #000 !important; }
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <div class="logo">∮</div>
+      <div>
+        <div style="font-weight:800;font-size:15px;color:#fff;letter-spacing:-0.01em;">
+          OMEGA Akademi <span style="color:var(--pink);">• Modül 5: Reel &amp; Kompleks Analiz</span>
+        </div>
+        <div style="font-size:11px;color:var(--muted);">Sıfırdan İTÜ MAT 313E / 314E &amp; MIT 18.100A / 18.04 Seviyesine • %100 Çevrimdışı</div>
+      </div>
+    </div>
+    <div class="hud-group">
+      <button class="btn btn-sm btn-rose-solid" onclick="openModuleModal()">📦 Modül Yöneticisi</button>
+      <div class="pill"><span style="color:var(--amber);">⚡</span><span class="mono" id="hudXP">0 XP</span><span style="color:var(--muted);">|</span><span id="hudLvl" style="color:var(--cyan);">Lv. 1</span></div>
+      <div class="pill" title="Doğru Serisi">🔥 <span class="mono" id="hudStreak" style="color:var(--amber);">0</span></div>
+      <div class="pill"><span style="color:var(--muted);">Çözülen:</span> <span class="mono" id="hudSolved">0</span> (<span class="mono" id="hudAcc" style="color:var(--emerald);">0%</span>)</div>
+      <button class="btn btn-sm btn-rose" id="resetBtn" onclick="confirmReset()">Sıfırla</button>
+    </div>
+  </div>
+</header>
+
+<main class="container">
+  <nav class="nav-tabs">
+    <button class="nav-tab active" data-tab="book" onclick="switchTab('book')">📖 1. Ders Kitabı (7 Ünite • 28 Sayfa)</button>
+    <button class="nav-tab" data-tab="labs" onclick="switchTab('labs')">🔬 2. Analiz Labları (5 Simülasyon)</button>
+    <button class="nav-tab" data-tab="quiz" onclick="switchTab('quiz')">🎯 3. Sıralı Soru Bankası (Kolay → Zor)</button>
+    <button class="nav-tab" data-tab="classic" onclick="switchTab('classic')">✍️ 4. Klasik Vize/Final Arşivi (14 Soru)</button>
+    <button class="nav-tab" data-tab="cheat" onclick="switchTab('cheat')">📄 5. A4 Analiz, Rezidü &amp; Tuzak Özeti</button>
+  </nav>
+
+  <section id="workspace"></section>
+</main>
+
+<!-- MODULE MANAGER MODAL -->
+<div id="moduleModal" class="modal-bg" onclick="if(event.target===this) closeModuleModal()">
+  <div class="modal-box">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;padding-bottom:10px;border-bottom:1px solid var(--border);">
+      <h2 style="font-size:18px;font-weight:800;color:#fff;">📦 OMEGA Modüler Ders Motoru</h2>
+      <button class="btn btn-sm" onclick="closeModuleModal()">✕ Kapat</button>
+    </div>
+    <p style="font-size:13.5px;color:var(--muted);margin-bottom:14px;">
+      Her dersi tek başına İTÜ &amp; MIT derinliğinde inşa ediyoruz. Bu dosyada tüm kapasite <strong>Modül 5: Reel &amp; Kompleks Analiz</strong> (Rudin / Abbott / Ahlfors) müfredatına ayrılmıştır.
+    </p>
+    <div class="grid-2" style="margin-bottom:16px;">
+      <div class="card-sub" style="border-color:var(--cyan);">
+        <span class="badge b-cyan" style="margin-bottom:6px;">✓ MODÜL 1–2</span>
+        <div style="font-weight:700;color:#fff;">Lineer Cebir &amp; Kuantum Fiziği</div>
+        <div style="font-size:12px;color:var(--muted);">56 Sayfa • 10 Lab • 28 Klasik Soru</div>
+      </div>
+      <div class="card-sub" style="border-color:var(--emerald);">
+        <span class="badge b-emerald" style="margin-bottom:6px;">✓ MODÜL 3–4</span>
+        <div style="font-weight:700;color:#fff;">ODE/PDE &amp; Soyut Cebir / Tensör</div>
+        <div style="font-size:12px;color:var(--muted);">56 Sayfa • 10 Lab • 28 Klasik Soru</div>
+      </div>
+      <div class="card-sub" style="border-color:var(--rose);">
+        <span class="badge b-rose" style="margin-bottom:6px;">● AKTİF MODÜL 5</span>
+        <div style="font-weight:700;color:#fff;">Reel &amp; Kompleks Analiz</div>
+        <div style="font-size:12px;color:var(--muted);">28 Özgün Sayfa • 5 Analiz Labı • 14 Klasik Soru</div>
+      </div>
+      <div class="card-sub">
+        <span class="badge b-violet" style="margin-bottom:6px;">SIRADAKİ MODÜLLER</span>
+        <div style="font-size:12px;color:var(--text);">• Modül 6: Topoloji &amp; Diferansiyel Geometri<br>• Modül 7: Olasılık, Bilgi Teorisi &amp; İstatistik</div>
+      </div>
+    </div>
+    <div class="card-sub">
+      <div class="sec-label" style="color:var(--pink);">İlerleme Yedekleme &amp; JSON Modül İçe Aktar</div>
+      <textarea id="jsonImportArea" rows="3" style="width:100%;margin-bottom:10px;" placeholder='{"title":"Yeni Ders Modülü","units":[]}'></textarea>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="btn btn-rose-solid btn-sm" onclick="importModuleJSON()">Modülü Doğrula &amp; Kaydet</button>
+        <button class="btn btn-sm" onclick="exportCurrentSummary()">Modül 5 İlerlemesini Kopyala</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script>
+// ============================================================================
+// 1. OFFLINE REAL & COMPLEX ANALYSIS MATH ENGINE (ZERO RAW LATEX LEAKS)
+// ============================================================================
+const TEX_SYMS = {
+  '\\alpha':'α','\\beta':'β','\\gamma':'γ','\\delta':'δ','\\epsilon':'ε','\\varepsilon':'ε',
+  '\\zeta':'ζ','\\eta':'η','\\theta':'θ','\\iota':'ι','\\kappa':'κ','\\lambda':'λ',
+  '\\mu':'μ','\\nu':'ν','\\xi':'ξ','\\pi':'π','\\rho':'ρ','\\sigma':'σ',
+  '\\tau':'τ','\\upsilon':'υ','\\phi':'φ','\\varphi':'φ','\\chi':'χ','\\psi':'ψ','\\omega':'ω',
+  '\\Gamma':'Γ','\\Delta':'Δ','\\Theta':'Θ','\\Lambda':'Λ','\\Xi':'Ξ','\\Pi':'Π',
+  '\\Sigma':'Σ','\\Phi':'Φ','\\Psi':'Ψ','\\Omega':'Ω',
+  '\\iff':' ⇔ ','\\implies':' ⇒ ','\\to':' → ','\\rightarrow':' → ','\\leftarrow':' ← ','\\leftrightarrow':' ↔ ',
+  '\\rightrightarrows':' ⇉ ','\\mapsto':' ↦ ',
+  '\\le':' ≤ ','\\leq':' ≤ ','\\ge':' ≥ ','\\geq':' ≥ ','\\neq':' ≠ ','\\approx':' ≈ ','\\equiv':' ≡ ',
+  '\\perp':' ⊥ ','\\pm':' ± ','\\mp':' ∓ ','\\infty':'∞','\\partial':'∂','\\nabla':'∇',
+  '\\in':' ∈ ','\\notin':' ∉ ','\\subset':' ⊂ ','\\subseteq':' ⊆ ','\\cup':' ∪ ','\\cap':' ∩ ',
+  '\\setminus':' ∖ ','\\emptyset':'∅','\\forall':'∀','\\exists':'∃',
+  '\\cdot':'·','\\times':'×','\\dots':'…','\\cdots':'⋯','\\ldots':'…','\\mid':' ∣ ',
+  '\\sum':'∑','\\prod':'∏','\\int':'∫','\\oint':'∮',
+  '\\quad':'&emsp;','\\qquad':'&emsp;&emsp;',
+  '\\sup':'<span class="op">sup</span>','\\inf':'<span class="op">inf</span>',
+  '\\limsup':'<span class="op">lim sup</span>','\\liminf':'<span class="op">lim inf</span>',
+  '\\Res':'<span class="op">Res</span>','\\Arg':'<span class="op">Arg</span>','\\arg':'<span class="op">arg</span>',
+  '\\Re':'<span class="op">Re</span>','\\Im':'<span class="op">Im</span>',
+  '\\cos':'<span class="op">cos</span>','\\sin':'<span class="op">sin</span>','\\tan':'<span class="op">tan</span>',
+  '\\cosh':'<span class="op">cosh</span>','\\sinh':'<span class="op">sinh</span>','\\tanh':'<span class="op">tanh</span>',
+  '\\log':'<span class="op">log</span>','\\ln':'<span class="op">ln</span>','\\exp':'<span class="op">exp</span>',
+  '\\lim':'<span class="op">lim</span>','\\max':'<span class="op">max</span>','\\min':'<span class="op">min</span>',
+  '\\det':'<span class="op">det</span>'
+};
+const BB_MAP = { R:'ℝ', C:'ℂ', Z:'ℤ', N:'ℕ', Q:'ℚ', D:'𝔻' };
+const CAL_MAP = { R:'ℛ', F:'ℱ', L:'ℒ' };
+
+function readBraceGroup(str, openIdx) {
+  if (str[openIdx] !== '{') return null;
+  let depth = 0;
+  for (let i = openIdx; i < str.length; i++) {
+    if (str[i] === '{') depth++;
+    else if (str[i] === '}') {
+      depth--;
+      if (depth === 0) return { content: str.slice(openIdx + 1, i), end: i + 1 };
+    }
+  }
+  return null;
+}
+function replaceTex1(str, cmd, renderFn) {
+  let out = str, idx;
+  while ((idx = out.indexOf(cmd + '{')) !== -1) {
+    const g = readBraceGroup(out, idx + cmd.length);
+    if (!g) break;
+    out = out.slice(0, idx) + renderFn(g.content) + out.slice(g.end);
+  }
+  return out;
+}
+function replaceTex2(str, cmd, renderFn) {
+  let out = str, idx;
+  while ((idx = out.indexOf(cmd + '{')) !== -1) {
+    const g1 = readBraceGroup(out, idx + cmd.length);
+    if (!g1) break;
+    let next = g1.end;
+    while (out[next] === ' ') next++;
+    const g2 = readBraceGroup(out, next);
+    if (!g2) break;
+    out = out.slice(0, idx) + renderFn(g1.content, g2.content) + out.slice(g2.end);
+  }
+  return out;
+}
+function replaceScriptGroup(str, sym, tag) {
+  let out = str, idx;
+  while ((idx = out.indexOf(sym + '{')) !== -1) {
+    const g = readBraceGroup(out, idx + 1);
+    if (!g) break;
+    out = out.slice(0, idx) + `<${tag}>${renderMathTex(g.content)}</${tag}>` + out.slice(g.end);
+  }
+  return out;
+}
+function renderMathTex(raw) {
+  let s = String(raw == null ? '' : raw);
+  s = s.replace(/\\\{/g, '&#123;').replace(/\\\}/g, '&#125;');
+  s = replaceTex2(s, '\\frac', (a, b) => `<span class="frac"><span>${renderMathTex(a)}</span><span>${renderMathTex(b)}</span></span>`);
+  s = replaceTex1(s, '\\sqrt', a => `<span class="sqrt"><span class="sqrt-rad">√</span><span class="sqrt-in">${renderMathTex(a)}</span></span>`);
+  s = replaceTex1(s, '\\overline', a => `<span class="overbar">${renderMathTex(a)}</span>`);
+  s = replaceTex1(s, '\\bar', a => `<span class="overbar">${renderMathTex(a)}</span>`);
+  s = replaceTex1(s, '\\text', a => `<span class="op">${a}</span>`);
+  s = replaceTex1(s, '\\mathrm', a => `<span class="op">${a}</span>`);
+  s = replaceTex1(s, '\\mathbf', a => `<span class="bf">${renderMathTex(a)}</span>`);
+  s = replaceTex1(s, '\\mathbb', a => `<span class="op">${BB_MAP[a.trim()] || a}</span>`);
+  s = replaceTex1(s, '\\mathcal', a => `<span class="op">${CAL_MAP[a.trim()] || a}</span>`);
+  s = replaceTex1(s, '\\underbrace', a => `(${renderMathTex(a)})`);
+  s = replaceScriptGroup(s, '^', 'sup');
+  s = replaceScriptGroup(s, '_', 'sub');
+  s = s.replace(/\\[a-zA-Z]+/g, m => (Object.prototype.hasOwnProperty.call(TEX_SYMS, m) ? TEX_SYMS[m] : m.slice(1)));
+  s = s.replace(/\\,/g, '&thinsp;').replace(/\\;/g, '&nbsp;').replace(/\\ /g, '&nbsp;').replace(/\\!/g, '');
+  s = s.replace(/\|\|/g, '‖');
+  s = s.replace(/\^([A-Za-z0-9α-ωΑ-Ω∞±\*+'])/g, '<sup>$1</sup>');
+  s = s.replace(/_([A-Za-z0-9α-ωΑ-Ω])/g, '<sub>$1</sub>');
+  return s;
+}
+const M = s => `<span class="m">${renderMathTex(s)}</span>`;
+const VEC = arr => `<span class="vec">${arr.map(x => `<span>${renderMathTex(x)}</span>`).join('')}</span>`;
+const MAT = rows => `<span class="mat" style="grid-template-columns:repeat(${rows[0].length},auto)">${rows.flat().map(x => `<span>${renderMathTex(x)}</span>`).join('')}</span>`;
+
+// ============================================================================
+// 2. STATE, STORAGE & UTILITIES
+// ============================================================================
+const STORE_KEY = 'omega_analysis_module5_v1';
+let state = loadState();
+let activeTab = 'book';
+let currentPage = 0; // 0..27
+let activeLab = 'epsdelta';
+let resetArmed = false;
+
+let quiz = {
+  active: false, mode: 'unit', unitIdx: 0, questions: [], idx: 0,
+  correct: 0, answered: false, chosen: -1, showHint: false, finished: false,
+  timerSec: 0, timerId: null
+};
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORE_KEY);
+    if (raw) return JSON.parse(raw);
+  } catch (e) {}
+  return { xp: 0, streak: 0, solved: 0, correct: 0, readPages: {}, microDone: {}, missed: [] };
+}
+function saveState() {
+  try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (e) {}
+}
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(window._tId);
+  window._tId = setTimeout(() => t.classList.remove('show'), 2500);
+}
+function updateHUD() {
+  const lvl = Math.floor(state.xp / 250) + 1;
+  const acc = state.solved > 0 ? Math.round((state.correct / state.solved) * 100) : 0;
+  document.getElementById('hudXP').textContent = state.xp + ' XP';
+  document.getElementById('hudLvl').textContent = 'Lv. ' + lvl;
+  document.getElementById('hudStreak').textContent = state.streak;
+  document.getElementById('hudSolved').textContent = state.solved;
+  document.getElementById('hudAcc').textContent = acc + '%';
+}
+function confirmReset() {
+  const btn = document.getElementById('resetBtn');
+  if (!resetArmed) {
+    resetArmed = true;
+    btn.textContent = 'Emin misin? (Tıkla)';
+    setTimeout(() => { resetArmed = false; btn.textContent = 'Sıfırla'; }, 3500);
+    return;
+  }
+  resetArmed = false;
+  btn.textContent = 'Sıfırla';
+  stopTimer();
+  state = { xp: 0, streak: 0, solved: 0, correct: 0, readPages: {}, microDone: {}, missed: [] };
+  saveState(); updateHUD(); renderWorkspace();
+  showToast('Modül 5 ilerlemesi sıfırlandı.');
+}
+function stopTimer() { if (quiz.timerId) { clearInterval(quiz.timerId); quiz.timerId = null; } }
+const rInt = (a, b) => Math.floor(Math.random() * (b - a + 1)) + a;
+const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+const shuffle = arr => {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+};
+
+// ============================================================================
+// 3. INLINE SVG DIAGRAMS FOR REAL & COMPLEX ANALYSIS
+// ============================================================================
+function getSVG(kind) {
+  const wrap = (inner, cap) => `<figure class="svg-frame"><svg viewBox="0 0 420 175" style="width:100%;max-width:460px;height:auto;">${inner}</svg><figcaption>${cap}</figcaption></figure>`;
+  switch (kind) {
+    case 'eps_delta':
+      return wrap(`
+        <rect x="35" y="54" width="350" height="52" fill="rgba(244,63,94,0.14)"/>
+        <rect x="172" y="15" width="76" height="145" fill="rgba(16,185,129,0.14)"/>
+        <line x1="35" y1="150" x2="385" y2="150" stroke="#475569" stroke-width="1.5"/>
+        <line x1="60" y1="15" x2="60" y2="160" stroke="#475569" stroke-width="1.5"/>
+        <line x1="35" y1="54" x2="385" y2="54" stroke="#f43f5e" stroke-dasharray="4,3"/>
+        <line x1="35" y1="106" x2="385" y2="106" stroke="#f43f5e" stroke-dasharray="4,3"/>
+        <line x1="172" y1="15" x2="172" y2="155" stroke="#10b981" stroke-dasharray="4,3"/>
+        <line x1="248" y1="15" x2="248" y2="155" stroke="#10b981" stroke-dasharray="4,3"/>
+        <path d="M 60 140 Q 210 112 365 25" fill="none" stroke="#38bdf8" stroke-width="2.8"/>
+        <circle cx="210" cy="80" r="5" fill="#fbbf24"/>
+        <text x="68" y="50" fill="#fda4af" font-size="11">f(a)+ε</text>
+        <text x="68" y="120" fill="#fda4af" font-size="11">f(a)−ε</text>
+        <text x="155" y="166" fill="#6ee7b7" font-size="11">a−δ</text>
+        <text x="236" y="166" fill="#6ee7b7" font-size="11">a+δ</text>
+        <text x="220" y="76" fill="#fbbf24" font-size="11">(a, f(a))</text>
+      `, 'Şekil 1: ε-δ Süreklilik kutusu — |x−a| < δ içindeki tüm eğri f(a)±ε bandında kalır.');
+    case 'uniform_conv':
+      return wrap(`
+        <line x1="45" y1="145" x2="375" y2="145" stroke="#475569" stroke-width="1.5"/>
+        <line x1="65" y1="20" x2="65" y2="155" stroke="#475569" stroke-width="1.5"/>
+        <path d="M 65 145 L 330 35" fill="none" stroke="#94a3b8" stroke-width="1.6" stroke-dasharray="3,3"/>
+        <path d="M 65 145 Q 240 140 330 35" fill="none" stroke="#38bdf8" stroke-width="2.2"/>
+        <path d="M 65 145 Q 305 145 330 35" fill="none" stroke="#f43f5e" stroke-width="2.6"/>
+        <circle cx="330" cy="35" r="4.5" fill="#fbbf24"/>
+        <circle cx="330" cy="145" r="4.5" fill="none" stroke="#fbbf24" stroke-width="2"/>
+        <text x="338" y="38" fill="#fbbf24" font-size="11">f(1)=1</text>
+        <text x="180" y="96" fill="#38bdf8" font-size="11">x² → x⁴ → x²⁰</text>
+        <text x="155" y="164" fill="#fda4af" font-size="11">Noktasal limit x=1’de süreksiz! (Düzgün değil)</text>
+      `, 'Şekil 2: fₙ(x) = xⁿ dizisi [0,1] üzerinde süreksiz bir limite noktasal yakınsar (düzgün yakınsamaz).');
+    case 'cauchy_riemann':
+      return wrap(`
+        <rect x="25" y="25" width="135" height="125" rx="10" fill="#0d1222" stroke="#38bdf8" stroke-width="1.6"/>
+        <line x1="55" y1="88" x2="135" y2="88" stroke="#64748b" stroke-width="1.4"/>
+        <line x1="95" y1="45" x2="95" y2="130" stroke="#64748b" stroke-width="1.4"/>
+        <line x1="95" y1="88" x2="128" y2="88" stroke="#10b981" stroke-width="2.6"/>
+        <line x1="95" y1="88" x2="95" y2="55" stroke="#f43f5e" stroke-width="2.6"/>
+        <text x="48" y="42" fill="#7dd3fc" font-size="11">z-düzlemi (90°)</text>
+        <text x="172" y="92" fill="#fbbf24" font-size="15" font-family="Georgia">w = f(z) →</text>
+        <rect x="260" y="25" width="135" height="125" rx="10" fill="#0d1222" stroke="#a78bfa" stroke-width="1.6"/>
+        <line x1="325" y1="92" x2="365" y2="72" stroke="#10b981" stroke-width="2.6"/>
+        <line x1="325" y1="92" x2="305" y2="52" stroke="#f43f5e" stroke-width="2.6"/>
+        <text x="275" y="42" fill="#ddd6fe" font-size="11">w-düzlemi (90° korundu!)</text>
+        <text x="275" y="138" fill="#fbbf24" font-size="11" font-family="monospace">u_x=v_y, u_y=-v_x</text>
+      `, 'Şekil 3: Holomorf fonksiyon (f\'(z) ≠ 0) yerel olarak saf döndürme + ölçekleme yapar (Konformallik).');
+    case 'contour_cif':
+      return wrap(`
+        <ellipse cx="210" cy="88" rx="135" ry="62" fill="rgba(56,189,248,0.10)" stroke="#38bdf8" stroke-width="2.6"/>
+        <polygon points="345,88 338,76 352,76" fill="#38bdf8"/>
+        <circle cx="155" cy="82" r="5.5" fill="#f43f5e"/>
+        <circle cx="255" cy="96" r="5.5" fill="#f43f5e"/>
+        <circle cx="378" cy="40" r="5.5" fill="#64748b"/>
+        <circle cx="155" cy="82" r="22" fill="none" stroke="#f59e0b" stroke-width="1.6" stroke-dasharray="4,3"/>
+        <circle cx="255" cy="96" r="22" fill="none" stroke="#f59e0b" stroke-width="1.6" stroke-dasharray="4,3"/>
+        <text x="142" y="118" fill="#fda4af" font-size="11">z₁ (İçeride)</text>
+        <text x="242" y="132" fill="#fda4af" font-size="11">z₂ (İçeride)</text>
+        <text x="342" y="28" fill="#94a3b8" font-size="10.5">z₃ (Dışarıda!)</text>
+        <text x="118" y="44" fill="#38bdf8" font-size="12" font-family="Georgia">∮_C f(z)dz = 2πi (Res(z₁) + Res(z₂))</text>
+      `, 'Şekil 4: Cauchy Rezidü Teoremi — yalnızca kapalı pozitif C konturunun İÇİNDE kalan tekillikler katkı verir.');
+    case 'laurent_annulus':
+      return wrap(`
+        <circle cx="145" cy="88" r="68" fill="rgba(56,189,248,0.15)" stroke="#38bdf8" stroke-width="2" stroke-dasharray="5,3"/>
+        <circle cx="145" cy="88" r="28" fill="#070a13" stroke="#f43f5e" stroke-width="2" stroke-dasharray="5,3"/>
+        <circle cx="145" cy="88" r="4" fill="#fbbf24"/>
+        <line x1="145" y1="88" x2="173" y2="88" stroke="#f43f5e" stroke-width="1.6"/>
+        <line x1="145" y1="88" x2="195" y2="42" stroke="#38bdf8" stroke-width="1.6"/>
+        <text x="152" y="83" fill="#fda4af" font-size="11">r</text>
+        <text x="172" y="54" fill="#7dd3fc" font-size="11">R</text>
+        <text x="236" y="58" fill="#fff" font-size="12.5" font-weight="bold">Laurent Yakınsama Halkası</text>
+        <text x="236" y="82" fill="#7dd3fc" font-size="12" font-family="Georgia">r &lt; |z − z₀| &lt; R</text>
+        <text x="236" y="106" fill="#fda4af" font-size="11.5">a₋₁ katsayısı = Rezidü!</text>
+        <text x="236" y="128" fill="#94a3b8" font-size="11">∑ aₙ(z−z₀)ⁿ (n = −∞ … +∞)</text>
+      `, 'Şekil 5: Laurent serisi bir diskte değil, iki tekillik arasındaki halkada (Annulus) yakınsar.');
+    case 'jordan_semicircle':
+      return wrap(`
+        <line x1="30" y1="138" x2="390" y2="138" stroke="#94a3b8" stroke-width="1.6"/>
+        <line x1="210" y1="18" x2="210" y2="162" stroke="#475569" stroke-width="1.2"/>
+        <path d="M 85 138 A 125 125 0 0 1 335 138 Z" fill="rgba(16,185,129,0.12)" stroke="#10b981" stroke-width="2.5"/>
+        <circle cx="165" cy="85" r="5" fill="#f43f5e"/>
+        <circle cx="255" cy="85" r="5" fill="#f43f5e"/>
+        <text x="74" y="155" fill="#e2e8f0" font-size="11">−R</text>
+        <text x="328" y="155" fill="#e2e8f0" font-size="11">+R</text>
+        <text x="275" y="42" fill="#10b981" font-size="11.5">Γ_R (R → ∞ ⇒ ∫ → 0)</text>
+        <text x="150" y="73" fill="#fda4af" font-size="11">Üst yarı kutuplar</text>
+      `, 'Şekil 6: Has olmayan reel integraller için üst yarı düzlem yarım çember (Jordan) konturu.');
+    default:
+      return '';
+  }
+}
+
+// ============================================================================
+// 4. TEXTBOOK DATA: 7 UNITS x 4 PAGES = 28 ORIGINAL PAGES
+// ============================================================================
+const UNITS = [
+  'Ünite 1: Reel Sayılar, Tamlık & Diziler',
+  'Ünite 2: Metrik Uzaylar, Kompaktlık & ε-δ',
+  'Ünite 3: Türev, Riemann & Düzgün Yakınsama',
+  'Ünite 4: Kompleks Düzlem & Cauchy-Riemann',
+  'Ünite 5: Kompleks İntegral & Cauchy Teorisi',
+  'Ünite 6: Taylor, Laurent & Tekillikler',
+  'Ünite 7: Rezidü Teoremi, Rouché & YZ Köprüsü'
+];
+
+const PAGES = [
+  // UNIT 1 (0..3)
+  {
+    u:0, title:'1. Reel Sayıların Tamlığı, Supremum & Infimum', svg:'eps_delta',
+    intuition:`Rasyonel sayılar (${M('\\mathbb{Q}')}) sayı doğrusunda her yere sıkışmış gibi görünse de aslında delik deşiktir (${M('\\sqrt{2}, \\pi, e \\notin \\mathbb{Q}')})! Reel Analiz'in tüm gücü tek bir aksiyomdan doğar: ${M('\\mathbb{R}')} deliksizdir — yani <strong>Tamlık (Completeness) Aksiyomu</strong>nu sağlar.`,
+    def:`<strong>Supremum (${M('\\sup A')}):</strong> A'nın en küçük üst sınırı.<br><strong>Tamlık Aksiyomu:</strong> Boş olmayan ve üstten sınırlı her ${M('A \\subseteq \\mathbb{R}')} kümesinin ${M('\\mathbb{R}')} içinde bir supremumu vardır.<br><strong>Arşimet Özelliği:</strong> Her ${M('x \\in \\mathbb{R}')} için ${M('\\exists n \\in \\mathbb{N}: n > x')} (ve her ${M('\\varepsilon > 0')} için ${M('1/n < \\varepsilon')}).`,
+    proof:`${M('s = \\sup A \\iff')} 1) ${M('s')} üst sınırdır, 2) Her ${M('\\varepsilon > 0')} için ${M('\\exists a \\in A: s - \\varepsilon < a \\le s')}. Bu "ε kadar geri çekilince kümeye değme" karakterizasyonu analiz ispatlarının altın anahtarıdır!`,
+    example:`${M('A = \\{1 - \\frac{1}{n} \\mid n \\in \\mathbb{N}\\}')} kümesinin maksimumu YOKTUR (1 kümenin elemanı değil), ama ${M('\\sup A = 1')} ve ${M('\\inf A = \\min A = 0')}'dır!`,
+    trap:`${M('\\sup A')} kümenin elemanı olmak zorunda DEĞİLDİR! ${M('\\max A')} yalnızca ${M('\\sup A \\in A')} ise vardır!`,
+    microQ:`${M('A = (0, 1) \\cap \\mathbb{Q}')} kümesinin ${M('\\mathbb{R}')} içindeki supremumu (${M('\\sup A')}) ve maksimumu hakkında hangisi doğrudur?`,
+    microOpts:['sup A = 1, maksimumu yoktur','sup A = 1, max A = 1','sup A yoktur','sup A = 0.999'], microAns:0
+  },
+  {
+    u:0, title:'2. Diziler, Yakınsama ve Monoton Yakınsama Teoremi', svg:'eps_delta',
+    intuition:`Lisede "sonsuza giderken yaklaşır" diye sezgisel geçilen limit kavramı, Reel Analiz'de keskin bir oyun olarak tanımlanır: Rakibin sana ne kadar dar bir ${M('\\varepsilon')} tüneli verirse versin, dizinin bir ${M('N')} adımından sonraki <strong>TÜM</strong> terimlerini o tünele hapsedebilmelisin!`,
+    def:`${M('\\lim_{n\\to\\infty} a_n = L \\iff \\forall \\varepsilon > 0, \\; \\exists N \\in \\mathbb{N}: \\; n \\ge N \\implies |a_n - L| < \\varepsilon')}.<br><strong>Monoton Yakınsama Teoremi (MCT):</strong> Artan ve üstten sınırlı her reel dizi yakınsaktır (limiti ${M('\\sup\\{a_n\\}')}'dir!).`,
+    proof:`${M('e = \\lim_{n\\to\\infty}(1 + \\frac{1}{n})^n')} sayısının varlığı doğrudan MCT ile ispatlanır: dizi artandır ve binom açılımıyla ${M('< 3')} üstten sınırlıdır!`,
+    example:`${M('a_n = \\frac{2n+1}{n+3} \\to 2')}: ${M('|a_n - 2| = \\frac{5}{n+3} < \\varepsilon \\iff n > \\frac{5}{\\varepsilon} - 3')}. Yani ${M('N > \\frac{5}{\\varepsilon}')} seçmek tüm ${M('\\varepsilon > 0')} için ispatı bitirir!`,
+    trap:`Sınırlı bir dizi yakınsak olmak zorunda DEĞİLDİR (${M('a_n = (-1)^n')} sınırlıdır ama ıraksaktır!). Yakınsak her dizi ise kesinlikle sınırlıdır.`,
+    microQ:`Her yakınsak reel dizi hakkında aşağıdakilerden hangisi KESİNLİKLE doğrudur?`,
+    microOpts:['Sınırlıdır','Monotondur (artan veya azalan)','Terimleri pozitiftir','Sabittir'], microAns:0
+  },
+  {
+    u:0, title:'3. Bolzano-Weierstrass & Cauchy Dizileri', svg:'eps_delta',
+    intuition:`Bir dizinin yakınsaklığını kanıtlamak için limitini (${M('L')}) önceden bilmemiz şart mı? Hayır! Augustin-Louis Cauchy fark etti ki: Terimler ilerledikçe <strong>birbirine</strong> keyfi olarak yaklaşıyorsa, limitin değerini bilmesen bile ${M('\\mathbb{R}')} tam olduğu için dizi kesinlikle yakınsar!`,
+    def:`<strong>Bolzano-Weierstrass Teoremi:</strong> Her sınırlı reel dizinin yakınsak bir altdizisi vardır.<br><strong>Cauchy Dizisi:</strong> ${M('\\forall \\varepsilon > 0, \\; \\exists N: \\; m, n \\ge N \\implies |a_n - a_m| < \\varepsilon')}.<br><strong>Cauchy Kriteri:</strong> ${M('\\mathbb{R}')}'de bir dizi yakınsaktır ${M('\\iff')} Cauchy dizisidir!`,
+    proof:`Yakınsak ⇒ Cauchy üçgen eşitsizliğinden kolaydır: ${M('|a_n - a_m| \\le |a_n - L| + |L - a_m| < \\frac{\\varepsilon}{2} + \\frac{\\varepsilon}{2} = \\varepsilon')}. Tersi için: Cauchy ⇒ Sınırlı ⇒ Bolzano-Weierstrass ile yakınsak altdizi ⇒ tüm dizi aynı limite gider!`,
+    example:`${M('a_{n+1} = \\frac{1}{2}(a_n + 2/a_n)')} rasyonel dizisi ${M('\\mathbb{Q}')}'da Cauchy'dir ama limiti ${M('\\sqrt{2} \\notin \\mathbb{Q}')} olduğu için ${M('\\mathbb{Q}')}'da yakınsamaz (tam değil)!`,
+    trap:`TUZAK: ${M('|a_{n+1} - a_n| \\to 0')} olması dizinin Cauchy (veya yakınsak) olduğu anlamına GELMEZ! Karşı örnek: Harmonik kısmi toplam ${M('H_n = \\sum_{k=1}^n \\frac{1}{k}')} veya ${M('a_n = \\sqrt{n}')}!`,
+    microQ:`${M('|a_{n+1} - a_n| \\to 0')} şartını sağlamasına rağmen ıraksak (Cauchy OLMAYAN) klasik dizi hangisidir?`,
+    microOpts:['aₙ = √n  (veya Hₙ = ∑ 1/k)','aₙ = 1/n','aₙ = (-1)ⁿ / n','aₙ = 2⁻ⁿ'], microAns:0
+  },
+  {
+    u:0, title:'4. Sayısal Seriler, Yakınsama Testleri & Riemann Yeniden Dizimi', svg:'eps_delta',
+    intuition:`Sonsuz bir toplam ${M('\\sum a_n')}, kısmi toplamlar dizisinin (${M('S_N = \\sum_{k=1}^N a_k')}) limitidir. Negatif terimler işin içine girdiğinde (koşullu yakınsama), toplama sırasını değiştirmek sonucu bile değiştirebilir!`,
+    def:`• <strong>p-Serisi:</strong> ${M('\\sum \\frac{1}{n^p}')} yakınsaktır ${M('\\iff p > 1')}.<br>• <strong>Oran Testi:</strong> ${M('L = \\lim |a_{n+1}/a_n|')} (<1 yakınsak, >1 ıraksak, =1 belirsiz).<br>• <strong>Kök Testi:</strong> ${M('L = \\limsup |a_n|^{1/n}')}.<br>• <strong>Mutlak Yakınsama:</strong> ${M('\\sum |a_n| < \\infty \\implies \\sum a_n')} yakınsar.`,
+    proof:`<strong>Riemann Yeniden Dizim Teoremi:</strong> Koşullu yakınsak bir serinin (ör. ${M('\\sum \\frac{(-1)^{n+1}}{n} = \\ln 2')}) terimlerini uygun sıraya dizersen toplamını İSTEDİĞİN HER REEL SAYIYA (hatta ${M('+\\infty')}'a!) eşitleyebilirsin!`,
+    example:`${M('\\sum \\frac{1}{n}')} ıraksak, ${M('\\sum \\frac{(-1)^{n+1}}{n}')} koşullu yakınsak (Leibniz testi), ${M('\\sum \\frac{(-1)^{n+1}}{n^2}')} ise mutlak yakınsaktır.`,
+    trap:`${M('\\lim a_n = 0')} yakınsama için <strong>gerekli</strong> şarttır ama <strong>YETERLİ DEĞİLDİR</strong> (${M('\\sum 1/n = \\infty')})! Sadece ${M('\\lim a_n \\neq 0')} ise hemen "ıraksak" diyebilirsin.`,
+    microQ:`${M('\\sum_{n=1}^\\infty \\frac{(-1)^{n+1}}{\\sqrt{n}}')} serisinin yakınsama karakteri nedir?`,
+    microOpts:['Koşullu yakınsak','Mutlak yakınsak','Iraksak','Kısmi toplamları sınırsız'], microAns:0
+  },
+
+  // UNIT 2 (4..7)
+  {
+    u:1, title:'5. Metrik Uzaylar, Açık/Kapalı Kümeler & Yığılma Noktaları', svg:'eps_delta',
+    intuition:`Reel Analiz'i sadece sayı doğrusundan kurtarıp ${M('\\mathbb{R}^n')}, ${M('\\mathbb{C}')} ve hatta fonksiyon uzaylarına (${M('C[a,b]')}) taşımak için tek ihtiyacımız bir "uzaklık fonksiyonu" yani <strong>Metrik ${M('d(x,y)')}</strong> tanımlamaktır!`,
+    def:`Metrik Aksiyomları: 1) ${M('d(x,y) \\ge 0')} ve ${M('d(x,y)=0 \\iff x=y')}, 2) ${M('d(x,y)=d(y,x)')}, 3) <strong>Üçgen Eşitsizliği:</strong> ${M('d(x,z) \\le d(x,y) + d(y,z)')}.<br>• <strong>Açık Küme:</strong> Her noktasının etrafında kümenin içinde kalan bir ${M('B_r(x)')} açık topu vardır.<br>• <strong>Kapalı Küme:</strong> Tümleyen kümesi açıktır ${M('\\iff')} tüm yığılma noktalarını içerir.`,
+    proof:`Keyfi sayıda açık kümenin birleşimi açıktır, ancak yalnızca <strong>sonlu</strong> sayıda açık kümenin kesişimi her zaman açıktır! (Karşı örnek: ${M('\\bigcap_{n=1}^\\infty (-\\frac{1}{n}, \\frac{1}{n}) = \\{0\\}')} kapalıdır!).`,
+    example:`${M('[0, 1)')} ne açıktır ne kapalıdır! ${M('\\emptyset')} ve tüm uzay ${M('X')} ise hem açık hem kapalıdır (clopen)!`,
+    trap:`Bir küme "açık değil" diye "kapalı" olmak zorunda DEĞİLDİR! Kümeler kapı gibi değildir — hem açık hem kapalı olabildikleri gibi, ikisi de olmayabilirler!`,
+    microQ:`${M('\\mathbb{R}')}'de ${M('\\bigcap_{n=1}^\\infty (-\\frac{1}{n}, \\frac{1}{n})')} sonsuz kesişimi hangi kümedir ve açık mıdır?`,
+    microOpts:['{0} — Kapalıdır (Açık değildir)','∅ — Açıktır','(-1, 1) — Açıktır','ℝ — Hem açık hem kapalıdır'], microAns:0
+  },
+  {
+    u:1, title:'6. Kompaktlık, Heine-Borel Teoremi & Bağlantılılık', svg:'eps_delta',
+    intuition:`Matematikte sonsuz kümeler tehlikelidir; ama <strong>Kompakt</strong> kümeler sonlu kümeler kadar uysal ve güvenlidir! Sürekli fonksiyonlar kompakt kümelerde asla sonsuza kaçmaz, mutlaka maksimumunu ve minimumunu yakalar.`,
+    def:`<strong>Kompaktlık (Açık Örtü):</strong> K'nın her açık örtüsünün sonlu bir alt örtüsü vardır.<br><strong>Heine-Borel Teoremi (${M('\\mathbb{R}^n')}'de):</strong> ${M('K \\subseteq \\mathbb{R}^n')} kompakttır ${M('\\iff K')} <strong>kapalı ve sınırlıdır</strong>!<br><strong>Dizisel Kompaktlık:</strong> Metrik uzaylarda her dizinin küme içinde yakınsak bir altdizisi vardır.`,
+    proof:`Açık aralık ${M('(0, 1)')} kompakt DEĞİLDİR: ${M('\\{(\\frac{1}{n}, 1)\\}_{n=2}^\\infty')} açık örtüsünün hiçbir sonlu alt örtüsü 0'a yakın tüm noktaları örtemez!`,
+    example:`${M('[0, 1]')} ve birim çember ${M('S^1')} kompakttır; ${M('\\mathbb{R}')} (sınırsız) ve ${M('(0, 1]')} (kapalı değil) kompakt değildir!`,
+    trap:`DİKKAT: Heine-Borel ("kapalı + sınırlı ⇒ kompakt") yalnızca sonlu boyutlu ${M('\\mathbb{R}^n')}'de geçerlidir! Sonsuz boyutlu fonksiyon uzaylarında (Hilbert/Banach) kapalı birim küre kompakt DEĞİLDİR!`,
+    microQ:`Heine-Borel Teoremi'ne göre ${M('\\mathbb{R}^2')}'deki aşağıdaki kümelerden hangisi KOMPAKT DEĞİLDİR?`,
+    microOpts:['{(x,y) : x² + y² < 1} (Açık disk)','{(x,y) : x² + y² ≤ 1} (Kapalı disk)','[0, 2] × [−1, 3]','{(0,0), (1,1)}'], microAns:0
+  },
+  {
+    u:1, title:'7. ε-δ Süreklilik, Ara Değer & Weierstrass Uç Değer', svg:'eps_delta',
+    intuition:`Süreklilik, girdideki küçük bir değişikliğin çıktıda ani bir sıçramaya yol açmamasıdır. Kompaktlık ve bağlantılılıkla birleştiğinde kalkülüsün en büyük iki varlık teoremini doğurur.`,
+    def:`${M('f')}, ${M('a')}'da süreklidir ${M('\\iff \\forall \\varepsilon > 0, \\; \\exists \\delta > 0: \\; |x - a| < \\delta \\implies |f(x) - f(a)| < \\varepsilon')}.<br>• <strong>Weierstrass Uç Değer Teoremi:</strong> Kompakt ${M('K')} üzerinde sürekli ${M('f: K \\to \\mathbb{R}')} mutlaka global max ve min değerine ulaşır.<br>• <strong>Ara Değer Teoremi (IVT):</strong> Bağlantılı ${M('[a,b]')} üzerinde sürekli ${M('f')}, ${M('f(a)')} ile ${M('f(b)')} arasındaki HER değeri alır.`,
+    proof:`Kompakt kümenin sürekli görüntüsü kompakttır ⇒ kapalı ve sınırlı ⇒ supremum ve infimum kümenin içindedir (max ve min elde edilir)!`,
+    example:`${M('f(x) = x^3 + x - 1')} için ${M('f(0) = -1 < 0, f(1) = 1 > 0')} ⇒ IVT gereği ${M('(0, 1)')} içinde kesinlikle bir kök vardır!`,
+    trap:`Dirichlet fonksiyonu (rasyonellerde 1, irrasyonellerde 0) hiçbir noktada sürekli değildir; Thomae fonksiyonu ise tüm irrasyonellerde sürekli, tüm rasyonellerde süreksizdir!`,
+    microQ:`Kompakt bir ${M('K')} kümesinde sürekli ${M('f: K \\to \\mathbb{R}')} fonksiyonunun global minimuma ulaşacağını garanti eden teorem hangisidir?`,
+    microOpts:['Weierstrass Uç Değer Teoremi','L\'Hôpital Kuralı','Cauchy-Riemann','Rouché Teoremi'], microAns:0
+  },
+  {
+    u:1, title:'8. Düzgün Süreklilik (Uniform Continuity) & Lipschitz (YZ Köprüsü)', svg:'eps_delta',
+    intuition:`Sıradan süreklilikte ${M('\\delta')}, hem ${M('\\varepsilon')}'a hem de bulunduğun nokta ${M('a')}'ya bağlı olabilir (eğim dikleştikçe ${M('\\delta')}'yı küçültmen gerekir). <strong>Düzgün Süreklilikte</strong> ise tek bir ${M('\\delta(\\varepsilon)')} tüm tanım kümesinde aynı anda çalışır!`,
+    def:`<strong>Düzgün Sürekli:</strong> ${M('\\forall \\varepsilon > 0, \\; \\exists \\delta > 0, \\; \\forall x, y \\in A: \\; |x-y|<\\delta \\implies |f(x)-f(y)|<\\varepsilon')}.<br><strong>Heine-Cantor Teoremi:</strong> Kompakt ${M('K')} üzerinde sürekli her fonksiyon <strong>düzgün süreklidir</strong>!<br><strong>Lipschitz Süreklilik:</strong> ${M('\\exists L > 0: |f(x) - f(y)| \\le L|x - y|')} (Lipschitz ⇒ Düzgün Sürekli ⇒ Sürekli).`,
+    proof:`${M('f(x) = x^2')} tüm ${M('\\mathbb{R}')} üzerinde düzgün sürekli DEĞİLDİR (x büyüdükçe eğim ${M('2x \\to \\infty')} olur; sabit ${M('\\delta')} yetmez!). Ama ${M('[0, 10]')} kompakt aralığında düzgün süreklidir!`,
+    example:`<strong>YZ / Derin Öğrenme Köprüsü:</strong> WGAN (Wasserstein GAN) ayrımcısının 1-Lipschitz olması gerekir (Spectral Normalization); ayrıca Gradient Descent'in yakınsama garantisi gradyanın ${M('L')}-Lipschitz olmasına (${M('\\alpha < 2/L')}) dayanır!`,
+    trap:`${M('f(x) = 1/x')} fonksiyonu ${M('(0, 1)')} üzerinde süreklidir ama 0'a yaklaştıkça dikleştiğinden <strong>düzgün sürekli DEĞİLDİR</strong>!`,
+    microQ:`Aşağıdaki fonksiyon-aralık çiftlerinden hangisi DÜZGÜN SÜREKLİ DEĞİLDİR?`,
+    microOpts:['f(x) = 1/x üzerinde (0, 1)','f(x) = x² üzerinde [0, 5]','f(x) = sin(x) üzerinde ℝ','f(x) = 3x + 2 üzerinde ℝ'], microAns:0
+  },
+
+  // UNIT 3 (8..11)
+  {
+    u:2, title:'9. Türev, Rolle, Ortalama Değer (MVT) & Taylor Kalanı', svg:'eps_delta',
+    intuition:`Türevlenebilirlik süreklilikten çok daha güçlü bir şarttır: Fonksiyonun küçük ölçekte bir doğruya (teğet) yakınsayabilmesidir. <strong>Ortalama Değer Teoremi (MVT)</strong>, türev bilgisini (yerel eğim) fonksiyonun global değişimine bağlayan köprüdür!`,
+    def:`<strong>Ortalama Değer Teoremi (MVT):</strong> ${M('[a,b]')}'de sürekli, ${M('(a,b)')}'de türevli ise ${M('\\exists c \\in (a,b): f\'(c) = \\frac{f(b)-f(a)}{b-a}')}.<br><strong>Lagrange Taylor Kalanı:</strong> ${M('R_n(x) = \\frac{f^{(n+1)}(c)}{(n+1)!}(x - a)^{n+1}')}.`,
+    proof:`Eğer ${M('|f\'(x)| \\le M')} ise MVT anında ${M('|f(x) - f(y)| = |f\'(c)||x - y| \\le M|x - y|')} (yani sınırlı türev ⇒ Lipschitz ⇒ Düzgün Sürekli!) sonucunu verir!`,
+    example:`Weierstrass'ın ünlü canavar fonksiyonu ${M('\\sum_{n=0}^\\infty a^n \\cos(b^n \\pi x)')} <strong>her yerde sürekli ama HİÇBİR noktada türevlenebilir değildir</strong>!`,
+    trap:`Türevli fonksiyonların türevi ${M('f\'')} sürekli olmak zorunda değildir (${M('x^2\\sin(1/x)')}), ancak Darboux Teoremi gereği yine de Ara Değer özelliğini sağlar!`,
+    microQ:`Türevlenebilir bir ${M('f')} fonksiyonu tüm ${M('\\mathbb{R}')}'de ${M('|f\'(x)| \\le 5')} sağlıyorsa MVT gereği hangisi kesindir?`,
+    microOpts:['f fonksiyonu 5-Lipschitz (ve düzgün sürekli) dir','f sabittir','f sınırlıdır','f(0) = 0'], microAns:0
+  },
+  {
+    u:2, title:'10. Darboux-Riemann İntegrali & Lebesgue Kriteri', svg:'uniform_conv',
+    intuition:`Eğri altındaki alanı üstten sıkıştıran dikdörtgenler (${M('U(f,P)')}) ile alttan sıkıştıran dikdörtgenlerin (${M('L(f,P)')}) farkını ${M('\\varepsilon')}'dan küçük yapabiliyorsak fonksiyon <strong>Riemann integrallenebilir</strong>!`,
+    def:`<strong>Riemann Kriteri:</strong> ${M('f \\in \\mathcal{R}[a,b] \\iff \\forall \\varepsilon > 0, \\; \\exists P: \\; U(f,P) - L(f,P) < \\varepsilon')}.<br><strong>Lebesgue Teoremi:</strong> Sınırlı ${M('f: [a,b]\\to\\mathbb{R}')} Riemann integrallenebilirdir ${M('\\iff')} süreksizlik noktalarının kümesi <strong>ölçü sıfır (measure zero)</strong>'dır.`,
+    proof:`Her sürekli ve her monoton fonksiyon Riemann integrallenebilirdir. Sayılabilir her kümenin (ör. ${M('\\mathbb{Q}')}) ölçüsü 0'dır; ancak Dirichlet fonksiyonunun süreksizlik kümesi tüm ${M('[0,1]')} (ölçüsü 1) olduğundan Riemann integrallenemez!`,
+    example:`<strong>Kalkülüsün Temel Teoremi:</strong> ${M('F(x) = \\int_a^x f(t)\\,dt')} fonksiyonu ${M('f')} sürekli ise ${M('F\'(x) = f(x)')} sağlar ve ${M('\\int_a^b g\'(t)\\,dt = g(b) - g(a)')}.`,
+    trap:`Riemann integrali yalnızca <strong>sınırlı</strong> fonksiyonlar ve <strong>sınırlı</strong> aralıklar üzerinde tanımlıdır; ${M('1/\\sqrt{x}')} gibi sınırsız durumlarda has olmayan (improper) integral limiti gerekir.`,
+    microQ:`Lebesgue Kriteri'ne göre sınırlı bir fonksiyonun ${M('[a,b]')} üzerinde Riemann integrallenebilir olmasının gerek ve yeter şartı nedir?`,
+    microOpts:['Süreksizlik kümesinin ölçüsünün sıfır olması','Her noktada türevli olması','Her noktada sürekli olması','Monoton olması'], microAns:0
+  },
+  {
+    u:2, title:'11. Noktasal vs Düzgün Yakınsama (Uniform Convergence)', svg:'uniform_conv',
+    intuition:`Analizin en ünlü draması: Her biri sürekli olan ${M('f_n(x)')} fonksiyonlarının limiti de sürekli midir? İntegralin limiti, limitin integraline eşit midir? <strong>Noktasal yakınsamada HAYIR, Düzgün yakınsamada EVET!</strong>`,
+    def:`• <strong>Noktasal:</strong> Her sabit ${M('x')} için ${M('f_n(x) \\to f(x)')}.<br>• <strong>Düzgün (${M('f_n \\rightrightarrows f')}):</strong> ${M('M_n = \\sup_{x\\in A} |f_n(x) - f(x)| \\to 0')}.<br><strong>Altın Teorem:</strong> ${M('f_n')} sürekli ve ${M('f_n \\rightrightarrows f')} ise: 1) ${M('f')} süreklidir, 2) ${M('\\lim \\int_a^b f_n = \\int_a^b f')}!`,
+    proof:`Süreklilik ispatı meşhur <strong>${M('\\varepsilon/3')} hilesidir</strong>: ${M('|f(x)-f(a)| \\le |f(x)-f_N(x)| + |f_N(x)-f_N(a)| + |f_N(a)-f(a)| < \\frac{\\varepsilon}{3} + \\frac{\\varepsilon}{3} + \\frac{\\varepsilon}{3} = \\varepsilon')}.`,
+    example:`${M('f_n(x) = x^n')} (${M('[0,1]')}) için ${M('f(x) = 0')} (${M('x<1')}), ${M('f(1)=1')}. Limit süreksiz ⇒ yakınsama kesinlikle <strong>düzgün DEĞİLDİR</strong> (${M('\\sup |f_n - f| = 1 \\not\\to 0')})!`,
+    trap:`Türev ile limiti yer değiştirmek için ${M('f_n \\rightrightarrows f')} YETMEZ! Türevler dizisinin ${M('f_n\' \\rightrightarrows g')} düzgün yakınsaması gerekir!`,
+    microQ:`${M('f_n(x) = x^n')} dizisi ${M('[0, 1]')} aralığında neden DÜZGÜN yakınsamaz?`,
+    microOpts:['Sürekli fonksiyonların limiti x=1’de süreksizdir (sup |fₙ−f| = 1)','Dizinin terimleri sınırsızdır','x=0’da yakınsamaz','Türevi yoktur'], microAns:0
+  },
+  {
+    u:2, title:'12. Weierstrass M-Testi, Kuvvet Serileri & Evrensel Yaklaşım', svg:'uniform_conv',
+    intuition:`Bir fonksiyon serisinin (${M('\\sum u_n(x)')}) düzgün yakınsadığını en pratik nasıl kanıtlarsın? Her terimi x'ten bağımsız bir ${M('M_n')} sayısıyla üstten bastırıp ${M('\\sum M_n < \\infty')} göstererek!`,
+    def:`<strong>Weierstrass M-Testi:</strong> ${M('\\forall x\\in A, \\; |u_n(x)| \\le M_n')} ve ${M('\\sum M_n < \\infty')} ise ${M('\\sum u_n(x)')} mutlak ve <strong>düzgün yakınsar</strong>!<br><strong>Weierstrass Yaklaşım Teoremi:</strong> ${M('[a,b]')} üzerinde sürekli HER fonksiyon, polinomlarla istenilen ${M('\\varepsilon')} hassasiyetinde düzgün yakınsanabilir!`,
+    proof:`Kuvvet serisi ${M('\\sum a_n(x-x_0)^n')} yakınsaklık yarıçapı ${M('R = 1 / \\limsup |a_n|^{1/n}')} (Cauchy-Hadamard) içindeki her kapalı alt-aralıkta ${M('[x_0-r, x_0+r]')} (${M('r < R')}) M-testiyle düzgün yakınsar ve terim terim türevlenebilir!`,
+    example:`<strong>Deep Learning Köprüsü:</strong> Cybenko'nun <strong>Evrensel Yaklaşım Teoremi</strong> (tek gizli katmanlı sinir ağları her sürekli fonksiyonu öğrenebilir), doğrudan Stone-Weierstrass Teoremi'nin sinir ağlarına uygulanmasıdır!`,
+    trap:`Weierstrass M-Testi yeterli şarttır ama gerekli değildir: düzgün yakınsayıp M-testini geçemeyen seriler vardır.`,
+    microQ:`${M('\\sum_{n=1}^\\infty \\frac{\\sin(nx)}{n^2}')} fonksiyon serisinin tüm ${M('\\mathbb{R}')} üzerinde düzgün yakınsadığını en kolay hangi test kanıtlar?`,
+    microOpts:['Weierstrass M-Testi (Mₙ = 1/n²)','L\'Hôpital Kuralı','Cauchy-Riemann','Rolle Teoremi'], microAns:0
+  },
+
+  // UNIT 4 (12..15)
+  {
+    u:3, title:'13. Kompleks Düzlem ℂ, Euler Formülü & n. Derece Kökler', svg:'cauchy_riemann',
+    intuition:`Şimdi Reel Analiz'in sınırlı sayı doğrusundan çıkıp 2 boyutlu büyülü <strong>Kompleks Düzlem ${M('\\mathbb{C}')}</strong>'ye geçiyoruz! Kompleks çarpma yalnızca sayıları çarpmaz; modülleri çarpar, açıları toplar (döndürme + ölçekleme)!`,
+    def:`${M('z = x + iy = r(\\cos\\theta + i\\sin\\theta) = r e^{i\\theta}')}, &nbsp; ${M('\\bar{z} = x - iy')}, &nbsp; ${M('|z|^2 = z\\bar{z}')}.<br><strong>De Moivre &amp; n. Kökler:</strong> ${M('z^n = r e^{i\\theta}')} denkleminin tam ${M('n')} farklı kökü vardır:<br>${M('z_k = r^{1/n} e^{i(\\theta + 2\\pi k)/n}')} (${M('k = 0, 1, \\dots, n-1')}) — çember üzerinde düzgün ${M('n')}-gen oluştururlar!`,
+    proof:`${M('e^{i\\theta} = \\cos\\theta + i\\sin\\theta')} Euler özdeşliğine ${M('\\theta = \\pi')} konduğunda matematiğin en güzel 5 sabitini birleştiren eşitlik doğar: ${M('e^{i\\pi} + 1 = 0')}.`,
+    example:`${M('z^4 = -1 = e^{i\\pi}')} kökleri: ${M('e^{i\\pi/4}, e^{i3\\pi/4}, e^{i5\\pi/4}, e^{i7\\pi/4}')} (birim çemberde 45°'lik kare!).`,
+    trap:`Kompleks sayılarda sıralama (${M('<, >')}) YOKTUR! "${M('i > 0')}" ifadesi anlamsızdır; yalnızca modüller (${M('|z_1| < |z_2|')}) kıyaslanabilir.`,
+    microQ:`${M('z^6 = 1')} denkleminin kompleks düzlemdeki kökleri geometrik olarak ne oluşturur?`,
+    microOpts:['Birim çember üzerinde düzgün altıgen','Reel eksende 6 nokta','Yalnızca 1 ve −1','Yarıçapı 6 olan çember'], microAns:0
+  },
+  {
+    u:3, title:'14. Kompleks Türev, Holomorfluk & Cauchy-Riemann Denklemleri', svg:'cauchy_riemann',
+    intuition:`Reel doğruda bir noktaya sadece sağdan ve soldan yaklaşabilirsin. Kompleks düzlemde ise ${M('z_0')}'a <strong>360° her yönden</strong> (düz, spiral, dikey!) yaklaşabilirsin ve türev limitinin HEPSİNDE aynı çıkması gerekir! Bu olağanüstü katı koşul <strong>Cauchy-Riemann</strong> denklemlerini doğurur.`,
+    def:`${M('f(z) = u(x,y) + i v(x,y)')} fonksiyonu ${M('z_0')}'da kompleks türevlenebilir ise:<br><strong>Cauchy-Riemann (CR) Denklemleri:</strong> ${M('u_x = v_y')} &nbsp; ve &nbsp; ${M('u_y = -v_x')}.<br>Türev: ${M('f\'(z) = u_x + i v_x = v_y - i u_y')}.<br>Bir açık komşulukta türevlenebilen fonksiyona <strong>Holomorf (Analitik)</strong> denir.`,
+    proof:`${M('h \\to 0')} reel eksenden yaklaşılırsa ${M('f\'(z) = u_x + iv_x')}; sanal eksenden (${M('h = ik')}) yaklaşılırsa ${M('f\'(z) = \\frac{1}{i}(u_y + iv_y) = v_y - i u_y')}. Reel ve sanal kısımları eşitleyince CR denklemleri anında çıkar!`,
+    example:`${M('f(z) = \\bar{z} = x - iy')} için ${M('u_x = 1')} ama ${M('v_y = -1')} (${M('1 \\neq -1')}) ⇒ <strong>HİÇBİR noktada türevlenebilir değildir!</strong> ${M('f(z) = |z|^2 = x^2+y^2')} ise yalnızca ${M('z=0')}'da türevlidir ama hiçbir yerde holomorf DEĞİLDİR!`,
+    trap:`CR denklemlerinin tek bir noktada sağlanması holomorfluk için YETMEZ: kısmi türevlerin (${M('u_x, u_y, v_x, v_y')}) bir komşulukta <strong>sürekli</strong> olması gerekir (Looman-Menchoff / yeterlilik teoremi)!`,
+    microQ:`${M('f(z) = |z|^2 = x^2 + y^2')} fonksiyonunun türevlenebilirliği ve holomorfluğu hakkında hangisi doğrudur?`,
+    microOpts:['Sadece z=0’da türevlidir, hiçbir noktada holomorf değildir','Tüm ℂ’de holomorftur','Hiçbir noktada türevli değildir','Sadece reel eksende holomorftur'], microAns:0
+  },
+  {
+    u:3, title:'15. Harmonik Eşlenik, Kompleks Üstel & Logaritma (Dal Kesimi)', svg:'cauchy_riemann',
+    intuition:`Holomorf fonksiyonun reel (${M('u')}) ve sanal (${M('v')}) kısımları birbirine sıkı sıkıya bağlıdır: İkisi de 2D <strong>Laplace Denklemi</strong>ni (${M('\\nabla^2 u = 0')}) sağlar ve seviye eğrileri her yerde <strong>birbirine 90° diktir</strong> (elektrik potansiyeli ve alan çizgileri gibi)!`,
+    def:`Harmoniklik: ${M('u_{xx} + u_{yy} = (v_y)_x + (-v_x)_y = v_{yx} - v_{xy} = 0')}.<br>Kompleks Üstel: ${M('e^z = e^x(\\cos y + i\\sin y)')} (periyodik: ${M('e^{z+2\\pi i} = e^z')}, asla 0 olmaz!).<br>Kompleks Logaritma: ${M('\\log z = \\ln|z| + i(\\Arg z + 2\\pi k)')} (çok değerli!).<br>Esas Dal (Principal Branch): ${M('\\mathrm{Log}\\, z = \\ln|z| + i\\Arg z')}, ${M('-\\pi < \\Arg z \\le \\pi')} (negatif reel eksen <strong>Dal Kesimi / Branch Cut</strong>!).`,
+    proof:`Kompleks sinüs ve kosinüs sınırsızdır! ${M('\\cos(iy) = \\cosh(y) \\to \\infty')}! Reel analizdeki ${M('|\\cos x| \\le 1')} kuralı ${M('\\mathbb{C}')}'de tamamen yıkılır!`,
+    example:`${M('i^i = e^{i\\,\\mathrm{Log}\\,i} = e^{i(i\\pi/2)} = e^{-\\pi/2} \\approx 0.2079')} — sanal üssü sanal olan sayı TAMAMEN REEL çıktı!`,
+    trap:`Kompleks logaritmada ${M('\\mathrm{Log}(z_1 z_2) = \\mathrm{Log}\\,z_1 + \\mathrm{Log}\\,z_2')} her zaman DOĞRU DEĞİLDİR (esas argüman ${M('(-\\pi, \\pi]')} dışına taşıp ${M('\\pm 2\\pi i')} sapabilir)!`,
+    microQ:`${M('i^i')} ifadesinin esas değeri (principal value) nedir?`,
+    microOpts:['e^(-π/2) (Tamamen reel!)','i','−1','e^(iπ/2)'], microAns:0
+  },
+  {
+    u:3, title:'16. Konformal Dönüşümler, Möbius & Riemann Küresi', svg:'cauchy_riemann',
+    intuition:`Holomorf bir fonksiyonun türevi ${M('f\'(z_0) \\neq 0')} ise, ${M('z_0')} civarındaki sonsuz küçük şekiller bozulmadan sadece ${M('|f\'(z_0)|')} kat büyüyüp ${M('\\arg f\'(z_0)')} açısıyla döner — yani eğriler arasındaki <strong>açılar ve yönelim korunur (Konformal!)</strong>.`,
+    def:`<strong>Möbius (Kesirli Lineer) Dönüşümü:</strong> ${M('w = \\frac{az + b}{cz + d}')} (${M('ad - bc \\neq 0')}).<br>Mucize Özellik: Möbius dönüşümleri <strong>çember ve doğruları daima çember veya doğrulara</strong> götürür (Riemann küresi ${M('\\mathbb{C}\\cup\\{\\infty\\} \\cong S^2')} üzerinde hepsi çemberdir!).`,
+    proof:`${M('w = \\frac{az+b}{cz+d}')} tersi olan bir gruptur (${M('PSL_2(\\mathbb{C})')} — Modül 4 Grup Teorisi!) ve herhangi 3 noktayı (${M('z_1, z_2, z_3')}) istediğin 3 noktaya (${M('w_1, w_2, w_3')}) <strong>tek türlü</strong> taşır (Çapraz Oran korunur!).`,
+    example:`Cayley Dönüşümü ${M('w = \\frac{z - i}{z + i}')}, tüm üst yarı düzlemi (${M('\\Im z > 0')}) birim diskin içine (${M('|w| < 1')}) konformal olarak eşler (sinyal işlemede s-düzleminden z-düzlemine geçiş!).`,
+    trap:`${M('f\'(z_0) = 0')} olan kritik noktalarda konformallik BOZULUR! Örn. ${M('w = z^2')} orijinde açıları korumaz, tam <strong>2 katına çıkarır</strong>!`,
+    microQ:`${M('f(z) = z^3')} dönüşümü ${M('z = 0')} noktasında iki eğri arasındaki ${M('30^\\circ')} açıyı kaç dereceye dönüştürür?`,
+    microOpts:['90° (3 katına çıkar — kritik nokta)','30° (Korunur)','10°','60°'], microAns:0
+  },
+
+  // UNIT 5 (16..19)
+  {
+    u:4, title:'17. Kompleks Eğri İntegrali, ML-Eşitsizliği & ∮ dz/z = 2πi', svg:'contour_cif',
+    intuition:`Kompleks integral, 2D düzlemdeki bir ${M('\\gamma(t)')} eğrisi boyunca ${M('f(z)\\,dz')} toplamıdır. Kompleks analizin en temel yapı taşı, orijini saran birim çember üzerindeki ${M('\\oint \\frac{dz}{z} = 2\\pi i')} integralidir!`,
+    def:`Parametrizasyon: ${M('\\int_\\gamma f(z)\\,dz = \\int_a^b f(\\gamma(t)) \\gamma\'(t)\\,dt')}.<br><strong>ML-Eşitsizliği:</strong> ${M('\\gamma')} üzerinde ${M('|f(z)| \\le M')} ve eğri uzunluğu ${M('L')} ise: ${M('\\left|\\int_\\gamma f(z)\\,dz\\right| \\le M \\cdot L')}.<br><strong>Temel İntegral:</strong> ${M('\\oint_{|z-z_0|=r} (z - z_0)^n\\,dz = 2\\pi i')} (${M('n = -1')}), diğer tüm tam sayı ${M('n \\neq -1')} için <strong>0</strong>!`,
+    proof:`${M('z(t) = z_0 + r e^{it}')} (${M('0\\le t\\le 2\\pi')}), ${M('dz = i r e^{it}\\,dt')}. ${M('n = -1')} için ${M('\\int_0^{2\\pi} \\frac{i r e^{it}}{r e^{it}}\\,dt = \\int_0^{2\\pi} i\\,dt = 2\\pi i')}! (Yarıçap ${M('r')}'den tamamen bağımsız!).`,
+    example:`${M('f(z) = \\bar{z}')} birim çemberde entegre edilirse ${M('\\bar{z} = 1/z')} olduğundan ${M('\\oint_{|z|=1} \\bar{z}\\,dz = \\oint \\frac{dz}{z} = 2\\pi i \\neq 0')}!`,
+    trap:`Kompleks integralde standart pozitif yön <strong>saat yönünün tersi (CCW)</strong>'dir; saat yönünde gidersen işaret eksi (${M('-2\\pi i')}) olur!`,
+    microQ:`Pozitif yönlü ${M('|z| = 3')} çemberi üzerinde ${M('\\oint \\frac{1}{z^2}\\,dz')} integralinin değeri kaçtır?`,
+    microOpts:['0 (çünkü n = −2 ≠ −1)','2πi','−2πi','2πi / 3'], microAns:0
+  },
+  {
+    u:4, title:'18. Cauchy-Goursat Teoremi & Kontur Deformasyonu', svg:'contour_cif',
+    intuition:`Kompleks analizin ilk büyük mucizesi: Eğer ${M('f(z)')} kapalı bir ${M('C')} eğrisinin üzerinde ve içinde her yerde holomorf (deliksiz / tekilliksiz) ise, etrafındaki integral <strong>her zaman tam 0'dır</strong>!`,
+    def:`<strong>Cauchy-Goursat Teoremi:</strong> Basit bağlantılı (deliksiz) ${M('D')} bölgesinde holomorf her ${M('f')} ve her kapalı ${M('C \\subset D')} için:<br>${M('\\oint_C f(z)\\,dz = 0')}.`,
+    proof:`Green Teoremi + Cauchy-Riemann: ${M('\\oint (u+iv)(dx+idy) = \\iint (-v_x - u_y)\\,dA + i\\iint (u_x - v_y)\\,dA = 0 + 0i = 0')}! (Goursat, ${M('f\'')} sürekliliğine bile gerek olmadığını ispatladı!).`,
+    example:`<strong>Deformasyon İlkesi:</strong> İntegral yolunu, hiçbir tekillik noktasına çarpmadan lastik gibi büküp esnettiğinde integralin değeri HİÇ değişmez!`,
+    trap:`Bölge basit bağlantılı değilse (içinde tekillik/delik varsa, ör. ${M('1/z')} için orijin), Cauchy Teoremi uygulanamaz ve integral 0 olmak zorunda DEĞİLDİR!`,
+    microQ:`${M('|z| = 1')} birim çemberi üzerinde ${M('\\oint \\frac{e^z}{z - 5}\\,dz')} integralinin değeri kaçtır?`,
+    microOpts:['0 (Tekillik z=5 çemberin dışındadır!)','2πi e⁵','2πi','e⁵'], microAns:0
+  },
+  {
+    u:4, title:'19. Cauchy İntegral Formülü (CIF) & Sonsuz Türevlenebilirlik', svg:'contour_cif',
+    intuition:`Kompleks dünyada akıl almaz bir katılık vardır: Holomorf bir fonksiyonun yalnızca bir çemberin <strong>sınırındaki</strong> değerlerini biliyorsan, içerideki HER noktanın değerini ve <strong>tüm sonsuz mertebeden türevlerini</strong> tek formülle bulabilirsin!`,
+    def:`<strong>Cauchy İntegral Formülü (CIF):</strong> ${M('f')} kapalı ${M('C')} içinde ve üzerinde holomorf, ${M('z_0')} içeride ise:<br>${M('f(z_0) = \\frac{1}{2\\pi i}\\oint_C \\frac{f(z)}{z - z_0}\\,dz')}.<br><strong>n. Türev Formülü:</strong> ${M('f^{(n)}(z_0) = \\frac{n!}{2\\pi i}\\oint_C \\frac{f(z)}{(z - z_0)^{n+1}}\\,dz')}.`,
+    proof:`Reel analizde 1 kez türevli fonksiyonun 2. türevi olmayabilir; <strong>Kompleks analizde 1 kez holomorf olan fonksiyon otomatik olarak SONSUZ KEZ türevlenebilirdir (${M('C^\\infty')})</strong> ve analitiktir!`,
+    example:`${M('\\oint_{|z|=2} \\frac{e^{3z}}{(z - 1)^3}\\,dz')}: Burada ${M('f(z) = e^{3z}, z_0 = 1, n = 2')}. ${M('f\'\'(1) = 9e^3')} ⇒ İntegral = ${M('\\frac{2\\pi i}{2!}(9e^3) = 9\\pi i e^3')}!`,
+    trap:`Paydadaki üs ${M('n+1')} olduğunda başındaki katsayı ${M('\\frac{2\\pi i}{n!}')}'dir! ${M('(z-z_0)^3')} için ${M('n = 2')} (2. türev ve ${M('2!')}) alınır — 3! ile bölme!`,
+    microQ:`Pozitif yönlü ${M('|z| = 3')} çemberinde ${M('\\oint \\frac{\\cos(z)}{(z - 0)^3}\\,dz')} integralinin değeri nedir?`,
+    microOpts:['−πi','+πi','2πi','0'], microAns:0
+  },
+  {
+    u:4, title:'20. Liouville Teoremi, Cebirin Temel Teoremi & Maksimum Modül', svg:'contour_cif',
+    intuition:`Cauchy İntegral Formülü'nden 3 satırda tüm matematiğin en şöhretli teoremleri dökülür: Tüm ${M('\\mathbb{C}')}'de hem holomorf hem sınırlı olan tek fonksiyon <strong>sabit fonksiyondur!</strong>`,
+    def:`• <strong>Cauchy Kestirimi:</strong> ${M('|f^{(n)}(z_0)| \\le \\frac{n! M}{R^n}')}.<br>• <strong>Liouville Teoremi:</strong> Sınırlı her tam (entire) fonksiyon sabittir.<br>• <strong>Maksimum Modül İlkesi:</strong> Sabit olmayan holomorf ${M('f')}'nin ${M('|f(z)|')} büyüklüğü iç noktada yerel maksimum alamaz — en büyük değer daima <strong>sınırdadır</strong>!`,
+    proof:`<strong>Cebirin Temel Teoremi İspatı (3 Satır!):</strong> Sabit olmayan ${M('P(z)')} polinomunun hiç kökü olmasaydı, ${M('f(z) = 1/P(z)')} tüm ${M('\\mathbb{C}')}'de holomorf ve ${M('|z|\\to\\infty')} iken ${M('\\to 0')} olduğundan sınırlı olurdu ⇒ Liouville gereği ${M('1/P(z)')} sabit olmalı (çelişki!). Demek ki her polinomun ${M('\\mathbb{C}')}'de kökü vardır!`,
+    example:`${M('\\sin z')} tüm ${M('\\mathbb{C}')}'de holomorftur ve sabit değildir — Liouville Teoremi bize hiçbir hesap yapmadan ${M('\\sin z')}'nin ${M('\\mathbb{C}')}'de kesinlikle <strong>sınırsız</strong> olmak zorunda olduğunu söyler!`,
+    trap:`Minimum Modül İlkesi yalnızca ${M('f(z)')} bölgede <strong>hiç sıfır olmuyorsa</strong> geçerlidir (sıfır varsa ${M('|f|=0')} içeride minimum olur!).`,
+    microQ:`Tüm kompleks düzlemde holomorf (tam) ve ${M('|f(z)| \\le 100')} şartını sağlayan bir ${M('f(z)')} fonksiyonu hakkında ne kesindir?`,
+    microOpts:['f(z) sabit bir fonksiyondur (Liouville)','f(z) = 0 olmak zorundadır','f(z) bir 1. derece polinomdur','f(z) = 100 sin(z)'], microAns:0
+  },
+
+  // UNIT 6 (20..23)
+  {
+    u:5, title:'21. Kompleks Taylor Serileri & Özdeşlik Teoremi', svg:'laurent_annulus',
+    intuition:`Reel analizde ${M('e^{-1/x^2}')} sonsuz kez türevli olduğu halde Taylor serisi 0 çıkar ve kendine eşit değildir. Kompleks analizde böyle hileler olmaz: <strong>Her holomorf fonksiyon kendi Taylor serisine eşittir!</strong>`,
+    def:`${M('f')}, ${M('|z-z_0| < R')} diskinde holomorf ise:<br>${M('f(z) = \\sum_{n=0}^{\\infty} a_n (z - z_0)^n')}, &nbsp; ${M('a_n = \\frac{f^{(n)}(z_0)}{n!}')}.<br>Yakınsaklık yarıçapı ${M('R')}, ${M('z_0')}'dan en yakın tekilliğe olan mesafedir!`,
+    proof:`<strong>Özdeşlik (Identity) Teoremi:</strong> Bağlantılı bir bölgede iki holomorf fonksiyon bir yığılma noktasına sahip bir kümede (ör. küçücük bir doğru parçasında) eşitse, <strong>TÜM bölgede özdeş olarak eşittir</strong>! (Analitik Devam tek türlüdür!).`,
+    example:`${M('\\frac{1}{1+z^2}')} fonksiyonunun ${M('z_0 = 0')} civarındaki Taylor serisinin yakınsaklık yarıçapı ${M('R = 1')}'dir — reel eksende hiç tekilliği olmadığı halde kompleks düzlemdeki ${M('\\pm i')} kutupları yarıçapı 1'de keser!`,
+    trap:`Sınavda Taylor açılımı isterken türev almakla uğraşma! Bildiğin ${M('\\frac{1}{1-w} = \\sum w^n')}, ${M('e^w')}, ${M('\\sin w')} serilerinde yerine koyarak 10 kat hızlı çöz!`,
+    microQ:`${M('f(z) = \\frac{1}{z - 3i}')} fonksiyonunun ${M('z_0 = 4')} merkezli Taylor serisinin yakınsaklık yarıçapı ${M('R')} kaçtır?`,
+    microOpts:['5 (|4 − 3i| = 5)','3','4','7'], microAns:0
+  },
+  {
+    u:5, title:'22. Laurent Serileri: Yakınsama Halkası & Negatif Kuvvetler', svg:'laurent_annulus',
+    intuition:`Bir ${M('z_0')} noktasında tekillik varsa (ör. ${M('1/z')}) Taylor serisi yazılamaz. Ama negatif kuvvetlere (${M('(z-z_0)^{-1}, (z-z_0)^{-2}, \\dots')}) izin verirsek, iki çember arasındaki <strong>Halkada (Annulus)</strong> kusursuz bir seri yazarız: <strong>Laurent Serisi!</strong>`,
+    def:`${M('r < |z - z_0| < R')} halkasında:<br>${M('f(z) = \\sum_{n=-\\infty}^{\\infty} a_n (z - z_0)^n = \\underbrace{\\sum_{n=0}^\\infty a_n(z-z_0)^n}_{\\text{Analitik Kısım}} + \\underbrace{\\sum_{n=1}^\\infty \\frac{a_{-n}}{(z-z_0)^n}}_{\\text{Esas (Principal) Kısım}}')}.<br>${M('a_{-1} = \\frac{1}{2\\pi i}\\oint_C f(z)\\,dz')} = <strong>Rezidü (Kalıntı)!</strong>`,
+    proof:`${M('f(z) = \\frac{1}{(z-1)(z-2)}')} fonksiyonunun orijin etrafında 3 farklı yakınsama bölgesi vardır: ${M('|z|<1')}, ${M('1<|z|<2')} ve ${M('|z|>2')}. Her bölgede ${M('\\frac{1}{1-w}')} için ${M('|w| < 1')} olacak şekilde büyük terimi paranteze al!`,
+    example:`${M('1 < |z| < 2')} halkasında ${M('\\frac{1}{z-1} = \\frac{1}{z}\\frac{1}{1-1/z} = \\sum_{n=0}^\\infty z^{-n-1}')} (çünkü ${M('|1/z|<1')}), ${M('\\frac{1}{z-2} = -\\frac{1}{2}\\frac{1}{1-z/2} = -\\sum_{n=0}^\\infty \\frac{z^n}{2^{n+1}}')} (çünkü ${M('|z/2|<1')})!`,
+    trap:`Her halka için geometrik seriyi açarken ${M('|w| < 1')} şartını mutlaka kontrol et! Yanlış tarafı paranteze almak seriyi ıraksak yapar.`,
+    microQ:`Laurent serisinde kapalı eğri integralini (${M('\\oint f(z)\\,dz = 2\\pi i \\cdot a_{-1}')}) belirleyen tek katsayı hangisidir?`,
+    microOpts:['a₋₁ (1/(z−z₀) katsayısı)','a₀','a₁','a₋₂'], microAns:0
+  },
+  {
+    u:5, title:'23. İzole Tekilliklerin Sınıflandırılması & Casorati-Weierstrass', svg:'laurent_annulus',
+    intuition:`Laurent serisinin negatif kuvvetlerden oluşan <strong>Esas Kısmına</strong> bakarak tekilliğin karakterini anında teşhis edebilirsin: zararsız bir delik mi, sonlu bir patlama mı, yoksa tam bir kaos mu?`,
+    def:`${M('z_0')} izole tekilliğinin 3 türü:<br>1) <strong>Kaldırılabilir (Removable):</strong> Hiç negatif terim yok (${M('\\lim_{z\\to z_0} f(z)')} sonlu). Örn: ${M('\\frac{\\sin z}{z}')} (${M('z=0')}).<br>2) <strong>m. Mertebe Kutup (Pole):</strong> Sonlu sayıda negatif terim, en küçüğü ${M('a_{-m} \\neq 0')} (${M('|f(z)| \\to \\infty')}). Örn: ${M('\\frac{1}{z^3}')}.<br>3) <strong>Esas Tekillik (Essential):</strong> Sonsuz tane negatif terim! Örn: ${M('e^{1/z}')}.`,
+    proof:`<strong>Casorati-Weierstrass &amp; Büyük Picard Teoremi:</strong> Bir esas tekilliğin (${M('e^{1/z}')}) en minik delikli komşuluğunda bile fonksiyon, en fazla 1 değer hariç <strong>TÜM kompleks sayıları sonsuz kez</strong> alır!`,
+    example:`${M('f(z) = \\frac{1 - \\cos z}{z^4} = \\frac{z^2/2 - z^4/24 + \\dots}{z^4} = \\frac{1}{2z^2} - \\frac{1}{24} + \\dots')} ⇒ Paydada ${M('z^4')} görünmesine rağmen sadeleştiği için <strong>2. mertebe kutuptur</strong> (4. değil!) ve ${M('\\Res(f, 0) = 0')}!`,
+    trap:`Paydadaki üsse bakıp hemen "4. mertebe kutup" diye atlama! Payın da aynı noktada sıfırı varsa dereceler birbirinden çıkarılır!`,
+    microQ:`${M('f(z) = e^{1/z}')} fonksiyonunun ${M('z = 0')} noktasındaki tekilliğinin türü nedir?`,
+    microOpts:['Esas Tekillik (Essential Singularity)','Kaldırılabilir Tekillik','Basit Kutup (1. mertebe)','2. mertebe Kutup'], microAns:0
+  },
+  {
+    u:5, title:'24. Rezidü (Kalıntı) Hesaplama Teknikleri', svg:'contour_cif',
+    intuition:`Her integral için uzun Laurent serisi açmak zorunda değiliz! Kutuplarda ${M('a_{-1}')} rezidüsünü saniyeler içinde bulan 3 altın formül vardır.`,
+    def:`1) <strong>Basit Kutup (${M('m=1')}):</strong> ${M('\\Res(f, z_0) = \\lim_{z\\to z_0} (z - z_0) f(z)')}.<br>2) <strong>Bölüm Kuralı (${M('f = P/Q')}, ${M('Q(z_0)=0, Q\'(z_0)\\neq 0')}):</strong> ${M('\\Res(f, z_0) = \\frac{P(z_0)}{Q\'(z_0)}')}.<br>3) <strong>m. Mertebe Kutup:</strong> ${M('\\Res(f, z_0) = \\frac{1}{(m-1)!} \\lim_{z\\to z_0} \\frac{d^{m-1}}{dz^{m-1}}[(z-z_0)^m f(z)]')}.`,
+    proof:`${M('P(z)/Q(z)')} için ${M('Q(z) \\approx Q\'(z_0)(z-z_0)')} olduğundan ${M('(z-z_0)P(z)/Q(z) \\to P(z_0)/Q\'(z_0)')} — paydanın türevini alıp yerine koymak sınavda en hızlı yöntemdir!`,
+    example:`${M('f(z) = \\frac{e^z}{z^2 + 1}')} fonksiyonunun ${M('z_0 = i')} basit kutbundaki rezidüsü: ${M('P(i)/Q\'(i) = \\frac{e^i}{2i}')}.`,
+    trap:`Esas tekilliklerde (ör. ${M('z^2 e^{1/z}')}) limit/türev formülleri ÇALIŞMAZ! Orada mutlaka Laurent serisini açıp ${M('1/z')} katsayısını (${M('a_{-1}')}) doğrudan okumalısın: ${M('z^2(1 + \\frac{1}{z} + \\frac{1}{2z^2} + \\frac{1}{6z^3}+\\dots) \\implies a_{-1} = \\frac{1}{6}')}!`,
+    microQ:`${M('f(z) = z^2 e^{1/z}')} fonksiyonunun ${M('z = 0')} noktasındaki rezidüsü ${M('\\Res(f, 0)')} kaçtır?`,
+    microOpts:['1/6','1/2','1','0'], microAns:0
+  },
+
+  // UNIT 7 (24..27)
+  {
+    u:6, title:'25. Cauchy Rezidü Teoremi & Trigonometrik İntegraller', svg:'contour_cif',
+    intuition:`Kompleks analizin taç mücevheri: İçinde kaç tane kutup olursa olsun kapalı bir kontur integralini hesaplamak için tek yapman gereken içerideki rezidüleri toplayıp ${M('2\\pi i')} ile çarpmaktır!`,
+    def:`<strong>Cauchy Rezidü Teoremi:</strong><br>${M('\\oint_C f(z)\\,dz = 2\\pi i \\sum_{z_k \\text{ içerde}} \\Res(f, z_k)')}.<br>Trigonometrik Dönüşüm (${M('|z| = 1')} birim çemberinde):<br>${M('\\cos\\theta = \\frac{z + z^{-1}}{2}')}, &nbsp; ${M('\\sin\\theta = \\frac{z - z^{-1}}{2i}')}, &nbsp; ${M('d\\theta = \\frac{dz}{iz}')}.`,
+    proof:`Deformasyon ilkesiyle büyük ${M('C')} konturu her bir tekilliği saran minik ${M('C_k')} çemberlerine bölünür; her çember ${M('2\\pi i \\Res(f, z_k)')} verir ve toplamları teoremi ispatlar!`,
+    example:`${M('\\int_0^{2\\pi} \\frac{d\\theta}{5 + 3\\cos\\theta}')} ⇒ Birim çemberde ${M('\\oint \\frac{2\\,dz}{i(3z^2 + 10z + 3)}')}. Kökler ${M('-1/3')} (içerde!) ve ${M('-3')} (dışarda!). Sonuç: ${M('2\\pi i \\cdot \\frac{2}{i(6(-1/3)+10)} = \\frac{\\pi}{2}')}!`,
+    trap:`İntegral dönüşümünde ${M('d\\theta = \\frac{dz}{iz}')} paydasındaki ${M('i z')} faktörünü unutma ve yalnızca ${M('|z_k| < 1')} (birim çember içi) kutuplarını al!`,
+    microQ:`Pozitif yönlü ${M('C')} konturu içinde ${M('\\Res(z_1)=3, \\; \\Res(z_2)=-1')} ve dışarıda ${M('\\Res(z_3)=5')} varsa ${M('\\oint_C f(z)\\,dz')} nedir?`,
+    microOpts:['4πi','14πi','−2πi','10πi'], microAns:0
+  },
+  {
+    u:6, title:'26. Has Olmayan Reel İntegraller & Jordan Lemması', svg:'jordan_semicircle',
+    intuition:`Reel kalkülüste ilkel fonksiyonu bulunamayan ${M('\\int_{-\\infty}^{\\infty} \\frac{\\cos x}{x^2+1}\\,dx')} veya ${M('\\int_0^\\infty \\frac{\\sin x}{x}\\,dx')} gibi dev integraller, reel ekseni üst yarı kompleks düzlemde yarım çemberle kapatarak zahmetsizce çözülür!`,
+    def:`• <strong>Rasyonel Fonksiyonlar (${M('\\deg Q \\ge \\deg P + 2')}):</strong><br>${M('\\int_{-\\infty}^{\\infty} \\frac{P(x)}{Q(x)}\\,dx = 2\\pi i \\sum_{\\Im z_k > 0} \\Res(f, z_k)')}.<br>• <strong>Jordan Lemması (${M('a > 0')}):</strong> ${M('g(z)\\to 0')} ise üst yarım çemberde ${M('\\lim_{R\\to\\infty}\\int_{\\Gamma_R} e^{iaz} g(z)\\,dz = 0')}!`,
+    proof:`${M('\\int_{-\\infty}^{\\infty} \\frac{\\cos(ax)}{x^2+1}\\,dx')} için ${M('\\cos(az)')} KULLANMA (çünkü ${M('\\cos(iy) = \\cosh y \\to \\infty')} patlar!). Onun yerine ${M('\\Re\\left(\\int \\frac{e^{iaz}}{z^2+1}\\,dz\\right)')} kullan; çünkü üst yarı düzlemde (${M('y > 0')}) ${M('|e^{ia(x+iy)}| = e^{-ay} \\to 0')} sönümlenir!`,
+    example:`${M('\\int_{-\\infty}^{\\infty} \\frac{dx}{x^2 + 1}')}: Üst yarıdaki tek kutup ${M('z = i')}, ${M('\\Res = \\frac{1}{2i}')} ⇒ ${M('2\\pi i \\cdot \\frac{1}{2i} = \\pi')} ✓!`,
+    trap:`Eğer reel eksen üzerinde basit bir kutup varsa (ör. ${M('\\frac{e^{iz}}{z}')}, ${M('z=0')}), etrafından minik yarım çemberle (girintili kontur) dolaşılır ve bu kutup <strong>tam yarım rezidü (${M('\\pi i \\Res')})</strong> katkı verir ⇒ ${M('\\int_0^\\infty \\frac{\\sin x}{x}\\,dx = \\frac{\\pi}{2}')}!`,
+    microQ:`${M('\\int_{-\\infty}^{\\infty} \\frac{\\cos(2x)}{x^2 + 4}\\,dx')} integralini üst yarı çemberle çözerken integranda ${M('\\cos(2z)')} yerine neden ${M('e^{2iz}')} yazılır?`,
+    microOpts:['Üst yarı düzlemde |e^(2iz)| = e^(-2y) sınırlı kalır, cos(2z) ise patlar','e^(2iz) kutup içermez','cos(2z) holomorf değildir','Sadece kolaylık olsun diye'], microAns:0
+  },
+  {
+    u:6, title:'27. Argüman İlkesi, Rouché Teoremi & Nyquist Kararlılığı', svg:'contour_cif',
+    intuition:`5. derece bir polinomun köklerini tam çözemeyebilirsin (Galois Teoremi!), ama <strong>Rouché Teoremi</strong> ile "birim çemberin içinde TAM KAÇ kökü var?" sorusunu 10 saniyede kesin cevaplayabilirsin!`,
+    def:`• <strong>Argüman İlkesi:</strong> ${M('\\frac{1}{2\\pi i}\\oint_C \\frac{f\'(z)}{f(z)}\\,dz = Z - P')} (${M('Z')}: içerideki sıfır, ${M('P')}: kutup sayısı).<br>• <strong>Rouché Teoremi:</strong> Kapalı ${M('C')} sınırı üzerinde ${M('|g(z)| < |f(z)|')} ise, ${M('f(z)')} ile ${M('f(z) + g(z)')} fonksiyonlarının ${M('C')} içinde <strong>AYNI sayıda sıfırı</strong> vardır!`,
+    proof:`"Köpek gezdirme benzetmesi": Bir adam (${M('f(z)')}) direğin (orijin) etrafında turlarken tasması (${M('|g(z)|')}) direğe olan mesafesinden (${M('|f(z)|')}) hep kısaysa, köpek (${M('f+g')}) direğin etrafında adamla TAM AYNI sayıda tur atmak zorundadır!`,
+    example:`${M('z^5 + 4z^2 + 1 = 0')} denkleminin ${M('|z| < 1')} içinde kaç kökü vardır? ${M('|z|=1')}'de baskın terim ${M('f(z) = 4z^2')} (${M('|f|=4')}), kalan ${M('g(z) = z^5+1')} (${M('|g| \\le 2 < 4')}) ⇒ ${M('4z^2')}'nin içeride <strong>2 kökü</strong> (katlı 0) olduğundan denklemin de tam 2 kökü vardır!`,
+    trap:`Kontrol Mühendisliğindeki meşhur <strong>Nyquist Kararlılık Kriteri</strong>, doğrudan Argüman İlkesi'nin sağ yarı düzleme (${M('\\Re s > 0')}) uygulanmasıdır!`,
+    microQ:`Rouché Teoremi ile ${M('z^4 + 6z + 2 = 0')} denkleminin ${M('|z| < 1')} birim diski içinde kaç kökü vardır?`,
+    microOpts:['1 (Baskın terim f(z)=6z, |g|≤3 < 6)','4','2','0'], microAns:0
+  },
+  {
+    u:6, title:'28. Analizin YZ & Sinyal İşleme Köprüsü: Z-Dönüşümü & Optimizasyon', svg:'laurent_annulus',
+    intuition:`Reel ve Kompleks Analiz'de kurduğun tüm bu soyut bina, Yapay Zeka ve Veri Mühendisliği'nin en kritik algoritmalarının motorudur!`,
+    def:`• <strong>Z-Dönüşümü (Dijital Sinyal &amp; Zaman Serileri):</strong> ${M('X(z) = \\sum_{n=-\\infty}^{\\infty} x[n] z^{-n}')} — birebir bir <strong>Laurent Serisidir!</strong> Sistemin kararlı olması için tüm kutuplar birim çemberin İÇİNDE (${M('|z_k| < 1')}) olmalıdır.<br>• <strong>Karakteristik Fonksiyon (Olasılık):</strong> ${M('\\varphi_X(t) = \\mathbb{E}[e^{itX}]')} (Merkezi Limit Teoremi'nin tam ispatı!).<br>• <strong>Banach Sabit Nokta &amp; Gradient Descent:</strong> ${M('L')}-Lipschitz gradyan + ${M('\\mu')}-güçlü konvekslikte ${M('||w_k - w^*|| \\le (1 - \\alpha\\mu)^k ||w_0 - w^*||')} (Cauchy dizisi geometrik hızda yakınsar!).`,
+    proof:`Modül 1–5 birleşimi: <strong>Banach Sabit Nokta Teoremi</strong> tam metrik uzaylarda büzülme dönüşümünün (${M('d(Tx,Ty) \\le q d(x,y), q<1')}) tek sabit noktaya yakınsadığını ispatlar — bu hem Picard-Lindelöf (ODE), hem Bellman (RL), hem de Gradient Descent'in temelidir!`,
+    example:`ARIMA zaman serisi modelinde AR polinomunun köklerinin birim çember dışında (veya ters Z-kutuplarının içinde) kalması serinin durağanlığını (stationarity) garantiler.`,
+    trap:`Bir metrik uzay tam değilse Banach Sabit Nokta Teoremi garanti vermez — işte bu yüzden 1. sayfada öğrendiğin Tamlık Aksiyomu tüm modern yapay zekanın görünmez temelidir!`,
+    microQ:`Sayısal sinyal işlemede (DSP) bir ayrık zamanlı Z-dönüşümü ${M('X(z) = \\sum x[n] z^{-n}')} kompleks analizdeki hangi serinin karşılığıdır?`,
+    microOpts:['Laurent Serisi','Maclaurin Polinomu','Harmonik Seri','p-Serisi'], microAns:0
+  }
+];
+
+// ============================================================================
+// 5. SEQUENTIAL QUESTION BANK (UNIT 1..7, EASY -> MEDIUM -> HARD)
+// ============================================================================
+function buildMCQ(unitIdx, diff, q, correct, distractors, hint, steps) {
+  const cStr = String(correct);
+  const set = new Set([cStr]);
+  for (const d of distractors) {
+    if (set.size >= 4) break;
+    const s = String(d);
+    if (s !== cStr && s !== 'NaN') set.add(s);
+  }
+  let k = 1;
+  while (set.size < 4) set.add(String(k++));
+  const opts = shuffle([...set]);
+  return { unitIdx, unitName: UNITS[unitIdx], diff, q, opts, ansIdx: opts.indexOf(cStr), hint, steps };
+}
+
+function generateQuestion(unitIdx, diff) {
+  // UNIT 1: Real Numbers, Sequences, Series
+  if (unitIdx === 0) {
+    if (diff === 'Kolay') {
+      const c = rInt(2, 7);
+      return buildMCQ(0, diff,
+        `${M(`A = \\{${c} - \\frac{1}{n} \\mid n \\in \\mathbb{N}\\}`)} kümesinin ${M('\\sup A')} ve ${M('\\inf A')} değerleri sırasıyla kaçtır?`,
+        `${c} ve ${c - 1}`, [`${c - 1} ve ${c}`, `${c} ve 0`, `${c + 1} ve ${c - 1}`],
+        `${M('n=1')} en küçük elemanı, ${M('n \\to \\infty')} limiti supremumu verir.`,
+        `${M('n=1')} için ${c-1} (min = inf), ${M('n\\to\\infty')} için ${c} (sup, max değil).`);
+    }
+    if (diff === 'Orta') {
+      const p = pick([0.5, 1, 1.5, 2, 3]);
+      const conv = p > 1;
+      return buildMCQ(0, diff,
+        `${M(`\\sum_{n=1}^{\\infty} \\frac{1}{n^{${p}}}`)} p-serisi hakkında hangisi doğrudur?`,
+        conv ? 'Yakınsaktır (p > 1)' : 'Iraksaktır (p ≤ 1)',
+        [conv ? 'Iraksaktır' : 'Mutlak yakınsaktır', 'Koşullu yakınsaktır', 'Toplamı 0’dır'],
+        `p-Serisi testi: ${M('p > 1 \\iff')} yakınsak.`,
+        `Burada ${M(`p = ${p}`)} olduğundan seri ${conv ? 'yakınsaktır' : 'ıraksaktır'}.`);
+    }
+    return buildMCQ(0, diff,
+      `Her sınırlı reel dizinin yakınsak bir altdizisine sahip olduğunu söyleyen temel teorem hangisidir?`,
+      'Bolzano-Weierstrass Teoremi', ['Rouché Teoremi', 'Liouville Teoremi', 'Cauchy-Goursat Teoremi'],
+      `İki isimden oluşan klasik 19. yüzyıl reel analiz teoremi.`,
+      `Bolzano-Weierstrass Teoremi, sınırlı her dizinin yakınsak bir altdizisi olduğunu garantiler.`);
+  }
+
+  // UNIT 2: Metric Spaces, Compactness & Continuity
+  if (unitIdx === 1) {
+    if (diff === 'Kolay') {
+      const m = rInt(2, 6), eps = pick([0.6, 1.2, 1.8]);
+      const d = Number((eps / m).toFixed(2));
+      return buildMCQ(1, diff,
+        `${M(`f(x) = ${m}x + 5`)} fonksiyonu için ${M(`\\varepsilon = ${eps}`)} verildiğinde ${M('\\varepsilon')}-${M('\\delta')} sürekliliğini sağlayan EN BÜYÜK ${M('\\delta')} kaçtır?`,
+        d, [Number((eps * m).toFixed(2)), eps, Number((d * 2).toFixed(2))],
+        `${M(`|f(x)-f(a)| = ${m}|x-a| < ${eps}`)}.`,
+        `${M(`\\delta = \\frac{${eps}}{${m}} = ${d}`)}.`);
+    }
+    if (diff === 'Orta') {
+      return buildMCQ(1, diff,
+        `Heine-Cantor Teoremi'ne göre hangi şart altında sürekli bir fonksiyon OTOMATİK OLARAK düzgün sürekli olur?`,
+        'Tanım kümesi kompakt (kapalı ve sınırlı) ise', ['Tanım kümesi açık ise', 'Fonksiyon pozitif ise', 'Sadece doğrusal ise'],
+        `Kapalı sınırlı ${M('[a,b]')} aralığında eğim sonsuza kaçamaz.`,
+        `Heine-Cantor: Kompakt kümede sürekli her fonksiyon düzgün süreklidir.`);
+    }
+    const k = rInt(3, 8);
+    return buildMCQ(1, diff,
+      `${M(`f(x) = \\sin(${k}x)`)} fonksiyonunun tüm ${M('\\mathbb{R}')} üzerindeki en küçük Lipschitz sabiti ${M('L')} kaçtır?`,
+      k, [1, k * k, 1 / k],
+      `MVT ile ${M('|f\'(x)|')} maksimumunu bul!`,
+      `${M(`|f'(x)| = |${k}\\cos(${k}x)| \\le ${k} \\implies L = ${k}`)}.`);
+  }
+
+  // UNIT 3: Derivatives, Riemann, Uniform Convergence
+  if (unitIdx === 2) {
+    if (diff === 'Kolay') {
+      const k = rInt(2, 6);
+      return buildMCQ(2, diff,
+        `${M(`f_n(x) = \\frac{\\cos(nx)}{n^${k}}`)} dizisi için ${M('\\sup_{x\\in\\mathbb{R}} |f_n(x) - 0|')} değeri nedir?`,
+        M(`\\frac{1}{n^${k}}`), [M(`\\frac{${k}}{n}`), '1', '0'],
+        `${M('|\\cos(nx)| \\le 1')} ve ${M('x=0')}'da 1'e ulaşır.`,
+        `Supremum tam ${M(`1/n^${k} \\to 0`)} olduğundan dizi tüm ${M('\\mathbb{R}')}'de 0'a düzgün yakınsar!`);
+    }
+    if (diff === 'Orta') {
+      return buildMCQ(2, diff,
+        `${M('f_n')} türevlenebilir ve ${M('f_n \\to f')} iken ${M('\\lim f_n\' = f\'')} (türev-limit değişimi) için hangi şartın düzgün yakınsaması KRİTİKTİR?`,
+        'Türevler dizisinin (fₙ′) düzgün yakınsaması', ['Sadece fₙ’nin noktasal yakınsaması', 'Sadece fₙ’nin düzgün yakınsaması', 'fₙ’nin pozitif olması'],
+        `${M('f_n(x) = \\frac{\\sin(nx)}{n} \\rightrightarrows 0')} ama türevi ${M('\\cos(nx)')} yakınsamaz!`,
+        `Limit ve türevi yer değiştirmek için türevler dizisi ${M('f_n\'')} düzgün yakınsamalıdır.`);
+    }
+    const r = pick([2, 3, 4]);
+    return buildMCQ(2, diff,
+      `${M(`\\sum_{n=0}^{\\infty} \\frac{x^n}{${r}^n}`)} kuvvet serisinin yakınsaklık yarıçapı ${M('R')} kaçtır?`,
+      r, [1 / r, r * r, '∞'],
+      `Cauchy-Hadamard: ${M('R = 1 / \\limsup |a_n|^{1/n}')}.`,
+      `${M(`|a_n|^{1/n} = \\frac{1}{${r}} \\implies R = ${r}`)}.`);
+  }
+
+  // UNIT 4: Complex Plane & Cauchy-Riemann
+  if (unitIdx === 3) {
+    if (diff === 'Kolay') {
+      const a = pick([3, 6]), b = a === 3 ? 4 : 8, mod = a === 3 ? 5 : 10;
+      return buildMCQ(3, diff,
+        `${M(`z = ${a} - ${b}i`)} kompleks sayısının modülü ${M('|z|')} ve ${M('z\\bar{z}')} çarpımı sırasıyla kaçtır?`,
+        `${mod} ve ${mod*mod}`, [`${mod*mod} ve ${mod}`, `${a+b} ve ${mod*mod}`, `${mod} ve ${a*a-b*b}`],
+        `${M('|z| = \\sqrt{x^2 + y^2}')} ve ${M('z\\bar{z} = |z|^2')}.`,
+        `${M(`|z| = \\sqrt{${a}^2 + (-${b})^2} = ${mod}`)}, ${M(`z\\bar{z} = ${mod*mod}`)}.`);
+    }
+    if (diff === 'Orta') {
+      const k = rInt(2, 5);
+      return buildMCQ(3, diff,
+        `${M(`u(x, y) = ${k}x^2 - ${k}y^2`)} harmonik fonksiyonunun (sabit farkıyla) harmonik eşleniği ${M('v(x, y)')} hangisidir?`,
+        M(`${2*k} x y`), [M(`-${2*k} x y`), M(`${k} x y`), M(`${k}x^2 + ${k}y^2`)],
+        `Cauchy-Riemann: ${M('v_y = u_x')} ve ${M('v_x = -u_y')}.`,
+        `${M(`u_x = ${2*k}x = v_y \\implies v = ${2*k}xy + g(x)`)}. ${M(`v_x = ${2*k}y = -u_y`)} ✓ ⇒ ${M(`v(x,y) = ${2*k}xy`)}.`);
+    }
+    return buildMCQ(3, diff,
+      `${M('f(z) = z^2 + 3\\bar{z}')} fonksiyonu kompleks düzlemde hangi noktalarda holomorftur?`,
+      'Hiçbir noktada holomorf değildir', ['Tüm ℂ’de', 'Yalnızca z = 0’da', 'Reel eksende'],
+      `${M('\\bar{z}')} terimi yüzünden ${M('\\partial f / \\partial \\bar{z} = 3 \\neq 0')}!`,
+      `Holomorf olması için ${M('\\frac{\\partial f}{\\partial \\bar{z}} = 0')} olmalıdır; burada 3 ≠ 0 olduğundan hiçbir noktada holomorf değildir.`);
+  }
+
+  // UNIT 5: Complex Integration & Cauchy Theory
+  if (unitIdx === 4) {
+    if (diff === 'Kolay') {
+      const a = rInt(2, 6);
+      return buildMCQ(4, diff,
+        `Pozitif yönlü ${M(`|z| = ${a + 2}`)} çemberi üzerinde ${M(`\\oint \\frac{z^2 + 1}{z - ${a}}\\,dz`)} integralinin değeri nedir?`,
+        M(`${2*(a*a+1)}\\pi i`), [M(`${a*a+1}\\pi i`), '0', M(`${2*a}\\pi i`)],
+        `Cauchy İntegral Formülü: ${M('2\\pi i \\cdot f(z_0)')} (${M(`z_0 = ${a}`)} içeride!).`,
+        `${M(`f(z) = z^2+1 \\implies f(${a}) = ${a*a+1}`)}. İntegral = ${M(`2\\pi i(${a*a+1}) = ${2*(a*a+1)}\\pi i`)}.`);
+    }
+    if (diff === 'Orta') {
+      const k = rInt(2, 5);
+      return buildMCQ(4, diff,
+        `Pozitif yönlü ${M('|z| = 2')} çemberinde ${M(`\\oint \\frac{e^{${k}z}}{z^2}\\,dz`)} integralinin değeri nedir?`,
+        M(`${2*k}\\pi i`), [M(`${k}\\pi i`), M('2\\pi i'), '0'],
+        `CIF 1. Türev: ${M('2\\pi i \\cdot f\'(0)')}.`,
+        `${M(`f(z) = e^{${k}z} \\implies f'(0) = ${k}`)}. İntegral = ${M(`2\\pi i(${k}) = ${2*k}\\pi i`)}.`);
+    }
+    return buildMCQ(4, diff,
+      `Pozitif yönlü ${M('|z| = 1')} çemberinde ${M('\\oint \\frac{\\sin(z)}{z - 4}\\,dz')} integralinin değeri nedir?`,
+      '0', [M('2\\pi i \\sin(4)'), M('\\pi i'), M('2\\pi i')],
+      `Önce tekillik ${M('z = 4')} çemberin İÇİNDE mi DIŞINDA mı bak!`,
+      `${M('|4| = 4 > 1')} (dışarıda!) ⇒ integrant disk içinde holomorf ⇒ Cauchy-Goursat gereği tam 0!`);
+  }
+
+  // UNIT 6: Taylor, Laurent & Singularities
+  if (unitIdx === 5) {
+    if (diff === 'Kolay') {
+      const m = rInt(2, 5);
+      return buildMCQ(5, diff,
+        `${M(`f(z) = \\frac{e^z}{(z - 2)^${m}}`)} fonksiyonunun ${M('z = 2')} noktasındaki tekilliğinin türü nedir?`,
+        `${m}. mertebe Kutup (Pole)`, ['Kaldırılabilir Tekillik', 'Esas Tekillik', 'Basit Kutup'],
+        `Pay ${M('e^2 \\neq 0')} olduğundan paydanın üssü doğrudan kutup mertebesidir.`,
+        `${M('e^2 \\neq 0')} ve payda ${M(`(z-2)^${m}`)} olduğundan ${m}. mertebe kutuptur.`);
+    }
+    if (diff === 'Orta') {
+      return buildMCQ(5, diff,
+        `${M('f(z) = \\frac{\\sin(z)}{z^3}')} fonksiyonunun ${M('z = 0')} noktasındaki tekilliğinin mertebesi ve rezidüsü sırasıyla nedir?`,
+        '2. mertebe kutup ve Res = 0', ['3. mertebe kutup ve Res = 1', '2. mertebe kutup ve Res = −1/6', 'Kaldırılabilir tekillik'],
+        `${M('\\sin z = z - z^3/6 + \\dots')} serisini ${M('z^3')}'e böl!`,
+        `${M('\\frac{\\sin z}{z^3} = \\frac{1}{z^2} - \\frac{1}{6} + \\frac{z^2}{120} - \\dots')} ⇒ En düşük kuvvet ${M('z^{-2}')} (2. mertebe kutup) ve ${M('1/z')} terimi yok (${M('a_{-1} = 0')})!`);
+    }
+    const a = rInt(2, 6);
+    return buildMCQ(5, diff,
+      `${M(`f(z) = \\frac{z + ${a}}{z(z - 1)}`)} fonksiyonunun ${M('z = 1')} basit kutbundaki rezidüsü kaçtır?`,
+      1 + a, [a, -a, 1 - a],
+      `${M('\\lim_{z\\to 1}(z-1)f(z)')} hesapla.`,
+      `${M(`\\lim_{z\\to 1} \\frac{z+${a}}{z} = \\frac{1+${a}}{1} = ${1+a}`)}.`);
+  }
+
+  // UNIT 7: Residue Theorem, Rouché & AI Bridge
+  if (diff === 'Kolay') {
+    const a = pick([2, 3, 4, 5]);
+    return buildMCQ(6, diff,
+      `Rezidü Teoremi ile ${M(`\\int_{-\\infty}^{\\infty} \\frac{dx}{x^2 + ${a*a}}`)} reel integralinin değeri kaçtır?`,
+      M(`\\frac{\\pi}{${a}}`), [M(`\\frac{2\\pi}{${a}}`), M(`\\frac{\\pi}{${a*a}}`), M(`${a}\\pi`)],
+      `Üst yarı düzlemdeki tek kutup ${M(`z = ${a}i`)}; ${M('\\Res = \\frac{1}{2ai}')}.`,
+      `${M(`2\\pi i \\cdot \\frac{1}{2(${a})i} = \\frac{\\pi}{${a}}`)}.`);
+  }
+  if (diff === 'Orta') {
+    const deg = pick([2, 3, 4]);
+    return buildMCQ(6, diff,
+      `Rouché Teoremi ile ${M(`z^6 + 10 z^${deg} + 2 = 0`)} denkleminin ${M('|z| < 1')} birim diski içinde tam kaç kökü vardır?`,
+      deg, [6, 1, 0],
+      `${M('|z|=1')} üzerinde baskın terim ${M(`f(z) = 10 z^${deg}`)} (${M('|f|=10 > |z^6+2| \\le 3')}).`,
+      `${M(`10z^${deg}`)} fonksiyonunun ${M('|z|<1')} içinde ${deg} katlı kökü olduğundan toplam ${deg} kök vardır.`);
+  }
+  return buildMCQ(6, diff,
+    `Ayrık zamanlı bir LTI dijital filtrenin (veya AR zaman serisinin) kararlı olması için Z-dönüşümünün kutupları nerede olmalıdır?`,
+    'Birim çemberin içinde (|z| < 1)', ['Birim çemberin dışında (|z| > 1)', 'Yalnızca reel eksende', 'Sağ yarı düzlemde'],
+    `Z-dönüşümü ${M('z = e^{sT}')} ile sol yarı s-düzlemini (${M('\\Re s < 0')}) birim diske eşler!`,
+    `${M('\\Re s < 0 \\iff |e^{sT}| < 1')}; dolayısıyla tüm kutuplar ${M('|z| < 1')} içinde olmalıdır.`);
+}
+
+// ============================================================================
+// 6. 14 CLASSIC WRITTEN EXAM ARCHIVE (İTÜ MAT 313E/314E & MIT 18.100A/18.04)
+// ============================================================================
+const CLASSIC_EXAMS = [
+  { id:'r1', unit:1, tag:'Vize • 12 Puan', q:`${M('\\varepsilon')}-${M('N')} tanımını kullanarak ${M('\\lim_{n\\to\\infty} \\frac{3n - 1}{2n + 5} = \\frac{3}{2}')} olduğunu titizlikle ispatlayın.`, hint:`${M('\\left|\\frac{3n-1}{2n+5} - \\frac{3}{2}\\right| = \\frac{17}{2(2n+5)} < \\frac{17}{4n}')}.`, sol:`Verilen her ${M('\\varepsilon > 0')} için Arşimet özelliğiyle ${M('N > \\frac{17}{4\\varepsilon}')} seçelim.<br>${M('n \\ge N')} için: ${M('\\left|\\frac{3n-1}{2n+5} - \\frac{3}{2}\\right| = \\frac{17}{4n+10} < \\frac{17}{4n} \\le \\frac{17}{4N} < \\varepsilon')} ✓.` },
+  { id:'r2', unit:1, tag:'Vize • 12 Puan', q:`${M('a_1 = 1')}, ${M('a_{n+1} = \\sqrt{2 + a_n}')} özyinelemeli dizisinin yakınsak olduğunu MCT ile ispatlayıp limitini bulun.`, hint:`Tümevarımla ${M('a_n < 2')} ve ${M('a_{n+1} > a_n')} göster, sonra ${M('L = \\sqrt{2+L}')} çöz.`, sol:`1) ${M('a_1 = 1 < 2')}; ${M('a_k < 2 \\implies a_{k+1} = \\sqrt{2+a_k} < \\sqrt{4} = 2')} (üstten sınırlı).<br>2) ${M('a_{n+1}^2 - a_n^2 = 2 + a_n - a_n^2 = (2-a_n)(1+a_n) > 0')} (artan).<br>3) MCT ile yakınsaktır; ${M('L^2 - L - 2 = 0 \\implies L = 2')} (${M('L>0')}).` },
+  { id:'r3', unit:2, tag:'Vize • 14 Puan', q:`${M('f(x) = x^2')} fonksiyonunun ${M('a = 3')} noktasında sürekli olduğunu ${M('\\varepsilon')}-${M('\\delta')} ile ispatlayın.`, hint:`${M('|x^2 - 9| = |x - 3||x + 3|')}; önce ${M('\\delta \\le 1')} kısıtıyla ${M('|x + 3| < 7')} bağla!`, sol:`${M('\\delta = \\min\\left(1, \\frac{\\varepsilon}{7}\\right)')} seçelim.<br>${M('|x - 3| < \\delta \\implies |x - 3| < 1 \\implies 2 < x < 4 \\implies |x + 3| < 7')}.<br>O halde ${M('|x^2 - 9| = |x-3||x+3| < \\frac{\\varepsilon}{7} \\cdot 7 = \\varepsilon')} ✓.` },
+  { id:'r4', unit:2, tag:'Vize • 12 Puan', q:`${M('f(x) = x^2')} fonksiyonunun tüm ${M('\\mathbb{R}')} üzerinde düzgün sürekli OLMADIĞINI ispatlayın.`, hint:`${M('x_n = n + \\frac{1}{n}')} ve ${M('y_n = n')} dizilerini seç!`, sol:`${M('|x_n - y_n| = \\frac{1}{n} \\to 0')} olmasına rağmen ${M('|f(x_n) - f(y_n)| = (n+\\frac{1}{n})^2 - n^2 = 2 + \\frac{1}{n^2} > 2')}.<br>${M('\\varepsilon = 1')} için hiçbir ${M('\\delta > 0')} çalışmaz ⇒ Düzgün sürekli değildir ✓.` },
+  { id:'r5', unit:3, tag:'Vize • 15 Puan', q:`${M('f_n(x) = \\frac{n x}{1 + n^2 x^2}')} dizisinin ${M('[0, 1]')} üzerinde noktasal limitini bulun ve düzgün yakınsayıp yakınsamadığını inceleyin.`, hint:`Noktasal limit ${M('0')}'dır, ama tepe noktası ${M('x = 1/n')} değerini kontrol et!`, sol:`1) Her sabit ${M('x \\in [0,1]')} için ${M('f_n(x) \\to 0')}.<br>2) Ancak ${M('x_n = 1/n \\in [0,1]')} için ${M('f_n(1/n) = \\frac{1}{2}')} ⇒ ${M('\\sup |f_n(x) - 0| = \\frac{1}{2} \\not\\to 0')}.<br>Sonuç: Noktasal yakınsar ama <strong>düzgün yakınsamaz</strong>!` },
+  { id:'r6', unit:3, tag:'Vize • 14 Puan', q:`${M('\\sum_{n=1}^{\\infty} \\frac{\\cos(nx)}{n^3}')} fonksiyonunun tüm ${M('\\mathbb{R}')}'de sürekli ve türevlenebilir olduğunu gösterin.`, hint:`Hem seriye (${M('M_n = 1/n^3')}) hem terim terim türevine (${M('M_n\' = 1/n^2')}) Weierstrass M-Testi uygula!`, sol:`1) ${M('|\\frac{\\cos nx}{n^3}| \\le \\frac{1}{n^3}')} ve ${M('\\sum \\frac{1}{n^3} < \\infty')} ⇒ Düzgün yakınsak ⇒ Sürekli.<br>2) Türev serisi ${M('-\\sum \\frac{\\sin nx}{n^2}')} için ${M('|u_n\'| \\le \\frac{1}{n^2}')} ⇒ Türev serisi de düzgün yakınsak ⇒ Terim terim türevlenebilir ✓!` },
+  { id:'r7', unit:4, tag:'Vize • 12 Puan', q:`${M('u(x, y) = e^x \\cos y + x^2 - y^2')} fonksiyonunun harmonik olduğunu gösterip ${M('f(0) = 1')} sağlayan holomorf ${M('f(z) = u + iv')} fonksiyonunu bulun.`, hint:`CR ile ${M('v_y = u_x')} entegre et.`, sol:`1) ${M('u_{xx} + u_{yy} = (e^x\\cos y + 2) + (-e^x\\cos y - 2) = 0')} ✓.<br>2) ${M('v_y = e^x\\cos y + 2x \\implies v = e^x\\sin y + 2xy + C')}.<br>3) ${M('f(0) = 1 \\implies C = 0')} ⇒ ${M('f(z) = e^z + z^2')}.` },
+  { id:'r8', unit:4, tag:'Final • 12 Puan', q:`${M('w = \\frac{z - 1}{z + 1}')} Möbius dönüşümünün sanal ekseni (${M('x = 0')}) nereye eşlediğini bulun.`, hint:`${M('z = iy')} koyup ${M('|w|')} modülünü hesapla!`, sol:`${M('w = \\frac{iy - 1}{iy + 1} \\implies |w| = \\frac{\\sqrt{1+y^2}}{\\sqrt{1+y^2}} = 1')}! Tüm sanal ekseni <strong>birim çembere (${M('|w|=1')})</strong> eşler.` },
+  { id:'r9', unit:5, tag:'Final • 15 Puan', q:`Pozitif yönlü ${M('|z - 1| = 2')} çemberinde ${M('\\oint \\frac{\\cos(\\pi z)}{(z^2 - 1)^2}\\,dz')} integralini hesaplayın.`, hint:`${M('z = 1')} içeride (2. mertebe kutup), ${M('z = -1')} çemberin TAM ÜSTÜNDE değil ama ${M('|-1 - 1| = 2')} sınırda olur — bu yüzden çemberi ${M('|z - 1| = 1.5')} olarak düşünelim: sadece ${M('z = 1')} içeride!`, sol:`${M('|z-1|=1.5')} için yalnızca ${M('z_0 = 1')} içeridedir; ${M('g(z) = \\frac{\\cos(\\pi z)}{(z+1)^2}')} holomorftur.<br>${M('g\'(1) = \\frac{-\\pi\\sin(\\pi)\\cdot 4 - \\cos(\\pi)\\cdot 4}{16} = \\frac{4}{16} = \\frac{1}{4}')}.<br>CIF: ${M('2\\pi i \\cdot g\'(1) = \\frac{\\pi i}{2}')}.` },
+  { id:'r10', unit:5, tag:'Final • 12 Puan', q:`Tam (entire) bir ${M('f(z)')} fonksiyonu tüm ${M('\\mathbb{C}')}'de ${M('|f(z)| \\le 5 + 3|z|')} sağlıyorsa ${M('f(z)')}'nin en fazla 1. derece bir polinom olduğunu ispatlayın.`, hint:`Cauchy Kestirimi'ni ${M('n = 2')} için ${M('R \\to \\infty')} göndererek uygula!`, sol:`${M('|f\'\'(z_0)| \\le \\frac{2! (5 + 3(|z_0|+R))}{R^2} \\to 0')} (${M('R\\to\\infty')}).<br>Her ${M('z_0')}'da ${M('f\'\'(z_0) = 0 \\implies f(z) = a z + b')} ✓.` },
+  { id:'r11', unit:6, tag:'Final • 15 Puan', q:`${M('f(z) = \\frac{1}{(z - 1)(z - 3)}')} fonksiyonunun ${M('1 < |z| < 3')} halkasındaki Laurent serisini yazın.`, hint:`Basit kesirlere ayır: ${M('\\frac{1}{2}(\\frac{1}{z-3} - \\frac{1}{z-1})')}.`, sol:`• ${M('|z|<3')} için: ${M('\\frac{1}{z-3} = -\\frac{1}{3}\\sum_{n=0}^\\infty \\left(\\frac{z}{3}\\right)^n')}.<br>• ${M('|z|>1')} için: ${M('\\frac{1}{z-1} = \\frac{1}{z}\\sum_{n=0}^\\infty \\frac{1}{z^n} = \\sum_{n=1}^\\infty z^{-n}')}.<br>Sonuç: ${M('f(z) = -\\frac{1}{2}\\sum_{n=0}^\\infty \\frac{z^n}{3^{n+1}} - \\frac{1}{2}\\sum_{n=1}^\\infty z^{-n}')}.` },
+  { id:'r12', unit:7, tag:'Final • 18 Puan', q:`Rezidü Teoremi ile ${M('\\int_{-\\infty}^{\\infty} \\frac{dx}{x^4 + 1}')} integralinin tam değerini hesaplayın.`, hint:`Üst yarı düzlemdeki 2 kök: ${M('z_1 = e^{i\\pi/4}')} ve ${M('z_2 = e^{i3\\pi/4}')}; ${M('\\Res = \\frac{1}{4 z_k^3} = -\\frac{z_k}{4}')}!`, sol:`1) ${M('z_1^4 = -1 \\implies \\frac{1}{4z_1^3} = \\frac{z_1}{4z_1^4} = -\\frac{z_1}{4}')}.<br>2) ${M('\\Res(z_1) + \\Res(z_2) = -\\frac{1}{4}(e^{i\\pi/4} + e^{i3\\pi/4}) = -\\frac{1}{4}(i\\sqrt{2})')}.<br>3) İntegral = ${M('2\\pi i (-\\frac{i\\sqrt{2}}{4}) = \\frac{\\pi\\sqrt{2}}{2} = \\frac{\\pi}{\\sqrt{2}}')}!` },
+  { id:'r13', unit:7, tag:'Final • 16 Puan', q:`Jordan Lemması ile ${M('\\int_{-\\infty}^{\\infty} \\frac{\\cos(3x)}{x^2 + 4}\\,dx')} integralini hesaplayın.`, hint:`${M('f(z) = \\frac{e^{3iz}}{z^2+4}')} al, üst yarı kutup ${M('z = 2i')}.`, sol:`${M('\\Res(f, 2i) = \\frac{e^{3i(2i)}}{4i} = \\frac{e^{-6}}{4i}')}.<br>İntegral = ${M('\\Re\\left(2\\pi i \\cdot \\frac{e^{-6}}{4i}\\right) = \\frac{\\pi}{2} e^{-6}')}.` },
+  { id:'r14', unit:7, tag:'Final • 14 Puan', q:`Rouché Teoremi kullanarak ${M('z^7 - 5z^3 + 12 = 0')} denkleminin ${M('1 < |z| < 2')} halkasında kaç kökü olduğunu bulun.`, hint:`Önce ${M('|z|=1')}'de (baskın: 12), sonra ${M('|z|=2')}'de (baskın: ${M('z^7')}, çünkü ${M('2^7 = 128')}) kök sayısını bulup çıkar!`, sol:`• ${M('|z|=1')}: ${M('|12| = 12 > |z^7 - 5z^3| \\le 6')} ⇒ İçeride <strong>0 kök</strong>.<br>• ${M('|z|=2')}: ${M('|z^7| = 128 > |-5z^3 + 12| \\le 52')} ⇒ İçeride <strong>7 kök</strong>.<br>Sonuç: ${M('1 < |z| < 2')} halkasında ${M('7 - 0 = 7')} kökün TAMAMI bulunur!` }
+];
+
+// ============================================================================
+// 7. MAIN TAB ROUTER & RENDERERS
+// ============================================================================
+function switchTab(t) {
+  stopTimer();
+  activeTab = t;
+  document.querySelectorAll('.nav-tab').forEach(b => b.classList.toggle('active', b.dataset.tab === t));
+  if (t === 'quiz' && !quiz.active) startQuiz('unit', 0);
+  else renderWorkspace();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function renderWorkspace() {
+  const ws = document.getElementById('workspace');
+  if (activeTab === 'book') ws.innerHTML = renderBook();
+  else if (activeTab === 'labs') { ws.innerHTML = renderLabs(); setTimeout(() => initActiveLab(), 30); }
+  else if (activeTab === 'quiz') ws.innerHTML = renderQuiz();
+  else if (activeTab === 'classic') ws.innerHTML = renderClassic();
+  else if (activeTab === 'cheat') ws.innerHTML = renderCheat();
+}
+
+// --- TAB 1: 28-PAGE TEXTBOOK ---
+function renderBook() {
+  const p = PAGES[currentPage];
+  const isRead = !!state.readPages[currentPage];
+  const readCount = Object.keys(state.readPages).length;
+  const pct = Math.round((readCount / PAGES.length) * 100);
+  const mDone = !!state.microDone[currentPage];
+
+  return `
+    <div class="book-layout">
+      <aside class="card toc-panel">
+        <div style="display:flex;justify-content:space-between;font-size:11.5px;color:var(--muted);margin-bottom:6px;">
+          <span>Kitap İlerlemesi</span><b style="color:var(--pink);">${readCount}/28 (%${pct})</b>
+        </div>
+        <div style="height:6px;background:var(--bg);border-radius:99px;overflow:hidden;margin-bottom:12px;">
+          <div style="height:100%;width:${pct}%;background:linear-gradient(90deg,var(--rose),var(--violet),var(--cyan));transition:width 0.3s;"></div>
+        </div>
+        ${UNITS.map((uName, ui) => `
+          <div class="toc-unit">${uName}</div>
+          ${PAGES.map((pg, idx) => pg.u !== ui ? '' : `
+            <button class="toc-btn ${idx === currentPage ? 'active' : ''}" onclick="goPage(${idx})">
+              <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${pg.title}</span>
+              ${state.readPages[idx] ? '<span style="color:var(--emerald);font-weight:800;">✓</span>' : ''}
+            </button>
+          `).join('')}
+        `).join('')}
+      </aside>
+
+      <article class="card">
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;padding-bottom:12px;margin-bottom:16px;border-bottom:1px solid var(--border);">
+          <span class="badge b-rose">${UNITS[p.u]}</span>
+          <span class="mono" style="font-size:12px;color:var(--muted);">Sayfa ${currentPage + 1} / 28</span>
+        </div>
+
+        <h1 style="font-size:23px;font-weight:800;color:#fff;margin-bottom:12px;">${p.title}</h1>
+
+        <div class="sec-label" style="color:var(--pink);">1. Sezgisel &amp; Analitik Mantık</div>
+        <p style="font-size:15px;color:var(--text);margin-bottom:10px;">${p.intuition}</p>
+        ${getSVG(p.svg)}
+
+        <div class="box-def">
+          <div class="sec-label" style="color:var(--pink);">2. Kesin Matematiksel Tanım &amp; Teoremler</div>
+          <div style="font-size:15px;line-height:1.85;">${p.def}</div>
+        </div>
+
+        <div class="box-proof">
+          <div class="sec-label" style="color:var(--cyan);">3. İspat / Türetme Stratejisi</div>
+          <div style="font-size:14.5px;">${p.proof}</div>
+        </div>
+
+        <div class="box-ex">
+          <div class="sec-label" style="color:var(--emerald);">4. Sayısal &amp; Mühendislik Örneği</div>
+          <div style="font-size:14.5px;">${p.example}</div>
+        </div>
+
+        <div class="box-trap">
+          <div class="sec-label" style="color:var(--amber);">⚠️ İTÜ / MIT Vize-Final Tuzağı</div>
+          <div style="font-size:14.5px;">${p.trap}</div>
+        </div>
+
+        <div class="card-sub" style="margin-top:18px;">
+          <div class="sec-label" style="color:var(--pink);">🎯 Anladım mı? Mikro Kontrol (+15 XP)</div>
+          <p style="font-size:14.5px;font-weight:600;color:#fff;margin-bottom:12px;">${p.microQ}</p>
+          <div class="grid-2">
+            ${p.microOpts.map((opt, oi) => `
+              <button class="opt-btn ${mDone && oi === p.microAns ? 'correct' : ''}" onclick="checkMicro(${currentPage}, ${oi}, this)">
+                <span style="color:var(--muted);font-family:var(--font-mono);">${['A','B','C','D'][oi]})</span>
+                <span>${opt}</span>
+              </button>
+            `).join('')}
+          </div>
+        </div>
+
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-top:22px;padding-top:16px;border-top:1px solid var(--border);">
+          <button class="btn" ${currentPage === 0 ? 'disabled' : ''} onclick="goPage(${currentPage - 1})">← Önceki Sayfa</button>
+          <button class="btn ${isRead ? 'btn-emerald' : 'btn-cyan'}" onclick="markRead(${currentPage})">${isRead ? '✓ Sayfa Tamamlandı' : 'Sayfayı Okudum (+10 XP)'}</button>
+          <button class="btn btn-rose-solid" ${currentPage === PAGES.length - 1 ? 'disabled' : ''} onclick="goPage(${currentPage + 1})">Sonraki Sayfa →</button>
+        </div>
+      </article>
+    </div>
+  `;
+}
+function goPage(i) { currentPage = Math.max(0, Math.min(PAGES.length - 1, i)); renderWorkspace(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+function markRead(i) {
+  if (!state.readPages[i]) { state.readPages[i] = true; state.xp += 10; saveState(); updateHUD(); showToast('Sayfa tamamlandı! +10 XP'); }
+  renderWorkspace();
+}
+function checkMicro(pageIdx, chosen, btn) {
+  const p = PAGES[pageIdx];
+  if (chosen === p.microAns) {
+    btn.classList.add('correct');
+    if (!state.microDone[pageIdx]) {
+      state.microDone[pageIdx] = true; state.xp += 15; saveState(); updateHUD();
+      showToast('Harika! Mikro Kontrol doğru (+15 XP)');
+    }
+  } else {
+    btn.classList.add('wrong');
+    setTimeout(() => btn.classList.remove('wrong'), 700);
+  }
+}
+
+// --- TAB 2: 5 INTERACTIVE REAL & COMPLEX ANALYSIS CANVAS LABS ---
+function renderLabs() {
+  const labButtons = [
+    ['epsdelta', '1. ε-δ Süreklilik Avcısı'],
+    ['uniform', '2. Noktasal vs Düzgün Yakınsama'],
+    ['conformal', '3. Konformal & Möbius Dönüşümü'],
+    ['roots', '4. Kompleks Kökler & Domain Coloring'],
+    ['residue', '5. Kontur İntegrali & Rezidü Dedektörü']
+  ];
+  let content = '';
+  if (activeLab === 'epsdelta') {
+    content = `
+      <div class="grid-2">
+        <div><canvas id="labCanvas" class="lab-canvas"></canvas></div>
+        <div class="card-sub">
+          <h3 style="font-size:15px;color:#fff;margin-bottom:10px;">${M('\\varepsilon')}-${M('\\delta')} Süreklilik Testi</h3>
+          <div style="margin-bottom:10px;">
+            <select id="sl_edF" style="width:100%;">
+              <option value="sq">f(x) = 0.5 x²  (Eğim artar — R'de düzgün değil!)</option>
+              <option value="inv">f(x) = 1 / x   (x→0'da patlar!)</option>
+              <option value="sin">f(x) = sin(2x) (2-Lipschitz — Düzgün Sürekli)</option>
+            </select>
+          </div>
+          <div class="slider-row"><label>Nokta a <b id="v_eda">1.2</b></label><input id="sl_eda" type="range" min="0.4" max="2.6" step="0.1" value="1.2"></div>
+          <div class="slider-row"><label>Hedef Hata Payı ε <b id="v_ede">0.50</b></label><input id="sl_ede" type="range" min="0.15" max="1.2" step="0.05" value="0.50"></div>
+          <div class="slider-row"><label>Seçtiğin δ <b id="v_edd">0.35</b></label><input id="sl_edd" type="range" min="0.04" max="0.90" step="0.02" value="0.35"></div>
+          <div id="labReadout" class="box-def" style="margin:10px 0 0;font-size:13.5px;"></div>
+        </div>
+      </div>`;
+  } else if (activeLab === 'uniform') {
+    content = `
+      <div class="grid-2">
+        <div><canvas id="labCanvas" class="lab-canvas"></canvas></div>
+        <div class="card-sub">
+          <h3 style="font-size:15px;color:#fff;margin-bottom:10px;">Fonksiyon Dizisi ${M('f_n(x)')} &amp; ${M('\\sup|f_n - f|')}</h3>
+          <div style="margin-bottom:10px;">
+            <select id="sl_unF" style="width:100%;">
+              <option value="xn">fₙ(x) = xⁿ  ([0,1] — Noktasal ama Düzgün DEĞİL)</option>
+              <option value="bump">fₙ(x) = n x / (1 + n²x²)  (Gezen Tepe 0.5 — Düzgün DEĞİL)</option>
+              <option value="unif">fₙ(x) = sin(nx) / n  (Düzgün Yakınsak → 0!)</option>
+            </select>
+          </div>
+          <div class="slider-row"><label>Dizi İndisi n <b id="v_unn">4</b></label><input id="sl_unn" type="range" min="1" max="35" step="1" value="4"></div>
+          <div id="labReadout" class="box-def" style="margin:10px 0 0;font-size:13.5px;"></div>
+        </div>
+      </div>`;
+  } else if (activeLab === 'conformal') {
+    content = `
+      <div class="grid-2">
+        <div><canvas id="labCanvas" class="lab-canvas"></canvas></div>
+        <div class="card-sub">
+          <h3 style="font-size:15px;color:#fff;margin-bottom:10px;">Konformal Dönüşüm (${M('z \\mapsto w = f(z)')})</h3>
+          <div style="margin-bottom:10px;">
+            <select id="sl_cfMap" style="width:100%;">
+              <option value="sq">w = z²  (Açıları orijinde 2×, diğer yerlerde korur)</option>
+              <option value="exp">w = e^z  (Izgarayı kutupsal çemberlere çevirir)</option>
+              <option value="inv">w = 1 / z  (Çember/Doğru tersleme)</option>
+              <option value="cayley">w = (z − i) / (z + i)  (Möbius: Üst Yarı → Birim Disk)</option>
+              <option value="jouk">w = ½(z + 1/z)  (Joukowski Uçak Kanadı!)</option>
+            </select>
+          </div>
+          <div class="slider-row"><label>Dönüşüm Karışımı (t: z → f(z)) <b id="v_cft">100%</b></label><input id="sl_cft" type="range" min="0" max="100" step="2" value="100"></div>
+          <div id="labReadout" class="box-def" style="margin:10px 0 0;font-size:13.5px;"></div>
+        </div>
+      </div>`;
+  } else if (activeLab === 'roots') {
+    content = `
+      <div class="grid-2">
+        <div><canvas id="labCanvas" class="lab-canvas"></canvas></div>
+        <div class="card-sub">
+          <h3 style="font-size:15px;color:#fff;margin-bottom:10px;">Kompleks Kökler (${M('z^n = r e^{i\\theta}')}) &amp; Faz Haritası</h3>
+          <div class="slider-row"><label>Kök Derecesi n <b id="v_rn">5</b></label><input id="sl_rn" type="range" min="2" max="12" step="1" value="5"></div>
+          <div class="slider-row"><label>Modül r <b id="v_rr">1.5</b></label><input id="sl_rr" type="range" min="0.5" max="2.5" step="0.1" value="1.5"></div>
+          <div class="slider-row"><label>Açı θ <b id="v_rth">45°</b></label><input id="sl_rth" type="range" min="0" max="360" step="5" value="45"></div>
+          <div style="margin:10px 0;">
+            <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:13px;color:#fff;">
+              <input id="chk_dom" type="checkbox" checked style="width:16px;height:16px;accent-color:var(--rose);">
+              <span>🌈 Domain Coloring (arg(zⁿ − w) Renk Faz Haritası)</span>
+            </label>
+          </div>
+          <div id="labReadout" class="box-def" style="margin:8px 0 0;font-size:13px;"></div>
+        </div>
+      </div>`;
+  } else {
+    content = `
+      <div class="grid-2">
+        <div>
+          <canvas id="labCanvas" class="lab-canvas" style="cursor:pointer;"></canvas>
+          <p style="font-size:11.5px;color:var(--muted);margin-top:6px;">💡 Kontur çemberinin merkezini ve yarıçapını değiştir (veya Canvas'a tıklayıp merkezi taşı); çemberin içine giren kutupların rezidüleri anında ${M('2\\pi i \\sum \\Res')} toplamına eklenir!</p>
+        </div>
+        <div class="card-sub">
+          <h3 style="font-size:15px;color:#fff;margin-bottom:10px;">Kontur İntegrali &amp; Rezidü Dedektörü</h3>
+          <div style="font-size:13px;color:var(--muted);margin-bottom:10px;">
+            Fonksiyon: ${M('f(z) = \\frac{2}{z - 1} + \\frac{-3}{z + 1} + \\frac{4i}{z - 1.5i}')}
+          </div>
+          <div class="slider-row"><label>Merkez Re(c) <b id="v_rcx">0.0</b></label><input id="sl_rcx" type="range" min="-2.2" max="2.2" step="0.1" value="0"></div>
+          <div class="slider-row"><label>Merkez Im(c) <b id="v_rcy">0.0</b></label><input id="sl_rcy" type="range" min="-2.2" max="2.2" step="0.1" value="0"></div>
+          <div class="slider-row"><label>Kontur Yarıçapı R <b id="v_rcr">1.3</b></label><input id="sl_rcr" type="range" min="0.3" max="2.6" step="0.05" value="1.3"></div>
+          <div id="labReadout" class="box-def" style="margin:10px 0 0;font-size:13.5px;"></div>
+        </div>
+      </div>`;
+  }
+
+  return `
+    <div class="card">
+      <div style="display:flex;flex-wrap:wrap;gap:7px;margin-bottom:16px;padding-bottom:12px;border-bottom:1px solid var(--border);">
+        ${labButtons.map(([id, lbl]) => `<button class="btn btn-sm ${activeLab === id ? 'btn-rose-solid' : ''}" onclick="activeLab='${id}';renderWorkspace();">${lbl}</button>`).join('')}
+      </div>
+      ${content}
+    </div>
+  `;
+}
+
+function getCanvasCtx() {
+  const c = document.getElementById('labCanvas');
+  if (!c) return null;
+  const dpr = window.devicePixelRatio || 1;
+  const rect = c.getBoundingClientRect();
+  c.width = Math.max(300, rect.width) * dpr;
+  c.height = Math.max(240, rect.height) * dpr;
+  const ctx = c.getContext('2d');
+  ctx.scale(dpr, dpr);
+  return { canvas: c, ctx, W: rect.width, H: rect.height };
+}
+
+function initActiveLab() {
+  const g = getCanvasCtx();
+  if (!g) return;
+  const { canvas, ctx, W, H } = g;
+
+  // LAB 1: EPSILON-DELTA HUNTER
+  if (activeLab === 'epsdelta') {
+    const fMap = { sq: x => 0.5*x*x, inv: x => 1/Math.max(0.08, x), sin: x => Math.sin(2*x) + 1.5 };
+    const draw = () => {
+      const kind = sl_edF.value, f = fMap[kind];
+      const a = +sl_eda.value, eps = +sl_ede.value, del = +sl_edd.value;
+      v_eda.textContent = a.toFixed(1); v_ede.textContent = eps.toFixed(2); v_edd.textContent = del.toFixed(2);
+      const fa = f(a);
+      const tx = x => ((x - 0.0) / 3.2) * (W - 40) + 25;
+      const ty = y => H - 30 - (y / 4.2) * (H - 50);
+
+      // Check if every x in (a-del, a+del) stays within (fa-eps, fa+eps)
+      let ok = true, maxErr = 0;
+      for (let i = -40; i <= 40; i++) {
+        const x = a + (i / 40) * del;
+        if (x <= 0.08 && kind === 'inv') { ok = false; maxErr = 99; break; }
+        const err = Math.abs(f(x) - fa);
+        if (err > maxErr) maxErr = err;
+        if (err >= eps) ok = false;
+      }
+
+      ctx.clearRect(0, 0, W, H);
+      // Epsilon horizontal band
+      ctx.fillStyle = 'rgba(244,63,94,0.14)';
+      ctx.fillRect(0, ty(fa + eps), W, ty(fa - eps) - ty(fa + eps));
+      // Delta vertical band
+      ctx.fillStyle = ok ? 'rgba(16,185,129,0.16)' : 'rgba(245,158,11,0.18)';
+      ctx.fillRect(tx(a - del), 0, tx(a + del) - tx(a - del), H);
+
+      // Axes & borders
+      ctx.strokeStyle = '#334155'; ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.moveTo(25, ty(0)); ctx.lineTo(W, ty(0)); ctx.moveTo(tx(0), 10); ctx.lineTo(tx(0), H-20); ctx.stroke();
+
+      // Curve
+      ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2.6; ctx.beginPath();
+      for (let px = 28; px <= W - 10; px += 2) {
+        const x = ((px - 25) / (W - 40)) * 3.2;
+        if (kind === 'inv' && x < 0.22) continue;
+        const py = ty(f(x));
+        px === 28 || (kind === 'inv' && x < 0.24) ? ctx.moveTo(px, py) : ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+
+      // Center point
+      ctx.fillStyle = '#fbbf24'; ctx.beginPath(); ctx.arc(tx(a), ty(fa), 5.5, 0, Math.PI*2); ctx.fill();
+
+      labReadout.innerHTML = `<b>Durum:</b> ${ok ? '<span class="badge b-emerald">✓ GEÇERLİ δ! (Tüm eğri ε bandı içinde)</span>' : '<span class="badge b-rose">✗ δ ÇOK BÜYÜK! (Eğri ε bandından taşıyor — δ’yı küçült)</span>'}<br>
+        ${M(`f(${a.toFixed(1)}) = ${fa.toFixed(2)}`)} | <b>Maksimum Sapma:</b> ${maxErr > 20 ? '∞' : maxErr.toFixed(3)} (Hedef &lt; ${eps.toFixed(2)})`;
+    };
+    [sl_edF, sl_eda, sl_ede, sl_edd].forEach(el => el.oninput = draw);
+    draw();
+  }
+
+  // LAB 2: POINTWISE VS UNIFORM CONVERGENCE
+  else if (activeLab === 'uniform') {
+    const draw = () => {
+      const kind = sl_unF.value, n = +sl_unn.value;
+      v_unn.textContent = n;
+      const pad = 35, tx = x => pad + x * (W - 2*pad), ty = y => H - 35 - y * (H - 70);
+
+      ctx.clearRect(0, 0, W, H);
+      ctx.strokeStyle = '#334155'; ctx.lineWidth = 1.4;
+      ctx.beginPath(); ctx.moveTo(pad, ty(0)); ctx.lineTo(W-pad, ty(0)); ctx.moveTo(pad, 15); ctx.lineTo(pad, H-25); ctx.stroke();
+
+      const fn = (k, x) => kind === 'xn' ? Math.pow(x, k) : kind === 'bump' ? (k*x)/(1 + k*k*x*x) : (Math.sin(k*Math.PI*x)/k + 0.5);
+      const lim = x => kind === 'xn' ? (x >= 0.999 ? 1 : 0) : kind === 'bump' ? 0 : 0.5;
+
+      // Ghost previous curves
+      [1, 3, 8].forEach(k => {
+        if (k >= n) return;
+        ctx.strokeStyle = 'rgba(148,163,184,0.22)'; ctx.lineWidth = 1.3; ctx.beginPath();
+        for (let i = 0; i <= 150; i++) { const x = i/150; i===0?ctx.moveTo(tx(x),ty(fn(k,x))):ctx.lineTo(tx(x),ty(fn(k,x))); }
+        ctx.stroke();
+      });
+
+      // Active curve f_n(x)
+      let supErr = 0;
+      ctx.strokeStyle = kind === 'unif' ? '#10b981' : '#f43f5e'; ctx.lineWidth = 2.8; ctx.beginPath();
+      for (let i = 0; i <= 200; i++) {
+        const x = i / 200, y = fn(n, x);
+        if (x < 0.995 || kind !== 'xn') supErr = Math.max(supErr, Math.abs(y - lim(x)));
+        i === 0 ? ctx.moveTo(tx(x), ty(y)) : ctx.lineTo(tx(x), ty(y));
+      }
+      ctx.stroke();
+
+      if (kind === 'xn') supErr = 1.0;
+      labReadout.innerHTML = `<b>Supremum Hatası ${M('\\sup |f_n(x) - f(x)|')}:</b> <b style="color:${kind==='unif'?'var(--emerald)':'var(--rose)'};">${supErr.toFixed(3)}</b><br>
+        <b>Sonuç:</b> ${kind === 'unif' ? '<span class="badge b-emerald">DÜZGÜN YAKINSAK (1/n → 0)</span>' : '<span class="badge b-rose">DÜZGÜN DEĞİL (Hata tepe değeri asla 0’a inmiyor!)</span>'}`;
+    };
+    sl_unF.onchange = draw; sl_unn.oninput = draw;
+    draw();
+  }
+
+  // LAB 3: CONFORMAL & MÖBIUS TRANSFORMATIONS
+  else if (activeLab === 'conformal') {
+    const mapZ = (kind, x, y) => {
+      if (kind === 'sq') return [x*x - y*y, 2*x*y];
+      if (kind === 'exp') return [Math.exp(x)*Math.cos(y), Math.exp(x)*Math.sin(y)];
+      if (kind === 'inv') { const d = x*x + y*y + 0.04; return [x/d, -y/d]; }
+      if (kind === 'cayley') {
+        // (z - i)/(z + i) with z = x + i(y + 1.1) so grid lies in upper half plane
+        const yr = y + 1.3;
+        const d = x*x + (yr + 1)*(yr + 1);
+        return [(x*x + yr*yr - 1)/d, (-2*x)/d];
+      }
+      // Joukowski 0.5*(z + 1/z)
+      const d = x*x + y*y + 0.05;
+      return [0.5*(x + x/d), 0.5*(y - y/d)];
+    };
+    const draw = () => {
+      const kind = sl_cfMap.value, t = (+sl_cft.value) / 100;
+      v_cft.textContent = sl_cft.value + '%';
+      ctx.clearRect(0, 0, W, H);
+      const ox = W/2, oy = H/2, sc = Math.min(W, H) * (kind === 'cayley' ? 0.34 : 0.16);
+      ctx.strokeStyle = '#1e293b'; ctx.beginPath(); ctx.moveTo(0,oy); ctx.lineTo(W,oy); ctx.moveTo(ox,0); ctx.lineTo(ox,H); ctx.stroke();
+
+      if (kind === 'cayley') {
+        ctx.strokeStyle = 'rgba(245,158,11,0.5)'; ctx.setLineDash([4,4]); ctx.beginPath(); ctx.arc(ox, oy, sc, 0, Math.PI*2); ctx.stroke(); ctx.setLineDash([]);
+      }
+
+      const drawGrid = (isHoriz, col) => {
+        ctx.strokeStyle = col; ctx.lineWidth = 1.8;
+        for (let a = -1.2; a <= 1.21; a += 0.3) {
+          ctx.beginPath();
+          for (let b = -1.2; b <= 1.21; b += 0.06) {
+            const x = isHoriz ? b : a, y = isHoriz ? a : b;
+            const [u, v] = mapZ(kind, x, y);
+            const mx = (1 - t)*x + t*u, my = (1 - t)*y + t*v;
+            const px = ox + mx*sc, py = oy - my*sc;
+            b === -1.2 ? ctx.moveTo(px, py) : ctx.lineTo(px, py);
+          }
+          ctx.stroke();
+        }
+      };
+      drawGrid(true, '#38bdf8');
+      drawGrid(false, '#f43f5e');
+
+      labReadout.innerHTML = `<b>Dönüşüm:</b> ${sl_cfMap.options[sl_cfMap.selectedIndex].text}<br>
+        <b>Gözlem:</b> Mavi (yatay) ve kırmızı (dikey) çizgilerin her kesişiminde <strong>90° dik açı</strong> korunur!`;
+    };
+    sl_cfMap.onchange = draw; sl_cft.oninput = draw;
+    draw();
+  }
+
+  // LAB 4: COMPLEX n-TH ROOTS & DOMAIN COLORING
+  else if (activeLab === 'roots') {
+    const draw = () => {
+      const n = +sl_rn.value, r = +sl_rr.value, deg = +sl_rth.value, th = deg * Math.PI / 180;
+      const showDom = chk_dom.checked;
+      v_rn.textContent = n; v_rr.textContent = r.toFixed(1); v_rth.textContent = deg + '°';
+      const ox = W/2, oy = H/2, sc = Math.min(W, H) * 0.19;
+      const wx = r * Math.cos(th), wy = r * Math.sin(th);
+
+      ctx.clearRect(0, 0, W, H);
+      if (showDom) {
+        const step = 6;
+        for (let py = 0; py < H; py += step) {
+          for (let px = 0; px < W; px += step) {
+            const zx = (px - ox) / sc, zy = (oy - py) / sc;
+            const zm = Math.hypot(zx, zy), za = Math.atan2(zy, zx);
+            const fx = Math.pow(zm, n)*Math.cos(n*za) - wx;
+            const fy = Math.pow(zm, n)*Math.sin(n*za) - wy;
+            const hue = ((Math.atan2(fy, fx) * 180 / Math.PI) + 360) % 360;
+            const mag = Math.hypot(fx, fy);
+            const light = Math.min(58, Math.max(12, 16 + 34 * (1 - Math.exp(-mag * 0.55))));
+            ctx.fillStyle = `hsl(${hue.toFixed(0)}, 75%, ${light.toFixed(0)}%)`;
+            ctx.fillRect(px, py, step, step);
+          }
+        }
+      }
+
+      // Axes & circle of radius r^(1/n)
+      const rad = Math.pow(r, 1/n);
+      ctx.strokeStyle = 'rgba(255,255,255,0.28)'; ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.moveTo(0,oy); ctx.lineTo(W,oy); ctx.moveTo(ox,0); ctx.lineTo(ox,H); ctx.stroke();
+      ctx.strokeStyle = '#fbbf24'; ctx.setLineDash([4,4]); ctx.beginPath(); ctx.arc(ox, oy, rad*sc, 0, Math.PI*2); ctx.stroke(); ctx.setLineDash([]);
+
+      // Draw regular n-gon connecting roots
+      ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.beginPath();
+      for (let k = 0; k <= n; k++) {
+        const a = (th + 2*Math.PI*k) / n;
+        const px = ox + rad*Math.cos(a)*sc, py = oy - rad*Math.sin(a)*sc;
+        k === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+
+      for (let k = 0; k < n; k++) {
+        const a = (th + 2*Math.PI*k) / n;
+        const px = ox + rad*Math.cos(a)*sc, py = oy - rad*Math.sin(a)*sc;
+        ctx.fillStyle = '#050710'; ctx.strokeStyle = '#fff'; ctx.lineWidth = 2.4;
+        ctx.beginPath(); ctx.arc(px, py, 6, 0, Math.PI*2); ctx.fill(); ctx.stroke();
+      }
+
+      labReadout.innerHTML = `<b>Denklem:</b> ${M(`z^${n} = ${r.toFixed(1)} e^{i\\,${deg}^\\circ}`)}<br>
+        <b>Kök Yarıçapı:</b> ${M(`|z_k| = ${rad.toFixed(3)}`)} | <b>Açısal Aralık:</b> ${(360/n).toFixed(1)}°<br>
+        <b>Renk Haritası:</b> Koyu noktalar köklerdir — her kökün etrafında tüm gökkuşağı fazı 1 tam tur döner!`;
+    };
+    [sl_rn, sl_rr, sl_rth, chk_dom].forEach(el => el.oninput = draw);
+    draw();
+  }
+
+  // LAB 5: CONTOUR INTEGRAL & RESIDUE DETECTOR
+  else {
+    const poles = [
+      { x: 1.0, y: 0.0, rr: 2, ri: 0, label: 'z₁=1 (Res=2)' },
+      { x: -1.0, y: 0.0, rr: -3, ri: 0, label: 'z₂=−1 (Res=−3)' },
+      { x: 0.0, y: 1.5, rr: 0, ri: 4, label: 'z₃=1.5i (Res=4i)' }
+    ];
+    const ox = W/2, oy = H/2, sc = Math.min(W, H) * 0.16;
+    const draw = () => {
+      const cx = +sl_rcx.value, cy = +sl_rcy.value, R = +sl_rcr.value;
+      v_rcx.textContent = cx.toFixed(1); v_rcy.textContent = cy.toFixed(1); v_rcr.textContent = R.toFixed(2);
+      ctx.clearRect(0, 0, W, H);
+      ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.moveTo(0,oy); ctx.lineTo(W,oy); ctx.moveTo(ox,0); ctx.lineTo(ox,H); ctx.stroke();
+
+      // Contour circle
+      const pcx = ox + cx*sc, pcy = oy - cy*sc;
+      ctx.fillStyle = 'rgba(56,189,248,0.13)'; ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2.6;
+      ctx.beginPath(); ctx.arc(pcx, pcy, R*sc, 0, Math.PI*2); ctx.fill(); ctx.stroke();
+
+      // Sum residues inside
+      let sumR = 0, sumI = 0, insideList = [];
+      poles.forEach(p => {
+        const dist = Math.hypot(p.x - cx, p.y - cy);
+        const inside = dist < R - 0.02;
+        if (inside) { sumR += p.rr; sumI += p.ri; insideList.push(p.label); }
+        const px = ox + p.x*sc, py = oy - p.y*sc;
+        ctx.fillStyle = inside ? '#f43f5e' : '#64748b';
+        ctx.beginPath(); ctx.arc(px, py, 7, 0, Math.PI*2); ctx.fill();
+        ctx.fillStyle = inside ? '#fda4af' : '#94a3b8'; ctx.font = 'bold 11px monospace';
+        ctx.fillText(p.label, px + 10, py + 4);
+      });
+
+      // Multiply 2*pi*i * (sumR + i*sumI) = 2*pi*(-sumI + i*sumR)
+      const intReal = -2 * sumI, intImag = 2 * sumR;
+      const fmtRes = `${sumR}${sumI >= 0 ? '+' : ''}${sumI}i`;
+      const fmtInt = (intReal === 0 && intImag === 0) ? '0 (Cauchy-Goursat!)' : `${intReal !== 0 ? intReal + 'π' : ''}${intImag !== 0 ? (intImag > 0 && intReal !== 0 ? ' + ' : '') + intImag + 'πi' : ''}`;
+      labReadout.innerHTML = `<b>Kontur İçindeki Kutuplar (${insideList.length}):</b> ${insideList.length ? insideList.join(', ') : 'Yok'}<br>
+        <b>Rezidü Toplamı ${M('\\sum \\Res')}:</b> <span class="mono">${fmtRes}</span><br>
+        <b>Kapalı İntegral ${M('\\oint_C f(z)\\,dz = 2\\pi i\\sum\\Res')}:</b> <b style="color:var(--emerald);">${fmtInt}</b>`;
+    };
+    canvas.onclick = e => {
+      const r = canvas.getBoundingClientRect();
+      sl_rcx.value = Math.max(-2.2, Math.min(2.2, ((e.clientX - r.left) - ox)/sc)).toFixed(1);
+      sl_rcy.value = Math.max(-2.2, Math.min(2.2, (oy - (e.clientY - r.top))/sc)).toFixed(1);
+      draw();
+    };
+    [sl_rcx, sl_rcy, sl_rcr].forEach(el => el.oninput = draw);
+    draw();
+  }
+}
+
+// --- TAB 3: PEDAGOGICALLY ORDERED QUESTION BANK ---
+function startQuiz(mode, unitIdx = 0) {
+  stopTimer();
+  let qs = [], timer = 0;
+
+  if (mode === 'missed') {
+    qs = [...state.missed];
+    if (!qs.length) { showToast('Yanlışlarım defterin boş — harikasın!'); return; }
+  } else if (mode === 'unit') {
+    const plan = ['Kolay','Kolay','Kolay','Kolay','Orta','Orta','Orta','Zor','Zor','Zor'];
+    qs = plan.map(d => generateQuestion(unitIdx, d));
+  } else if (mode === 'midterm') {
+    timer = 40 * 60;
+    for (let u = 0; u < 4; u++) ['Kolay','Kolay','Orta','Orta','Zor','Zor'].forEach(d => qs.push(generateQuestion(u, d)));
+  } else {
+    timer = 60 * 60;
+    for (let u = 0; u < 7; u++) ['Kolay','Kolay','Orta','Orta','Zor'].forEach(d => qs.push(generateQuestion(u, d)));
+  }
+
+  quiz = { active: true, mode, unitIdx, questions: qs, idx: 0, correct: 0, answered: false, chosen: -1, showHint: false, finished: false, timerSec: timer, timerId: null };
+  if (timer > 0) {
+    quiz.timerId = setInterval(() => {
+      quiz.timerSec--;
+      const el = document.getElementById('qTimer');
+      if (el) el.textContent = fmtClock(quiz.timerSec);
+      if (quiz.timerSec <= 0) { stopTimer(); quiz.finished = true; renderWorkspace(); }
+    }, 1000);
+  }
+  renderWorkspace();
+}
+function fmtClock(s) { return `${String(Math.floor(s/60)).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`; }
+
+function answerQuiz(i) {
+  if (quiz.answered) return;
+  const q = quiz.questions[quiz.idx];
+  quiz.answered = true; quiz.chosen = i;
+  const ok = i === q.ansIdx;
+  state.solved++;
+  if (ok) {
+    quiz.correct++; state.correct++; state.streak++; state.xp += 15;
+    state.missed = state.missed.filter(m => m.q !== q.q);
+    showToast('Doğru! +15 XP');
+  } else {
+    state.streak = 0; state.xp += 3;
+    if (!state.missed.some(m => m.q === q.q)) state.missed.push(q);
+    showToast('Yanlış — Yanlışlarım Defterine eklendi (+3 XP)');
+  }
+  saveState(); updateHUD(); renderWorkspace();
+}
+function nextQuizQ() {
+  if (quiz.idx + 1 >= quiz.questions.length) { stopTimer(); quiz.finished = true; }
+  else { quiz.idx++; quiz.answered = false; quiz.chosen = -1; quiz.showHint = false; }
+  renderWorkspace();
+}
+function getGrade(pct) {
+  if (pct >= 90) return 'AA'; if (pct >= 85) return 'BA'; if (pct >= 80) return 'BB';
+  if (pct >= 75) return 'CB'; if (pct >= 70) return 'CC'; if (pct >= 60) return 'DC';
+  if (pct >= 50) return 'DD'; return 'FF';
+}
+
+function renderQuiz() {
+  const header = `
+    <div class="card" style="margin-bottom:16px;">
+      <div class="sec-label" style="color:var(--pink);">1. Ünite Bazlı Testler (10 Soru: 4 Kolay → 3 Orta → 3 Zor)</div>
+      <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px;">
+        ${UNITS.map((u, i) => `<button class="btn btn-sm ${quiz.mode==='unit'&&quiz.unitIdx===i?'btn-rose-solid':''}" onclick="startQuiz('unit',${i})">${u}</button>`).join('')}
+      </div>
+      <div class="sec-label" style="color:var(--cyan);">2. Süreli İTÜ MAT 313E / 314E Sınav Simülasyonları</div>
+      <div style="display:flex;flex-wrap:wrap;gap:7px;">
+        <button class="btn btn-sm ${quiz.mode==='midterm'?'btn-amber':''}" onclick="startQuiz('midterm')">Vize Simülasyonu (Ünite 1-4 • 24 Soru • 40dk)</button>
+        <button class="btn btn-sm ${quiz.mode==='final'?'btn-emerald':''}" onclick="startQuiz('final')">Final Simülasyonu (Ünite 1-7 • 35 Soru • 60dk)</button>
+        <button class="btn btn-sm btn-rose" onclick="startQuiz('missed')">Yanlışlarım Defteri (${state.missed.length})</button>
+      </div>
+    </div>`;
+
+  if (quiz.finished) {
+    const pct = Math.round((quiz.correct / quiz.questions.length) * 100);
+    return header + `
+      <div class="card" style="text-align:center;padding:34px;">
+        <div style="font-size:44px;margin-bottom:8px;">${pct >= 75 ? '🏆' : '∮'}</div>
+        <h2 style="font-size:22px;color:#fff;margin-bottom:6px;">Sınav Tamamlandı!</h2>
+        <p style="font-size:16px;margin-bottom:18px;">Doğru: <b style="color:var(--emerald);">${quiz.correct} / ${quiz.questions.length}</b> (%${pct}) • Harf Notu: <b style="color:var(--pink);">${getGrade(pct)}</b></p>
+        <button class="btn btn-rose-solid" onclick="startQuiz('${quiz.mode}', ${quiz.unitIdx})">Yeni Sayılarla Tekrar Çöz</button>
+      </div>`;
+  }
+
+  const q = quiz.questions[quiz.idx];
+  if (!q) return header;
+  const dCls = q.diff === 'Kolay' ? 'b-emerald' : q.diff === 'Orta' ? 'b-amber' : 'b-rose';
+
+  return header + `
+    <div class="card">
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:14px;">
+        <div style="display:flex;gap:8px;align-items:center;">
+          <span class="badge ${dCls}">${q.diff}</span>
+          <span class="badge b-rose">${q.unitName}</span>
+        </div>
+        <div class="mono" style="font-size:12.5px;display:flex;gap:12px;">
+          ${quiz.timerSec > 0 ? `<span style="color:var(--amber);">⏱ <b id="qTimer">${fmtClock(quiz.timerSec)}</b></span>` : ''}
+          <span>Soru ${quiz.idx + 1} / ${quiz.questions.length} • Doğru: <b style="color:var(--emerald);">${quiz.correct}</b></span>
+        </div>
+      </div>
+
+      <div class="card-sub" style="font-size:15.5px;font-weight:600;color:#fff;margin-bottom:15px;">${q.q}</div>
+
+      <div class="grid-2" style="margin-bottom:14px;">
+        ${q.opts.map((o, i) => {
+          let cls = '';
+          if (quiz.answered) {
+            if (i === q.ansIdx) cls = 'correct';
+            else if (i === quiz.chosen) cls = 'wrong';
+          }
+          return `<button class="opt-btn ${cls}" ${quiz.answered ? 'disabled' : ''} onclick="answerQuiz(${i})">
+            <span class="mono" style="color:var(--muted);">${['A','B','C','D'][i]})</span><span>${o}</span>
+          </button>`;
+        }).join('')}
+      </div>
+
+      ${!quiz.answered ? `
+        <button class="btn btn-sm" onclick="quiz.showHint=!quiz.showHint;renderWorkspace();">💡 İpucu ${quiz.showHint ? 'Gizle' : 'Göster'}</button>
+        ${quiz.showHint ? `<div class="box-trap" style="margin-top:10px;font-size:13.5px;">${q.hint}</div>` : ''}
+      ` : `
+        <div class="box-def" style="margin-bottom:14px;">
+          <div class="sec-label" style="color:var(--pink);">Adım Adım Çözüm</div>
+          <div style="font-size:14.5px;">${q.steps}</div>
+        </div>
+        <button class="btn btn-rose-solid" onclick="nextQuizQ()">${quiz.idx + 1 >= quiz.questions.length ? 'Sonucu Gör →' : 'Sonraki Soru →'}</button>
+      `}
+    </div>`;
+}
+
+// --- TAB 4: 14 CLASSIC WRITTEN EXAMS ---
+function renderClassic() {
+  return `
+    <div style="display:flex;flex-direction:column;gap:14px;">
+      <div class="card-sub" style="font-size:13.5px;color:var(--muted);">
+        Gerçek İTÜ MAT 313E/314E ve MIT 18.100A/18.04 yazılı sınav standartlarında hazırlanmış 14 klasik ispat ve hesaplama sorusu. Önce kağıt-kalemle ispatlamayı dene, ardından ipucu ve tam çözümü aç.
+      </div>
+      ${CLASSIC_EXAMS.map((ex, i) => `
+        <div class="card">
+          <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
+            <span class="badge b-rose">Soru ${i + 1}</span>
+            <span class="badge b-cyan">Ünite ${ex.unit}</span>
+            <span class="badge b-amber">${ex.tag}</span>
+          </div>
+          <div style="font-size:15px;font-weight:600;color:#fff;margin-bottom:12px;">${ex.q}</div>
+          <details style="margin-bottom:8px;">
+            <summary style="cursor:pointer;font-size:13px;font-weight:600;color:var(--amber);">💡 İpucu Aç</summary>
+            <div class="box-trap" style="margin-top:8px;font-size:14px;">${ex.hint}</div>
+          </details>
+          <details>
+            <summary style="cursor:pointer;font-size:13px;font-weight:600;color:var(--emerald);">✅ Tam Yazılı Çözümü Göster</summary>
+            <div class="box-ex" style="margin-top:8px;font-size:14px;line-height:1.75;">${ex.sol}</div>
+          </details>
+        </div>
+      `).join('')}
+    </div>`;
+}
+
+// --- TAB 5: PRINTABLE A4 SUMMARY ---
+function renderCheat() {
+  return `
+    <div class="card">
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:16px;padding-bottom:12px;border-bottom:1px solid var(--border);">
+        <div>
+          <h2 style="font-size:20px;font-weight:800;color:#fff;">📄 Reel &amp; Kompleks Analiz — A4 Sınav Özeti</h2>
+          <p style="font-size:12.5px;color:var(--muted);">Vize ve final öncesi tek sayfalık yazdırılabilir başvuru kartı.</p>
+        </div>
+        <button class="btn btn-rose-solid no-print" onclick="window.print()">🖨️ A4 Yazdır / PDF</button>
+      </div>
+
+      <div class="grid-2" style="margin-bottom:16px;">
+        <div class="box-def" style="margin:0;">
+          <div class="sec-label" style="color:var(--pink);">1. Reel Analiz Temel Teoremleri</div>
+          <div style="font-size:13.5px;line-height:1.85;">
+            • Tamlık: Üstten sınırlı kümenin ${M('\\sup')}’u vardır; Cauchy ⇔ Yakınsak<br>
+            • Heine-Borel (${M('\\mathbb{R}^n')}): Kompakt ⇔ Kapalı ve Sınırlı<br>
+            • Heine-Cantor: Kompakt üzerinde Sürekli ⇒ Düzgün Sürekli<br>
+            • M-Testi: ${M('|u_n(x)| \\le M_n, \\sum M_n < \\infty \\implies')} Düzgün Yakınsak
+          </div>
+        </div>
+        <div class="box-def" style="margin:0;">
+          <div class="sec-label" style="color:var(--pink);">2. Holomorfluk &amp; Cauchy Teorisi</div>
+          <div style="font-size:13.5px;line-height:1.85;">
+            • Cauchy-Riemann: ${M('u_x = v_y, \\; u_y = -v_x')}; &nbsp; ${M('\\nabla^2 u = \\nabla^2 v = 0')}<br>
+            • CIF: ${M('f^{(n)}(z_0) = \\frac{n!}{2\\pi i}\\oint_C \\frac{f(z)}{(z-z_0)^{n+1}}\\,dz')}<br>
+            • Liouville: Sınırlı tam fonksiyon sabittir<br>
+            • Möbius: ${M('w = \\frac{az+b}{cz+d}')} (çember/doğru korur)
+          </div>
+        </div>
+        <div class="box-def" style="margin:0;">
+          <div class="sec-label" style="color:var(--pink);">3. Laurent Serisi &amp; Rezidü Formülleri</div>
+          <div style="font-size:13.5px;line-height:1.85;">
+            • Basit Kutup: ${M('\\Res = \\lim_{z\\to z_0}(z-z_0)f(z) = \\frac{P(z_0)}{Q\'(z_0)}')}<br>
+            • m. Kutup: ${M('\\frac{1}{(m-1)!}\\lim \\frac{d^{m-1}}{dz^{m-1}}[(z-z_0)^m f(z)]')}<br>
+            • Rezidü Teoremi: ${M('\\oint_C f(z)\\,dz = 2\\pi i \\sum_{\\text{iç}} \\Res')}<br>
+            • Esas Tekillik (${M('e^{1/z}')}): Laurent serisinden ${M('a_{-1}')} oku!
+          </div>
+        </div>
+        <div class="box-def" style="margin:0;">
+          <div class="sec-label" style="color:var(--pink);">4. Reel İntegraller, Rouché &amp; Z-Dönüşümü</div>
+          <div style="font-size:13.5px;line-height:1.85;">
+            • Trig: ${M('\\cos\\theta = \\frac{z+z^{-1}}{2}, \\; d\\theta = \\frac{dz}{iz}')} (${M('|z|=1')})<br>
+            • Rasyonel / Jordan: ${M('2\\pi i \\sum_{\\Im z > 0} \\Res')} (üst yarı düzlem)<br>
+            • Rouché: ${M('|g| < |f| \\implies f+g')} ve ${M('f')} aynı sayıda sıfıra sahip<br>
+            • Z-Kararlılık: Tüm kutuplar ${M('|z| < 1')} içinde!
+          </div>
+        </div>
+      </div>
+
+      <div class="box-trap" style="margin:0;">
+        <div class="sec-label" style="color:var(--amber);">⚠️ En Sık Düşülen 8 Reel &amp; Kompleks Analiz Tuzağı</div>
+        <ol style="padding-left:18px;font-size:13.5px;line-height:1.8;">
+          <li>${M('|a_{n+1} - a_n| \\to 0')} olması dizinin Cauchy veya yakınsak olduğu anlamına GELMEZ (${M('\\sqrt{n}')})!</li>
+          <li>Sonsuz sayıda açık kümenin kesişimi açık olmak zorunda değildir (${M('\\cap(-1/n,1/n) = \\{0\\}')}).</li>
+          <li>Türev-limit değişimi için ${M('f_n')} değil <strong>türevler dizisi ${M('f_n\'')}</strong> düzgün yakınsamalıdır!</li>
+          <li>${M('|z|^2')} sadece ${M('z=0')}'da türevlidir ama hiçbir noktada holomorf DEĞİLDİR!</li>
+          <li>${M('\\sin z')} ve ${M('\\cos z')} kompleks düzlemde <strong>sınırsızdır</strong> (${M('\\cos(iy) = \\cosh y')})!</li>
+          <li>CIF'te payda ${M('(z-z_0)^{n+1}')} iken ${M('n')}. türev ve ${M('n!')} kullanılır (${M('(n+1)!')} değil!).</li>
+          <li>Paydadaki üs doğrudan kutup mertebesi değildir; paydaki sıfırlar varsa mutlaka sadeleştir!</li>
+          <li>Kontur integralinde yalnızca konturun <strong>İÇİNDEKİ</strong> tekilliklerin rezidülerini topla!</li>
+        </ol>
+      </div>
+    </div>`;
+}
+
+// ============================================================================
+// 8. MODULE MANAGER MODAL
+// ============================================================================
+function openModuleModal() { document.getElementById('moduleModal').classList.add('open'); }
+function closeModuleModal() { document.getElementById('moduleModal').classList.remove('open'); }
+function importModuleJSON() {
+  const txt = document.getElementById('jsonImportArea').value.trim();
+  if (!txt) { showToast('Lütfen geçerli bir JSON modül paketi yapıştır.'); return; }
+  try {
+    const parsed = JSON.parse(txt);
+    if (!parsed.title) throw new Error('title alanı eksik');
+    localStorage.setItem('omega_custom_module_' + Date.now(), txt);
+    showToast(`"${parsed.title}" modülü doğrulandı ve yerel depoya kaydedildi!`);
+    closeModuleModal();
+  } catch (err) {
+    showToast('Geçersiz JSON formatı: ' + err.message);
+  }
+}
+function exportCurrentSummary() {
+  const el = document.createElement('textarea');
+  el.value = JSON.stringify(state, null, 2);
+  document.body.appendChild(el);
+  el.select();
+  try { document.execCommand('copy'); showToast('Modül 5 ilerleme JSON verisi panoya kopyalandı!'); }
+  catch (e) { showToast('Kopyalama desteklenmedi.'); }
+  document.body.removeChild(el);
+}
+
+// ============================================================================
+// 9. BOOT
+// ============================================================================
+window.onload = function () {
+  updateHUD();
+  renderWorkspace();
+  window.addEventListener('resize', () => {
+    if (activeTab === 'labs') initActiveLab();
+  });
+};
+</script>
+</body>
+</html>

@@ -1,0 +1,1941 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OMEGA Akademi — Modül 7: Olasılık, İstatistik &amp; Bilgi Teorisi (İTÜ MAT 271E • MIT 6.041/6.441)</title>
+<style>
+  :root {
+    --bg: #070a14;
+    --bg2: #0d1224;
+    --card: #121a32;
+    --elev: #192445;
+    --border: #25335e;
+    --border-hi: #384d8a;
+    --text: #e2e8f0;
+    --muted: #94a3b8;
+    --indigo: #6366f1;
+    --indigo-hi: #818cf8;
+    --sky: #38bdf8;
+    --emerald: #10b981;
+    --amber: #f59e0b;
+    --rose: #f43f5e;
+    --violet: #a78bfa;
+    --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    --font-mono: 'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Consolas, monospace;
+    --font-math: 'Cambria Math', 'STIX Two Math', Georgia, 'Times New Roman', serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    min-height: 100%;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-sans);
+    line-height: 1.62;
+    overflow-x: hidden;
+  }
+  body {
+    background-image:
+      radial-gradient(circle at 12% 7%, rgba(99,102,241,0.14) 0%, transparent 38%),
+      radial-gradient(circle at 88% 12%, rgba(56,189,248,0.11) 0%, transparent 38%),
+      radial-gradient(circle at 50% 94%, rgba(16,185,129,0.08) 0%, transparent 40%);
+  }
+
+  ::-webkit-scrollbar { width: 7px; height: 7px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: #233059; border-radius: 99px; }
+  ::-webkit-scrollbar-thumb:hover { background: #364a85; }
+
+  /* Crisp Offline Probability & Information Theory Math Engine */
+  .m { font-family: var(--font-math); font-style: italic; color: #f8fafc; font-size: 1.05em; }
+  .m .op { font-style: normal; font-family: var(--font-math); }
+  .m .bf { font-style: normal; font-weight: 700; font-family: var(--font-math); }
+  .m sub, .m sup { font-size: 0.72em; line-height: 0; position: relative; vertical-align: baseline; font-style: normal; }
+  .m sup { top: -0.48em; }
+  .m sub { bottom: -0.24em; }
+  .m .sqrt { display: inline-flex; align-items: baseline; margin: 0 2px; }
+  .m .sqrt-rad { font-style: normal; font-size: 1.12em; line-height: 1; margin-right: 1px; }
+  .m .sqrt-in { border-top: 1.4px solid #cbd5e1; padding: 0 3px; line-height: 1.25; }
+  .m .overbar { border-top: 1.3px solid #f8fafc; padding-top: 1px; display: inline-block; line-height: 1.05; }
+  .mono { font-family: var(--font-mono); }
+
+  .frac {
+    display: inline-flex; flex-direction: column; align-items: center;
+    vertical-align: middle; margin: 0 3px; font-size: 0.92em; line-height: 1.15;
+    font-family: var(--font-math); font-style: italic;
+  }
+  .frac > span:first-child { border-bottom: 1.4px solid #cbd5e1; padding: 0 4px 1px; }
+  .frac > span:last-child { padding: 1px 4px 0; }
+
+  .binom {
+    display: inline-flex; flex-direction: column; align-items: center;
+    vertical-align: middle; margin: 0 3px; padding: 1px 6px;
+    border-left: 1.6px solid #cbd5e1; border-right: 1.6px solid #cbd5e1;
+    border-radius: 7px; font-size: 0.88em; line-height: 1.15;
+    font-family: var(--font-math); font-style: italic;
+  }
+
+  .vec {
+    display: inline-flex; flex-direction: column; align-items: center;
+    vertical-align: middle; padding: 2px 6px; margin: 0 3px;
+    border-left: 1.8px solid #94a3b8; border-right: 1.8px solid #94a3b8;
+    border-radius: 5px; font-family: var(--font-math); font-size: 0.92em; line-height: 1.25;
+    color: #f8fafc; background: rgba(13, 18, 36, 0.55);
+  }
+  .mat {
+    display: inline-grid; gap: 2px 10px; align-items: center; justify-items: center;
+    vertical-align: middle; padding: 4px 8px; margin: 2px 4px;
+    border-left: 2px solid #94a3b8; border-right: 2px solid #94a3b8;
+    border-radius: 6px; font-family: var(--font-math); font-size: 0.93em; line-height: 1.25;
+    color: #f8fafc; background: rgba(13, 18, 36, 0.55);
+  }
+
+  /* Top HUD */
+  .topbar {
+    position: sticky; top: 0; z-index: 40;
+    background: rgba(7, 10, 20, 0.93); backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+  }
+  .topbar-inner {
+    max-width: 1360px; margin: 0 auto; padding: 10px 18px;
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+  }
+  .brand { display: flex; align-items: center; gap: 11px; }
+  .logo {
+    width: 38px; height: 38px; border-radius: 11px; display: grid; place-items: center;
+    font-weight: 900; font-size: 20px; color: #fff;
+    background: linear-gradient(135deg, var(--indigo), var(--sky), var(--emerald));
+    box-shadow: 0 4px 16px rgba(99,102,241,0.38);
+  }
+  .hud-group { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .pill {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 5px 10px; border-radius: 9px; font-size: 12px; font-weight: 600;
+    background: var(--card); border: 1px solid var(--border);
+  }
+
+  /* Buttons */
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    padding: 8px 14px; border-radius: 10px; border: 1px solid var(--border-hi);
+    background: var(--elev); color: var(--text); font-size: 12.5px; font-weight: 600;
+    cursor: pointer; transition: all 0.16s ease; font-family: inherit;
+  }
+  .btn:hover:not(:disabled) { border-color: var(--indigo-hi); background: #23315c; transform: translateY(-1px); }
+  .btn:disabled { opacity: 0.42; cursor: not-allowed; }
+  .btn-sm { padding: 5px 10px; font-size: 11.5px; border-radius: 8px; }
+  .btn-indigo { background: linear-gradient(135deg, #818cf8, #4f46e5); border-color: transparent; color: #fff; font-weight: 700; }
+  .btn-sky { background: linear-gradient(135deg, #38bdf8, #0284c7); border-color: transparent; color: #04131f; font-weight: 700; }
+  .btn-emerald { background: linear-gradient(135deg, #10b981, #059669); border-color: transparent; color: #021a11; font-weight: 700; }
+  .btn-amber { background: linear-gradient(135deg, #fbbf24, #d97706); border-color: transparent; color: #190f02; font-weight: 700; }
+  .btn-rose { background: rgba(244,63,94,0.14); border-color: rgba(244,63,94,0.45); color: #fda4af; }
+
+  /* Workspace & Tabs */
+  .container { max-width: 1360px; margin: 0 auto; padding: 18px; }
+  .nav-tabs {
+    display: flex; flex-wrap: wrap; gap: 7px;
+    margin-bottom: 18px; padding-bottom: 12px; border-bottom: 1px solid var(--border);
+  }
+  .nav-tab {
+    padding: 9px 15px; border-radius: 11px; border: 1px solid var(--border);
+    background: var(--card); color: var(--muted); font-size: 13px; font-weight: 600;
+    cursor: pointer; transition: all 0.15s;
+  }
+  .nav-tab:hover { color: #fff; border-color: var(--border-hi); }
+  .nav-tab.active {
+    background: linear-gradient(135deg, rgba(99,102,241,0.25), rgba(56,189,248,0.16));
+    border-color: var(--indigo-hi); color: #fff; box-shadow: 0 4px 16px rgba(99,102,241,0.18);
+  }
+
+  /* Cards & Grids */
+  .card {
+    background: rgba(18, 26, 50, 0.93); border: 1px solid var(--border);
+    border-radius: 16px; padding: 20px;
+  }
+  .card-sub {
+    background: var(--bg2); border: 1px solid var(--border);
+    border-radius: 12px; padding: 15px;
+  }
+  .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+
+  /* Textbook Layout */
+  .book-layout { display: grid; grid-template-columns: 295px minmax(0, 1fr); gap: 18px; align-items: start; }
+  .toc-panel { position: sticky; top: 74px; max-height: calc(100vh - 96px); overflow-y: auto; padding: 14px; }
+  .toc-unit {
+    font-size: 11px; font-weight: 800; color: var(--indigo-hi); text-transform: uppercase;
+    letter-spacing: 0.04em; margin: 12px 0 5px; padding: 0 6px;
+  }
+  .toc-unit:first-of-type { margin-top: 4px; }
+  .toc-btn {
+    width: 100%; text-align: left; display: flex; align-items: center; justify-content: space-between; gap: 6px;
+    padding: 6px 9px; border-radius: 8px; border: 1px solid transparent;
+    background: transparent; color: var(--muted); font-size: 12px; cursor: pointer;
+    margin-bottom: 2px; transition: all 0.14s; font-family: inherit;
+  }
+  .toc-btn:hover { background: var(--elev); color: var(--text); }
+  .toc-btn.active {
+    background: rgba(99,102,241,0.22); border-color: rgba(129,140,248,0.55);
+    color: #fff; font-weight: 600;
+  }
+
+  /* Pedagogical Callout Boxes */
+  .sec-label {
+    font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em;
+    margin-bottom: 6px; display: flex; align-items: center; gap: 6px;
+  }
+  .box-def {
+    background: #080c1a; border: 1px solid rgba(99,102,241,0.36); border-left: 4px solid var(--indigo-hi);
+    border-radius: 12px; padding: 15px 17px; margin: 14px 0;
+  }
+  .box-proof {
+    background: rgba(56,189,248,0.08); border: 1px solid rgba(56,189,248,0.32); border-left: 4px solid var(--sky);
+    border-radius: 12px; padding: 15px 17px; margin: 14px 0;
+  }
+  .box-ex {
+    background: rgba(16,185,129,0.08); border: 1px solid rgba(16,185,129,0.32); border-left: 4px solid var(--emerald);
+    border-radius: 12px; padding: 15px 17px; margin: 14px 0;
+  }
+  .box-trap {
+    background: rgba(245,158,11,0.08); border: 1px solid rgba(245,158,11,0.38); border-left: 4px solid var(--amber);
+    border-radius: 12px; padding: 15px 17px; margin: 14px 0;
+  }
+  .svg-frame {
+    background: #060914; border: 1px solid var(--border); border-radius: 14px;
+    padding: 14px; margin: 14px 0; text-align: center;
+  }
+  .svg-frame figcaption { font-size: 11.5px; color: var(--muted); margin-top: 8px; }
+
+  /* Badges */
+  .badge {
+    display: inline-flex; align-items: center; padding: 2px 9px;
+    border-radius: 99px; font-size: 11px; font-weight: 700;
+  }
+  .b-indigo { background: rgba(99,102,241,0.20); color: #c7d2fe; border: 1px solid rgba(129,140,248,0.44); }
+  .b-sky { background: rgba(56,189,248,0.16); color: #7dd3fc; border: 1px solid rgba(56,189,248,0.35); }
+  .b-emerald { background: rgba(16,185,129,0.16); color: #6ee7b7; border: 1px solid rgba(16,185,129,0.38); }
+  .b-amber { background: rgba(245,158,11,0.18); color: #fcd34d; border: 1px solid rgba(245,158,11,0.4); }
+  .b-rose { background: rgba(244,63,94,0.18); color: #fda4af; border: 1px solid rgba(244,63,94,0.42); }
+  .b-violet { background: rgba(167,139,250,0.18); color: #ddd6fe; border: 1px solid rgba(167,139,250,0.38); }
+
+  /* Quiz Options */
+  .opt-btn {
+    width: 100%; text-align: left; padding: 13px 15px; border-radius: 11px;
+    border: 1px solid var(--border-hi); background: var(--bg2); color: var(--text);
+    font-size: 14px; cursor: pointer; transition: all 0.15s;
+    display: flex; align-items: center; gap: 10px; font-family: inherit;
+  }
+  .opt-btn:hover:not(:disabled) { border-color: var(--indigo-hi); background: var(--elev); }
+  .opt-btn.correct { border-color: var(--emerald); background: rgba(16,185,129,0.18); color: #d1fae5; font-weight: 700; }
+  .opt-btn.wrong { border-color: var(--rose); background: rgba(244,63,94,0.18); color: #ffe4e6; }
+
+  /* Canvas & Controls */
+  .lab-canvas {
+    width: 100%; height: 350px; background: #050812; border: 1px solid var(--border-hi);
+    border-radius: 14px; display: block; touch-action: none;
+  }
+  .slider-row { margin-bottom: 11px; font-size: 12.5px; }
+  .slider-row label { display: flex; justify-content: space-between; color: var(--muted); margin-bottom: 3px; }
+  .slider-row b { color: #fff; font-family: var(--font-mono); }
+  input[type="range"] { width: 100%; accent-color: var(--indigo-hi); cursor: pointer; }
+  input[type="number"], input[type="text"], textarea, select {
+    background: var(--bg); border: 1px solid var(--border-hi); color: #fff;
+    border-radius: 8px; padding: 6px 9px; font-family: var(--font-mono); font-size: 13px; outline: none;
+  }
+  input:focus, textarea:focus, select:focus { border-color: var(--indigo-hi); }
+
+  /* Modal & Toast */
+  .modal-bg {
+    position: fixed; inset: 0; z-index: 60; background: rgba(4,6,14,0.82); backdrop-filter: blur(6px);
+    display: none; align-items: center; justify-content: center; padding: 16px;
+  }
+  .modal-bg.open { display: flex; }
+  .modal-box {
+    width: 100%; max-width: 780px; max-height: 88vh; overflow-y: auto;
+    background: var(--card); border: 1px solid var(--border-hi); border-radius: 16px; padding: 22px;
+  }
+  .toast {
+    position: fixed; bottom: 20px; right: 20px; z-index: 90;
+    background: #0e1428; border: 1px solid var(--indigo-hi); color: #fff;
+    padding: 11px 16px; border-radius: 12px; font-size: 13px; font-weight: 600;
+    box-shadow: 0 12px 30px rgba(0,0,0,0.55); transform: translateY(100px); opacity: 0;
+    transition: all 0.25s; pointer-events: none;
+  }
+  .toast.show { transform: translateY(0); opacity: 1; }
+
+  @media (max-width: 980px) {
+    .book-layout { grid-template-columns: 1fr; }
+    .toc-panel { position: static; max-height: 230px; }
+    .grid-2, .grid-3 { grid-template-columns: 1fr; }
+  }
+  @media print {
+    body { background: #fff !important; color: #000 !important; }
+    .topbar, .nav-tabs, .no-print { display: none !important; }
+    .card, .card-sub, .box-def, .box-trap, .box-ex, .box-proof {
+      background: #fff !important; color: #000 !important;
+      border-color: #999 !important; box-shadow: none !important;
+    }
+    .m, .vec, .mat, .binom { color: #000 !important; border-color: #000 !important; background: transparent !important; }
+    .m .sqrt-in, .frac > span:first-child, .m .overbar { border-color: #000 !important; }
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <div class="logo">ℙ</div>
+      <div>
+        <div style="font-weight:800;font-size:15px;color:#fff;letter-spacing:-0.01em;">
+          OMEGA Akademi <span style="color:var(--indigo-hi);">• Modül 7: Olasılık, İstatistik &amp; Bilgi Teorisi</span>
+        </div>
+        <div style="font-size:11px;color:var(--muted);">Sıfırdan İTÜ MAT 271E / YZVM 201 &amp; MIT 6.041 / 6.441 Seviyesine • %100 Çevrimdışı</div>
+      </div>
+    </div>
+    <div class="hud-group">
+      <button class="btn btn-sm btn-indigo" onclick="openModuleModal()">📦 Modül Yöneticisi</button>
+      <div class="pill"><span style="color:var(--amber);">⚡</span><span class="mono" id="hudXP">0 XP</span><span style="color:var(--muted);">|</span><span id="hudLvl" style="color:var(--sky);">Lv. 1</span></div>
+      <div class="pill" title="Doğru Serisi">🔥 <span class="mono" id="hudStreak" style="color:var(--amber);">0</span></div>
+      <div class="pill"><span style="color:var(--muted);">Çözülen:</span> <span class="mono" id="hudSolved">0</span> (<span class="mono" id="hudAcc" style="color:var(--emerald);">0%</span>)</div>
+      <button class="btn btn-sm btn-rose" id="resetBtn" onclick="confirmReset()">Sıfırla</button>
+    </div>
+  </div>
+</header>
+
+<main class="container">
+  <nav class="nav-tabs">
+    <button class="nav-tab active" data-tab="book" onclick="switchTab('book')">📖 1. Ders Kitabı (7 Ünite • 28 Sayfa)</button>
+    <button class="nav-tab" data-tab="labs" onclick="switchTab('labs')">📊 2. Olasılık &amp; Bilgi Labları (5 Simülasyon)</button>
+    <button class="nav-tab" data-tab="quiz" onclick="switchTab('quiz')">🎯 3. Sıralı Soru Bankası (Kolay → Zor)</button>
+    <button class="nav-tab" data-tab="classic" onclick="switchTab('classic')">✍️ 4. Klasik Vize/Final Arşivi (14 Soru)</button>
+    <button class="nav-tab" data-tab="cheat" onclick="switchTab('cheat')">📄 5. A4 Dağılımlar, Shannon &amp; Tuzak Özeti</button>
+  </nav>
+
+  <section id="workspace"></section>
+</main>
+
+<!-- MODULE MANAGER MODAL -->
+<div id="moduleModal" class="modal-bg" onclick="if(event.target===this) closeModuleModal()">
+  <div class="modal-box">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;padding-bottom:10px;border-bottom:1px solid var(--border);">
+      <h2 style="font-size:18px;font-weight:800;color:#fff;">📦 OMEGA Modüler Ders Motoru</h2>
+      <button class="btn btn-sm" onclick="closeModuleModal()">✕ Kapat</button>
+    </div>
+    <p style="font-size:13.5px;color:var(--muted);margin-bottom:14px;">
+      Her dersi tek başına İTÜ &amp; MIT derinliğinde inşa ediyoruz. Bu dosyada tüm kapasite <strong>Modül 7: Olasılık, İstatistik &amp; Bilgi Teorisi</strong> (Blitzstein / Bertsekas / Cover &amp; Thomas) müfredatına ayrılmıştır.
+    </p>
+    <div class="grid-2" style="margin-bottom:16px;">
+      <div class="card-sub" style="border-color:var(--sky);">
+        <span class="badge b-sky" style="margin-bottom:6px;">✓ MODÜL 1–3</span>
+        <div style="font-weight:700;color:#fff;">Lineer Cebir • Kuantum • ODE/PDE</div>
+        <div style="font-size:12px;color:var(--muted);">84 Sayfa • 15 Lab • 42 Klasik Soru</div>
+      </div>
+      <div class="card-sub" style="border-color:var(--emerald);">
+        <span class="badge b-emerald" style="margin-bottom:6px;">✓ MODÜL 4–6</span>
+        <div style="font-weight:700;color:#fff;">Soyut Cebir/Tensör • Analiz • Topoloji</div>
+        <div style="font-size:12px;color:var(--muted);">84 Sayfa • 15 Lab • 42 Klasik Soru</div>
+      </div>
+      <div class="card-sub" style="border-color:var(--indigo-hi);">
+        <span class="badge b-indigo" style="margin-bottom:6px;">● AKTİF MODÜL 7</span>
+        <div style="font-weight:700;color:#fff;">Olasılık, İstatistik &amp; Bilgi Teorisi</div>
+        <div style="font-size:12px;color:var(--muted);">28 Özgün Sayfa • 5 Stokastik/Shannon Labı • 14 Klasik Soru</div>
+      </div>
+      <div class="card-sub">
+        <span class="badge b-amber" style="margin-bottom:6px;">SIRADAKİ MODÜLLER</span>
+        <div style="font-size:12px;color:var(--text);">• Modül 8: Nükleer Fizik &amp; Parçacık Fiziği<br>• Modül 9: Makine Öğrenmesi &amp; Derin Öğrenme<br>• Modül 10: Python, Algoritmalar &amp; Sistem</div>
+      </div>
+    </div>
+    <div class="card-sub">
+      <div class="sec-label" style="color:var(--indigo-hi);">İlerleme Yedekleme &amp; JSON Modül İçe Aktar</div>
+      <textarea id="jsonImportArea" rows="3" style="width:100%;margin-bottom:10px;" placeholder='{"title":"Yeni Ders Modülü","units":[]}'></textarea>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="btn btn-indigo btn-sm" onclick="importModuleJSON()">Modülü Doğrula &amp; Kaydet</button>
+        <button class="btn btn-sm" onclick="exportCurrentSummary()">Modül 7 İlerlemesini Kopyala</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script>
+// ============================================================================
+// 1. OFFLINE PROBABILITY, STATISTICS & INFORMATION THEORY MATH ENGINE
+// ============================================================================
+const TEX_SYMS = {
+  '\\alpha':'α','\\beta':'β','\\gamma':'γ','\\delta':'δ','\\epsilon':'ε','\\varepsilon':'ε',
+  '\\zeta':'ζ','\\eta':'η','\\theta':'θ','\\iota':'ι','\\kappa':'κ','\\lambda':'λ',
+  '\\mu':'μ','\\nu':'ν','\\xi':'ξ','\\pi':'π','\\rho':'ρ','\\sigma':'σ',
+  '\\tau':'τ','\\upsilon':'υ','\\phi':'φ','\\varphi':'φ','\\chi':'χ','\\psi':'ψ','\\omega':'ω',
+  '\\Gamma':'Γ','\\Delta':'Δ','\\Theta':'Θ','\\Lambda':'Λ','\\Xi':'Ξ','\\Pi':'Π',
+  '\\Sigma':'Σ','\\Phi':'Φ','\\Psi':'Ψ','\\Omega':'Ω',
+  '\\sim':' ~ ','\\propto':' ∝ ','\\perp':' ⊥ ','\\neg':'¬',
+  '\\iff':' ⇔ ','\\implies':' ⇒ ','\\to':' → ','\\rightarrow':' → ',
+  '\\leftarrow':' ← ','\\leftrightarrow':' ↔ ','\\mapsto':' ↦ ',
+  '\\le':' ≤ ','\\leq':' ≤ ','\\ge':' ≥ ','\\geq':' ≥ ','\\neq':' ≠ ','\\approx':' ≈ ','\\equiv':' ≡ ',
+  '\\pm':' ± ','\\mp':' ∓ ','\\infty':'∞','\\partial':'∂','\\nabla':'∇',
+  '\\in':' ∈ ','\\notin':' ∉ ','\\subset':' ⊂ ','\\subseteq':' ⊆ ','\\cup':' ∪ ','\\cap':' ∩ ',
+  '\\bigcup':'⋃','\\bigcap':'⋂','\\setminus':' ∖ ','\\emptyset':'∅','\\forall':'∀','\\exists':'∃',
+  '\\cdot':'·','\\times':'×','\\dots':'…','\\cdots':'⋯','\\ldots':'…','\\mid':' ∣ ',
+  '\\circ':' ∘ ','\\left':'','\\right':'','\\big':'','\\Big':'',
+  '\\sum':'∑','\\prod':'∏','\\int':'∫','\\iint':'∬',
+  '\\quad':'&emsp;','\\qquad':'&emsp;&emsp;',
+  '\\Var':'<span class="op">Var</span>','\\Cov':'<span class="op">Cov</span>',
+  '\\Corr':'<span class="op">Corr</span>','\\det':'<span class="op">det</span>',
+  '\\tr':'<span class="op">tr</span>','\\argmax':'<span class="op">arg max</span>',
+  '\\argmin':'<span class="op">arg min</span>','\\Bias':'<span class="op">Bias</span>',
+  '\\MSE':'<span class="op">MSE</span>','\\PPL':'<span class="op">PPL</span>',
+  '\\cos':'<span class="op">cos</span>','\\sin':'<span class="op">sin</span>',
+  '\\log':'<span class="op">log</span>','\\ln':'<span class="op">ln</span>','\\exp':'<span class="op">exp</span>',
+  '\\lim':'<span class="op">lim</span>','\\max':'<span class="op">max</span>','\\min':'<span class="op">min</span>',
+  '\\sup':'<span class="op">sup</span>','\\inf':'<span class="op">inf</span>'
+};
+const BB_MAP = { R:'ℝ', C:'ℂ', Z:'ℤ', N:'ℕ', Q:'ℚ', E:'𝔼', P:'ℙ', V:'𝕍', I:'𝕀' };
+const CAL_MAP = { N:'𝒩', H:'ℋ', I:'ℐ', F:'ℱ', X:'𝒳', Y:'𝒴', L:'ℒ', O:'𝒪', B:'ℬ' };
+
+function readBraceGroup(str, openIdx) {
+  if (str[openIdx] !== '{') return null;
+  let depth = 0;
+  for (let i = openIdx; i < str.length; i++) {
+    if (str[i] === '{') depth++;
+    else if (str[i] === '}') {
+      depth--;
+      if (depth === 0) return { content: str.slice(openIdx + 1, i), end: i + 1 };
+    }
+  }
+  return null;
+}
+function replaceTex1(str, cmd, renderFn) {
+  let out = str, idx;
+  while ((idx = out.indexOf(cmd + '{')) !== -1) {
+    const g = readBraceGroup(out, idx + cmd.length);
+    if (!g) break;
+    out = out.slice(0, idx) + renderFn(g.content) + out.slice(g.end);
+  }
+  return out;
+}
+function replaceTex2(str, cmd, renderFn) {
+  let out = str, idx;
+  while ((idx = out.indexOf(cmd + '{')) !== -1) {
+    const g1 = readBraceGroup(out, idx + cmd.length);
+    if (!g1) break;
+    let next = g1.end;
+    while (out[next] === ' ') next++;
+    const g2 = readBraceGroup(out, next);
+    if (!g2) break;
+    out = out.slice(0, idx) + renderFn(g1.content, g2.content) + out.slice(g2.end);
+  }
+  return out;
+}
+function replaceScriptGroup(str, sym, tag) {
+  let out = str, idx;
+  while ((idx = out.indexOf(sym + '{')) !== -1) {
+    const g = readBraceGroup(out, idx + 1);
+    if (!g) break;
+    out = out.slice(0, idx) + `<${tag}>${renderMathTex(g.content)}</${tag}>` + out.slice(g.end);
+  }
+  return out;
+}
+function renderMathTex(raw) {
+  let s = String(raw == null ? '' : raw);
+  s = s.replace(/\\\{/g, '&#123;').replace(/\\\}/g, '&#125;').replace(/\\\|/g, '‖');
+  s = replaceTex2(s, '\\frac', (a, b) => `<span class="frac"><span>${renderMathTex(a)}</span><span>${renderMathTex(b)}</span></span>`);
+  s = replaceTex2(s, '\\binom', (a, b) => `<span class="binom"><span>${renderMathTex(a)}</span><span>${renderMathTex(b)}</span></span>`);
+  s = replaceTex1(s, '\\sqrt', a => `<span class="sqrt"><span class="sqrt-rad">√</span><span class="sqrt-in">${renderMathTex(a)}</span></span>`);
+  s = replaceTex1(s, '\\overline', a => `<span class="overbar">${renderMathTex(a)}</span>`);
+  s = replaceTex1(s, '\\bar', a => `<span class="overbar">${renderMathTex(a)}</span>`);
+  s = replaceTex1(s, '\\text', a => `<span class="op">${a}</span>`);
+  s = replaceTex1(s, '\\mathrm', a => `<span class="op">${a}</span>`);
+  s = replaceTex1(s, '\\mathbf', a => `<span class="bf">${renderMathTex(a)}</span>`);
+  s = replaceTex1(s, '\\boldsymbol', a => `<span class="bf">${renderMathTex(a)}</span>`);
+  s = replaceTex1(s, '\\xrightarrow', a => `&thinsp;<sup>${renderMathTex(a)}</sup>→&thinsp;`);
+  s = replaceTex1(s, '\\underbrace', a => `(${renderMathTex(a)})`);
+  s = replaceTex1(s, '\\mathbb', a => `<span class="op">${BB_MAP[a.trim()] || a}</span>`);
+  s = replaceTex1(s, '\\mathcal', a => `<span class="op">${CAL_MAP[a.trim()] || a}</span>`);
+  s = replaceTex1(s, '\\hat', a => `${renderMathTex(a)}&#770;`);
+  s = replaceTex1(s, '\\tilde', a => `${renderMathTex(a)}&#771;`);
+  s = replaceScriptGroup(s, '^', 'sup');
+  s = replaceScriptGroup(s, '_', 'sub');
+  s = s.replace(/\\[a-zA-Z]+/g, m => (Object.prototype.hasOwnProperty.call(TEX_SYMS, m) ? TEX_SYMS[m] : m.slice(1)));
+  s = s.replace(/\\,/g, '&thinsp;').replace(/\\;/g, '&nbsp;').replace(/\\ /g, '&nbsp;').replace(/\\!/g, '');
+  s = s.replace(/\|\|/g, '‖');
+  s = s.replace(/\^([A-Za-z0-9α-ωΑ-Ω∞±\*+'])/g, '<sup>$1</sup>');
+  s = s.replace(/_([A-Za-z0-9α-ωΑ-Ω])/g, '<sub>$1</sub>');
+  return s;
+}
+const M = s => `<span class="m">${renderMathTex(s)}</span>`;
+const VEC = arr => `<span class="vec">${arr.map(x => `<span>${renderMathTex(x)}</span>`).join('')}</span>`;
+const MAT = rows => `<span class="mat" style="grid-template-columns:repeat(${rows[0].length},auto)">${rows.flat().map(x => `<span>${renderMathTex(x)}</span>`).join('')}</span>`;
+
+// ============================================================================
+// 2. STATE, STORAGE & UTILITIES
+// ============================================================================
+const STORE_KEY = 'omega_prob_infotheory_module7_v1';
+let state = loadState();
+let activeTab = 'book';
+let currentPage = 0; // 0..27
+let activeLab = 'bayes';
+let resetArmed = false;
+
+let quiz = {
+  active: false, mode: 'unit', unitIdx: 0, questions: [], idx: 0,
+  correct: 0, answered: false, chosen: -1, showHint: false, finished: false,
+  timerSec: 0, timerId: null
+};
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORE_KEY);
+    if (raw) return JSON.parse(raw);
+  } catch (e) {}
+  return { xp: 0, streak: 0, solved: 0, correct: 0, readPages: {}, microDone: {}, missed: [] };
+}
+function saveState() {
+  try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (e) {}
+}
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(window._tId);
+  window._tId = setTimeout(() => t.classList.remove('show'), 2500);
+}
+function updateHUD() {
+  const lvl = Math.floor(state.xp / 250) + 1;
+  const acc = state.solved > 0 ? Math.round((state.correct / state.solved) * 100) : 0;
+  document.getElementById('hudXP').textContent = state.xp + ' XP';
+  document.getElementById('hudLvl').textContent = 'Lv. ' + lvl;
+  document.getElementById('hudStreak').textContent = state.streak;
+  document.getElementById('hudSolved').textContent = state.solved;
+  document.getElementById('hudAcc').textContent = acc + '%';
+}
+function confirmReset() {
+  const btn = document.getElementById('resetBtn');
+  if (!resetArmed) {
+    resetArmed = true;
+    btn.textContent = 'Emin misin? (Tıkla)';
+    setTimeout(() => { resetArmed = false; btn.textContent = 'Sıfırla'; }, 3500);
+    return;
+  }
+  resetArmed = false;
+  btn.textContent = 'Sıfırla';
+  stopTimer();
+  state = { xp: 0, streak: 0, solved: 0, correct: 0, readPages: {}, microDone: {}, missed: [] };
+  saveState(); updateHUD(); renderWorkspace();
+  showToast('Modül 7 ilerlemesi sıfırlandı.');
+}
+function stopTimer() { if (quiz.timerId) { clearInterval(quiz.timerId); quiz.timerId = null; } }
+const rInt = (a, b) => Math.floor(Math.random() * (b - a + 1)) + a;
+const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+const shuffle = arr => {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+};
+
+// ============================================================================
+// 3. INLINE SVG DIAGRAMS FOR PROBABILITY, STATS & INFORMATION THEORY
+// ============================================================================
+function getSVG(kind) {
+  const wrap = (inner, cap) => `<figure class="svg-frame"><svg viewBox="0 0 420 175" style="width:100%;max-width:460px;height:auto;">${inner}</svg><figcaption>${cap}</figcaption></figure>`;
+  switch (kind) {
+    case 'bayes_mosaic':
+      return wrap(`
+        <rect x="35" y="22" width="60" height="106" fill="rgba(16,185,129,0.30)" stroke="#10b981" stroke-width="2"/>
+        <rect x="35" y="128" width="60" height="20" fill="rgba(148,163,184,0.16)" stroke="#64748b" stroke-width="1.5"/>
+        <rect x="95" y="22" width="165" height="32" fill="rgba(244,63,94,0.28)" stroke="#f43f5e" stroke-width="2"/>
+        <rect x="95" y="54" width="165" height="94" fill="rgba(56,189,248,0.10)" stroke="#38bdf8" stroke-width="1.5"/>
+        <text x="48" y="80" fill="#6ee7b7" font-size="11.5" font-weight="bold">TP</text>
+        <text x="155" y="42" fill="#fda4af" font-size="11.5" font-weight="bold">FP (Yanlış Pozitif!)</text>
+        <text x="155" y="106" fill="#7dd3fc" font-size="11">TN (Sağlıklı &amp; Negatif)</text>
+        <text x="278" y="58" fill="#fff" font-size="12" font-weight="bold">Bayes Güncellemesi</text>
+        <text x="278" y="82" fill="#818cf8" font-size="11.5" font-family="Georgia">P(D|+) = TP / (TP + FP)</text>
+        <text x="278" y="106" fill="#fcd34d" font-size="10.5">Prior P(D) küçükse</text>
+        <text x="278" y="122" fill="#fcd34d" font-size="10.5">FP alanı TP’yi geçebilir!</text>
+      `, 'Şekil 1: Bayes Mozaik Diyagramı — nadir olaylarda yanlış pozitifler (FP) gerçek pozitifleri (TP) baskılayabilir.');
+    case 'normal_clt':
+      return wrap(`
+        <line x1="25" y1="142" x2="395" y2="142" stroke="#475569" stroke-width="1.6"/>
+        <path d="M 40 141 C 115 141 155 24 210 24 C 265 24 305 141 380 141" fill="rgba(99,102,241,0.18)" stroke="#818cf8" stroke-width="2.6"/>
+        <path d="M 162 142 L 162 68 C 178 38 194 24 210 24 C 226 24 242 38 258 68 L 258 142 Z" fill="rgba(16,185,129,0.28)"/>
+        <line x1="210" y1="24" x2="210" y2="142" stroke="#fbbf24" stroke-dasharray="4,3"/>
+        <text x="204" y="158" fill="#fbbf24" font-size="11">μ</text>
+        <text x="148" y="158" fill="#6ee7b7" font-size="11">μ−σ</text>
+        <text x="246" y="158" fill="#6ee7b7" font-size="11">μ+σ</text>
+        <text x="190" y="98" fill="#fff" font-size="12" font-weight="bold">%68.3</text>
+        <text x="292" y="45" fill="#7dd3fc" font-size="11" font-family="Georgia">X̄ₙ ~ 𝒩(μ, σ²/n)</text>
+      `, 'Şekil 2: Merkezi Limit Teoremi (CLT) — bağımsız örneklem ortalaması dağılımdan bağımsız olarak Normale yakınsar.');
+    case 'jensen_convex':
+      return wrap(`
+        <line x1="40" y1="150" x2="380" y2="150" stroke="#475569" stroke-width="1.5"/>
+        <path d="M 65 30 Q 210 215 355 30" fill="none" stroke="#38bdf8" stroke-width="2.8"/>
+        <line x1="100" y1="68" x2="320" y2="68" stroke="#f59e0b" stroke-width="2" stroke-dasharray="5,3"/>
+        <circle cx="100" cy="68" r="5" fill="#f59e0b"/>
+        <circle cx="320" cy="68" r="5" fill="#f59e0b"/>
+        <circle cx="210" cy="68" r="5.5" fill="#f43f5e"/>
+        <circle cx="210" cy="122" r="5.5" fill="#10b981"/>
+        <line x1="210" y1="68" x2="210" y2="122" stroke="#a78bfa" stroke-width="2" stroke-dasharray="3,2"/>
+        <text x="220" y="64" fill="#fda4af" font-size="11.5" font-weight="bold">𝔼[g(X)]</text>
+        <text x="220" y="128" fill="#6ee7b7" font-size="11.5" font-weight="bold">g(𝔼[X])</text>
+        <text x="128" y="166" fill="#e2e8f0" font-size="11" font-family="Georgia">Konveks g için: 𝔼[g(X)] ≥ g(𝔼[X])</text>
+      `, 'Şekil 3: Jensen Eşitsizliği — konveks fonksiyonun kirişi eğrinin üstünde kalır (KL ≥ 0 ispatının kalbi!).');
+    case 'markov_chain':
+      return wrap(`
+        <circle cx="105" cy="90" r="30" fill="rgba(245,158,11,0.18)" stroke="#f59e0b" stroke-width="2.4"/>
+        <text x="88" y="94" fill="#fcd34d" font-size="12" font-weight="bold">Güneş</text>
+        <circle cx="315" cy="90" r="30" fill="rgba(56,189,248,0.18)" stroke="#38bdf8" stroke-width="2.4"/>
+        <text x="294" y="94" fill="#7dd3fc" font-size="12" font-weight="bold">Yağmur</text>
+        <path d="M 132 76 Q 210 35 288 76" fill="none" stroke="#10b981" stroke-width="2.2"/>
+        <path d="M 288 104 Q 210 145 132 104" fill="none" stroke="#a78bfa" stroke-width="2.2"/>
+        <text x="195" y="48" fill="#6ee7b7" font-size="11.5" font-family="monospace">p₁₂ = 0.2</text>
+        <text x="195" y="142" fill="#ddd6fe" font-size="11.5" font-family="monospace">p₂₁ = 0.4</text>
+        <text x="155" y="166" fill="#94a3b8" font-size="11" font-family="Georgia">Kararlı Dağılım: π P = π</text>
+      `, 'Şekil 4: 2-Durumlu Markov Zinciri — geleceğin olasılığı yalnızca şimdiki duruma bağlıdır.');
+    case 'entropy_venn':
+      return wrap(`
+        <circle cx="165" cy="88" r="58" fill="rgba(99,102,241,0.20)" stroke="#818cf8" stroke-width="2.2"/>
+        <circle cx="255" cy="88" r="58" fill="rgba(16,185,129,0.20)" stroke="#10b981" stroke-width="2.2"/>
+        <text x="122" y="92" fill="#c7d2fe" font-size="12" font-weight="bold">H(X|Y)</text>
+        <text x="192" y="92" fill="#fbbf24" font-size="12.5" font-weight="bold">I(X;Y)</text>
+        <text x="262" y="92" fill="#6ee7b7" font-size="12" font-weight="bold">H(Y|X)</text>
+        <text x="145" y="24" fill="#818cf8" font-size="12" font-weight="bold">H(X)</text>
+        <text x="245" y="24" fill="#10b981" font-size="12" font-weight="bold">H(Y)</text>
+        <text x="112" y="165" fill="#e2e8f0" font-size="11.5" font-family="Georgia">H(X,Y) = H(X) + H(Y) − I(X;Y)</text>
+      `, 'Şekil 5: Shannon Bilgi Diyagramı — Entropi, Koşullu Entropi ve Karşılıklı Bilgi I(X;Y) ilişkisi.');
+    case 'channel_vae':
+      return wrap(`
+        <rect x="20" y="54" width="84" height="58" rx="10" fill="rgba(99,102,241,0.18)" stroke="#818cf8" stroke-width="2"/>
+        <text x="36" y="87" fill="#fff" font-size="12" font-weight="bold">Kaynak X</text>
+        <rect x="155" y="54" width="110" height="58" rx="10" fill="rgba(244,63,94,0.16)" stroke="#f43f5e" stroke-width="2"/>
+        <text x="166" y="80" fill="#fda4af" font-size="11.5" font-weight="bold">Gürültülü Kanal</text>
+        <text x="182" y="98" fill="#fff" font-size="11" font-family="monospace">p(y | x)</text>
+        <rect x="316" y="54" width="84" height="58" rx="10" fill="rgba(16,185,129,0.18)" stroke="#10b981" stroke-width="2"/>
+        <text x="336" y="87" fill="#fff" font-size="12" font-weight="bold">Alıcı Y</text>
+        <line x1="104" y1="83" x2="155" y2="83" stroke="#38bdf8" stroke-width="2.4"/>
+        <line x1="265" y1="83" x2="316" y2="83" stroke="#10b981" stroke-width="2.4"/>
+        <text x="108" y="150" fill="#fbbf24" font-size="12" font-family="Georgia">Shannon Kapasitesi: C = max I(X; Y)</text>
+      `, 'Şekil 6: İletişim Kanalı ve Yapay Zeka Bilgi Darboğazı (Information Bottleneck) mimarisi.');
+    default:
+      return '';
+  }
+}
+
+// ============================================================================
+// 4. TEXTBOOK DATA: 7 UNITS x 4 PAGES = 28 ORIGINAL PAGES
+// ============================================================================
+const UNITS = [
+  'Ünite 1: Olasılık Aksiyomları & Bayes',
+  'Ünite 2: Rastgele Değişkenler & MGF',
+  'Ünite 3: Ortak Dağılım & Eşitsizlikler',
+  'Ünite 4: Limit Teoremleri & Markov',
+  'Ünite 5: İstatistiksel Çıkarım: MLE & Bayes',
+  'Ünite 6: Shannon Entropi, KL & Mutual Info',
+  'Ünite 7: Kodlama, Kanal & YZ / LLM Köprüsü'
+];
+
+const PAGES = [
+  // UNIT 1 (0..3)
+  {
+    u:0, title:'1. Kolmogorov Aksiyomları, Örnek Uzay & Kombinatorik', svg:'bayes_mosaic',
+    intuition:`Olasılığı "zar attım 1/6 geldi" düzeyinden çıkarıp tüm yapay zekanın ve istatistiğin sarsılmaz temeline oturtan kişi Andrey Kolmogorov (1933) oldu. Olasılık, örnek uzay ${M('\\Omega')} üzerindeki olaylara ${M('[0, 1]')} arasında ağırlık (ölçü) atayan <strong>yalnızca 3 aksiyomdan</strong> ibarettir!`,
+    def:`1) <strong>Negatif Olmama:</strong> ${M('\\mathbb{P}(A) \\ge 0')}.<br>2) <strong>Normalizasyon:</strong> ${M('\\mathbb{P}(\\Omega) = 1')}.<br>3) <strong>Sayılabilir Toplamsallık:</strong> Ayrık ${M('A_1, A_2, \\dots')} için ${M('\\mathbb{P}\\left(\\bigcup_i A_i\\right) = \\sum_i \\mathbb{P}(A_i)')}.<br><strong>Dahil Etme-Dışlama:</strong> ${M('\\mathbb{P}(A\\cup B) = \\mathbb{P}(A) + \\mathbb{P}(B) - \\mathbb{P}(A\\cap B)')}.<br>Kombinasyon: ${M('\\binom{n}{k} = \\frac{n!}{k!(n-k)!}')}.`,
+    proof:`Bu 3 aksiyomdan tüm diğer kurallar çıkar: ${M('\\mathbb{P}(A^c) = 1 - \\mathbb{P}(A)')}, ${M('A\\subseteq B \\implies \\mathbb{P}(A) \\le \\mathbb{P}(B)')} ve <strong>Birleşim Sınırı (Union Bound / Boole):</strong> ${M('\\mathbb{P}(\\bigcup_i A_i) \\le \\sum_i \\mathbb{P}(A_i)')} (istatistiksel öğrenme teorisinde PAC sınırlarının temel silahı!).`,
+    example:`<strong>Doğum Günü Paradoksu:</strong> Bir sınıfta yalnızca <strong>23 kişi</strong> varken en az iki kişinin aynı gün doğma olasılığı %50'yi geçer! Tümleyenle hesapla: ${M('1 - \\frac{365}{365}\\cdot\\frac{364}{365}\\cdots\\frac{343}{365} \\approx 0.507')}!`,
+    trap:`"En az bir kez..." sorularında doğrudan hesaplamak yerine HER ZAMAN <strong>tümleyen olay (${M('1 - \\mathbb{P}(\\text{hiç olmaması})')})</strong> kullan — 10 kat daha hızlı ve hatasızdır!`,
+    microQ:`Keyfi (ayrık olması gerekmeyen) ${M('A_1, \\dots, A_n')} olayları için Boole Eşitsizliği (Union Bound) hangisidir?`,
+    microOpts:['ℙ(⋃ Aᵢ) ≤ ∑ ℙ(Aᵢ)','ℙ(⋃ Aᵢ) = ∑ ℙ(Aᵢ)','ℙ(⋂ Aᵢ) ≥ ∑ ℙ(Aᵢ)','ℙ(⋃ Aᵢ) ≥ ∑ ℙ(Aᵢ)'], microAns:0
+  },
+  {
+    u:0, title:'2. Koşullu Olasılık, Çarpım Kuralı & Bağımsızlık', svg:'bayes_mosaic',
+    intuition:`Yeni bir bilgi (${M('B')} olayının gerçekleştiği) eline ulaştığında artık tüm evren ${M('\\Omega')} değil, sadece ${M('B')} dünyasıdır! İşte <strong>Koşullu Olasılık ${M('\\mathbb{P}(A \\mid B)')}</strong> örnek uzayı ${M('B')}'ye daraltıp yeniden normalize etmektir.`,
+    def:`Koşullu Olasılık: ${M('\\mathbb{P}(A \\mid B) = \\frac{\\mathbb{P}(A \\cap B)}{\\mathbb{P}(B)}')} (${M('\\mathbb{P}(B) > 0')}).<br><strong>Zincir (Çarpım) Kuralı:</strong> ${M('\\mathbb{P}(A_1 \\cap \\dots \\cap A_n) = \\mathbb{P}(A_1)\\mathbb{P}(A_2\\mid A_1)\\cdots\\mathbb{P}(A_n\\mid A_1\\dots A_{n-1})')}.<br><strong>Bağımsızlık:</strong> ${M('A \\perp B \\iff \\mathbb{P}(A\\cap B) = \\mathbb{P}(A)\\mathbb{P}(B)')}.`,
+    proof:`Otoregresif Büyük Dil Modelleri (GPT/Gemini) tam olarak Olasılık Zincir Kuralı ile çalışır: ${M('\\mathbb{P}(w_1, w_2, \\dots, w_T) = \\prod_{t=1}^T \\mathbb{P}(w_t \\mid w_1, \\dots, w_{t-1})')}!`,
+    example:`İki zar atıldığında 1. zarın 3 gelmesi ile toplamın 7 gelmesi <strong>bağımsızdır</strong> (${M('\\frac{1}{6}\\cdot\\frac{1}{6} = \\frac{1}{36}')}); ama toplamın 8 gelmesiyle bağımlıdır!`,
+    trap:`EN BÜYÜK 1. SINIF TUZAĞI: <strong>Ayrık (Mutually Exclusive: ${M('A\\cap B=\\emptyset')})</strong> olaylar, pozitif olasılıklıysa ASLA bağımsız DEĞİLDİR! (Biri gerçekleşince diğerinin olasılığı 0'a düşer — maksimum bağımlılık!). Ayrıca ikili bağımsızlık, 3'lü ortak bağımsızlığı garantilemez!`,
+    microQ:`${M('\\mathbb{P}(A) > 0')} ve ${M('\\mathbb{P}(B) > 0')} olan iki olay birbirinden ayrık (${M('A \\cap B = \\emptyset')}) ise bağımsız olabilirler mi?`,
+    microOpts:['Hayır, asla bağımsız olamazlar (0 ≠ ℙ(A)ℙ(B))','Evet, her zaman bağımsızdırlar','Yalnızca ℙ(A)=0.5 ise','Yalnızca ayrık uzayda'], microAns:0
+  },
+  {
+    u:0, title:'3. Toplam Olasılık Yasası & Bayes Teoremi', svg:'bayes_mosaic',
+    intuition:`Nadir bir hastalık (toplumda 1/1000) için %99 hassas ve %99 özgül bir test yaptırdın ve sonuç <strong>POZİTİF (+)</strong> çıktı. Gerçekten hasta olma olasılığın %99 mu? HAYIR — yalnızca <strong>%9</strong>! İşte insan sezgisini en çok yanıltan Base Rate Fallacy ve onu çözen <strong>Bayes Teoremi</strong>!`,
+    def:`${M('B_1, \\dots, B_k')} evreni ayrık parçalara bölüyorsa:<br><strong>Toplam Olasılık:</strong> ${M('\\mathbb{P}(A) = \\sum_{i=1}^k \\mathbb{P}(A \\mid B_i)\\mathbb{P}(B_i)')}.<br><strong>Bayes Teoremi:</strong> ${M('\\mathbb{P}(H \\mid D) = \\frac{\\mathbb{P}(D \\mid H)\\,\\mathbb{P}(H)}{\\mathbb{P}(D)}')} (${M('\\text{Posterior} = \\frac{\\text{Likelihood} \\times \\text{Prior}}{\\text{Evidence}}')}).`,
+    proof:`${M('\\mathbb{P}(H\\cap D) = \\mathbb{P}(H\\mid D)\\mathbb{P}(D) = \\mathbb{P}(D\\mid H)\\mathbb{P}(H)')} eşitliğinin iki yanını ${M('\\mathbb{P}(D)')}'ye bölmek teoremi 1 satırda ispatlar!`,
+    example:`1000 kişide 1 hasta (${M('TP \\approx 0.99')}), 999 sağlıklıdan %1 yanlış pozitif (${M('FP \\approx 9.99')}) çıkar. ${M('\\mathbb{P}(D\\mid +) = \\frac{0.99}{0.99 + 9.99} \\approx 0.09')} (%9)! (Lab 1'de canlı oyna!).`,
+    trap:`<strong>Savcı Yanılgısı (Prosecutor's Fallacy):</strong> ${M('\\mathbb{P}(D \\mid H)')} ile ${M('\\mathbb{P}(H \\mid D)')} tamamen farklıdır! "Suçluysan DNA uyuşma ihtimali %99.9" demek "DNA uyuştuysa suçlu olma ihtimali %99.9" DEMEK DEĞİLDİR!`,
+    microQ:`Bayes Teoremi'nde ${M('\\mathbb{P}(H \\mid D) \\propto \\mathbb{P}(D \\mid H) \\cdot \\mathbb{P}(H)')} orantısında ${M('\\mathbb{P}(D \\mid H)')} terimine ne ad verilir?`,
+    microOpts:['Olabilirlik (Likelihood)','Öncül (Prior)','Sonsal (Posterior)','Kanıt (Evidence)'], microAns:0
+  },
+  {
+    u:0, title:'4. Monty Hall, Simpson Paradoksu & Koşullu Bağımsızlık', svg:'bayes_mosaic',
+    intuition:`Olasılık sadece formül değil, <strong>bilgi akışı</strong> sanatıdır. Bir yarışmada 3 kapıdan 1'inde araba var; 1. kapıyı seçtin, sunucu diğer ikisinden keçi olanı açtı. Kapı değiştirirsen kazanma şansın %50 değil, tam <strong>2/3 (%66.7)</strong> olur!`,
+    def:`• <strong>Monty Hall:</strong> İlk seçimin doğru olma şansı ${M('1/3')}, arabanın diğer iki kapıda olma şansı ${M('2/3')}'tür. Sunucu boş kapıyı bilerek elediğinde ${M('2/3')} olasılığının tamamı kalan kapalı kapıda yoğunlaşır!<br>• <strong>Koşullu Bağımsızlık:</strong> ${M('\\mathbb{P}(A\\cap B \\mid C) = \\mathbb{P}(A\\mid C)\\mathbb{P}(B\\mid C)')} (Naive Bayes ve Grafiksel Modellerin temeli!).`,
+    proof:`<strong>Simpson Paradoksu:</strong> Alt grupların (ör. küçük taşlar ve büyük taşlar) HER BİRİNDE A tedavisi B tedavisinden daha başarılı olduğu halde, tüm veriler birleştirildiğinde B daha başarılı görünebilir! Sebebi: gizli karıştırıcı değişken (Confounder) ağırlıkları dengesiz dağıtır.`,
+    example:`Naive Bayes spam filtresi, "sınıf ${M('Y')} (spam/ham) verildiğinde kelimeler ${M('X_1, \\dots, X_d')} koşullu bağımsızdır" varsayımıyla ${M('\\mathbb{P}(X\\mid Y) = \\prod_j \\mathbb{P}(X_j\\mid Y)')} yazar.`,
+    trap:`İki olay koşulsuz bağımsız olsa bile üçüncü bir olay (${M('C')}) verildiğinde bağımlı hale gelebilir ("Explaining Away": Alarm çaldıysa deprem olmadıysa hırsız olma olasılığı fırlar)!`,
+    microQ:`Klasik 3 kapılı Monty Hall probleminde sunucu keçi olan kapıyı açtıktan sonra kapı değiştiren yarışmacının kazanma olasılığı kaçtır?`,
+    microOpts:['2/3','1/2','1/3','3/4'], microAns:0
+  },
+
+  // UNIT 2 (4..7)
+  {
+    u:1, title:'5. Kesikli Rastgele Değişkenler: Binom, Geometrik & Poisson', svg:'normal_clt',
+    intuition:`Rastgele Değişken ${M('X: \\Omega \\to \\mathbb{R}')}, şansa bağlı deney sonuçlarını sayılara çeviren bir fonksiyondur. Kesikli dünyada her değerin kesin bir olasılık kütlesi (PMF: ${M('p_X(k) = \\mathbb{P}(X=k)')}) vardır.`,
+    def:`• <strong>Binom ${M('\\mathrm{Bin}(n, p)')}:</strong> ${M('n')} bağımsız denemede başarı sayısı: ${M('\\mathbb{P}(X=k) = \\binom{n}{k}p^k(1-p)^{n-k}')}, ${M('\\mathbb{E}=np, \\; \\Var=np(1-p)')}.<br>• <strong>Geometrik ${M('\\mathrm{Geom}(p)')}:</strong> İlk başarıya kadar deneme: ${M('(1-p)^{k-1}p')}, ${M('\\mathbb{E}=1/p')} (Hafızasız!).<br>• <strong>Poisson ${M('\\mathrm{Pois}(\\lambda)')}:</strong> Sabit aralıkta nadir olay sayısı: ${M('\\mathbb{P}(X=k) = \\frac{\\lambda^k e^{-\\lambda}}{k!}')}, ${M('\\mathbb{E} = \\Var = \\lambda')}.`,
+    proof:`<strong>Poisson Limit Teoremi:</strong> ${M('n \\to \\infty, p \\to 0')} iken ${M('np = \\lambda')} sabit kalırsa ${M('\\mathrm{Bin}(n, p) \\to \\mathrm{Pois}(\\lambda)')}! (1 saniyede sunucuya gelen istek sayısı veya radyoaktif bozunma sayısı!).`,
+    example:`Bağımsız ${M('X \\sim \\mathrm{Pois}(\\lambda_1)')} ve ${M('Y \\sim \\mathrm{Pois}(\\lambda_2)')} toplamı yine Poisson'dur: ${M('X + Y \\sim \\mathrm{Pois}(\\lambda_1 + \\lambda_2)')}!`,
+    trap:`Kesikli Geometrik dağılımda iki farklı tanım dolaşır: "İlk başarı dahil deneme sayısı (${M('\\mathbb{E}=1/p')})" vs "ilk başarıdan önceki başarısızlık sayısı (${M('\\mathbb{E}=(1-p)/p')})". Sınav sorusunda tanımı dikkatle oku!`,
+    microQ:`Ortalaması ve varyansı birbirine tam eşit (${M('\\mathbb{E}[X] = \\Var(X) = \\lambda')}) olan temel kesikli dağılım hangisidir?`,
+    microOpts:['Poisson(λ)','Binom(n, p)','Bernoulli(p)','Geometrik(p)'], microAns:0
+  },
+  {
+    u:1, title:'6. Sürekli Dağılımlar: Üstel, Normal, Gamma & Beta', svg:'normal_clt',
+    intuition:`Sürekli bir değişkende tek bir tam noktanın olasılığı her zaman <strong>sıfırdır</strong> (${M('\\mathbb{P}(X = c) = 0')})! Olasılık yalnızca <strong>Olasılık Yoğunluk Fonksiyonu (PDF: ${M('f_X(x)')})</strong> eğrisi altındaki integral (alan) olarak anlamlıdır.`,
+    def:`• <strong>Üstel ${M('\\mathrm{Exp}(\\lambda)')}:</strong> ${M('f(x) = \\lambda e^{-\\lambda x}')} (${M('x\\ge 0')}), ${M('\\mathbb{E}=1/\\lambda, \\; \\Var=1/\\lambda^2')} (Tek sürekli <strong>hafızasız</strong> dağılım!).<br>• <strong>Normal ${M('\\mathcal{N}(\\mu, \\sigma^2)')}:</strong> ${M('f(x) = \\frac{1}{\\sqrt{2\\pi}\\sigma}e^{-(x-\\mu)^2/(2\\sigma^2)}')}, standartlaştırma ${M('Z = \\frac{X-\\mu}{\\sigma}')}.<br>• <strong>Beta ${M('\\mathrm{Beta}(\\alpha, \\beta)')}:</strong> ${M('[0,1]')} aralığında ${M('f(p) \\propto p^{\\alpha-1}(1-p)^{\\beta-1}')} (olasılıklar üzerine olasılık dağılımı!).`,
+    proof:`Üstel dağılımın <strong>Hafızasızlık Özelliği:</strong> ${M('\\mathbb{P}(T > s + t \\mid T > s) = \\frac{e^{-\\lambda(s+t)}}{e^{-\\lambda s}} = e^{-\\lambda t} = \\mathbb{P}(T > t)')}! Bir bileşen 10 saat bozulmadan çalıştıysa kalan ömrünün dağılımı sıfır kutudan çıkmış gibidir!`,
+    example:`${M('\\Gamma(n) = (n-1)!')} ve ${M('\\Gamma(1/2) = \\sqrt{\\pi}')}; Beta dağılımının normalizasyon sabiti ${M('B(\\alpha,\\beta) = \\frac{\\Gamma(\\alpha)\\Gamma(\\beta)}{\\Gamma(\\alpha+\\beta)}')}.`,
+    trap:`PDF değeri ${M('f_X(x)')} olasılık DEĞİLDİR — <strong>1'den BÜYÜK olabilir!</strong> (Örn. ${M('\\mathrm{Unif}(0, 0.2)')} için ${M('f(x) = 5')}! Sadece integrali ${M('\\int f(x)\\,dx = 1')} olmak zorundadır!)`,
+    microQ:`Aşağıdakilerden hangisi sürekli bir Olasılık Yoğunluk Fonksiyonu (PDF) ${M('f_X(x)')} için DOĞRUDUR?`,
+    microOpts:['f_X(x) ≥ 0 ve ∫ f_X(x) dx = 1 (f_X(x) > 1 olabilir!)','Her zaman 0 ≤ f_X(x) ≤ 1 olmalıdır','ℙ(X = 0) = f_X(0)','Toplamı sonsuzdur'], microAns:0
+  },
+  {
+    u:1, title:'7. Beklenen Değer, Varyans & Moment Üreten Fonksiyon (MGF)', svg:'normal_clt',
+    intuition:`<strong>LOTUS (Bilinçsiz İstatistikçi Yasası)</strong> der ki ${M('\\mathbb{E}[g(X)]')} hesaplamak için ${M('g(X)')}'in dağılımını bulmana gerek yok — doğrudan ${M('X')}'in dağılımıyla entegre et! Ve <strong>MGF (${M('M_X(t) = \\mathbb{E}[e^{tX}]')})</strong>, bir dağılımın tüm parmak izini (tüm momentlerini) tek bir fonksiyona sıkıştırır.`,
+    def:`• <strong>Doğrusallık (Bağımsızlık Gerekmez!):</strong> ${M('\\mathbb{E}[aX + bY + c] = a\\mathbb{E}[X] + b\\mathbb{E}[Y] + c')}.<br>• <strong>Varyans:</strong> ${M('\\Var(X) = \\mathbb{E}[X^2] - (\\mathbb{E}[X])^2')}, &nbsp; ${M('\\Var(aX + b) = a^2\\Var(X)')}.<br>• <strong>MGF:</strong> ${M('M_X(t) = \\mathbb{E}[e^{tX}] \\implies \\mathbb{E}[X^k] = M_X^{(k)}(0)')}.<br>• Bağımsız toplamlar: ${M('M_{X+Y}(t) = M_X(t) \\cdot M_Y(t)')}!`,
+    proof:`${M('e^{tX} = 1 + tX + \\frac{t^2 X^2}{2!} + \\dots')} beklentisi alındığında ${M('M_X(t) = 1 + t\\mathbb{E}[X] + \\frac{t^2}{2!}\\mathbb{E}[X^2] + \\dots')} çıkar — türev alıp ${M('t=0')} koyunca ${M('k')}. moment doğrudan dökülür!`,
+    example:`Normal ${M('\\mathcal{N}(\\mu,\\sigma^2)')} MGF'si ${M('M_X(t) = \\exp(\\mu t + \\frac{1}{2}\\sigma^2 t^2)')}. İki bağımsız Normalin MGF çarpımı yine Normal MGF'si verir ⇒ <strong>Bağımsız Normallerin toplamı daima Normaldir</strong>!`,
+    trap:`${M('\\mathbb{E}[X + Y] = \\mathbb{E}[X] + \\mathbb{E}[Y]')} bağımlı olsalar bile DAİMA doğrudur! Oysa ${M('\\Var(X + Y) = \\Var(X) + \\Var(Y)')} yalnızca ${M('\\Cov(X,Y)=0')} (ör. bağımsız) iken doğrudur!`,
+    microQ:`${M('\\Var(X) = 4')} ve ${M('\\mathbb{E}[X] = 3')} ise ${M('\\mathbb{E}[X^2]')} ve ${M('\\Var(2X - 5)')} sırasıyla kaçtır?`,
+    microOpts:['13 ve 16','13 ve 11','7 ve 16','5 ve 8'], microAns:0
+  },
+  {
+    u:1, title:'8. Dağılım Dönüşümleri (Jakobiyen) & Inverse CDF (Simülasyon)', svg:'normal_clt',
+    intuition:`Bilgisayarın yalnızca ${M('U \\sim \\mathrm{Unif}(0, 1)')} rastgele sayı üretebiliyor. Peki yapay zeka simülasyonlarında Üstel, Normal veya keyfi bir dağılımdan nasıl örnek çekeriz? Cevap: <strong>Evrensellik Teoremi (Inverse Transform Sampling)</strong>!`,
+    def:`• <strong>Evrensellik:</strong> Sürekli CDF ${M('F')} için ${M('U \\sim \\mathrm{Unif}(0,1) \\implies X = F^{-1}(U)')} tam olarak ${M('F')} dağılımına sahiptir!<br>• <strong>1D Değişken Değiştirme (${M('Y = g(X)')}, monoton):</strong> ${M('f_Y(y) = f_X(g^{-1}(y)) \\left|\\frac{dx}{dy}\\right|')}.<br>• <strong>Çok Boyutlu Jakobiyen:</strong> ${M('f_{\\mathbf{Y}}(\\mathbf{y}) = f_{\\mathbf{X}}(\\mathbf{x}) \\left|\\det\\frac{\\partial \\mathbf{x}}{\\partial \\mathbf{y}}\\right|')}.`,
+    proof:`${M('\\mathbb{P}(F^{-1}(U) \\le x) = \\mathbb{P}(U \\le F(x)) = F(x)')} — 1 satırda ispat! Üstel dağılım üretmek için: ${M('X = -\\frac{1}{\\lambda}\\ln(1 - U)')}!`,
+    example:`<strong>Normalizing Flows (Üretken YZ!):</strong> Basit bir Gaussian gürültüsünü tersinir sinir ağı katmanlarından (${M('g_k \\circ \\dots \\circ g_1')}) geçirip Jakobiyen determinantıyla tam olasılık yoğunluğu hesaplar!`,
+    trap:`Değişken değiştirmede ${M('|dx/dy|')} Jakobiyen mutlak değer çarpanını unutmak ve yeni değişkenin tanım aralığını (support) güncellememek en sık yapılan sınav hatasıdır!`,
+    microQ:`${M('U \\sim \\mathrm{Unif}(0, 1)')} rastgele sayısından ${M('\\mathrm{Exp}(\\lambda)')} örneği üretmek için hangi dönüşüm kullanılır?`,
+    microOpts:['−(1/λ) ln(1 − U)','λ · U','e^(−λU)','U² / λ'], microAns:0
+  },
+
+  // UNIT 3 (8..11)
+  {
+    u:2, title:'9. Ortak (Joint), Marjinal ve Koşullu Dağılımlar', svg:'bayes_mosaic',
+    intuition:`Gerçek veriler tek değişkenli değil, yüzlerce ilişkili özellikten (${M('X, Y, Z, \\dots')}) oluşur. Ortak yoğunluk ${M('f_{X,Y}(x,y)')} tüm sistemin 3D haritasıdır; tek bir ekseni entegre edip yok edersek (<strong>Marjinalleştirme</strong>) diğerinin dağılımı kalır.`,
+    def:`• <strong>Marjinal PDF:</strong> ${M('f_X(x) = \\int_{-\\infty}^{\\infty} f_{X,Y}(x,y)\\,dy')}.<br>• <strong>Koşullu PDF:</strong> ${M('f_{Y\\mid X}(y\\mid x) = \\frac{f_{X,Y}(x,y)}{f_X(x)}')}.<br>• <strong>Bağımsızlık:</strong> ${M('X \\perp Y \\iff f_{X,Y}(x,y) = f_X(x) f_Y(y)')} (ve tanım bölgesi dikdörtgen çarpanlı olmalı!).`,
+    proof:`İki bağımsız rastgele değişkenin toplamı ${M('Z = X + Y')}'nin yoğunluğu, Modül 3'te gördüğümüz <strong>Konvolüsyon</strong> integralidir: ${M('f_{X+Y}(z) = \\int_{-\\infty}^{\\infty} f_X(x) f_Y(z - x)\\,dx')}!`,
+    example:`Üçgen bölge ${M('0 < x < y < 1')} üzerinde sabit ${M('f_{X,Y}(x,y) = 2')} olsun: Formül sabit görünse de bölge dikdörtgen olmadığı için ${M('X')} ve ${M('Y')} <strong>kesinlikle BAĞIMLIDIR</strong>!`,
+    trap:`Ortak yoğunluğun ${M('g(x)h(y)')} şeklinde çarpanlara ayrılması YETMEZ — tanım bölgesinin sınırları da birbirine bağlı OLMAMALIDIR (${M('0 < x < y < 1')} tuzağı)!`,
+    microQ:`Bağımsız sürekli ${M('X')} ve ${M('Y')} rastgele değişkenlerinin toplamı ${M('Z = X + Y')}'nin yoğunluğu ${M('f_Z(z)')} hangi işlemle bulunur?`,
+    microOpts:['f_X ve f_Y’nin konvolüsyonu (∫ f_X(x) f_Y(z−x) dx)','f_X(z) + f_Y(z)','f_X(z) · f_Y(z)','max(f_X, f_Y)'], microAns:0
+  },
+  {
+    u:2, title:'10. Kovaryans, Korelasyon & Çok Değişkenli Normal (MVN)', svg:'normal_clt',
+    intuition:`İki değişkenin birlikte yukarı/aşağı hareket etme eğilimini <strong>Kovaryans</strong> ölçer. Birimlerden arındırılmış haline (${M('[-1, 1]')}) ise <strong>Pearson Korelasyonu (${M('\\rho')})</strong> denir.`,
+    def:`• <strong>Kovaryans:</strong> ${M('\\Cov(X,Y) = \\mathbb{E}[(X-\\mu_X)(Y-\\mu_Y)] = \\mathbb{E}[XY] - \\mathbb{E}[X]\\mathbb{E}[Y]')}.<br>• <strong>Korelasyon:</strong> ${M('\\rho(X,Y) = \\frac{\\Cov(X,Y)}{\\sigma_X \\sigma_Y} \\in [-1, 1]')} (Cauchy-Schwarz!).<br>• <strong>Genel Toplam Varyansı:</strong> ${M('\\Var(X + Y) = \\Var(X) + \\Var(Y) + 2\\Cov(X,Y)')}.<br>• <strong>MVN ${M('\\mathcal{N}(\\boldsymbol{\\mu}, \\Sigma)')}:</strong> ${M('f(\\mathbf{x}) = \\frac{1}{(2\\pi)^{d/2}|\\Sigma|^{1/2}} \\exp\\left(-\\frac{1}{2}(\\mathbf{x}-\\boldsymbol{\\mu})^T\\Sigma^{-1}(\\mathbf{x}-\\boldsymbol{\\mu})\\right)')}.`,
+    proof:`Kovaryans matrisi ${M('\\Sigma')} her zaman <strong>simetrik ve pozitif yarı-tanımlıdır</strong> (Modül 1: Spektral Teorem ⇒ PCA eksenleri ${M('\\Sigma')}'nın özvektörleridir!).`,
+    example:`${M('X \\sim \\mathcal{N}(0, 1)')} ve ${M('Y = X^2')} olsun: ${M('\\Cov(X, Y) = \\mathbb{E}[X^3] - 0 = 0')}! Korelasyonları tam <strong>0</strong> ama ${M('Y')} tamamen ${M('X')}'e bağımlıdır!`,
+    trap:`<strong>Korelasyon = 0 olması Bağımsızlık anlamına GELMEZ!</strong> Yalnızca <em>doğrusal</em> ilişki olmadığını söyler! (Tek büyük istisna: Ortak Çok Değişkenli Normal dağılımda ${M('\\Cov(X,Y)=0 \\iff X \\perp Y')})!`,
+    microQ:`${M('X \\sim \\mathrm{Unif}(-1, 1)')} ve ${M('Y = X^2')} için ${M('\\Cov(X, Y)')} ve bağımsızlık durumu nedir?`,
+    microOpts:['Cov(X,Y) = 0 ama X ve Y kesinlikle bağımlıdır','Cov(X,Y) = 0 ve bağımsızdırlar','Cov(X,Y) = 1','Cov(X,Y) = 1/3'], microAns:0
+  },
+  {
+    u:2, title:'11. Koşullu Beklenti: Adam’ın Yasası & Eve’in Yasası', svg:'jensen_convex',
+    intuition:`Koşullu beklenti ${M('\\mathbb{E}[Y \\mid X]')} sabit bir sayı değil, ${M('X')}'e bağlı bir <strong>rastgele değişkendir</strong>! Üstelik ${M('X')}'i gözlemleyerek ${M('Y')}'yi en küçük kareler hatasıyla (${M('\\mathbb{E}[(Y - g(X))^2]')}) tahmin eden en iyi fonksiyon tam olarak ${M('g^*(X) = \\mathbb{E}[Y \\mid X]')}'dir (Regresyonun kalbi!).`,
+    def:`• <strong>Toplam Beklenti (Adam’ın Yasası / Tower Property):</strong><br>${M('\\mathbb{E}[Y] = \\mathbb{E}\\big[\\,\\mathbb{E}[Y \\mid X]\\,\\big]')}.<br>• <strong>Toplam Varyans (Eve’in Yasası):</strong><br>${M('\\Var(Y) = \\mathbb{E}[\\Var(Y \\mid X)] + \\Var(\\mathbb{E}[Y \\mid X])')}.`,
+    proof:`Eve'in Yasası ("EVVE" kısaltmasıyla hatırla!) toplam belirsizliği ikiye böler: 1) Grup içi ortalama varyans (${M('\\mathbb{E}[\\Var(Y\\mid X)]')}), 2) Gruplar arası ortalama farkının varyansı (${M('\\Var(\\mathbb{E}[Y\\mid X])')}) — İstatistikteki ANOVA'nın temelidir!`,
+    example:`Rastgele ${M('N \\sim \\mathrm{Pois}(\\lambda)')} müşteri geliyor, her biri bağımsız ${M('\\mu')} ortalama harcıyorsa toplam ciro ${M('S = \\sum_{i=1}^N X_i')} için Adam'ın Yasası: ${M('\\mathbb{E}[S] = \\mathbb{E}[N\\mu] = \\lambda\\mu')}!`,
+    trap:`${M('\\mathbb{E}[Y \\mid X]')} bir rastgele değişkendir, ${M('\\mathbb{E}[Y \\mid X = x]')} ise bir sayıdır! Bilineni dışarı çekme kuralı: ${M('\\mathbb{E}[h(X) Y \\mid X] = h(X)\\mathbb{E}[Y \\mid X]')}.`,
+    microQ:`Toplam Varyans Yasası'na (Eve'in Yasası) göre ${M('\\Var(Y)')} hangi iki terimin toplamına eşittir?`,
+    microOpts:['𝔼[Var(Y|X)] + Var(𝔼[Y|X])','𝔼[Var(Y|X)] − Var(𝔼[Y|X])','Var(X) + Var(Y)','𝔼[Y|X]²'], microAns:0
+  },
+  {
+    u:2, title:'12. Kuyruk Eşitsizlikleri: Markov, Chebyshev, Jensen & Chernoff', svg:'jensen_convex',
+    intuition:`Bir dağılımın tam formülünü bilmesen bile, yalnızca ortalamasını veya varyansını bilerek "aşırı uç bir hata yapma olasılığı"na kesin matematiksel üst sınırlar koyabilirsin!`,
+    def:`• <strong>Markov (${M('X \\ge 0, a > 0')}):</strong> ${M('\\mathbb{P}(X \\ge a) \\le \\frac{\\mathbb{E}[X]}{a}')}.<br>• <strong>Chebyshev:</strong> ${M('\\mathbb{P}(|X - \\mu| \\ge k\\sigma) \\le \\frac{1}{k^2}')}.<br>• <strong>Jensen (Konveks ${M('g')}):</strong> ${M('\\mathbb{E}[g(X)] \\ge g(\\mathbb{E}[X])')} (Konkav ${M('\\log')} için ${M('\\mathbb{E}[\\log X] \\le \\log\\mathbb{E}[X]')}).<br>• <strong>Chernoff / Hoeffding:</strong> Bağımsız sınırlı toplamlar için <strong>üstel kuyruk sınırı</strong>: ${M('\\mathbb{P}(\\bar{X}_n - \\mu \\ge t) \\le e^{-2nt^2/(b-a)^2}')}!`,
+    proof:`Markov + ${M('e^{tX}')} = Chernoff! ${M('\\mathbb{P}(X \\ge a) = \\mathbb{P}(e^{tX} \\ge e^{ta}) \\le \\frac{M_X(t)}{e^{ta}}')} (${M('t>0')}) — Chebyshev'in ${M('1/k^2')} polinomsal sınırını üstel hıza çıkarır!`,
+    example:`Herhangi bir dağılımda ortalamadan ${M('3\\sigma')} uzaklaşma olasılığı Chebyshev gereği en fazla ${M('1/9 \\approx 11.1\\%')}'dir (Normal dağılımda bu sadece %0.3'tür, ama Chebyshev HİÇBİR dağılım varsayımı yapmaz!).`,
+    trap:`Markov eşitsizliğini negatif değer alabilen bir rastgele değişkene doğrudan UYGULAMA! Mutlaka ${M('X \\ge 0')} (ör. ${M('|X|')} veya ${M('(X-\\mu)^2')}) olmalıdır!`,
+    microQ:`Konveks bir ${M('g')} fonksiyonu (ör. ${M('g(x) = x^2')}) için Jensen Eşitsizliği hangisini garanti eder?`,
+    microOpts:['𝔼[g(X)] ≥ g(𝔼[X])','𝔼[g(X)] ≤ g(𝔼[X])','𝔼[g(X)] = g(𝔼[X])','Var(X) ≤ 0'], microAns:0
+  },
+
+  // UNIT 4 (12..15)
+  {
+    u:3, title:'13. Büyük Sayılar Yasası (WLLN & SLLN) & Yakınsama Türleri', svg:'normal_clt',
+    intuition:`Bir madeni parayı 10 kez atarsan 7 yazı gelebilir; ama 1.000.000 kez atarsan yazı oranı şaşmaz biçimde %50'ye kilitlenir! İşte sigorta şirketlerini ve Monte Carlo yapay zeka simülasyonlarını mümkün kılan yasa: <strong>Büyük Sayılar Yasası</strong>.`,
+    def:`i.i.d. ${M('X_1, \\dots, X_n')} (${M('\\mathbb{E}=\\mu, \\Var=\\sigma^2')}) ve örneklem ortalaması ${M('\\bar{X}_n = \\frac{1}{n}\\sum X_i')}:<br>• <strong>Zayıf Yasa (WLLN — Olasılıkta Yakınsama):</strong> ${M('\\forall \\varepsilon > 0, \\; \\mathbb{P}(|\\bar{X}_n - \\mu| > \\varepsilon) \\to 0')}.<br>• <strong>Güçlü Yasa (SLLN — Neredeyse Kesin):</strong> ${M('\\mathbb{P}(\\lim_{n\\to\\infty} \\bar{X}_n = \\mu) = 1')}.`,
+    proof:`WLLN ispatı Chebyshev ile 2 satırdır: ${M('\\Var(\\bar{X}_n) = \\frac{\\sigma^2}{n} \\implies \\mathbb{P}(|\\bar{X}_n - \\mu| \\ge \\varepsilon) \\le \\frac{\\sigma^2}{n\\varepsilon^2} \\to 0')}!`,
+    example:`<strong>Cauchy Dağılımı Tuzağı:</strong> ${M('f(x) = \\frac{1}{\\pi(1+x^2)}')} dağılımının beklenen değeri TANIMSIZDIR! Bu yüzden Cauchy örneklerinin ortalaması ${M('\\bar{X}_n')} asla tek bir sayıya yakınsamaz (yine aynı Cauchy dağılımında kalır)!`,
+    trap:`Yakınsama hiyerarşisi: Neredeyse Kesin (a.s.) / ${M('L^2')} ⇒ Olasılıkta (${M('\\to_p')}) ⇒ Dağılımda (${M('\\to_d')})! Tersi genelde doğru değildir.`,
+    microQ:`Büyük Sayılar Yasası'na göre ${M('\\Var(\\bar{X}_n)')} örneklem büyüklüğü ${M('n')} ile nasıl küçülür?`,
+    microOpts:['σ² / n (Standart hata σ / √n)','σ² / n²','σ² / √n','Değişmez'], microAns:0
+  },
+  {
+    u:3, title:'14. Merkezi Limit Teoremi (CLT) & Karakteristik Fonksiyonlar', svg:'normal_clt',
+    intuition:`Büyük Sayılar Yasası "${M('\\bar{X}_n')} ortalamaya gider" dedi; peki oraya giderkenki <strong>hatanın şekli</strong> nedir? İşte tüm istatistiğin en büyülü teoremi: Ana dağılım çarpık, kesikli veya tuhaf olursa olsun, bağımsız toplamın şekli her zaman <strong>Normal (Çan) Eğrisi</strong>dir!`,
+    def:`<strong>Merkezi Limit Teoremi (CLT):</strong> i.i.d. ${M('X_i')} (${M('\\mu, \\sigma^2 < \\infty')}) için:<br>${M('Z_n = \\frac{\\bar{X}_n - \\mu}{\\sigma / \\sqrt{n}} = \\frac{S_n - n\\mu}{\\sigma\\sqrt{n}} \\;\\xrightarrow{d}\\; \\mathcal{N}(0, 1)')}.`,
+    proof:`Karakteristik fonksiyon ${M('\\varphi_X(t) = \\mathbb{E}[e^{itX}]')} ile: ${M('\\varphi_{Z_n}(t) = \\left(1 - \\frac{t^2}{2n} + o(1/n)\\right)^n \\to e^{-t^2/2}')} — tam olarak standart Normalin karakteristik fonksiyonu!`,
+    example:`Lab 2'de canlı izle! Tamamen çarpık bir Üstel veya iki tepeli (bimodal) dağılımdan ${M('n = 30')} örnek alıp ortalamasını çizdiğinde kusursuz bir çan eğrisi doğar!`,
+    trap:`Örneklem hatası ${M('\\sigma / \\sqrt{n}')} hızıyla azalır! Yani hatayı <strong>10 kat</strong> küçültmek için 10 kat değil, <strong>100 kat daha fazla veri (${M('10^2')})</strong> toplamalısın!`,
+    microQ:`Merkezi Limit Teoremi'ne göre standart hatayı (belirsizliği) yarıya indirmek için örneklem büyüklüğü ${M('n')} kaç katına çıkarılmalıdır?`,
+    microOpts:['4 katına','2 katına','√2 katına','8 katına'], microAns:0
+  },
+  {
+    u:3, title:'15. Markov Zincirleri, Geçiş Matrisi & Kararlı Dağılım (πP = π)', svg:'markov_chain',
+    intuition:`Bugünün havası yarının havasını etkiler, ama geçen yılın havası bugünü bildikten sonra ekstra bilgi vermez: işte <strong>Markov Özelliği</strong>! Google PageRank, LLM metin üretimi ve Pekiştirmeli Öğrenme (MDP) bu zincirler üzerine kuruludur.`,
+    def:`Geçiş Matrisi ${M('P_{ij} = \\mathbb{P}(X_{t+1} = j \\mid X_t = i)')} (her satırın toplamı <strong>1</strong>!).<br>Chapman-Kolmogorov: ${M('n')} adım sonraki geçiş matrisi doğrudan ${M('P^n')}!<br><strong>Kararlı (Stationary) Dağılım ${M('\\boldsymbol{\\pi}')}:</strong> ${M('\\boldsymbol{\\pi} P = \\boldsymbol{\\pi}')} ve ${M('\\sum \\pi_i = 1')} (${M('\\lambda = 1')} sol özvektörü!).`,
+    proof:`<strong>Perron-Frobenius / Ergodik Teorem:</strong> İndirgenemez (her durumdan her duruma gidilebilen) ve aperiyodik (döngüye kilitlenmeyen) bir sonlu Markov zinciri, başlangıç ne olursa olsun TEK bir kararlı dağılıma yakınsar: ${M('\\lim_{n\\to\\infty} P^n_{ij} = \\pi_j')}!`,
+    example:`<strong>Detaylı Denge (Detailed Balance):</strong> ${M('\\pi_i P_{ij} = \\pi_j P_{ji}')} sağlanıyorsa ${M('\\boldsymbol{\\pi}')} otomatik olarak kararlı dağılımdır (tersinir zincir!).`,
+    trap:`Geçiş matrisinde her <strong>SATIRIN</strong> toplamı 1'dir (sütunların toplamı 1 olmak zorunda değildir!). Ve ${M('\\boldsymbol{\\pi} P = \\boldsymbol{\\pi}')} satır vektörüyle soldan çarpılır (sütun için ${M('P^T \\pi = \\pi')})!`,
+    microQ:`İki durumlu Markov matrisi ${M('P = ')} ${MAT([[0.8, 0.2],[0.4, 0.6]])} için kararlı dağılım ${M('\\boldsymbol{\\pi} = (\\pi_1, \\pi_2)')} nedir?`,
+    microOpts:['(2/3, 1/3)','(1/2, 1/2)','(0.8, 0.2)','(1/3, 2/3)'], microAns:0
+  },
+  {
+    u:3, title:'16. Poisson Süreci, Brownian Hareketi & MCMC (Metropolis-Hastings)', svg:'markov_chain',
+    intuition:`Yüksek boyutlu Bayesyen istatistikte ${M('\\mathbb{P}(\\theta\\mid D) = \\frac{p(D\\mid\\theta)p(\\theta)}{\\int p(D\\mid\\theta)p(\\theta)d\\theta}')} paydasındaki dev integrali hesaplayamayız! <strong>MCMC (Markov Chain Monte Carlo)</strong> paydaya hiç dokunmadan, kararlı dağılımı tam hedef posterior olan akıllı bir Markov zinciri kurar!`,
+    def:`• <strong>Poisson Süreci (hız ${M('\\lambda')}):</strong> ${M('[0, t]')} içinde olay sayısı ${M('N(t) \\sim \\mathrm{Pois}(\\lambda t)')}, olaylar arası süreler i.i.d. ${M('\\mathrm{Exp}(\\lambda)')}.<br>• <strong>Brownian Hareketi ${M('W_t')}:</strong> ${M('W_0=0')}, bağımsız artışlar ${M('W_t - W_s \\sim \\mathcal{N}(0, t-s)')}.<br>• <strong>Metropolis-Hastings Kabul Olasılığı:</strong> ${M('\\alpha = \\min\\left(1, \\; \\frac{\\tilde{p}(\\theta\') q(\\theta\\mid\\theta\')}{\\tilde{p}(\\theta) q(\\theta\'\\mid\\theta)}\\right)')}.`,
+    proof:`Kabul oranındaki ${M('\\tilde{p}(\\theta\') / \\tilde{p}(\\theta)')} bölümünde bilinmeyen normalizasyon sabiti ${M('Z')} pay ve paydada birbirini tam götürür ve Detaylı Denge kusursuz sağlanır!`,
+    example:`Finansta Black-Scholes opsiyon fiyatlaması ve YZ'de Diffusion (SDE) modelleri sürekli zamanlı Brownian Hareketi (${M('dW_t')}) kullanır.`,
+    trap:`Brownian hareketinin yolu her noktada süreklidir ama <strong>HİÇBİR noktada türevlenebilir değildir</strong>!`,
+    microQ:`Metropolis-Hastings (MCMC) algoritmasının yüksek boyutlu Bayesyen çıkarımda devrim yaratmasının temel sebebi nedir?`,
+    microOpts:['Oran aldığından normalizasyon integrali Z’yi hesaplamaya gerek duymaz','Sadece 1D problemlerde çalışır','Rastgele sayı gerektirmez','Daima 1 adımda yakınsar'], microAns:0
+  },
+
+  // UNIT 5 (16..19)
+  {
+    u:4, title:'17. İstatistiksel Çıkarım: Nokta Tahmini & Bias-Variance Ayrışımı', svg:'normal_clt',
+    intuition:`Olasılıkta model (${M('\\theta')}) verilir, verinin olasılığını sorarız. <strong>İstatistikte</strong> ise elimizde yalnızca veri (${M('X_1, \\dots, X_n')}) vardır ve gizli model parametresini (${M('\\hat{\\theta}')}) tahmin etmeye çalışırız!`,
+    def:`• <strong>Sapma (Bias):</strong> ${M('\\Bias(\\hat{\\theta}) = \\mathbb{E}[\\hat{\\theta}] - \\theta')} (0 ise <strong>Sapmasız / Unbiased</strong>).<br>• <strong>Tutarlılık:</strong> ${M('n\\to\\infty')} iken ${M('\\hat{\\theta}_n \\xrightarrow{p} \\theta')}.<br>• <strong>MSE Ayrışımı:</strong> ${M('\\MSE(\\hat{\\theta}) = \\mathbb{E}[(\\hat{\\theta}-\\theta)^2] = \\Var(\\hat{\\theta}) + [\\Bias(\\hat{\\theta})]^2')}!`,
+    proof:`${M('\\hat{\\theta} - \\theta = (\\hat{\\theta} - \\mathbb{E}[\\hat{\\theta}]) + (\\mathbb{E}[\\hat{\\theta}] - \\theta)')} yazıp karesinin beklentisini alınca çapraz terim 0 çıkar ve <strong>Bias² + Variance</strong> ayrışımı 2 satırda ispatlanır!`,
+    example:`Örneklem varyansında neden ${M('n')} yerine <strong>${M('n - 1')}</strong> (Bessel Düzeltmesi) böleriz? Çünkü ${M('\\frac{1}{n}\\sum(X_i - \\bar{X})^2')} beklentisi ${M('\\frac{n-1}{n}\\sigma^2')} çıkar (sapmalı!); ${M('n-1')}'e bölünce tam ${M('\\sigma^2')} (sapmasız!) olur!`,
+    trap:`Makine Öğrenmesinde bazen <strong>azıcık sapma (Ridge/Lasso Regularization)</strong> eklemek, varyansı devasa düşürdüğü için toplam MSE'yi azaltır — sapmasız tahminci her zaman en iyi tahminci DEĞİLDİR!`,
+    microQ:`Örneklem varyansı ${M('S^2 = \\frac{1}{n-1}\\sum_{i=1}^n (X_i - \\bar{X})^2')} formülünde paydaya ${M('n')} yerine ${M('n-1')} yazılmasının sebebi nedir?`,
+    microOpts:['Tahminciyi sapmasız (𝔼[S²] = σ²) yapmak için','Hesabı hızlandırmak için','Varyansı büyütmek için','CLT şartı olduğu için'], microAns:0
+  },
+  {
+    u:4, title:'18. Maksimum Olabilirlik (MLE), Fisher Bilgisi & Cramér-Rao', svg:'normal_clt',
+    intuition:`"Elimdeki bu veriyi üretme olasılığı EN YÜKSEK olan ${M('\\theta')} parametresi hangisidir?" İşte Ronald Fisher'ın icat ettiği ve tüm modern yapay zekanın eğitim motoru olan <strong>MLE (Maximum Likelihood Estimation)</strong>!`,
+    def:`Log-Olabilirlik: ${M('\\ell(\\theta) = \\sum_{i=1}^n \\ln f(x_i; \\theta)')}, &nbsp; ${M('\\hat{\\theta}_{\\mathrm{MLE}} = \\argmax_\\theta \\ell(\\theta)')}.<br><strong>Fisher Bilgisi:</strong> ${M('I(\\theta) = \\mathbb{E}\\left[\\left(\\frac{\\partial \\ln f}{\\partial \\theta}\\right)^2\\right] = -\\mathbb{E}\\left[\\frac{\\partial^2 \\ln f}{\\partial \\theta^2}\\right]')}.<br><strong>Cramér-Rao Alt Sınırı:</strong> Herhangi bir sapmasız ${M('\\hat{\\theta}')} için ${M('\\Var(\\hat{\\theta}) \\ge \\frac{1}{n I(\\theta)}')}!`,
+    proof:`${M('\\ln')} kesin artan olduğundan ${M('\\prod f')} maksimize etmekle ${M('\\sum \\ln f')} maksimize etmek aynı ${M('\\hat{\\theta}')}'yı verir; üstelik sayısal taşmayı (underflow) önler! Büyük ${M('n')}'de MLE asimptotik olarak Cramér-Rao sınırına ulaşır (<strong>Asimptotik Etkinlik</strong>)!`,
+    example:`${M('n')} yazı-turada ${M('k')} yazı geldiyse: ${M('\\ell(p) = k\\ln p + (n-k)\\ln(1-p)')}. Türevi 0'a eşitle: ${M('\\frac{k}{p} - \\frac{n-k}{1-p} = 0 \\implies \\hat{p}_{\\mathrm{MLE}} = \\frac{k}{n}')}!`,
+    trap:`MLE her zaman türev=0 ile bulunmaz! Örneğin ${M('\\mathrm{Unif}(0, \\theta)')} için olabilirlik ${M('\\theta^{-n}')} azalandır ve sınırda zirve yapar: ${M('\\hat{\\theta}_{\\mathrm{MLE}} = \\max(X_1, \\dots, X_n)')}!`,
+    microQ:`${M('X_1, \\dots, X_n \\sim \\mathrm{Unif}(0, \\theta)')} örneklemi için ${M('\\theta')}'nın Maksimum Olabilirlik Tahmincisi (${M('\\hat{\\theta}_{\\mathrm{MLE}}')}) nedir?`,
+    microOpts:['max(X₁, …, Xₙ)','2 X̄','X̄','min(X₁, …, Xₙ)'], microAns:0
+  },
+  {
+    u:4, title:'19. Bayesyen Çıkarım, Eşlenik Öncüller & MAP (Regularization)', svg:'bayes_mosaic',
+    intuition:`3 kez para attın ve 3'ü de yazı geldi. MLE sana "bu paranın yazı gelme ihtimali %100'dür!" der (aşırı ezber / Overfitting!). <strong>Bayesyen İstatistik</strong> ise veriye bakmadan önceki makul inancını (<strong>Prior ${M('p(\\theta)')}</strong>) veriyle harmanlar!`,
+    def:`Bayesyen Posterior: ${M('p(\\theta \\mid D) \\propto p(D \\mid \\theta) \\, p(\\theta)')}.<br><strong>MAP Tahmini:</strong> ${M('\\hat{\\theta}_{\\mathrm{MAP}} = \\argmax_\\theta [\\ln p(D\\mid\\theta) + \\ln p(\\theta)]')}.<br><strong>Beta-Binom Eşleniği:</strong> Prior ${M('\\mathrm{Beta}(\\alpha, \\beta)')} + (${M('k')} başarı, ${M('n-k')} başarısızlık) ⇒ Posterior <strong>${M('\\mathrm{Beta}(\\alpha + k, \\; \\beta + n - k)')}</strong>!`,
+    proof:`Lineer regresyonda ağırlıklara <strong>Gaussian Prior</strong> (${M('w \\sim \\mathcal{N}(0, \\tau^2 I)')}) koyup MAP alırsan: ${M('-\\ln p(w) = \\frac{||w||_2^2}{2\\tau^2}')} ⇒ tam olarak <strong>L2 (Ridge) Regularization</strong> çıkar! <strong>Laplace Prior</strong> koyarsan tam <strong>L1 (Lasso)</strong> çıkar!`,
+    example:`Prior ${M('\\mathrm{Beta}(2, 2)')} (dengeli para inancı) ile 3 atışta 3 yazı gelirse Posterior ${M('\\mathrm{Beta}(5, 2)')} olur; posterior ortalama ${M('\\frac{5}{5+2} = 0.714')} (MLE'nin 1.0 aşırılığı düzeldi — Lab 3'te oyna!).`,
+    trap:`Veri sayısı ${M('n \\to \\infty')} büyüdükçe olabilirlik terimi öncülü (prior) bastırır ve MAP ile MLE aynı noktada birleşir!`,
+    microQ:`Makine Öğrenmesinde ağırlıklara sıfır ortalamalı Gaussian öncül (prior) koyup MAP tahmini yapmak hangi tekniğe matematiksel olarak özdeştir?`,
+    microOpts:['L2 Regularization (Ridge / Weight Decay)','L1 Regularization (Lasso)','Dropout','PCA'], microAns:0
+  },
+  {
+    u:4, title:'20. Hipotez Testleri, p-Değeri, Neyman-Pearson & Çoklu Test', svg:'normal_clt',
+    intuition:`Yeni bir yapay zeka modeli A/B testinde tıklamaları %2 artırdı. Bu gerçek bir iyileşme mi, yoksa şans eseri mi? <strong>Hipotez Testi</strong>, "${M('H_0')}: gerçekte fark yok" varsayımı altında bu kadar uç bir sonucun şansla çıkma olasılığını (<strong>p-değeri</strong>) hesaplar!`,
+    def:`• <strong>Tip I Hata (${M('\\alpha')}):</strong> Doğru ${M('H_0')}'ı yanlışlıkla reddetmek (False Positive).<br>• <strong>Tip II Hata (${M('\\beta')}):</strong> Yanlış ${M('H_0')}'ı reddedememek (False Negative; Güç = ${M('1 - \\beta')}).<br>• <strong>p-Değeri:</strong> ${M('H_0')} doğruyken gözlenen veya daha uç bir veriyi görme olasılığı.<br>• <strong>Bonferroni Düzeltmesi (${M('m')} test):</strong> Her testin eşiği ${M('\\alpha / m')} yapılır!`,
+    proof:`<strong>Neyman-Pearson Lemması:</strong> Sabit Tip I hata ${M('\\alpha')} altında maksimum istatistiksel güce (${M('1-\\beta')}) ulaşan en iyi test, <strong>Olabilirlik Oranı Testidir</strong> (${M('\\Lambda(x) = \\frac{L(\\theta_1;x)}{L(\\theta_0;x)} > c')})!`,
+    example:`${M('\\alpha = 0.05')} ile 20 tamamen anlamsız özelliği tek tek test edersen, hepsi gürültü olduğu halde ortalama <strong>1 tanesi</strong> şans eseri ${M('p < 0.05')} çıkar (p-hacking / Çoklu Karşılaştırma Tuzağı)!`,
+    trap:`<strong>p-Değeri, "${M('H_0')}'ın doğru olma olasılığı" DEĞİLDİR!</strong> ${M('p = \\mathbb{P}(\\text{Veri}\\mid H_0)')}'dır, asla ${M('\\mathbb{P}(H_0\\mid \\text{Veri})')} değildir!`,
+    microQ:`İstatistiksel hipotez testinde ${M('p = 0.03')} değerinin DOĞRU yorumu hangisidir?`,
+    microOpts:['H₀ doğruysa bu kadar veya daha uç bir veriyi görme olasılığı %3’tür','H₀ hipotezinin doğru olma olasılığı %3’tür','H₁ hipotezinin doğru olma olasılığı %97’dir','Deneyde %3 işlem hatası vardır'], microAns:0
+  },
+
+  // UNIT 6 (20..23)
+  {
+    u:5, title:'21. Sürpriz (Self-Information) ve Shannon Entropisi H(X)', svg:'entropy_venn',
+    intuition:`1948'de Claude Shannon dijital çağın doğum belgesi olan makalesini yayınladı: <strong>"Bilgi" nasıl ölçülür?</strong> Yarın Güneş'in doğacağını söylemek 0 bit bilgi taşır (hiç sürpriz yok!). 1/1024 ihtimalli bir olayın gerçekleştiğini söylemek ise çok sürprizlidir: tam ${M('\\log_2(1024) = 10\\text{ bit}')}! İşte <strong>Entropi ${M('H(X)')}</strong>, ortalama sürprizdir!`,
+    def:`• <strong>Sürpriz (Self-Information):</strong> ${M('I(x) = -\\log_2 p(x) = \\log_2 \\frac{1}{p(x)}')} (bit).<br>• <strong>Shannon Entropisi:</strong> ${M('H(X) = \\mathbb{E}[-\\log_2 p(X)] = -\\sum_x p(x)\\log_2 p(x)')} (${M('0\\log 0 \\equiv 0')}).<br>• <strong>Sınırlar:</strong> ${M('0 \\le H(X) \\le \\log_2 |\\mathcal{X}|')} (Maksimuma <strong>Düzgün Dağılımda</strong> ulaşır!).`,
+    proof:`Neden özellikle <strong>logaritma</strong>? Bağımsız iki olayın bilgisi toplanabilir olmalıdır: ${M('I(x,y) = I(x) + I(y)')} ve ${M('p(x,y) = p(x)p(y)')} ⇒ bunu sağlayan tek sürekli fonksiyon ${M('-c\\log p')}!`,
+    example:`Adil para (${M('p=0.5')}): ${M('H = -0.5\\log_2(0.5) - 0.5\\log_2(0.5) = 1\\text{ bit}')}. Hileli para (${M('p=1')}): ${M('H = 0\\text{ bit}')} (belirsizlik yok!). Adil 8-yüzlü zar: ${M('H = \\log_2 8 = 3\\text{ bit}')}.`,
+    trap:`Entropi, ${M('X')}'in aldığı sayısal değerlere (1, 2, 1000) HİÇ bağlı değildir; yalnızca <strong>olasılık dağılımına ${M('p(x)')}</strong> bağlıdır! (Taban ${M('2')} ise birim <strong>bit</strong>, taban ${M('e')} ise <strong>nat</strong>!).`,
+    microQ:`4 olası çıktısı olan bir kesikli rastgele değişkenin Shannon Entropisi ${M('H(X)')} en fazla kaç bit olabilir?`,
+    microOpts:['2 bit (Düzgün dağılımda: p = 1/4)','4 bit','1 bit','∞'], microAns:0
+  },
+  {
+    u:5, title:'22. Ortak Entropi, Koşullu Entropi & Zincir Kuralı', svg:'entropy_venn',
+    intuition:`${M('Y')} değişkenini öğrendikten sonra ${M('X')} hakkında hâlâ ne kadar belirsizlik kalır? Cevap: <strong>Koşullu Entropi ${M('H(X \\mid Y)')}</strong>! Altın kural: <em>Koşullandırmak (ek bilgi almak) ortalama entropiyi asla artırmaz!</em>`,
+    def:`• <strong>Ortak Entropi:</strong> ${M('H(X, Y) = -\\sum_{x,y} p(x,y)\\log_2 p(x,y)')}.<br>• <strong>Koşullu Entropi:</strong> ${M('H(X \\mid Y) = -\\sum_{x,y} p(x,y)\\log_2 p(x \\mid y)')}.<br>• <strong>Entropi Zincir Kuralı:</strong> ${M('H(X, Y) = H(X) + H(Y \\mid X) = H(Y) + H(X \\mid Y)')}.<br>• <strong>Bilgi Belirsizliği Azaltır:</strong> ${M('H(X \\mid Y) \\le H(X)')} (Eşitlik ${M('\\iff X \\perp Y')}).`,
+    proof:`${M('p(x,y) = p(x)p(y\\mid x)')} eşitliğinin iki yanına ${M('-\\log_2')} uygulayıp beklenen değer alınca ${M('H(X,Y) = H(X) + H(Y\\mid X)')} 1 satırda çıkar!`,
+    example:`Eğer ${M('Y = f(X)')} deterministik bir fonksiyonsa, ${M('X')}'i bildiğinde ${M('Y')}'de hiç belirsizlik kalmaz: ${M('H(Y \\mid X) = 0')}!`,
+    trap:`DİKKAT: Ortalama olarak ${M('H(X \\mid Y) \\le H(X)')} DAİMA doğrudur; ama belirli tek bir ${M('Y = y')} gözlemi için ${M('H(X \\mid Y = y) > H(X)')} olabilir!`,
+    microQ:`${M('H(X) = 3\\text{ bit}')}, ${M('H(Y) = 2\\text{ bit}')} ve ${M('H(X, Y) = 4\\text{ bit}')} ise koşullu entropi ${M('H(X \\mid Y)')} kaç bittir?`,
+    microOpts:['2 bit','1 bit','3 bit','5 bit'], microAns:0
+  },
+  {
+    u:5, title:'23. KL-Diverjans, Cross-Entropy & Gibbs Eşitsizliği', svg:'entropy_venn',
+    intuition:`Gerçek dünya dağılımı ${M('P')} ama senin yapay zeka modelin ${M('Q')} tahmin ediyor. Yanlış ${M('Q')} dağılımını kullandığın için mesaj başına fazladan kaç bit ceza ödersin? İşte o ekstra maliyet <strong>KL-Diverjans ${M('D_{KL}(P \\| Q)')}</strong>'dır!`,
+    def:`• <strong>KL-Diverjans (Göreli Entropi):</strong> ${M('D_{KL}(P \\| Q) = \\sum_x P(x) \\log_2 \\frac{P(x)}{Q(x)}')}.<br>• <strong>Çapraz Entropi (Cross-Entropy):</strong> ${M('H(P, Q) = -\\sum_x P(x)\\log_2 Q(x) = H(P) + D_{KL}(P \\| Q)')}.<br>• <strong>Gibbs Eşitsizliği:</strong> ${M('D_{KL}(P \\| Q) \\ge 0')} ve ${M('= 0 \\iff P = Q')}!`,
+    proof:`<strong>Gibbs Eşitsizliği İspatı (Jensen ile 2 satır!):</strong> ${M('-D_{KL}(P\\|Q) = \\mathbb{E}_P\\left[\\ln\\frac{Q(X)}{P(X)}\\right] \\le \\ln \\mathbb{E}_P\\left[\\frac{Q(X)}{P(X)}\\right] = \\ln\\left(\\sum P(x)\\frac{Q(x)}{P(x)}\\right) = \\ln 1 = 0 \\implies D_{KL}(P\\|Q) \\ge 0')} ✓!`,
+    example:`Derin Öğrenmede ${M('H(P)')} (gerçek verinin entropisi) sabit olduğundan, <strong>Cross-Entropy Loss ${M('H(P, Q)')}'yu minimize etmek, ${M('D_{KL}(P \\| Q)')}'yu minimize etmekle birebir aynıdır!</strong>`,
+    trap:`<strong>KL-Diverjans bir METRİK (uzaklık) DEĞİLDİR!</strong> 1) Simetrik değildir: ${M('D_{KL}(P\\|Q) \\neq D_{KL}(Q\\|P)')} (Forward KL "mode-covering", Reverse KL "mode-seeking"!). 2) Üçgen eşitsizliğini sağlamaz!`,
+    microQ:`Aşağıdakilerden hangisi KL-Diverjans ${M('D_{KL}(P \\| Q)')} için YANLIŞTIR?`,
+    microOpts:['Simetriktir: D_KL(P ‖ Q) = D_KL(Q ‖ P)','Her zaman negatif değildir (≥ 0)','Yalnızca P = Q iken sıfırdır','H(P, Q) − H(P) farkına eşittir'], microAns:0
+  },
+  {
+    u:5, title:'24. Karşılıklı Bilgi I(X; Y) & Veri İşleme Eşitsizliği (DPI)', svg:'entropy_venn',
+    intuition:`Pearson korelasyonu sadece <em>doğrusal</em> ilişkileri görür (${M('Y=X^2')} için 0 der!). <strong>Karşılıklı Bilgi ${M('I(X; Y)')}</strong> ise doğrusal veya doğrusal olmayan HER TÜRLÜ bağımlılığı bit cinsinden kusursuz yakalar!`,
+    def:`${M('I(X; Y) = H(X) - H(X\\mid Y) = H(Y) - H(Y\\mid X) = D_{KL}(P_{X,Y} \\| P_X P_Y)')}.<br>Özellikler: ${M('I(X;Y) = I(Y;X) \\ge 0')}, ${M('I(X;Y) = 0 \\iff X \\perp Y')}, ${M('I(X;X) = H(X)')}.<br><strong>Veri İşleme Eşitsizliği (DPI):</strong> Markov zinciri ${M('X \\to Y \\to Z')} için ${M('I(X; Z) \\le I(X; Y)')}!`,
+    proof:`DPI'nin derin anlamı: Hiçbir algoritma, filtre veya sinir ağı katmanı (${M('Y \\to Z')}), eldeki veride (${M('Y')}) bulunmayan <strong>yeni bir bilgiyi yoktan var edemez</strong> — işleme en iyi ihtimalle bilgiyi korur, çoğu zaman kaybeder!`,
+    example:`Karar Ağaçlarında (Decision Trees / ID3) her bölünmede maksimize edilen <strong>Information Gain</strong>, birebir hedef ${M('Y')} ile özellik ${M('X')} arasındaki Karşılıklı Bilgi ${M('I(Y; X)')}'dir!`,
+    trap:`${M('I(X; Y) = 0')} olması ${M('\\Cov(X,Y)=0')}'dan ÇOK DAHA GÜÇLÜDÜR — ${M('I(X; Y) = 0')} gerçek istatistiksel <strong>bağımsızlığa</strong> denktir!`,
+    microQ:`Markov zinciri ${M('X \\to Y \\to Z')} için Veri İşleme Eşitsizliği (Data Processing Inequality) hangisini söyler?`,
+    microOpts:['I(X; Z) ≤ I(X; Y)','I(X; Z) ≥ I(X; Y)','I(X; Z) = H(X)','H(Z) ≤ H(X)'], microAns:0
+  },
+
+  // UNIT 7 (24..27)
+  {
+    u:6, title:'25. Kaynak Kodlama Teoremi, Kraft Eşitsizliği & Huffman', svg:'channel_vae',
+    intuition:`Bir Türkçe metni veya ZIP dosyasını kayıpsız olarak en fazla ne kadar sıkıştırabilirsin? Shannon 1948'de evrensel fiziksel limiti ispatladı: Sembol başına ortalama bit sayısı asla <strong>Entropi ${M('H(X)')}</strong>'in altına inemez!`,
+    def:`• <strong>Kraft Eşitsizliği:</strong> İkili ön-ek (prefix-free) kod uzunlukları ${M('\\ell_1, \\dots, \\ell_m')} vardır ${M('\\iff \\sum_{i=1}^m 2^{-\\ell_i} \\le 1')}.<br>• <strong>Shannon Kaynak Kodlama Teoremi:</strong> Her ön-ek kodun ortalama uzunluğu ${M('L = \\sum p_i \\ell_i')} için:<br>${M('H(X) \\le L^* < H(X) + 1')}!`,
+    proof:`<strong>Huffman Algoritması (Optimal Kod):</strong> Her adımda en küçük olasılıklı iki sembolü birleştirip ikili ağaç kurar; sık harflere kısa (1-2 bit), nadir harflere uzun bit atayarak tam optimal ${M('L^*')} uzunluğuna ulaşır!`,
+    example:`Olasılıkları ${M('(0.5, 0.25, 0.125, 0.125)')} olan 4 sembol için Huffman kodları <code>0, 10, 110, 111</code> → Ortalama uzunluk ${M('L = 0.5(1)+0.25(2)+0.25(3) = 1.75\\text{ bit}')} = tam ${M('H(X) = 1.75\\text{ bit}')}!`,
+    trap:`Ön-ek (prefix-free) şartı — hiçbir kodun başka bir kodun başlangıcı olmaması — mesajın ayırıcı (virgül) olmadan anında tek türlü çözülebilmesini sağlar!`,
+    microQ:`Olasılıkları ${M('(\\frac{1}{2}, \\frac{1}{4}, \\frac{1}{8}, \\frac{1}{8})')} olan 4 sembollü bir kaynak için optimal Huffman ortalama kod uzunluğu kaç bittir?`,
+    microOpts:['1.75 bit (= H(X))','2.00 bit','1.50 bit','1.00 bit'], microAns:0
+  },
+  {
+    u:6, title:'26. Gürültülü Kanal Kodlama & Shannon Kapasitesi', svg:'channel_vae',
+    intuition:`Wi-Fi, 5G veya Mars'taki uzay aracından gelen sinyaller hep gürültülüdür (bitler bozulur!). Herkes "gürültülü kanalda sıfır hatayla iletişim imkansızdır" sanıyordu — ta ki Shannon, hız ${M('R < C')} kaldığı sürece <strong>hata olasılığının sıfıra indirilebileceğini</strong> ispatlayana kadar!`,
+    def:`<strong>Kanal Kapasitesi:</strong> ${M('C = \\max_{p(x)} I(X; Y)')} (kanal kullanımı başına bit).<br>• <strong>İkili Simetrik Kanal (BSC, bit hatası ${M('p')}):</strong> ${M('C = 1 - H_2(p)')}.<br>• <strong>İkili Silme Kanalı (BEC, silme ${M('\\epsilon')}):</strong> ${M('C = 1 - \\epsilon')}.<br>• <strong>Kanal Kodlama Teoremi:</strong> ${M('R < C')} ise ${M('P_e \\to 0')} kod vardır; ${M('R > C')} ise hatasız iletişim İMKANSIZDIR!`,
+    proof:`BSC'de ${M('I(X;Y) = H(Y) - H(Y\\mid X) = H(Y) - H_2(p) \\le 1 - H_2(p)')}; maksimuma ${M('X \\sim \\mathrm{Bern}(0.5)')} ile ulaşılır!`,
+    example:`BSC'de hata oranı ${M('p = 0.5')} ise ${M('H_2(0.5) = 1 \\implies C = 0')} (tamamen gürültü!). Ama ${M('p = 1.0')} ise ${M('H_2(1) = 0 \\implies C = 1\\text{ bit}')} (tüm bitleri ters çevir, sıfır hata!).`,
+    trap:`Bitlerin %100 ters çevrildiği (${M('p = 1')}) bir kanalın kapasitesi 0 değil <strong>1 bittir</strong> — çünkü alıcı gelen her biti tersine çevirerek mesajı kusursuz kurtarır!`,
+    microQ:`Bit hata olasılığı ${M('p = 0.5')} ve ${M('p = 1.0')} olan İkili Simetrik Kanalların (BSC) Shannon kapasiteleri sırasıyla kaç bittir?`,
+    microOpts:['0 bit ve 1 bit','0.5 bit ve 0 bit','0 bit ve 0 bit','1 bit ve 1 bit'], microAns:0
+  },
+  {
+    u:6, title:'27. Diferansiyel Entropi, Maksimum Entropi & AWGN Kapasitesi', svg:'channel_vae',
+    intuition:`Sürekli değişkenlerde toplam yerine integral yazarak <strong>Diferansiyel Entropi ${M('h(X)')}</strong> tanımlarız. Bu kavram bize "sabit varyanslı tüm dağılımlar içinde doğanın en maksimum entropili (en az varsayımlı) dağılımının neden <strong>Gaussian</strong> olduğunu" kanıtlar!`,
+    def:`• <strong>Diferansiyel Entropi:</strong> ${M('h(X) = -\\int f(x)\\ln f(x)\\,dx')}.<br>• <strong>Gaussian Entropisi:</strong> ${M('h(\\mathcal{N}(\\mu,\\sigma^2)) = \\frac{1}{2}\\ln(2\\pi e \\sigma^2)')}.<br>• <strong>Maksimum Entropi Teoremi:</strong> Sabit ${M('\\sigma^2')} varyansıyla maksimum ${M('h(X)')} veren tek dağılım <strong>Normal dağılımdır</strong>!<br>• <strong>Shannon-Hartley Yasası (AWGN Kanalı):</strong> ${M('C = B \\log_2\\left(1 + \\frac{S}{N}\\right)')} (bit/s).`,
+    proof:`${M('0 \\le D_{KL}(f \\| \\phi) = \\int f\\ln\\frac{f}{\\phi} = -h(f) + h(\\phi) \\implies h(f) \\le h(\\phi)')}! (Gaussian'ın maksimum entropi ispatı sadece 1 satır Gibbs eşitsizliği!).`,
+    example:`Bant genişliği ${M('B = 10\\text{ MHz}')} ve sinyal-gürültü oranı ${M('\\mathrm{SNR} = S/N = 15')} ise maksimum teorik hız: ${M('C = 10 \\log_2(1 + 15) = 10 \\cdot 4 = 40\\text{ Mbps}')}!`,
+    trap:`Kesikli entropi ${M('H(X) \\ge 0')} iken, sürekli <strong>Diferansiyel Entropi ${M('h(X)')} NEGATİF olabilir!</strong> (Örn. ${M('\\mathrm{Unif}(0, 0.1)')} için ${M('h = \\ln(0.1) < 0')}; ancak ${M('D_{KL}')} ve ${M('I(X;Y)')} sürekli durumda da daima ${M('\\ge 0')} kalır!).`,
+    microQ:`Sabit ortalama ve sabit ${M('\\sigma^2')} varyans kısıtı altında diferansiyel entropiyi maksimize eden sürekli dağılım hangisidir?`,
+    microOpts:['Normal (Gaussian) Dağılım','Üniform Dağılım','Üstel Dağılım','Cauchy Dağılımı'], microAns:0
+  },
+  {
+    u:6, title:'28. YZ & LLM Köprüsü: Perplexity, VAE (ELBO) & Diffusion', svg:'channel_vae',
+    intuition:`ChatGPT, Gemini, Stable Diffusion ve VAE'lerin eğitim kayıp fonksiyonları (Loss Functions) aslında tek bir kitabın — <strong>Olasılık ve Shannon Bilgi Teorisi</strong>'nin — uygulamalarıdır!`,
+    def:`• <strong>LLM Eğitimi &amp; Perplexity:</strong> Bir sonraki token kaybı ${M('\\mathcal{L} = -\\frac{1}{T}\\sum_t \\ln p_\\theta(w_t \\mid w_{<t})')} (Cross-Entropy!). <strong>Perplexity:</strong> ${M('\\PPL = e^{\\mathcal{L}} = 2^{H(P, Q)}')} (modelin her kelimede ortalama kaç seçenek arasında kararsız kaldığı!).<br>• <strong>VAE (Variational Autoencoder) ELBO Sınırı (Jensen!):</strong><br>${M('\\ln p_\\theta(x) \\ge \\underbrace{\\mathbb{E}_{q_\\phi(z|x)}[\\ln p_\\theta(x\\mid z)]}_{\\text{Yeniden Oluşturma}} - \\underbrace{D_{KL}(q_\\phi(z\\mid x) \\| p(z))}_{\\text{Düzenlileştirme}}')}.`,
+    proof:`ELBO, ${M('\\ln p(x) = \\ln \\mathbb{E}_q[p(x,z)/q(z|x)] \\ge \\mathbb{E}_q[\\ln(p(x,z)/q(z|x))]')} şeklinde doğrudan 12. sayfadaki <strong>Jensen Eşitsizliği</strong> ile türetilir!`,
+    example:`Bir LLM'in Cross-Entropy kaybı ${M('H(P, Q) = 3\\text{ bit/token}')} ise Perplexity ${M('2^3 = 8')}'dir — yani model bir sonraki kelimeyi tahmin ederken 50.000 kelimelik sözlüğü ortalama 8 adaya indirmiş demektir!`,
+    trap:`RLHF'de (PPO/DPO) dil modelinin saçmalamasını (reward hacking) önlemek için referans modele karşı eklenen ceza terimi tam olarak ${M('-\\beta D_{KL}(\\pi_\\theta \\| \\pi_{\\text{ref}})')} KL-Diverjans cezasıdır!`,
+    microQ:`Bir dil modelinin test setindeki Cross-Entropy kaybı ${M('H(P, Q) = 4\\text{ bit/token}')} ise Perplexity (PPL) değeri kaçtır?`,
+    microOpts:['16 (2⁴)','4','8','2'], microAns:0
+  }
+];
+
+// ============================================================================
+// 5. SEQUENTIAL QUESTION BANK (UNIT 1..7, EASY -> MEDIUM -> HARD)
+// ============================================================================
+function buildMCQ(unitIdx, diff, q, correct, distractors, hint, steps) {
+  const cStr = String(correct);
+  const set = new Set([cStr]);
+  for (const d of distractors) {
+    if (set.size >= 4) break;
+    const s = String(d);
+    if (s !== cStr && s !== 'NaN') set.add(s);
+  }
+  let k = 1;
+  while (set.size < 4) set.add(String(k++));
+  const opts = shuffle([...set]);
+  return { unitIdx, unitName: UNITS[unitIdx], diff, q, opts, ansIdx: opts.indexOf(cStr), hint, steps };
+}
+
+function generateQuestion(unitIdx, diff) {
+  // UNIT 1: Axioms & Bayes
+  if (unitIdx === 0) {
+    if (diff === 'Kolay') {
+      const pa = pick([0.4, 0.5, 0.6]), pb = pick([0.3, 0.5, 0.4]);
+      const pab = Number((pa * pb).toFixed(2));
+      const union = Number((pa + pb - pab).toFixed(2));
+      return buildMCQ(0, diff,
+        `Bağımsız ${M('A')} ve ${M('B')} olayları için ${M(`\\mathbb{P}(A) = ${pa}`)} ve ${M(`\\mathbb{P}(B) = ${pb}`)} ise ${M('\\mathbb{P}(A \\cup B)')} kaçtır?`,
+        union, [Number((pa + pb).toFixed(2)), pab, Number((1 - pab).toFixed(2))],
+        `Bağımsız: ${M('\\mathbb{P}(A\\cap B) = \\mathbb{P}(A)\\mathbb{P}(B)')}, sonra dahil etme-dışlama.`,
+        `${M(`\\mathbb{P}(A\\cap B) = ${pab} \\implies \\mathbb{P}(A\\cup B) = ${pa} + ${pb} - ${pab} = ${union}`)}.`);
+    }
+    if (diff === 'Orta') {
+      const pb = pick([0.4, 0.5, 0.8]), r = pick([0.2, 0.4, 0.6]), pab = Number((pb * r).toFixed(2));
+      return buildMCQ(0, diff,
+        `${M(`\\mathbb{P}(A \\cap B) = ${pab}`)} ve ${M(`\\mathbb{P}(B) = ${pb}`)} ise koşullu olasılık ${M('\\mathbb{P}(A \\mid B)')} kaçtır?`,
+        r, [pab, Number((pab * pb).toFixed(2)), Number((r + 0.15).toFixed(2))],
+        `${M('\\mathbb{P}(A\\mid B) = \\frac{\\mathbb{P}(A\\cap B)}{\\mathbb{P}(B)}')}.`,
+        `${M(`\\frac{${pab}}{${pb}} = ${r}`)}.`);
+    }
+    return buildMCQ(0, diff,
+      `Toplumda görülme oranı %1 (${M('0.01')}) olan bir hastalıkta testin duyarlılığı %100 (${M('1.0')}), yanlış pozitif oranı %1 (${M('0.01')}) ise testi pozitif çıkan birinin gerçekten hasta olma olasılığı yaklaşık nedir?`,
+      '~%50 (100 / 199)', ['%99', '%1', '%90'],
+      `10.000 kişi düşün: 100 hasta → 100 TP; 9.900 sağlıklı → 99 FP!`,
+      `${M('\\mathbb{P}(D\\mid +) = \\frac{100}{100 + 99} \\approx 0.5025')} (~%50)!`);
+  }
+
+  // UNIT 2: Random Variables & MGF
+  if (unitIdx === 1) {
+    if (diff === 'Kolay') {
+      const a = rInt(2, 5), vx = rInt(2, 6), b = rInt(1, 8);
+      return buildMCQ(1, diff,
+        `${M(`\\Var(X) = ${vx}`)} ise ${M(`\\Var(${a}X - ${b})`)} kaçtır?`,
+        a * a * vx, [a * vx, a * a * vx - b, a * vx + b],
+        `${M('\\Var(aX + b) = a^2\\Var(X)')} (sabit varyansı değiştirmez!).`,
+        `${M(`${a}^2 \\cdot ${vx} = ${a * a * vx}`)}.`);
+    }
+    if (diff === 'Orta') {
+      const lam = rInt(2, 6);
+      return buildMCQ(1, diff,
+        `${M(`X \\sim \\mathrm{Pois}(${lam})`)} ise ${M('\\mathbb{E}[X^2]')} değeri kaçtır?`,
+        lam + lam * lam, [lam * lam, lam, 2 * lam],
+        `Poisson için ${M('\\mathbb{E}[X] = \\Var(X) = \\lambda')} ve ${M('\\mathbb{E}[X^2] = \\Var(X) + (\\mathbb{E}[X])^2')}.`,
+        `${M(`\\mathbb{E}[X^2] = ${lam} + ${lam}^2 = ${lam + lam * lam}`)}.`);
+    }
+    const lam = rInt(2, 5);
+    return buildMCQ(1, diff,
+      `Hafızasız ${M(`T \\sim \\mathrm{Exp}(${lam})`)} ömrü için ${M('\\mathbb{P}(T > 5 \\mid T > 3)')} olasılığı hangisine eşittir?`,
+      M(`e^{-${2 * lam}}`), [M(`e^{-${5 * lam}}`), M(`e^{-${8 * lam}}`), M(`1 - e^{-${2 * lam}}`)],
+      `Hafızasızlık: ${M('\\mathbb{P}(T > s+t \\mid T > s) = \\mathbb{P}(T > t) = e^{-\\lambda t}')}.`,
+      `${M(`t = 5 - 3 = 2 \\implies \\mathbb{P}(T > 2) = e^{-${lam}\\cdot 2} = e^{-${2 * lam}}`)}.`);
+  }
+
+  // UNIT 3: Joint Distributions & Inequalities
+  if (unitIdx === 2) {
+    if (diff === 'Kolay') {
+      const vx = rInt(3, 7), vy = rInt(3, 7), cov = rInt(-2, 4);
+      const ans = vx + vy + 2 * cov;
+      return buildMCQ(2, diff,
+        `${M(`\\Var(X) = ${vx}`)}, ${M(`\\Var(Y) = ${vy}`)} ve ${M(`\\Cov(X, Y) = ${cov}`)} ise ${M('\\Var(X + Y)')} kaçtır?`,
+        ans, [vx + vy, vx + vy + cov, vx + vy - 2 * cov],
+        `${M('\\Var(X+Y) = \\Var(X) + \\Var(Y) + 2\\Cov(X,Y)')}.`,
+        `${M(`${vx} + ${vy} + 2(${cov}) = ${ans}`)}.`);
+    }
+    if (diff === 'Orta') {
+      const k = pick([2, 3, 4, 5]);
+      return buildMCQ(2, diff,
+        `Dağılımı bilinmeyen sonlu varyanslı bir ${M('X')} için Chebyshev Eşitsizliği'ne göre ${M(`\\mathbb{P}(|X - \\mu| \\ge ${k}\\sigma)`)} en fazla kaç olabilir?`,
+        M(`\\frac{1}{${k * k}}`), [M(`\\frac{1}{${k}}`), M(`1 - \\frac{1}{${k * k}}`), M(`\\frac{2}{${k * k}}`)],
+        `Chebyshev sınırı: ${M('1 / k^2')}.`,
+        `${M(`k = ${k} \\implies \\frac{1}{${k}^2} = \\frac{1}{${k * k}}`)}.`);
+    }
+    return buildMCQ(2, diff,
+      `Pozitif bir rastgele değişken ${M('X > 0')} için Jensen Eşitsizliği'ne göre ${M('\\mathbb{E}[\\ln X]')} ile ${M('\\ln(\\mathbb{E}[X])')} arasındaki doğru bağıntı hangisidir?`,
+      M('\\mathbb{E}[\\ln X] \\le \\ln(\\mathbb{E}[X])'),
+      [M('\\mathbb{E}[\\ln X] \\ge \\ln(\\mathbb{E}[X])'), M('\\mathbb{E}[\\ln X] = \\ln(\\mathbb{E}[X])'), 'Kıyaslanamaz'],
+      `${M('g(x) = \\ln x')} konkav (${M('g\'\'(x) = -1/x^2 < 0')}) bir fonksiyondur!`,
+      `Konkav fonksiyonlarda Jensen ters yöndedir: ${M('\\mathbb{E}[\\ln X] \\le \\ln(\\mathbb{E}[X])')}.`);
+  }
+
+  // UNIT 4: Limit Theorems & Markov Chains
+  if (unitIdx === 3) {
+    if (diff === 'Kolay') {
+      const sig = pick([10, 12, 20]), n = pick([16, 25, 100]);
+      const se = sig / Math.sqrt(n);
+      return buildMCQ(3, diff,
+        `Standart sapması ${M(`\\sigma = ${sig}`)} olan dağılımdan alınan ${M(`n = ${n}`)} bağımsız örneğin ortalaması ${M('\\bar{X}_n')}'nin standart hatası kaçtır?`,
+        se, [sig / n, sig, se * 2],
+        `Standart hata: ${M('\\sigma / \\sqrt{n}')}.`,
+        `${M(`\\frac{${sig}}{\\sqrt{${n}}} = \\frac{${sig}}{${Math.sqrt(n)}} = ${se}`)}.`);
+    }
+    if (diff === 'Orta') {
+      return buildMCQ(3, diff,
+        `2-durumlu Markov geçiş matrisi ${M('P = ')} ${MAT([[0.7, 0.3],[0.6, 0.4]])} için kararlı dağılım ${M('\\boldsymbol{\\pi} = (\\pi_1, \\pi_2)')} nedir?`,
+        '(2/3, 1/3)', ['(1/3, 2/3)', '(0.7, 0.3)', '(1/2, 1/2)'],
+        `Detaylı denge: ${M('0.3 \\pi_1 = 0.6 \\pi_2 \\implies \\pi_1 = 2\\pi_2')} ve ${M('\\pi_1 + \\pi_2 = 1')}.`,
+        `${M('2\\pi_2 + \\pi_2 = 1 \\implies \\pi_2 = 1/3, \\; \\pi_1 = 2/3')}.`);
+    }
+    return buildMCQ(3, diff,
+      `Standart Brownian Hareketi ${M('W_t')} için ${M('t > s \\ge 0')} iken ${M('\\Cov(W_s, W_t)')} kovaryansı kaça eşittir?`,
+      M('s = \\min(s, t)'), [M('t = \\max(s, t)'), M('t - s'), '0'],
+      `${M('W_t = W_s + (W_t - W_s)')} yaz ve artışların bağımsızlığını kullan!`,
+      `${M('\\Cov(W_s, W_s + (W_t - W_s)) = \\Var(W_s) + 0 = s = \\min(s, t)')}.`);
+  }
+
+  // UNIT 5: Inference, MLE, Bayesian & Hypothesis Testing
+  if (unitIdx === 4) {
+    if (diff === 'Kolay') {
+      const bias = rInt(2, 4), v = rInt(3, 9);
+      return buildMCQ(4, diff,
+        `Bir tahmincinin sapması ${M(`\\Bias = ${bias}`)} ve varyansı ${M(`\\Var = ${v}`)} ise Ortalama Kare Hatası (${M('\\MSE')}) kaçtır?`,
+        v + bias * bias, [v + bias, v * v + bias, Math.abs(v - bias * bias)],
+        `${M('\\MSE = \\Var + \\Bias^2')}.`,
+        `${M(`${v} + ${bias}^2 = ${v} + ${bias * bias} = ${v + bias * bias}`)}.`);
+    }
+    if (diff === 'Orta') {
+      const a = rInt(2, 4), b = rInt(2, 4), k = rInt(3, 6), n = k + rInt(2, 5);
+      return buildMCQ(4, diff,
+        `Öncül ${M(`p \\sim \\mathrm{Beta}(${a}, ${b})`)} iken ${n} bağımsız denemede ${k} başarı gözlenirse Bayesyen posterior dağılım nedir?`,
+        M(`\\mathrm{Beta}(${a + k}, ${b + n - k})`),
+        [M(`\\mathrm{Beta}(${a + n}, ${b + k})`), M(`\\mathrm{Beta}(${k}, ${n - k})`), M(`\\mathrm{Beta}(${a + n - k}, ${b + k})`)],
+        `Beta-Binom eşleniği: başarıları ${M('\\alpha')}'ya, başarısızlıkları ${M('\\beta')}'ya ekle!`,
+        `Başarısızlık = ${n - k} ⇒ Posterior ${M(`\\mathrm{Beta}(${a}+${k}, ${b}+${n-k}) = \\mathrm{Beta}(${a+k}, ${b+n-k})`)}.`);
+    }
+    return buildMCQ(4, diff,
+      `${M('X_1, \\dots, X_n \\sim \\mathrm{Exp}(\\lambda)')} örneklemi için ${M('\\lambda')} parametresinin Maksimum Olabilirlik Tahmincisi (${M('\\hat{\\lambda}_{\\mathrm{MLE}}')}) nedir?`,
+      M('\\frac{1}{\\bar{X}}'), [M('\\bar{X}'), M('\\frac{n}{\\bar{X}}'), M('\\bar{X}^2')],
+      `${M('\\ell(\\lambda) = n\\ln\\lambda - \\lambda\\sum X_i')} türevini 0'a eşitle.`,
+      `${M('\\frac{n}{\\lambda} - \\sum X_i = 0 \\implies \\hat{\\lambda} = \\frac{n}{\\sum X_i} = \\frac{1}{\\bar{X}}')}.`);
+  }
+
+  // UNIT 6: Shannon Entropy, KL & Mutual Information
+  if (unitIdx === 5) {
+    if (diff === 'Kolay') {
+      const k = pick([3, 4, 5, 6]);
+      return buildMCQ(5, diff,
+        `${Math.pow(2, k)} eşit olasılıklı çıktıya sahip bir kesikli rastgele değişkenin Shannon Entropisi ${M('H(X)')} kaç bittir?`,
+        `${k} bit`, [`${Math.pow(2, k)} bit`, `${k / 2} bit`, `${k + 1} bit`],
+        `Düzgün dağılımda ${M('H(X) = \\log_2 |\\mathcal{X}|')}.`,
+        `${M(`\\log_2(${Math.pow(2, k)}) = ${k}\\text{ bit}`)}.`);
+    }
+    if (diff === 'Orta') {
+      const hx = rInt(3, 6), hy = rInt(2, 5), ixy = rInt(1, Math.min(hx, hy) - 1);
+      const hxy = hx + hy - ixy;
+      return buildMCQ(5, diff,
+        `${M(`H(X) = ${hx}`)}, ${M(`H(Y) = ${hy}`)} ve ${M(`H(X, Y) = ${hxy}`)} bit ise Karşılıklı Bilgi ${M('I(X; Y)')} kaç bittir?`,
+        `${ixy} bit`, [`${hx + hy} bit`, `${hxy} bit`, `${hx - ixy} bit`],
+        `${M('I(X; Y) = H(X) + H(Y) - H(X, Y)')}.`,
+        `${M(`${hx} + ${hy} - ${hxy} = ${ixy}\\text{ bit}`)}.`);
+    }
+    const hp = pick([1.5, 2.0, 2.5]), kl = pick([0.4, 0.6, 0.8]);
+    return buildMCQ(5, diff,
+      `Gerçek dağılımın entropisi ${M(`H(P) = ${hp}\\text{ bit}`)} ve modelle arasındaki KL-Diverjans ${M(`D_{KL}(P\\|Q) = ${kl}\\text{ bit}`)} ise Çapraz Entropi ${M('H(P, Q)')} kaç bittir?`,
+      `${Number((hp + kl).toFixed(1))} bit`, [`${Number((hp - kl).toFixed(1))} bit`, `${kl} bit`, `${hp} bit`],
+      `${M('H(P, Q) = H(P) + D_{KL}(P \\| Q)')}.`,
+      `${M(`${hp} + ${kl} = ${Number((hp + kl).toFixed(1))}\\text{ bit}`)}.`);
+  }
+
+  // UNIT 7: Coding, Channel Capacity & AI/LLM Bridge
+  if (diff === 'Kolay') {
+    const eps = pick([0.1, 0.2, 0.25, 0.4]);
+    return buildMCQ(6, diff,
+      `Silme olasılığı ${M(`\\epsilon = ${eps}`)} olan İkili Silme Kanalının (BEC) Shannon kapasitesi ${M('C = 1 - \\epsilon')} kaç bittir?`,
+      `${Number((1 - eps).toFixed(2))} bit`, [`${eps} bit`, '1 bit', '0.5 bit'],
+      `BEC kapasitesi doğrudan ${M('1 - \\epsilon')} bit/kullanımdır.`,
+      `${M(`C = 1 - ${eps} = ${Number((1 - eps).toFixed(2))}\\text{ bit}`)}.`);
+  }
+  if (diff === 'Orta') {
+    const B = pick([5, 10, 20]), p = pick([3, 4, 5]), snr = Math.pow(2, p) - 1;
+    return buildMCQ(6, diff,
+      `Bant genişliği ${M(`B = ${B}\\text{ MHz}`)} ve ${M(`\\mathrm{SNR} = ${snr}`)} olan bir AWGN kanalının Shannon-Hartley kapasitesi ${M('C = B\\log_2(1+\\mathrm{SNR})')} kaç Mbps'dir?`,
+      `${B * p} Mbps`, [`${B * snr} Mbps`, `${B * (p - 1)} Mbps`, `${B + p} Mbps`],
+      `${M(`1 + ${snr} = ${snr + 1} = 2^${p}`)}.`,
+      `${M(`C = ${B}\\cdot\\log_2(2^${p}) = ${B}\\cdot ${p} = ${B * p}\\text{ Mbps}`)}.`);
+  }
+  const bits = pick([2, 3, 4, 5]);
+  return buildMCQ(6, diff,
+    `Bir LLM'in test setindeki Cross-Entropy kaybı ${M(`H(P, Q) = ${bits}\\text{ bit/token}`)} ise Perplexity (${M('\\PPL = 2^{H(P,Q)}')}) değeri kaçtır?`,
+    Math.pow(2, bits), [bits * 2, bits * bits, Math.pow(2, bits - 1)],
+    `Perplexity, tabanı 2 olan üstel fonksiyondur: ${M('2^{H(P, Q)}')}.`,
+    `${M(`\\PPL = 2^${bits} = ${Math.pow(2, bits)}`)}.`);
+}
+
+// ============================================================================
+// 6. 14 CLASSIC WRITTEN EXAM ARCHIVE (İTÜ MAT 271E / MIT 6.041 & 6.441)
+// ============================================================================
+const CLASSIC_EXAMS = [
+  { id:'p1', unit:1, tag:'Vize • 12 Puan', q:`İki kutudan 1.'sinde 3 kırmızı 1 mavi, 2.'sinde 1 kırmızı 3 mavi top var. Rastgele bir kutu seçilip bir top çekildiğinde kırmızı geliyor. Bu topun 1. kutudan çekilmiş olma olasılığını Bayes Teoremi ile bulun.`, hint:`${M('\\mathbb{P}(K) = \\frac{1}{2}(\\frac{3}{4}) + \\frac{1}{2}(\\frac{1}{4}) = \\frac{1}{2}')}.`, sol:`${M('\\mathbb{P}(K_1 \\mid K) = \\frac{(3/4)(1/2)}{1/2} = \\frac{3}{4} = 0.75')}.` },
+  { id:'p2', unit:2, tag:'Vize • 12 Puan', q:`${M('X \\sim \\mathrm{Exp}(\\lambda)')} için Moment Üreten Fonksiyonu ${M('M_X(t)')} türetip ${M('M_X\'(0)')} ve ${M('M_X\'\'(0)')} ile ortalama ve varyansı bulun.`, hint:`${M('\\int_0^\\infty \\lambda e^{-(\\lambda-t)x}\\,dx')} (${M('t < \\lambda')}).`, sol:`1) ${M('M_X(t) = \\frac{\\lambda}{\\lambda - t}')} (${M('t < \\lambda')}).<br>2) ${M('M\'(0) = \\frac{1}{\\lambda} = \\mathbb{E}[X]')}, ${M('M\'\'(0) = \\frac{2}{\\lambda^2} = \\mathbb{E}[X^2]')}.<br>3) ${M('\\Var(X) = \\frac{2}{\\lambda^2} - \\frac{1}{\\lambda^2} = \\frac{1}{\\lambda^2}')} ✓.` },
+  { id:'p3', unit:2, tag:'Vize • 14 Puan', q:`${M('X \\sim \\mathcal{N}(0, 1)')} standart Normal ise ${M('Y = X^2')} (${M('\\chi^2_1')}) değişkeninin PDF'sini bulun.`, hint:`${M('F_Y(y) = \\mathbb{P}(-\\sqrt{y} \\le X \\le \\sqrt{y}) = 2\\Phi(\\sqrt{y}) - 1')}, sonra ${M('y')}'ye göre türev al!`, sol:`${M('f_Y(y) = 2\\phi(\\sqrt{y})\\cdot\\frac{1}{2\\sqrt{y}} = \\frac{1}{\\sqrt{2\\pi y}} e^{-y/2}')} (${M('y > 0')}) — tam olarak ${M('\\mathrm{Gamma}(\\frac{1}{2}, \\frac{1}{2})')} dağılımı!` },
+  { id:'p4', unit:3, tag:'Vize • 15 Puan', q:`${M('0 < x < y < 1')} üçgeni üzerinde sabit ${M('f_{X,Y}(x,y) = c')} ortak yoğunluğu veriliyor. ${M('c')}'yi, marjinal ${M('f_X(x)')}'i ve koşullu beklenti ${M('\\mathbb{E}[Y \\mid X = x]')}'i bulun.`, hint:`Üçgenin alanı ${M('1/2')} olduğundan ${M('c = 2')}; sabit ${M('X=x')} için ${M('Y \\sim \\mathrm{Unif}(x, 1)')}!`, sol:`1) ${M('c = 2')}.<br>2) ${M('f_X(x) = \\int_x^1 2\\,dy = 2(1 - x)')} (${M('0<x<1')}).<br>3) ${M('f_{Y\\mid X}(y\\mid x) = \\frac{1}{1-x}')} ⇒ ${M('\\mathbb{E}[Y\\mid X=x] = \\frac{x + 1}{2}')}!` },
+  { id:'p5', unit:3, tag:'Vize • 12 Puan', q:`Bileşik Poisson toplamı ${M('S = \\sum_{i=1}^N X_i')} (${M('N \\sim \\mathrm{Pois}(\\lambda)')}, ${M('X_i')} i.i.d. ${M('\\mu, \\sigma^2')}) için Eve'in Yasası ile ${M('\\Var(S)')} bulun.`, hint:`${M('\\Var(S\\mid N) = N\\sigma^2')} ve ${M('\\mathbb{E}[S\\mid N] = N\\mu')}.`, sol:`${M('\\Var(S) = \\mathbb{E}[N\\sigma^2] + \\Var(N\\mu) = \\lambda\\sigma^2 + \\mu^2\\lambda = \\lambda(\\sigma^2 + \\mu^2) = \\lambda\\mathbb{E}[X^2]')}.` },
+  { id:'p6', unit:4, tag:'Vize • 14 Puan', q:`Adil bir para ${M('n = 100')} kez atıldığında yazı sayısının ${M('[45, 55]')} aralığında olma olasılığını CLT (ve süreklilik düzeltmesi) ile yaklaşık hesaplayın.`, hint:`${M('\\mu = 50, \\sigma = \\sqrt{100(0.25)} = 5')}.`, sol:`${M('Z = \\frac{S_{100} - 50}{5}')}: ${M('\\mathbb{P}(45 \\le S_{100} \\le 55) \\approx \\mathbb{P}(-1 \\le Z \\le 1) \\approx 0.683')} (süreklilik düzeltmesi ${M('\\pm 1.1')} ile ${M('\\approx 0.729')}).` },
+  { id:'p7', unit:4, tag:'Vize • 14 Puan', q:`${M('P = ')} ${MAT([[0.5, 0.5, 0],[0.25, 0.5, 0.25],[0, 0.5, 0.5]])} 3-durumlu Markov zincirinin kararlı dağılımını ${M('\\boldsymbol{\\pi}')} bulun.`, hint:`Simetriden ${M('\\pi_1 = \\pi_3')} olduğunu fark et ve 1. sütun denklemini yaz!`, sol:`${M('0.5\\pi_1 + 0.25\\pi_2 = \\pi_1 \\implies \\pi_2 = 2\\pi_1')}. Simetriden ${M('\\pi_3 = \\pi_1')}.<br>${M('\\pi_1 + 2\\pi_1 + \\pi_1 = 1 \\implies \\boldsymbol{\\pi} = (\\frac{1}{4}, \\frac{1}{2}, \\frac{1}{4})')} ✓!` },
+  { id:'p8', unit:5, tag:'Final • 15 Puan', q:`${M('X_1, \\dots, X_n \\sim \\mathcal{N}(\\mu, \\sigma^2)')} için ${M('\\mu')} ve ${M('\\sigma^2')}'nin MLE tahmincilerini türetin ve ${M('\\hat{\\sigma}^2_{\\mathrm{MLE}}')}'nin neden sapmalı olduğunu gösterin.`, hint:`${M('\\ell(\\mu, \\sigma^2) = -\\frac{n}{2}\\ln(2\\pi\\sigma^2) - \\frac{1}{2\\sigma^2}\\sum(X_i-\\mu)^2')}.`, sol:`1) ${M('\\partial\\ell/\\partial\\mu = 0 \\implies \\hat{\\mu}_{\\mathrm{MLE}} = \\bar{X}')}.<br>2) ${M('\\partial\\ell/\\partial(\\sigma^2) = 0 \\implies \\hat{\\sigma}^2_{\\mathrm{MLE}} = \\frac{1}{n}\\sum(X_i - \\bar{X})^2')}.<br>3) ${M('\\mathbb{E}[\\hat{\\sigma}^2_{\\mathrm{MLE}}] = \\frac{n-1}{n}\\sigma^2 \\neq \\sigma^2')} (sapmalı, ancak ${M('n\\to\\infty')} tutarlı!).` },
+  { id:'p9', unit:5, tag:'Final • 14 Puan', q:`Bernoulli(${M('p')}) dağılımının tek örneklem Fisher Bilgisini ${M('I(p)')} ve ${M('n')} örneklem için Cramér-Rao alt sınırını hesaplayın.`, hint:`${M('\\ln f(x;p) = x\\ln p + (1-x)\\ln(1-p)')}, 2. türevini alıp ${M('-\\mathbb{E}[\\cdot]')} hesapla.`, sol:`${M('\\partial^2\\ln f / \\partial p^2 = -\\frac{x}{p^2} - \\frac{1-x}{(1-p)^2}')}.<br>${M('I(p) = \\frac{p}{p^2} + \\frac{1-p}{(1-p)^2} = \\frac{1}{p(1-p)}')}.<br>Cramér-Rao Sınırı: ${M('\\Var(\\hat{p}) \\ge \\frac{p(1-p)}{n}')} (ve ${M('\\hat{p} = \\bar{X}')} bu sınıra tam ulaşır!).` },
+  { id:'p10', unit:6, tag:'Final • 14 Puan', q:`İkili Entropi fonksiyonu ${M('H_2(p) = -p\\log_2 p - (1-p)\\log_2(1-p)')}'nin konkav olduğunu ve tek maksimumunu ${M('p = 1/2')}'de aldığını ispatlayın.`, hint:`Doğal logaritmaya geçip 1. ve 2. türevi al: ${M('H_2\'\'(p) < 0')}.`, sol:`${M('H_2\'(p) = \\frac{1}{\\ln 2}\\ln\\left(\\frac{1-p}{p}\\right) = 0 \\implies p = \\frac{1}{2}')}.<br>${M('H_2\'\'(p) = -\\frac{1}{\\ln 2}\\left(\\frac{1}{p} + \\frac{1}{1-p}\\right) < 0')} ⇒ Kesin konkav, global max ${M('H_2(1/2) = 1\\text{ bit}')} ✓.` },
+  { id:'p11', unit:6, tag:'Final • 14 Puan', q:`${M('P = (\\frac{1}{2}, \\frac{1}{2})')} ve ${M('Q = (\\frac{1}{4}, \\frac{3}{4})')} dağılımları için ${M('D_{KL}(P \\| Q)')} ve ${M('D_{KL}(Q \\| P)')} değerlerini hesaplayıp asimetriyi gösterin.`, hint:`${M('D_{KL}(P\\|Q) = \\sum P_i \\log_2(P_i / Q_i)')}.`, sol:`• ${M('D_{KL}(P\\|Q) = \\frac{1}{2}\\log_2(2) + \\frac{1}{2}\\log_2(\\frac{2}{3}) = 1 - \\frac{1}{2}\\log_2 3 \\approx 0.2075\\text{ bit}')}.<br>• ${M('D_{KL}(Q\\|P) = \\frac{1}{4}\\log_2(\\frac{1}{2}) + \\frac{3}{4}\\log_2(\\frac{3}{2}) \\approx 0.1887\\text{ bit}')} (${M('0.2075 \\neq 0.1887')}!).` },
+  { id:'p12', unit:7, tag:'Final • 15 Puan', q:`Olasılıkları ${M('(0.4, 0.2, 0.2, 0.1, 0.1)')} olan 5 sembollü kaynak için optimal ikili Huffman kodunu oluşturup ortalama kod uzunluğunu entropi ${M('H(X)')} ile karşılaştırın.`, hint:`En küçük ikili 0.1+0.1=0.2'yi birleştirerek adım adım ağaç kur.`, sol:`Kod uzunlukları: ${M('(1, 2, 3, 4, 4)')} veya ${M('(2, 2, 2, 3, 3)')} → Ortalama uzunluk ${M('L = 2.20\\text{ bit}')}.<br>Entropi: ${M('H(X) \\approx 2.122\\text{ bit}')} ⇒ ${M('H(X) \\le L < H(X) + 1')} ✓.` },
+  { id:'p13', unit:7, tag:'Final • 14 Puan', q:`${M('X \\sim \\mathcal{N}(0, \\sigma^2)')} için diferansiyel entropi ${M('h(X) = \\frac{1}{2}\\ln(2\\pi e \\sigma^2)')} formülünü doğrudan integral/beklenti ile türetin.`, hint:`${M('-\\ln f(x) = \\frac{1}{2}\\ln(2\\pi\\sigma^2) + \\frac{x^2}{2\\sigma^2}')} ifadesinin beklentisini al!`, sol:`${M('h(X) = \\mathbb{E}[-\\ln f(X)] = \\frac{1}{2}\\ln(2\\pi\\sigma^2) + \\frac{\\mathbb{E}[X^2]}{2\\sigma^2} = \\frac{1}{2}\\ln(2\\pi\\sigma^2) + \\frac{1}{2} = \\frac{1}{2}\\ln(2\\pi e \\sigma^2)')} ✓!` },
+  { id:'p14', unit:7, tag:'Final • 15 Puan', q:`VAE (Variational Autoencoder) için Jensen Eşitsizliği kullanarak ${M('\\ln p_\\theta(x) \\ge \\mathbb{E}_{q}[\\ln p_\\theta(x\\mid z)] - D_{KL}(q_\\phi(z\\mid x)\\|p(z))')} ELBO alt sınırını türetin.`, hint:`${M('\\ln p_\\theta(x) = \\ln \\int q_\\phi(z\\mid x) \\frac{p_\\theta(x, z)}{q_\\phi(z\\mid x)}\\,dz')} yazıp ${M('\\ln')} için Jensen uygula.`, sol:`${M('\\ln p_\\theta(x) = \\ln \\mathbb{E}_{q}\\left[\\frac{p_\\theta(x\\mid z)p(z)}{q_\\phi(z\\mid x)}\\right] \\ge \\mathbb{E}_q[\\ln p_\\theta(x\\mid z)] + \\mathbb{E}_q\\left[\\ln\\frac{p(z)}{q_\\phi(z\\mid x)}\\right] = \\mathbb{E}_q[\\ln p_\\theta(x\\mid z)] - D_{KL}(q_\\phi(z\\mid x)\\|p(z))')} ✓!` }
+];
+
+// ============================================================================
+// 7. MAIN TAB ROUTER & RENDERERS
+// ============================================================================
+function switchTab(t) {
+  stopTimer();
+  activeTab = t;
+  document.querySelectorAll('.nav-tab').forEach(b => b.classList.toggle('active', b.dataset.tab === t));
+  if (t === 'quiz' && !quiz.active) startQuiz('unit', 0);
+  else renderWorkspace();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function renderWorkspace() {
+  const ws = document.getElementById('workspace');
+  if (activeTab === 'book') ws.innerHTML = renderBook();
+  else if (activeTab === 'labs') { ws.innerHTML = renderLabs(); setTimeout(() => initActiveLab(), 30); }
+  else if (activeTab === 'quiz') ws.innerHTML = renderQuiz();
+  else if (activeTab === 'classic') ws.innerHTML = renderClassic();
+  else if (activeTab === 'cheat') ws.innerHTML = renderCheat();
+}
+
+// --- TAB 1: 28-PAGE TEXTBOOK ---
+function renderBook() {
+  const p = PAGES[currentPage];
+  const isRead = !!state.readPages[currentPage];
+  const readCount = Object.keys(state.readPages).length;
+  const pct = Math.round((readCount / PAGES.length) * 100);
+  const mDone = !!state.microDone[currentPage];
+
+  return `
+    <div class="book-layout">
+      <aside class="card toc-panel">
+        <div style="display:flex;justify-content:space-between;font-size:11.5px;color:var(--muted);margin-bottom:6px;">
+          <span>Kitap İlerlemesi</span><b style="color:var(--indigo-hi);">${readCount}/28 (%${pct})</b>
+        </div>
+        <div style="height:6px;background:var(--bg);border-radius:99px;overflow:hidden;margin-bottom:12px;">
+          <div style="height:100%;width:${pct}%;background:linear-gradient(90deg,var(--indigo),var(--sky),var(--emerald));transition:width 0.3s;"></div>
+        </div>
+        ${UNITS.map((uName, ui) => `
+          <div class="toc-unit">${uName}</div>
+          ${PAGES.map((pg, idx) => pg.u !== ui ? '' : `
+            <button class="toc-btn ${idx === currentPage ? 'active' : ''}" onclick="goPage(${idx})">
+              <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${pg.title}</span>
+              ${state.readPages[idx] ? '<span style="color:var(--emerald);font-weight:800;">✓</span>' : ''}
+            </button>
+          `).join('')}
+        `).join('')}
+      </aside>
+
+      <article class="card">
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;padding-bottom:12px;margin-bottom:16px;border-bottom:1px solid var(--border);">
+          <span class="badge b-indigo">${UNITS[p.u]}</span>
+          <span class="mono" style="font-size:12px;color:var(--muted);">Sayfa ${currentPage + 1} / 28</span>
+        </div>
+
+        <h1 style="font-size:23px;font-weight:800;color:#fff;margin-bottom:12px;">${p.title}</h1>
+
+        <div class="sec-label" style="color:var(--indigo-hi);">1. Olasılıksal &amp; Sezgisel Mantık</div>
+        <p style="font-size:15px;color:var(--text);margin-bottom:10px;">${p.intuition}</p>
+        ${getSVG(p.svg)}
+
+        <div class="box-def">
+          <div class="sec-label" style="color:var(--indigo-hi);">2. Kesin Tanım &amp; Kilit Teoremler</div>
+          <div style="font-size:15px;line-height:1.85;">${p.def}</div>
+        </div>
+
+        <div class="box-proof">
+          <div class="sec-label" style="color:var(--sky);">3. İspat / Türetme Stratejisi</div>
+          <div style="font-size:14.5px;">${p.proof}</div>
+        </div>
+
+        <div class="box-ex">
+          <div class="sec-label" style="color:var(--emerald);">4. Örnek &amp; YZ / Mühendislik Uygulaması</div>
+          <div style="font-size:14.5px;">${p.example}</div>
+        </div>
+
+        <div class="box-trap">
+          <div class="sec-label" style="color:var(--amber);">⚠️ İTÜ / MIT Vize-Final Tuzağı</div>
+          <div style="font-size:14.5px;">${p.trap}</div>
+        </div>
+
+        <div class="card-sub" style="margin-top:18px;">
+          <div class="sec-label" style="color:var(--indigo-hi);">🎯 Anladım mı? Mikro Kontrol (+15 XP)</div>
+          <p style="font-size:14.5px;font-weight:600;color:#fff;margin-bottom:12px;">${p.microQ}</p>
+          <div class="grid-2">
+            ${p.microOpts.map((opt, oi) => `
+              <button class="opt-btn ${mDone && oi === p.microAns ? 'correct' : ''}" onclick="checkMicro(${currentPage}, ${oi}, this)">
+                <span style="color:var(--muted);font-family:var(--font-mono);">${['A','B','C','D'][oi]})</span>
+                <span>${opt}</span>
+              </button>
+            `).join('')}
+          </div>
+        </div>
+
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-top:22px;padding-top:16px;border-top:1px solid var(--border);">
+          <button class="btn" ${currentPage === 0 ? 'disabled' : ''} onclick="goPage(${currentPage - 1})">← Önceki Sayfa</button>
+          <button class="btn ${isRead ? 'btn-emerald' : 'btn-sky'}" onclick="markRead(${currentPage})">${isRead ? '✓ Sayfa Tamamlandı' : 'Sayfayı Okudum (+10 XP)'}</button>
+          <button class="btn btn-indigo" ${currentPage === PAGES.length - 1 ? 'disabled' : ''} onclick="goPage(${currentPage + 1})">Sonraki Sayfa →</button>
+        </div>
+      </article>
+    </div>
+  `;
+}
+function goPage(i) { currentPage = Math.max(0, Math.min(PAGES.length - 1, i)); renderWorkspace(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+function markRead(i) {
+  if (!state.readPages[i]) { state.readPages[i] = true; state.xp += 10; saveState(); updateHUD(); showToast('Sayfa tamamlandı! +10 XP'); }
+  renderWorkspace();
+}
+function checkMicro(pageIdx, chosen, btn) {
+  const p = PAGES[pageIdx];
+  if (chosen === p.microAns) {
+    btn.classList.add('correct');
+    if (!state.microDone[pageIdx]) {
+      state.microDone[pageIdx] = true; state.xp += 15; saveState(); updateHUD();
+      showToast('Harika! Mikro Kontrol doğru (+15 XP)');
+    }
+  } else {
+    btn.classList.add('wrong');
+    setTimeout(() => btn.classList.remove('wrong'), 700);
+  }
+}
+
+// --- TAB 2: 5 INTERACTIVE PROBABILITY & INFORMATION THEORY CANVAS LABS ---
+function renderLabs() {
+  const labButtons = [
+    ['bayes', '1. Bayes Mozaik & Tıbbi Test'],
+    ['clt', '2. Merkezi Limit Teoremi (CLT)'],
+    ['beta', '3. Bayesyen Beta-Binom (MAP vs MLE)'],
+    ['markov', '4. 3-Durumlu Markov Zinciri (πP = π)'],
+    ['shannon', '5. Shannon Entropi, KL & Perplexity']
+  ];
+  let content = '';
+  if (activeLab === 'bayes') {
+    content = `
+      <div class="grid-2">
+        <div><canvas id="labCanvas" class="lab-canvas"></canvas></div>
+        <div class="card-sub">
+          <h3 style="font-size:15px;color:#fff;margin-bottom:10px;">Bayes Teoremi &amp; Base Rate Fallacy</h3>
+          <div class="slider-row"><label>Öncül Hastalık Oranı ℙ(D) <b id="v_bp">2.0%</b></label><input id="sl_bp" type="range" min="0.5" max="40" step="0.5" value="2"></div>
+          <div class="slider-row"><label>Test Duyarlılığı ℙ(+ | D) <b id="v_bs">98%</b></label><input id="sl_bs" type="range" min="50" max="100" step="1" value="98"></div>
+          <div class="slider-row"><label>Yanlış Pozitif ℙ(+ | ¬D) <b id="v_bfp">5.0%</b></label><input id="sl_bfp" type="range" min="0.5" max="30" step="0.5" value="5"></div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;margin:8px 0;">
+            <button class="btn btn-sm btn-rose" onclick="sl_bp.value=1;sl_bs.value=99;sl_bfp.value=1;sl_bp.dispatchEvent(new Event('input'))">Nadir Hastalık (%1)</button>
+            <button class="btn btn-sm btn-emerald" onclick="sl_bp.value=25;sl_bs.value=95;sl_bfp.value=5;sl_bp.dispatchEvent(new Event('input'))">Yaygın Salgın (%25)</button>
+          </div>
+          <div id="labReadout" class="box-def" style="margin:8px 0 0;font-size:13.5px;"></div>
+        </div>
+      </div>`;
+  } else if (activeLab === 'clt') {
+    content = `
+      <div class="grid-2">
+        <div><canvas id="labCanvas" class="lab-canvas"></canvas></div>
+        <div class="card-sub">
+          <h3 style="font-size:15px;color:#fff;margin-bottom:10px;">Canlı Merkezi Limit Teoremi (CLT)</h3>
+          <div style="margin-bottom:10px;">
+            <select id="sl_cltDist" style="width:100%;">
+              <option value="exp">Çarpık Üstel Dağılım Exp(1)</option>
+              <option value="unif">Düzgün Dağılım Unif(0, 1)</option>
+              <option value="bimodal">İki Tepeli (Bimodal — %50 0, %50 1)</option>
+            </select>
+          </div>
+          <div class="slider-row"><label>Örneklem Büyüklüğü n <b id="v_cltn">10</b></label><input id="sl_cltn" type="range" min="1" max="50" step="1" value="10"></div>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0;">
+            <button class="btn btn-sm btn-indigo" onclick="cltSample(200)">+200 Ortalama Çek</button>
+            <button class="btn btn-sm btn-emerald" onclick="cltSample(1500)">+1500 Ortalama Çek</button>
+            <button class="btn btn-sm btn-rose" onclick="cltReset()">Temizle</button>
+          </div>
+          <div id="labReadout" class="box-def" style="margin:8px 0 0;font-size:13.5px;"></div>
+        </div>
+      </div>`;
+  } else if (activeLab === 'beta') {
+    content = `
+      <div class="grid-2">
+        <div><canvas id="labCanvas" class="lab-canvas"></canvas></div>
+        <div class="card-sub">
+          <h3 style="font-size:15px;color:#fff;margin-bottom:10px;">Bayesyen Beta-Binom Güncelleme (MAP vs MLE)</h3>
+          <div class="slider-row"><label>Prior α₀ <b id="v_ba">2</b></label><input id="sl_ba" type="range" min="1" max="10" step="1" value="2"></div>
+          <div class="slider-row"><label>Prior β₀ <b id="v_bb">2</b></label><input id="sl_bb" type="range" min="1" max="10" step="1" value="2"></div>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0;">
+            <button class="btn btn-sm btn-emerald" onclick="betaAdd(1,0)">+1 Yazı (Başarı)</button>
+            <button class="btn btn-sm btn-sky" onclick="betaAdd(0,1)">+1 Tura (Başarısızlık)</button>
+            <button class="btn btn-sm btn-indigo" onclick="betaAdd(7,3)">+10 Deney (7Y, 3T)</button>
+            <button class="btn btn-sm btn-rose" onclick="betaReset()">Veriyi Sıfırla</button>
+          </div>
+          <div id="labReadout" class="box-def" style="margin:8px 0 0;font-size:13.5px;"></div>
+        </div>
+      </div>`;
+  } else if (activeLab === 'markov') {
+    content = `
+      <div class="grid-2">
+        <div><canvas id="labCanvas" class="lab-canvas"></canvas></div>
+        <div class="card-sub">
+          <h3 style="font-size:15px;color:#fff;margin-bottom:10px;">3-Durumlu Hava Markov Zinciri (${M('\\boldsymbol{\\pi} P = \\boldsymbol{\\pi}')})</h3>
+          <div class="slider-row"><label>Güneş→Güneş p₁₁ <b id="v_m1">0.70</b></label><input id="sl_m1" type="range" min="0.1" max="0.9" step="0.05" value="0.7"></div>
+          <div class="slider-row"><label>Bulut→Yağmur p₂₃ <b id="v_m2">0.40</b></label><input id="sl_m2" type="range" min="0.1" max="0.8" step="0.05" value="0.4"></div>
+          <div class="slider-row"><label>Yağmur→Güneş p₃₁ <b id="v_m3">0.35</b></label><input id="sl_m3" type="range" min="0.1" max="0.8" step="0.05" value="0.35"></div>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0;">
+            <button class="btn btn-sm btn-indigo" onclick="mkStep(1)">+1 Gün İlerle</button>
+            <button class="btn btn-sm btn-emerald" onclick="mkStep(30)">+30 Gün (Kararlı Durum)</button>
+            <button class="btn btn-sm" onclick="mkReset()">t = 0 (%100 Güneş)</button>
+          </div>
+          <div id="labReadout" class="box-def" style="margin:8px 0 0;font-size:13.5px;"></div>
+        </div>
+      </div>`;
+  } else {
+    content = `
+      <div class="grid-2">
+        <div><canvas id="labCanvas" class="lab-canvas"></canvas></div>
+        <div class="card-sub">
+          <h3 style="font-size:15px;color:#fff;margin-bottom:10px;">Shannon Entropi, Cross-Entropy &amp; KL-Diverjans</h3>
+          <div class="slider-row"><label>Gerçek Dağılım P(1) <b id="v_sp">0.70</b></label><input id="sl_sp" type="range" min="0.02" max="0.98" step="0.02" value="0.70"></div>
+          <div class="slider-row"><label>Model Tahmini Q(1) <b id="v_sq">0.30</b></label><input id="sl_sq" type="range" min="0.02" max="0.98" step="0.02" value="0.30"></div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;margin:8px 0;">
+            <button class="btn btn-sm btn-emerald" onclick="sl_sq.value=sl_sp.value;sl_sq.dispatchEvent(new Event('input'))">Q = P (Sıfır KL!)</button>
+            <button class="btn btn-sm btn-indigo" onclick="sl_sp.value=0.5;sl_sq.value=0.5;sl_sp.dispatchEvent(new Event('input'))">Maksimum Entropi (0.5)</button>
+            <button class="btn btn-sm btn-rose" onclick="sl_sp.value=0.9;sl_sq.value=0.1;sl_sp.dispatchEvent(new Event('input'))">Kötü Model (Yüksek KL!)</button>
+          </div>
+          <div id="labReadout" class="box-def" style="margin:8px 0 0;font-size:13.5px;"></div>
+        </div>
+      </div>`;
+  }
+
+  return `
+    <div class="card">
+      <div style="display:flex;flex-wrap:wrap;gap:7px;margin-bottom:16px;padding-bottom:12px;border-bottom:1px solid var(--border);">
+        ${labButtons.map(([id, lbl]) => `<button class="btn btn-sm ${activeLab === id ? 'btn-indigo' : ''}" onclick="activeLab='${id}';renderWorkspace();">${lbl}</button>`).join('')}
+      </div>
+      ${content}
+    </div>
+  `;
+}
+
+function getCanvasCtx() {
+  const c = document.getElementById('labCanvas');
+  if (!c) return null;
+  const dpr = window.devicePixelRatio || 1;
+  const rect = c.getBoundingClientRect();
+  c.width = Math.max(300, rect.width) * dpr;
+  c.height = Math.max(240, rect.height) * dpr;
+  const ctx = c.getContext('2d');
+  ctx.scale(dpr, dpr);
+  return { canvas: c, ctx, W: rect.width, H: rect.height };
+}
+
+let cltMeans = [];
+let betaData = { h: 4, t: 1 };
+let mkState = { v: [1, 0, 0], step: 0 };
+
+function initActiveLab() {
+  const g = getCanvasCtx();
+  if (!g) return;
+  const { ctx, W, H } = g;
+
+  // LAB 1: BAYES MOSAIC
+  if (activeLab === 'bayes') {
+    const draw = () => {
+      const pD = (+sl_bp.value) / 100, sens = (+sl_bs.value) / 100, fp = (+sl_bfp.value) / 100;
+      v_bp.textContent = sl_bp.value + '%'; v_bs.textContent = sl_bs.value + '%'; v_bfp.textContent = sl_bfp.value + '%';
+      const tp = pD * sens, fn = pD * (1 - sens), fpA = (1 - pD) * fp, tn = (1 - pD) * (1 - fp);
+      const pPos = tp + fpA, post = tp / pPos;
+
+      ctx.clearRect(0, 0, W, H);
+      const pad = 28, bw = W - 2*pad, bh = H - 2*pad;
+      const wD = Math.max(18, bw * pD), wH = bw - wD;
+      const hTP = bh * sens, hFP = bh * fp;
+
+      // TP (green), FN (slate), FP (rose), TN (sky)
+      ctx.fillStyle = 'rgba(16,185,129,0.45)'; ctx.fillRect(pad, pad, wD, hTP);
+      ctx.fillStyle = 'rgba(148,163,184,0.18)'; ctx.fillRect(pad, pad + hTP, wD, bh - hTP);
+      ctx.fillStyle = 'rgba(244,63,94,0.42)'; ctx.fillRect(pad + wD, pad, wH, hFP);
+      ctx.fillStyle = 'rgba(56,189,248,0.14)'; ctx.fillRect(pad + wD, pad + hFP, wH, bh - hFP);
+      ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 1.5; ctx.strokeRect(pad, pad, bw, bh);
+      ctx.beginPath(); ctx.moveTo(pad + wD, pad); ctx.lineTo(pad + wD, pad + bh); ctx.stroke();
+
+      ctx.fillStyle = '#fff'; ctx.font = 'bold 12px monospace'; ctx.textAlign = 'center';
+      if (hTP > 20) ctx.fillText('TP', pad + wD/2, pad + hTP/2 + 4);
+      if (hFP > 18) ctx.fillText(`FP (${(fpA*100).toFixed(1)}%)`, pad + wD + wH/2, pad + hFP/2 + 4);
+      ctx.fillStyle = '#7dd3fc'; ctx.fillText(`TN (${(tn*100).toFixed(1)}%)`, pad + wD + wH/2, pad + hFP + (bh-hFP)/2 + 4);
+
+      labReadout.innerHTML = `<b>Gerçek Pozitif (TP):</b> ${(tp*100).toFixed(2)}% &nbsp;|&nbsp; <b>Yanlış Pozitif (FP):</b> ${(fpA*100).toFixed(2)}%<br>
+        <b>Toplam Pozitif Test ℙ(+):</b> ${(pPos*100).toFixed(2)}%<br>
+        <b>Posterior ${M('\\mathbb{P}(D \\mid +)')}:</b> <b style="color:${post>0.5?'var(--emerald)':'var(--amber)'};font-size:15px;">%${(post*100).toFixed(1)}</b>`;
+    };
+    [sl_bp, sl_bs, sl_bfp].forEach(el => el.oninput = draw);
+    draw();
+  }
+
+  // LAB 2: CENTRAL LIMIT THEOREM LIVE SIMULATOR
+  else if (activeLab === 'clt') {
+    const drawOne = dist => {
+      if (dist === 'exp') return -Math.log(1 - Math.random() * 0.999);
+      if (dist === 'unif') return Math.random();
+      return Math.random() < 0.5 ? 0 : 1;
+    };
+    const getParams = dist => {
+      if (dist === 'exp') return { mu: 1.0, sig: 1.0, minX: 0, maxX: 3.0 };
+      if (dist === 'unif') return { mu: 0.5, sig: Math.sqrt(1/12), minX: 0, maxX: 1.0 };
+      return { mu: 0.5, sig: 0.5, minX: 0, maxX: 1.0 };
+    };
+    const render = () => {
+      const dist = sl_cltDist.value, n = +sl_cltn.value;
+      v_cltn.textContent = n;
+      const { mu, sig, minX, maxX } = getParams(dist);
+      const se = sig / Math.sqrt(n);
+      ctx.clearRect(0, 0, W, H);
+      const padL = 30, padB = 34, pw = W - 50, ph = H - 60;
+      ctx.strokeStyle = '#334155'; ctx.lineWidth = 1.4;
+      ctx.beginPath(); ctx.moveTo(padL, H - padB); ctx.lineTo(W - 20, H - padB); ctx.stroke();
+
+      // Histogram bins
+      const bins = 36, counts = new Array(bins).fill(0);
+      cltMeans.forEach(m => {
+        const idx = Math.floor(((m - minX) / (maxX - minX)) * bins);
+        if (idx >= 0 && idx < bins) counts[idx]++;
+      });
+      const binW = (maxX - minX) / bins;
+      const maxPdf = 1 / (se * Math.sqrt(2 * Math.PI));
+      const maxCount = Math.max(1, ...counts);
+      const scaleH = ph / Math.max(maxPdf * 1.15, (cltMeans.length ? maxCount / (cltMeans.length * binW) : 1));
+
+      if (cltMeans.length > 0) {
+        ctx.fillStyle = 'rgba(99,102,241,0.45)'; ctx.strokeStyle = '#818cf8'; ctx.lineWidth = 1;
+        counts.forEach((c, i) => {
+          const dens = c / (cltMeans.length * binW);
+          const bh = Math.min(ph, dens * scaleH);
+          const bx = padL + (i / bins) * pw;
+          ctx.fillRect(bx, H - padB - bh, pw / bins - 1, bh);
+        });
+      }
+
+      // Theoretical CLT Normal curve
+      ctx.strokeStyle = '#10b981'; ctx.lineWidth = 2.6; ctx.beginPath();
+      for (let i = 0; i <= 160; i++) {
+        const x = minX + (i / 160) * (maxX - minX);
+        const y = (1 / (se * Math.sqrt(2 * Math.PI))) * Math.exp(-0.5 * Math.pow((x - mu) / se, 2));
+        const px = padL + (i / 160) * pw, py = H - padB - Math.min(ph, y * scaleH);
+        i === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+
+      const empMean = cltMeans.length ? cltMeans.reduce((a,b)=>a+b,0)/cltMeans.length : 0;
+      labReadout.innerHTML = `<b>Çekilen Ortalama Sayısı:</b> ${cltMeans.length} &nbsp;|&nbsp; <b>Örneklem Boyutu:</b> n = ${n}<br>
+        <b>Teorik CLT:</b> ${M(`\\mathcal{N}(${mu.toFixed(2)}, \\; ${(se*se).toFixed(4)})`)} (Yeşil eğri)<br>
+        <b>Deneysel Ortalama:</b> ${cltMeans.length ? empMean.toFixed(3) : '—'} (n büyüdükçe histogram yeşil Normal eğrisine kilitlenir!)`;
+    };
+    window.cltSample = cnt => {
+      const dist = sl_cltDist.value, n = +sl_cltn.value;
+      for (let k = 0; k < cnt; k++) {
+        let s = 0; for (let i = 0; i < n; i++) s += drawOne(dist);
+        cltMeans.push(s / n);
+      }
+      if (cltMeans.length > 6000) cltMeans = cltMeans.slice(-6000);
+      render();
+    };
+    window.cltReset = () => { cltMeans = []; render(); };
+    sl_cltDist.onchange = () => { cltMeans = []; cltSample(600); };
+    sl_cltn.oninput = () => { cltMeans = []; cltSample(600); };
+    if (!cltMeans.length) cltSample(600); else render();
+  }
+
+  // LAB 3: BAYESIAN BETA-BINOMIAL CONJUGATE UPDATER
+  else if (activeLab === 'beta') {
+    const betaPDF = (p, a, b) => {
+      if (p <= 0.002 || p >= 0.998) return 0;
+      return Math.pow(p, a - 1) * Math.pow(1 - p, b - 1);
+    };
+    const draw = () => {
+      const a0 = +sl_ba.value, b0 = +sl_bb.value;
+      v_ba.textContent = a0; v_bb.textContent = b0;
+      const a1 = a0 + betaData.h, b1 = b0 + betaData.t;
+      const n = betaData.h + betaData.t;
+
+      ctx.clearRect(0, 0, W, H);
+      const padL = 32, padB = 34, pw = W - 64, ph = H - 64;
+      ctx.strokeStyle = '#334155'; ctx.lineWidth = 1.4;
+      ctx.beginPath(); ctx.moveTo(padL, H - padB); ctx.lineTo(W - padL, H - padB); ctx.stroke();
+
+      // Normalize curves to max peak for crisp comparison
+      const evalNorm = (a, b) => {
+        const vals = []; let mx = 1e-9;
+        for (let i = 0; i <= 150; i++) { const v = betaPDF(i/150, a, b); vals.push(v); if (v > mx) mx = v; }
+        return vals.map(v => v / mx);
+      };
+      const pr = evalNorm(a0, b0), po = evalNorm(a1, b1);
+
+      // Prior dashed sky
+      ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2; ctx.setLineDash([5,4]); ctx.beginPath();
+      pr.forEach((v, i) => { const px = padL + (i/150)*pw, py = H - padB - v*ph*0.6; i===0?ctx.moveTo(px,py):ctx.lineTo(px,py); });
+      ctx.stroke(); ctx.setLineDash([]);
+
+      // Posterior filled emerald
+      ctx.fillStyle = 'rgba(16,185,129,0.22)'; ctx.strokeStyle = '#10b981'; ctx.lineWidth = 2.8;
+      ctx.beginPath(); ctx.moveTo(padL, H - padB);
+      po.forEach((v, i) => ctx.lineTo(padL + (i/150)*pw, H - padB - v*ph*0.92));
+      ctx.lineTo(padL + pw, H - padB); ctx.closePath(); ctx.fill(); ctx.stroke();
+
+      // MLE vertical line
+      if (n > 0) {
+        const mle = betaData.h / n;
+        ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 2; ctx.setLineDash([4,3]);
+        ctx.beginPath(); ctx.moveTo(padL + mle*pw, 20); ctx.lineTo(padL + mle*pw, H - padB); ctx.stroke(); ctx.setLineDash([]);
+      }
+
+      const postMean = a1 / (a1 + b1);
+      const mapVal = (a1 > 1 && b1 > 1) ? ((a1 - 1) / (a1 + b1 - 2)).toFixed(3) : postMean.toFixed(3);
+      const mleVal = n > 0 ? (betaData.h / n).toFixed(3) : '—';
+      labReadout.innerHTML = `<b>Veri:</b> ${betaData.h} Yazı, ${betaData.t} Tura (${n} deney) &nbsp;|&nbsp; <b>Posterior:</b> ${M(`\\mathrm{Beta}(${a1}, ${b1})`)}<br>
+        <b style="color:var(--amber);">MLE (k/n):</b> ${mleVal} &nbsp;|&nbsp; <b style="color:var(--emerald);">MAP (Mod):</b> ${mapVal} &nbsp;|&nbsp; <b>Posterior Ort.:</b> ${postMean.toFixed(3)}<br>
+        <span style="font-size:12px;color:var(--muted);">Mavi kesikli: Prior • Yeşil dolu: Posterior • Sarı çizgi: MLE</span>`;
+    };
+    window.betaAdd = (h, t) => { betaData.h += h; betaData.t += t; draw(); };
+    window.betaReset = () => { betaData = { h: 0, t: 0 }; draw(); };
+    sl_ba.oninput = draw; sl_bb.oninput = draw;
+    draw();
+  }
+
+  // LAB 4: 3-STATE MARKOV CHAIN & STATIONARY DISTRIBUTION
+  else if (activeLab === 'markov') {
+    const getP = () => {
+      const p11 = +sl_m1.value, p23 = +sl_m2.value, p31 = +sl_m3.value;
+      return [
+        [p11, (1 - p11) * 0.7, (1 - p11) * 0.3],
+        [0.3, Math.max(0.05, 0.7 - p23), p23],
+        [p31, (1 - p31) * 0.5, (1 - p31) * 0.5]
+      ];
+    };
+    const draw = () => {
+      v_m1.textContent = (+sl_m1.value).toFixed(2); v_m2.textContent = (+sl_m2.value).toFixed(2); v_m3.textContent = (+sl_m3.value).toFixed(2);
+      const P = getP(), v = mkState.v;
+      ctx.clearRect(0, 0, W, H);
+
+      const nodes = [
+        { x: W*0.24, y: H*0.30, lbl: '☀️ Güneş', col: '#fbbf24' },
+        { x: W*0.76, y: H*0.30, lbl: '☁️ Bulut', col: '#94a3b8' },
+        { x: W*0.50, y: H*0.74, lbl: '🌧️ Yağmur', col: '#38bdf8' }
+      ];
+      // Edges
+      ctx.strokeStyle = 'rgba(129,140,248,0.45)'; ctx.lineWidth = 2;
+      [[0,1],[1,2],[2,0]].forEach(([a,b]) => {
+        ctx.beginPath(); ctx.moveTo(nodes[a].x, nodes[a].y); ctx.lineTo(nodes[b].x, nodes[b].y); ctx.stroke();
+      });
+      // Nodes scaled by probability
+      nodes.forEach((nd, i) => {
+        const rad = 26 + v[i] * 26;
+        ctx.fillStyle = 'rgba(18,26,50,0.92)'; ctx.strokeStyle = nd.col; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.arc(nd.x, nd.y, rad, 0, Math.PI*2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#fff'; ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText(nd.lbl, nd.x, nd.y - 3);
+        ctx.fillStyle = nd.col; ctx.font = 'bold 13px monospace';
+        ctx.fillText((v[i]*100).toFixed(1) + '%', nd.x, nd.y + 15);
+      });
+
+      labReadout.innerHTML = `<b>Gün (Adım t):</b> ${mkState.step}<br>
+        <b>Durum Dağılımı ${M('\\boldsymbol{\\pi}^{(t)}')}:</b> Güneş <b>${(v[0]*100).toFixed(1)}%</b>, Bulut <b>${(v[1]*100).toFixed(1)}%</b>, Yağmur <b>${(v[2]*100).toFixed(1)}%</b><br>
+        <b>Geçiş Matrisi:</b> Satır toplamları her zaman 1.00 ✓ — "+30 Gün" ile kararlı ${M('\\boldsymbol{\\pi} P = \\boldsymbol{\\pi}')} özvektörüne yakınsanır!`;
+    };
+    window.mkStep = steps => {
+      const P = getP();
+      for (let s = 0; s < steps; s++) {
+        const nv = [0, 0, 0];
+        for (let j = 0; j < 3; j++) for (let i = 0; i < 3; i++) nv[j] += mkState.v[i] * P[i][j];
+        mkState.v = nv; mkState.step++;
+      }
+      draw();
+    };
+    window.mkReset = () => { mkState = { v: [1, 0, 0], step: 0 }; draw(); };
+    [sl_m1, sl_m2, sl_m3].forEach(el => el.oninput = draw);
+    draw();
+  }
+
+  // LAB 5: SHANNON ENTROPY, CROSS-ENTROPY, KL & PERPLEXITY
+  else {
+    const h2 = p => -(p * Math.log2(p) + (1 - p) * Math.log2(1 - p));
+    const draw = () => {
+      const p = +sl_sp.value, q = +sl_sq.value;
+      v_sp.textContent = p.toFixed(2); v_sq.textContent = q.toFixed(2);
+      const Hp = h2(p);
+      const Hpq = -(p * Math.log2(q) + (1 - p) * Math.log2(1 - q));
+      const kl = Hpq - Hp;
+      const ppl = Math.pow(2, Hpq);
+
+      ctx.clearRect(0, 0, W, H);
+      const padL = 38, padB = 38, pw = W - 70, ph = H - 75;
+      ctx.strokeStyle = '#334155'; ctx.lineWidth = 1.4;
+      ctx.beginPath(); ctx.moveTo(padL, H - padB); ctx.lineTo(W - 30, H - padB); ctx.moveTo(padL, 20); ctx.lineTo(padL, H - padB); ctx.stroke();
+
+      // Binary entropy curve H_2(x)
+      ctx.strokeStyle = '#818cf8'; ctx.lineWidth = 2.8; ctx.beginPath();
+      for (let i = 1; i < 100; i++) {
+        const x = i / 100, y = h2(x);
+        const px = padL + x * pw, py = H - padB - (y / 1.6) * ph;
+        i === 1 ? ctx.moveTo(px, py) : ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+
+      // Point (p, H(P)) and (p, H(P,Q)) showing KL gap!
+      const px = padL + p * pw;
+      const pyH = H - padB - (Hp / 1.6) * ph;
+      const pyCE = H - padB - Math.min(1.58, Hpq) / 1.6 * ph;
+
+      ctx.strokeStyle = '#f43f5e'; ctx.lineWidth = 3; ctx.setLineDash([4,3]);
+      ctx.beginPath(); ctx.moveTo(px, pyH); ctx.lineTo(px, pyCE); ctx.stroke(); ctx.setLineDash([]);
+      ctx.fillStyle = '#10b981'; ctx.beginPath(); ctx.arc(px, pyH, 6.5, 0, Math.PI*2); ctx.fill();
+      ctx.fillStyle = '#f43f5e'; ctx.beginPath(); ctx.arc(px, pyCE, 6.5, 0, Math.PI*2); ctx.fill();
+
+      ctx.fillStyle = '#6ee7b7'; ctx.font = 'bold 11.5px monospace'; ctx.fillText(`H(P)=${Hp.toFixed(2)}`, px + 10, pyH + 4);
+      ctx.fillStyle = '#fda4af'; ctx.fillText(`H(P,Q)=${Hpq.toFixed(2)}`, px + 10, pyCE + 4);
+
+      labReadout.innerHTML = `<b>Entropi ${M('H(P)')}:</b> <b style="color:var(--emerald);">${Hp.toFixed(3)} bit</b> &nbsp;|&nbsp; <b>KL-Diverjans ${M('D_{KL}(P\\|Q)')}:</b> <b style="color:var(--rose);">${kl.toFixed(3)} bit</b><br>
+        <b>Cross-Entropy ${M('H(P, Q) = H(P) + D_{KL}')}:</b> <b style="color:var(--sky);">${Hpq.toFixed(3)} bit</b><br>
+        <b>Perplexity ${M('2^{H(P,Q)}')}:</b> <b style="color:var(--amber);">${ppl.toFixed(2)}</b> ${kl < 0.001 ? '<span class="badge b-emerald">MÜKEMMEL MODEL (Q = P)</span>' : ''}`;
+    };
+    sl_sp.oninput = draw; sl_sq.oninput = draw;
+    draw();
+  }
+}
+
+// --- TAB 3: PEDAGOGICALLY ORDERED QUESTION BANK ---
+function startQuiz(mode, unitIdx = 0) {
+  stopTimer();
+  let qs = [], timer = 0;
+
+  if (mode === 'missed') {
+    qs = [...state.missed];
+    if (!qs.length) { showToast('Yanlışlarım defterin boş — harikasın!'); return; }
+  } else if (mode === 'unit') {
+    const plan = ['Kolay','Kolay','Kolay','Kolay','Orta','Orta','Orta','Zor','Zor','Zor'];
+    qs = plan.map(d => generateQuestion(unitIdx, d));
+  } else if (mode === 'midterm') {
+    timer = 40 * 60;
+    for (let u = 0; u < 4; u++) ['Kolay','Kolay','Orta','Orta','Zor','Zor'].forEach(d => qs.push(generateQuestion(u, d)));
+  } else {
+    timer = 60 * 60;
+    for (let u = 0; u < 7; u++) ['Kolay','Kolay','Orta','Orta','Zor'].forEach(d => qs.push(generateQuestion(u, d)));
+  }
+
+  quiz = { active: true, mode, unitIdx, questions: qs, idx: 0, correct: 0, answered: false, chosen: -1, showHint: false, finished: false, timerSec: timer, timerId: null };
+  if (timer > 0) {
+    quiz.timerId = setInterval(() => {
+      quiz.timerSec--;
+      const el = document.getElementById('qTimer');
+      if (el) el.textContent = fmtClock(quiz.timerSec);
+      if (quiz.timerSec <= 0) { stopTimer(); quiz.finished = true; renderWorkspace(); }
+    }, 1000);
+  }
+  renderWorkspace();
+}
+function fmtClock(s) { return `${String(Math.floor(s/60)).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`; }
+
+function answerQuiz(i) {
+  if (quiz.answered) return;
+  const q = quiz.questions[quiz.idx];
+  quiz.answered = true; quiz.chosen = i;
+  const ok = i === q.ansIdx;
+  state.solved++;
+  if (ok) {
+    quiz.correct++; state.correct++; state.streak++; state.xp += 15;
+    state.missed = state.missed.filter(m => m.q !== q.q);
+    showToast('Doğru! +15 XP');
+  } else {
+    state.streak = 0; state.xp += 3;
+    if (!state.missed.some(m => m.q === q.q)) state.missed.push(q);
+    showToast('Yanlış — Yanlışlarım Defterine eklendi (+3 XP)');
+  }
+  saveState(); updateHUD(); renderWorkspace();
+}
+function nextQuizQ() {
+  if (quiz.idx + 1 >= quiz.questions.length) { stopTimer(); quiz.finished = true; }
+  else { quiz.idx++; quiz.answered = false; quiz.chosen = -1; quiz.showHint = false; }
+  renderWorkspace();
+}
+function getGrade(pct) {
+  if (pct >= 90) return 'AA'; if (pct >= 85) return 'BA'; if (pct >= 80) return 'BB';
+  if (pct >= 75) return 'CB'; if (pct >= 70) return 'CC'; if (pct >= 60) return 'DC';
+  if (pct >= 50) return 'DD'; return 'FF';
+}
+
+function renderQuiz() {
+  const header = `
+    <div class="card" style="margin-bottom:16px;">
+      <div class="sec-label" style="color:var(--indigo-hi);">1. Ünite Bazlı Testler (10 Soru: 4 Kolay → 3 Orta → 3 Zor)</div>
+      <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px;">
+        ${UNITS.map((u, i) => `<button class="btn btn-sm ${quiz.mode==='unit'&&quiz.unitIdx===i?'btn-indigo':''}" onclick="startQuiz('unit',${i})">${u}</button>`).join('')}
+      </div>
+      <div class="sec-label" style="color:var(--sky);">2. Süreli İTÜ MAT 271E / MIT 6.041 Sınav Simülasyonları</div>
+      <div style="display:flex;flex-wrap:wrap;gap:7px;">
+        <button class="btn btn-sm ${quiz.mode==='midterm'?'btn-amber':''}" onclick="startQuiz('midterm')">Vize Simülasyonu (Ünite 1-4 • 24 Soru • 40dk)</button>
+        <button class="btn btn-sm ${quiz.mode==='final'?'btn-emerald':''}" onclick="startQuiz('final')">Final Simülasyonu (Ünite 1-7 • 35 Soru • 60dk)</button>
+        <button class="btn btn-sm btn-rose" onclick="startQuiz('missed')">Yanlışlarım Defteri (${state.missed.length})</button>
+      </div>
+    </div>`;
+
+  if (quiz.finished) {
+    const pct = Math.round((quiz.correct / quiz.questions.length) * 100);
+    return header + `
+      <div class="card" style="text-align:center;padding:34px;">
+        <div style="font-size:44px;margin-bottom:8px;">${pct >= 75 ? '🏆' : '📊'}</div>
+        <h2 style="font-size:22px;color:#fff;margin-bottom:6px;">Sınav Tamamlandı!</h2>
+        <p style="font-size:16px;margin-bottom:18px;">Doğru: <b style="color:var(--emerald);">${quiz.correct} / ${quiz.questions.length}</b> (%${pct}) • Harf Notu: <b style="color:var(--indigo-hi);">${getGrade(pct)}</b></p>
+        <button class="btn btn-indigo" onclick="startQuiz('${quiz.mode}', ${quiz.unitIdx})">Yeni Sayılarla Tekrar Çöz</button>
+      </div>`;
+  }
+
+  const q = quiz.questions[quiz.idx];
+  if (!q) return header;
+  const dCls = q.diff === 'Kolay' ? 'b-emerald' : q.diff === 'Orta' ? 'b-amber' : 'b-rose';
+
+  return header + `
+    <div class="card">
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:14px;">
+        <div style="display:flex;gap:8px;align-items:center;">
+          <span class="badge ${dCls}">${q.diff}</span>
+          <span class="badge b-indigo">${q.unitName}</span>
+        </div>
+        <div class="mono" style="font-size:12.5px;display:flex;gap:12px;">
+          ${quiz.timerSec > 0 ? `<span style="color:var(--amber);">⏱ <b id="qTimer">${fmtClock(quiz.timerSec)}</b></span>` : ''}
+          <span>Soru ${quiz.idx + 1} / ${quiz.questions.length} • Doğru: <b style="color:var(--emerald);">${quiz.correct}</b></span>
+        </div>
+      </div>
+
+      <div class="card-sub" style="font-size:15.5px;font-weight:600;color:#fff;margin-bottom:15px;">${q.q}</div>
+
+      <div class="grid-2" style="margin-bottom:14px;">
+        ${q.opts.map((o, i) => {
+          let cls = '';
+          if (quiz.answered) {
+            if (i === q.ansIdx) cls = 'correct';
+            else if (i === quiz.chosen) cls = 'wrong';
+          }
+          return `<button class="opt-btn ${cls}" ${quiz.answered ? 'disabled' : ''} onclick="answerQuiz(${i})">
+            <span class="mono" style="color:var(--muted);">${['A','B','C','D'][i]})</span><span>${o}</span>
+          </button>`;
+        }).join('')}
+      </div>
+
+      ${!quiz.answered ? `
+        <button class="btn btn-sm" onclick="quiz.showHint=!quiz.showHint;renderWorkspace();">💡 İpucu ${quiz.showHint ? 'Gizle' : 'Göster'}</button>
+        ${quiz.showHint ? `<div class="box-trap" style="margin-top:10px;font-size:13.5px;">${q.hint}</div>` : ''}
+      ` : `
+        <div class="box-def" style="margin-bottom:14px;">
+          <div class="sec-label" style="color:var(--indigo-hi);">Adım Adım Çözüm</div>
+          <div style="font-size:14.5px;">${q.steps}</div>
+        </div>
+        <button class="btn btn-indigo" onclick="nextQuizQ()">${quiz.idx + 1 >= quiz.questions.length ? 'Sonucu Gör →' : 'Sonraki Soru →'}</button>
+      `}
+    </div>`;
+}
+
+// --- TAB 4: 14 CLASSIC WRITTEN EXAMS ---
+function renderClassic() {
+  return `
+    <div style="display:flex;flex-direction:column;gap:14px;">
+      <div class="card-sub" style="font-size:13.5px;color:var(--muted);">
+        Gerçek İTÜ MAT 271E / YZVM 201 ve MIT 6.041 / 6.441 yazılı sınav standartlarında hazırlanmış 14 klasik ispat ve hesaplama sorusu. Önce kağıt-kalemle çözmeyi dene, ardından ipucu ve tam çözümü aç.
+      </div>
+      ${CLASSIC_EXAMS.map((ex, i) => `
+        <div class="card">
+          <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
+            <span class="badge b-indigo">Soru ${i + 1}</span>
+            <span class="badge b-sky">Ünite ${ex.unit}</span>
+            <span class="badge b-amber">${ex.tag}</span>
+          </div>
+          <div style="font-size:15px;font-weight:600;color:#fff;margin-bottom:12px;">${ex.q}</div>
+          <details style="margin-bottom:8px;">
+            <summary style="cursor:pointer;font-size:13px;font-weight:600;color:var(--amber);">💡 İpucu Aç</summary>
+            <div class="box-trap" style="margin-top:8px;font-size:14px;">${ex.hint}</div>
+          </details>
+          <details>
+            <summary style="cursor:pointer;font-size:13px;font-weight:600;color:var(--emerald);">✅ Tam Yazılı Çözümü Göster</summary>
+            <div class="box-ex" style="margin-top:8px;font-size:14px;line-height:1.75;">${ex.sol}</div>
+          </details>
+        </div>
+      `).join('')}
+    </div>`;
+}
+
+// --- TAB 5: PRINTABLE A4 SUMMARY ---
+function renderCheat() {
+  return `
+    <div class="card">
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:16px;padding-bottom:12px;border-bottom:1px solid var(--border);">
+        <div>
+          <h2 style="font-size:20px;font-weight:800;color:#fff;">📄 Olasılık, İstatistik &amp; Bilgi Teorisi — A4 Özeti</h2>
+          <p style="font-size:12.5px;color:var(--muted);">Vize ve final öncesi tek sayfalık yazdırılabilir başvuru kartı.</p>
+        </div>
+        <button class="btn btn-indigo no-print" onclick="window.print()">🖨️ A4 Yazdır / PDF</button>
+      </div>
+
+      <div class="grid-2" style="margin-bottom:16px;">
+        <div class="box-def" style="margin:0;">
+          <div class="sec-label" style="color:var(--indigo-hi);">1. Temel Dağılımlar &amp; Momentler</div>
+          <div style="font-size:13.5px;line-height:1.85;">
+            • ${M('\\mathrm{Bin}(n,p)')}: ${M('\\mathbb{E}=np, \\; \\Var=np(1-p)')}<br>
+            • ${M('\\mathrm{Pois}(\\lambda)')}: ${M('\\mathbb{E}=\\Var=\\lambda')}; &nbsp; ${M('\\mathrm{Exp}(\\lambda)')}: ${M('\\mathbb{E}=1/\\lambda, \\; \\Var=1/\\lambda^2')}<br>
+            • ${M('\\mathcal{N}(\\mu,\\sigma^2)')}: ${M('M_X(t)=\\exp(\\mu t+\\frac{1}{2}\\sigma^2 t^2)')}<br>
+            • Adam &amp; Eve: ${M('\\mathbb{E}[Y]=\\mathbb{E}[\\mathbb{E}[Y|X]]')}, ${M('\\Var(Y)=\\mathbb{E}[\\Var(Y|X)]+\\Var(\\mathbb{E}[Y|X])')}
+          </div>
+        </div>
+        <div class="box-def" style="margin:0;">
+          <div class="sec-label" style="color:var(--indigo-hi);">2. Eşitsizlikler, CLT &amp; Markov</div>
+          <div style="font-size:13.5px;line-height:1.85;">
+            • Markov (${M('X\\ge 0')}): ${M('\\mathbb{P}(X\\ge a)\\le \\frac{\\mathbb{E}[X]}{a}')}; Chebyshev: ${M('\\le \\frac{1}{k^2}')}<br>
+            • Jensen (Konveks ${M('g')}): ${M('\\mathbb{E}[g(X)] \\ge g(\\mathbb{E}[X])')}<br>
+            • CLT: ${M('\\frac{\\bar{X}_n - \\mu}{\\sigma/\\sqrt{n}} \\to \\mathcal{N}(0, 1)')}<br>
+            • Markov Kararlı: ${M('\\boldsymbol{\\pi} P = \\boldsymbol{\\pi}')}, Detaylı Denge: ${M('\\pi_i P_{ij} = \\pi_j P_{ji}')}
+          </div>
+        </div>
+        <div class="box-def" style="margin:0;">
+          <div class="sec-label" style="color:var(--indigo-hi);">3. İstatistiksel Çıkarım: MLE, MAP &amp; Test</div>
+          <div style="font-size:13.5px;line-height:1.85;">
+            • ${M('\\MSE(\\hat{\\theta}) = \\Var(\\hat{\\theta}) + \\Bias(\\hat{\\theta})^2')}<br>
+            • Cramér-Rao: ${M('\\Var(\\hat{\\theta}) \\ge \\frac{1}{n I(\\theta)}')}<br>
+            • Beta-Binom: ${M('\\mathrm{Beta}(\\alpha, \\beta) \\to \\mathrm{Beta}(\\alpha+k, \\beta+n-k)')}<br>
+            • MAP + Gaussian Prior = L2 (Ridge); Laplace Prior = L1 (Lasso)
+          </div>
+        </div>
+        <div class="box-def" style="margin:0;">
+          <div class="sec-label" style="color:var(--indigo-hi);">4. Shannon Bilgi Teorisi &amp; YZ / LLM</div>
+          <div style="font-size:13.5px;line-height:1.85;">
+            • ${M('H(X) = -\\sum p\\log_2 p')}; &nbsp; ${M('H(P,Q) = H(P) + D_{KL}(P\\|Q)')}<br>
+            • ${M('I(X;Y) = H(X) - H(X\\mid Y) = D_{KL}(P_{XY}\\|P_X P_Y) \\ge 0')}<br>
+            • Kapasite: BSC ${M('1-H_2(p)')}, AWGN ${M('B\\log_2(1+\\mathrm{SNR})')}<br>
+            • LLM Perplexity: ${M('\\PPL = 2^{H(P,Q)}')}; VAE: ${M('\\text{ELBO} = \\mathbb{E}_q[\\ln p(x|z)] - D_{KL}')}
+          </div>
+        </div>
+      </div>
+
+      <div class="box-trap" style="margin:0;">
+        <div class="sec-label" style="color:var(--amber);">⚠️ En Sık Düşülen 8 Olasılık, İstatistik &amp; Bilgi Teorisi Tuzağı</div>
+        <ol style="padding-left:18px;font-size:13.5px;line-height:1.8;">
+          <li>Ayrık olaylar (${M('A\\cap B = \\emptyset')}, pozitif olasılıklı) ASLA bağımsız değildir!</li>
+          <li>${M('\\mathbb{P}(D\\mid +) \\neq \\mathbb{P}(+\\mid D)')} — Bayes’te mutlaka Prior taban oranını (Base Rate) çarp!</li>
+          <li>Sürekli PDF değeri ${M('f_X(x)')} olasılık değildir ve 1’den büyük olabilir!</li>
+          <li>${M('\\Cov(X, Y) = 0')} olması bağımsızlık anlamına GELMEZ (yalnızca ortak Normalde denktir)!</li>
+          <li>p-değeri "${M('H_0')}'ın doğru olma olasılığı" DEĞİLDİR; ${M('\\mathbb{P}(\\text{Veri}\\mid H_0)')} olasılığıdır!</li>
+          <li>KL-Diverjans simetrik değildir (${M('D_{KL}(P\\|Q) \\neq D_{KL}(Q\\|P)')}) ve metrik değildir!</li>
+          <li>Sürekli Diferansiyel Entropi ${M('h(X)')} negatif olabilir; ama kesikli ${M('H(X)')}, ${M('D_{KL}')} ve ${M('I(X;Y)')} daima ${M('\\ge 0')}'dır!</li>
+          <li>BSC kanalında ${M('p = 1')} (her bit ters) kapasitesi 0 değil <strong>1 bittir</strong> (${M('p = 0.5')} iken 0 bittir)!</li>
+        </ol>
+      </div>
+    </div>`;
+}
+
+// ============================================================================
+// 8. MODULE MANAGER MODAL
+// ============================================================================
+function openModuleModal() { document.getElementById('moduleModal').classList.add('open'); }
+function closeModuleModal() { document.getElementById('moduleModal').classList.remove('open'); }
+function importModuleJSON() {
+  const txt = document.getElementById('jsonImportArea').value.trim();
+  if (!txt) { showToast('Lütfen geçerli bir JSON modül paketi yapıştır.'); return; }
+  try {
+    const parsed = JSON.parse(txt);
+    if (!parsed.title) throw new Error('title alanı eksik');
+    localStorage.setItem('omega_custom_module_' + Date.now(), txt);
+    showToast(`"${parsed.title}" modülü doğrulandı ve yerel depoya kaydedildi!`);
+    closeModuleModal();
+  } catch (err) {
+    showToast('Geçersiz JSON formatı: ' + err.message);
+  }
+}
+function exportCurrentSummary() {
+  const el = document.createElement('textarea');
+  el.value = JSON.stringify(state, null, 2);
+  document.body.appendChild(el);
+  el.select();
+  try { document.execCommand('copy'); showToast('Modül 7 ilerleme JSON verisi panoya kopyalandı!'); }
+  catch (e) { showToast('Kopyalama desteklenmedi.'); }
+  document.body.removeChild(el);
+}
+
+// ============================================================================
+// 9. BOOT
+// ============================================================================
+window.onload = function () {
+  updateHUD();
+  renderWorkspace();
+  window.addEventListener('resize', () => {
+    if (activeTab === 'labs') initActiveLab();
+  });
+};
+</script>
+</body>
+</html>

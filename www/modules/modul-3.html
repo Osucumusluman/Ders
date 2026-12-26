@@ -1,0 +1,1977 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OMEGA Akademi — Modül 3: Diferansiyel Denklemler (İTÜ MAT 202E / MIT 18.03)</title>
+<style>
+  :root {
+    --bg: #070d12;
+    --bg2: #0c1520;
+    --card: #111d2c;
+    --elev: #17273b;
+    --border: #20364f;
+    --border-hi: #305073;
+    --text: #e2e8f0;
+    --muted: #94a3b8;
+    --emerald: #10b981;
+    --cyan: #38bdf8;
+    --violet: #a78bfa;
+    --amber: #f59e0b;
+    --rose: #f43f5e;
+    --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    --font-mono: 'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Consolas, monospace;
+    --font-math: 'Cambria Math', 'STIX Two Math', Georgia, 'Times New Roman', serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    min-height: 100%;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-sans);
+    line-height: 1.62;
+    overflow-x: hidden;
+  }
+  body {
+    background-image:
+      radial-gradient(circle at 12% 8%, rgba(16,185,129,0.11) 0%, transparent 38%),
+      radial-gradient(circle at 88% 12%, rgba(56,189,248,0.10) 0%, transparent 38%),
+      radial-gradient(circle at 50% 94%, rgba(245,158,11,0.06) 0%, transparent 40%);
+  }
+
+  ::-webkit-scrollbar { width: 7px; height: 7px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: #1e2f44; border-radius: 99px; }
+  ::-webkit-scrollbar-thumb:hover { background: #2f4968; }
+
+  /* Offline Crisp Math Rendering (ODE / PDE / Laplace / Fourier) */
+  .m { font-family: var(--font-math); font-style: italic; color: #f8fafc; font-size: 1.05em; }
+  .m .op { font-style: normal; font-family: var(--font-math); }
+  .m .bf { font-style: normal; font-weight: 700; font-family: var(--font-math); }
+  .m sub, .m sup { font-size: 0.72em; line-height: 0; position: relative; vertical-align: baseline; font-style: normal; }
+  .m sup { top: -0.48em; }
+  .m sub { bottom: -0.24em; }
+  .m .sqrt { display: inline-flex; align-items: baseline; margin: 0 2px; }
+  .m .sqrt-rad { font-style: normal; font-size: 1.12em; line-height: 1; margin-right: 1px; }
+  .m .sqrt-in { border-top: 1.4px solid #cbd5e1; padding: 0 3px; line-height: 1.25; }
+  .mono { font-family: var(--font-mono); }
+
+  .frac {
+    display: inline-flex; flex-direction: column; align-items: center;
+    vertical-align: middle; margin: 0 3px; font-size: 0.92em; line-height: 1.15;
+    font-family: var(--font-math); font-style: italic;
+  }
+  .frac > span:first-child { border-bottom: 1.4px solid #cbd5e1; padding: 0 4px 1px; }
+  .frac > span:last-child { padding: 1px 4px 0; }
+
+  .vec {
+    display: inline-flex; flex-direction: column; align-items: center;
+    vertical-align: middle; padding: 2px 6px; margin: 0 3px;
+    border-left: 1.8px solid #94a3b8; border-right: 1.8px solid #94a3b8;
+    border-radius: 5px; font-family: var(--font-math); font-size: 0.92em; line-height: 1.25;
+    color: #f8fafc; background: rgba(12, 21, 32, 0.55);
+  }
+  .mat {
+    display: inline-grid; gap: 2px 10px; align-items: center; justify-items: center;
+    vertical-align: middle; padding: 4px 8px; margin: 2px 4px;
+    border-left: 2px solid #94a3b8; border-right: 2px solid #94a3b8;
+    border-radius: 6px; font-family: var(--font-math); font-size: 0.93em; line-height: 1.25;
+    color: #f8fafc; background: rgba(12, 21, 32, 0.55);
+  }
+
+  /* Top HUD */
+  .topbar {
+    position: sticky; top: 0; z-index: 40;
+    background: rgba(7, 13, 18, 0.93); backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+  }
+  .topbar-inner {
+    max-width: 1360px; margin: 0 auto; padding: 10px 18px;
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+  }
+  .brand { display: flex; align-items: center; gap: 11px; }
+  .logo {
+    width: 38px; height: 38px; border-radius: 11px; display: grid; place-items: center;
+    font-weight: 900; font-size: 20px; color: #041510;
+    background: linear-gradient(135deg, var(--emerald), var(--cyan), var(--amber));
+    box-shadow: 0 4px 16px rgba(16,185,129,0.3);
+  }
+  .hud-group { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .pill {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 5px 10px; border-radius: 9px; font-size: 12px; font-weight: 600;
+    background: var(--card); border: 1px solid var(--border);
+  }
+
+  /* Buttons */
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    padding: 8px 14px; border-radius: 10px; border: 1px solid var(--border-hi);
+    background: var(--elev); color: var(--text); font-size: 12.5px; font-weight: 600;
+    cursor: pointer; transition: all 0.16s ease; font-family: inherit;
+  }
+  .btn:hover:not(:disabled) { border-color: var(--emerald); background: #1d324c; transform: translateY(-1px); }
+  .btn:disabled { opacity: 0.42; cursor: not-allowed; }
+  .btn-sm { padding: 5px 10px; font-size: 11.5px; border-radius: 8px; }
+  .btn-emerald { background: linear-gradient(135deg, #10b981, #059669); border-color: transparent; color: #021a11; font-weight: 700; }
+  .btn-cyan { background: linear-gradient(135deg, #38bdf8, #0284c7); border-color: transparent; color: #04131f; font-weight: 700; }
+  .btn-violet { background: linear-gradient(135deg, #a78bfa, #7c3aed); border-color: transparent; color: #fff; font-weight: 700; }
+  .btn-amber { background: linear-gradient(135deg, #f59e0b, #d97706); border-color: transparent; color: #190f02; font-weight: 700; }
+  .btn-rose { background: rgba(244,63,94,0.14); border-color: rgba(244,63,94,0.45); color: #fda4af; }
+
+  /* Workspace & Tabs */
+  .container { max-width: 1360px; margin: 0 auto; padding: 18px; }
+  .nav-tabs {
+    display: flex; flex-wrap: wrap; gap: 7px;
+    margin-bottom: 18px; padding-bottom: 12px; border-bottom: 1px solid var(--border);
+  }
+  .nav-tab {
+    padding: 9px 15px; border-radius: 11px; border: 1px solid var(--border);
+    background: var(--card); color: var(--muted); font-size: 13px; font-weight: 600;
+    cursor: pointer; transition: all 0.15s;
+  }
+  .nav-tab:hover { color: #fff; border-color: var(--border-hi); }
+  .nav-tab.active {
+    background: linear-gradient(135deg, rgba(16,185,129,0.22), rgba(56,189,248,0.15));
+    border-color: var(--emerald); color: #fff; box-shadow: 0 4px 16px rgba(16,185,129,0.14);
+  }
+
+  /* Cards & Grids */
+  .card {
+    background: rgba(17, 29, 44, 0.92); border: 1px solid var(--border);
+    border-radius: 16px; padding: 20px;
+  }
+  .card-sub {
+    background: var(--bg2); border: 1px solid var(--border);
+    border-radius: 12px; padding: 15px;
+  }
+  .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+
+  /* Textbook Layout */
+  .book-layout { display: grid; grid-template-columns: 290px minmax(0, 1fr); gap: 18px; align-items: start; }
+  .toc-panel { position: sticky; top: 74px; max-height: calc(100vh - 96px); overflow-y: auto; padding: 14px; }
+  .toc-unit {
+    font-size: 11px; font-weight: 800; color: var(--emerald); text-transform: uppercase;
+    letter-spacing: 0.04em; margin: 12px 0 5px; padding: 0 6px;
+  }
+  .toc-unit:first-of-type { margin-top: 4px; }
+  .toc-btn {
+    width: 100%; text-align: left; display: flex; align-items: center; justify-content: space-between; gap: 6px;
+    padding: 6px 9px; border-radius: 8px; border: 1px solid transparent;
+    background: transparent; color: var(--muted); font-size: 12px; cursor: pointer;
+    margin-bottom: 2px; transition: all 0.14s; font-family: inherit;
+  }
+  .toc-btn:hover { background: var(--elev); color: var(--text); }
+  .toc-btn.active {
+    background: rgba(16,185,129,0.18); border-color: rgba(16,185,129,0.5);
+    color: #fff; font-weight: 600;
+  }
+
+  /* Pedagogical Callout Boxes */
+  .sec-label {
+    font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em;
+    margin-bottom: 6px; display: flex; align-items: center; gap: 6px;
+  }
+  .box-def {
+    background: #060b10; border: 1px solid rgba(16,185,129,0.32); border-left: 4px solid var(--emerald);
+    border-radius: 12px; padding: 15px 17px; margin: 14px 0;
+  }
+  .box-proof {
+    background: rgba(56,189,248,0.08); border: 1px solid rgba(56,189,248,0.32); border-left: 4px solid var(--cyan);
+    border-radius: 12px; padding: 15px 17px; margin: 14px 0;
+  }
+  .box-ex {
+    background: rgba(167,139,250,0.08); border: 1px solid rgba(167,139,250,0.32); border-left: 4px solid var(--violet);
+    border-radius: 12px; padding: 15px 17px; margin: 14px 0;
+  }
+  .box-trap {
+    background: rgba(245,158,11,0.08); border: 1px solid rgba(245,158,11,0.38); border-left: 4px solid var(--amber);
+    border-radius: 12px; padding: 15px 17px; margin: 14px 0;
+  }
+  .svg-frame {
+    background: #050a0f; border: 1px solid var(--border); border-radius: 14px;
+    padding: 14px; margin: 14px 0; text-align: center;
+  }
+  .svg-frame figcaption { font-size: 11.5px; color: var(--muted); margin-top: 8px; }
+
+  /* Badges */
+  .badge {
+    display: inline-flex; align-items: center; padding: 2px 9px;
+    border-radius: 99px; font-size: 11px; font-weight: 700;
+  }
+  .b-emerald { background: rgba(16,185,129,0.16); color: #6ee7b7; border: 1px solid rgba(16,185,129,0.38); }
+  .b-cyan { background: rgba(56,189,248,0.16); color: #7dd3fc; border: 1px solid rgba(56,189,248,0.35); }
+  .b-amber { background: rgba(245,158,11,0.16); color: #fcd34d; border: 1px solid rgba(245,158,11,0.35); }
+  .b-rose { background: rgba(244,63,94,0.16); color: #fda4af; border: 1px solid rgba(244,63,94,0.35); }
+  .b-violet { background: rgba(167,139,250,0.18); color: #ddd6fe; border: 1px solid rgba(167,139,250,0.38); }
+
+  /* Quiz Options */
+  .opt-btn {
+    width: 100%; text-align: left; padding: 13px 15px; border-radius: 11px;
+    border: 1px solid var(--border-hi); background: var(--bg2); color: var(--text);
+    font-size: 14px; cursor: pointer; transition: all 0.15s;
+    display: flex; align-items: center; gap: 10px; font-family: inherit;
+  }
+  .opt-btn:hover:not(:disabled) { border-color: var(--emerald); background: var(--elev); }
+  .opt-btn.correct { border-color: var(--emerald); background: rgba(16,185,129,0.18); color: #d1fae5; font-weight: 700; }
+  .opt-btn.wrong { border-color: var(--rose); background: rgba(244,63,94,0.18); color: #ffe4e6; }
+
+  /* Canvas & Controls */
+  .lab-canvas {
+    width: 100%; height: 350px; background: #04080d; border: 1px solid var(--border-hi);
+    border-radius: 14px; display: block; touch-action: none;
+  }
+  .slider-row { margin-bottom: 11px; font-size: 12.5px; }
+  .slider-row label { display: flex; justify-content: space-between; color: var(--muted); margin-bottom: 3px; }
+  .slider-row b { color: #fff; font-family: var(--font-mono); }
+  input[type="range"] { width: 100%; accent-color: var(--emerald); cursor: pointer; }
+  input[type="number"], input[type="text"], textarea, select {
+    background: var(--bg); border: 1px solid var(--border-hi); color: #fff;
+    border-radius: 8px; padding: 6px 9px; font-family: var(--font-mono); font-size: 13px; outline: none;
+  }
+  input:focus, textarea:focus, select:focus { border-color: var(--emerald); }
+
+  /* Modal & Toast */
+  .modal-bg {
+    position: fixed; inset: 0; z-index: 60; background: rgba(4,7,14,0.82); backdrop-filter: blur(6px);
+    display: none; align-items: center; justify-content: center; padding: 16px;
+  }
+  .modal-bg.open { display: flex; }
+  .modal-box {
+    width: 100%; max-width: 760px; max-height: 88vh; overflow-y: auto;
+    background: var(--card); border: 1px solid var(--border-hi); border-radius: 16px; padding: 22px;
+  }
+  .toast {
+    position: fixed; bottom: 20px; right: 20px; z-index: 90;
+    background: #0f172a; border: 1px solid var(--emerald); color: #fff;
+    padding: 11px 16px; border-radius: 12px; font-size: 13px; font-weight: 600;
+    box-shadow: 0 12px 30px rgba(0,0,0,0.55); transform: translateY(100px); opacity: 0;
+    transition: all 0.25s; pointer-events: none;
+  }
+  .toast.show { transform: translateY(0); opacity: 1; }
+
+  @media (max-width: 980px) {
+    .book-layout { grid-template-columns: 1fr; }
+    .toc-panel { position: static; max-height: 230px; }
+    .grid-2, .grid-3 { grid-template-columns: 1fr; }
+  }
+  @media print {
+    body { background: #fff !important; color: #000 !important; }
+    .topbar, .nav-tabs, .no-print { display: none !important; }
+    .card, .card-sub, .box-def, .box-trap, .box-ex, .box-proof {
+      background: #fff !important; color: #000 !important;
+      border-color: #999 !important; box-shadow: none !important;
+    }
+    .m, .vec, .mat { color: #000 !important; border-color: #000 !important; background: transparent !important; }
+    .m .sqrt-in, .frac > span:first-child { border-color: #000 !important; }
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <div class="logo">∂</div>
+      <div>
+        <div style="font-weight:800;font-size:15px;color:#fff;letter-spacing:-0.01em;">
+          OMEGA Akademi <span style="color:var(--emerald);">• Modül 3: Diferansiyel Denklemler</span>
+        </div>
+        <div style="font-size:11px;color:var(--muted);">Sıfırdan İTÜ MAT 202E &amp; MIT 18.03 Seviyesine • ODE &amp; PDE • %100 Çevrimdışı</div>
+      </div>
+    </div>
+    <div class="hud-group">
+      <button class="btn btn-sm btn-emerald" onclick="openModuleModal()">📦 Modül Yöneticisi</button>
+      <div class="pill"><span style="color:var(--amber);">⚡</span><span class="mono" id="hudXP">0 XP</span><span style="color:var(--muted);">|</span><span id="hudLvl" style="color:var(--cyan);">Lv. 1</span></div>
+      <div class="pill" title="Doğru Serisi">🔥 <span class="mono" id="hudStreak" style="color:var(--amber);">0</span></div>
+      <div class="pill"><span style="color:var(--muted);">Çözülen:</span> <span class="mono" id="hudSolved">0</span> (<span class="mono" id="hudAcc" style="color:var(--emerald);">0%</span>)</div>
+      <button class="btn btn-sm btn-rose" id="resetBtn" onclick="confirmReset()">Sıfırla</button>
+    </div>
+  </div>
+</header>
+
+<main class="container">
+  <nav class="nav-tabs">
+    <button class="nav-tab active" data-tab="book" onclick="switchTab('book')">📖 1. Ders Kitabı (7 Ünite • 28 Sayfa)</button>
+    <button class="nav-tab" data-tab="labs" onclick="switchTab('labs')">📈 2. ODE &amp; PDE Labları (5 Simülasyon)</button>
+    <button class="nav-tab" data-tab="quiz" onclick="switchTab('quiz')">🎯 3. Sıralı Soru Bankası (Kolay → Zor)</button>
+    <button class="nav-tab" data-tab="classic" onclick="switchTab('classic')">✍️ 4. Klasik Vize/Final Arşivi (14 Soru)</button>
+    <button class="nav-tab" data-tab="cheat" onclick="switchTab('cheat')">📄 5. A4 Laplace, Fourier &amp; Tuzak Özeti</button>
+  </nav>
+
+  <section id="workspace"></section>
+</main>
+
+<!-- MODULE MANAGER MODAL -->
+<div id="moduleModal" class="modal-bg" onclick="if(event.target===this) closeModuleModal()">
+  <div class="modal-box">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;padding-bottom:10px;border-bottom:1px solid var(--border);">
+      <h2 style="font-size:18px;font-weight:800;color:#fff;">📦 OMEGA Modüler Ders Motoru</h2>
+      <button class="btn btn-sm" onclick="closeModuleModal()">✕ Kapat</button>
+    </div>
+    <p style="font-size:13.5px;color:var(--muted);margin-bottom:14px;">
+      Her dersi tek başına İTÜ &amp; MIT derinliğinde inşa ediyoruz. Bu dosyada tüm kapasite <strong>Modül 3: Diferansiyel Denklemler (ODE &amp; PDE)</strong> müfredatına ayrılmıştır.
+    </p>
+    <div class="grid-2" style="margin-bottom:16px;">
+      <div class="card-sub" style="border-color:var(--cyan);">
+        <span class="badge b-cyan" style="margin-bottom:6px;">✓ TAMAMLANDI</span>
+        <div style="font-weight:700;color:#fff;">Modül 1: Lineer Cebir</div>
+        <div style="font-size:12px;color:var(--muted);">omega_akademi_lineer_cebir.html (28 Sayfa • 5 Lab)</div>
+      </div>
+      <div class="card-sub" style="border-color:var(--violet);">
+        <span class="badge b-violet" style="margin-bottom:6px;">✓ TAMAMLANDI</span>
+        <div style="font-weight:700;color:#fff;">Modül 2: Kuantum Fiziği</div>
+        <div style="font-size:12px;color:var(--muted);">omega_akademi_kuantum_fizigi.html (28 Sayfa • 5 Lab)</div>
+      </div>
+      <div class="card-sub" style="border-color:var(--emerald);">
+        <span class="badge b-emerald" style="margin-bottom:6px;">● AKTİF MODÜL</span>
+        <div style="font-weight:700;color:#fff;">Modül 3: Diferansiyel Denklemler</div>
+        <div style="font-size:12px;color:var(--muted);">28 Özgün Sayfa • 5 ODE/PDE Labı • 14 Klasik Soru</div>
+      </div>
+      <div class="card-sub">
+        <span class="badge b-amber" style="margin-bottom:6px;">SIRADAKİ MODÜLLER</span>
+        <div style="font-size:12px;color:var(--text);">• Modül 4: Soyut Cebir &amp; Tensör Analizi<br>• Modül 5: Reel &amp; Kompleks Analiz</div>
+      </div>
+    </div>
+    <div class="card-sub">
+      <div class="sec-label" style="color:var(--emerald);">İlerleme Yedekleme &amp; JSON Modül İçe Aktar</div>
+      <textarea id="jsonImportArea" rows="3" style="width:100%;margin-bottom:10px;" placeholder='{"title":"Yeni Ders Modülü","units":[]}'></textarea>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="btn btn-emerald btn-sm" onclick="importModuleJSON()">Modülü Doğrula &amp; Kaydet</button>
+        <button class="btn btn-sm" onclick="exportCurrentSummary()">ODE/PDE İlerlemesini Kopyala</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script>
+// ============================================================================
+// 1. OFFLINE LATEX MATH ENGINE (ODE / PDE / LAPLACE / FOURIER)
+// ============================================================================
+const TEX_SYMS = {
+  '\\alpha':'α','\\beta':'β','\\gamma':'γ','\\delta':'δ','\\epsilon':'ε','\\varepsilon':'ε',
+  '\\zeta':'ζ','\\eta':'η','\\theta':'θ','\\iota':'ι','\\kappa':'κ','\\lambda':'λ',
+  '\\mu':'μ','\\nu':'ν','\\xi':'ξ','\\pi':'π','\\rho':'ρ','\\sigma':'σ',
+  '\\tau':'τ','\\upsilon':'υ','\\phi':'φ','\\varphi':'φ','\\chi':'χ','\\psi':'ψ','\\omega':'ω',
+  '\\Gamma':'Γ','\\Delta':'Δ','\\Theta':'Θ','\\Lambda':'Λ','\\Xi':'Ξ','\\Pi':'Π',
+  '\\Sigma':'Σ','\\Phi':'Φ','\\Psi':'Ψ','\\Omega':'Ω',
+  '\\iff':' ⇔ ','\\implies':' ⇒ ','\\to':' → ','\\rightarrow':' → ','\\leftarrow':' ← ','\\leftrightarrow':' ↔ ',
+  '\\le':' ≤ ','\\leq':' ≤ ','\\ge':' ≥ ','\\geq':' ≥ ','\\neq':' ≠ ','\\approx':' ≈ ','\\equiv':' ≡ ',
+  '\\perp':' ⊥ ','\\pm':' ± ','\\mp':' ∓ ','\\infty':'∞','\\partial':'∂','\\nabla':'∇',
+  '\\in':' ∈ ','\\notin':' ∉ ','\\subset':' ⊂ ','\\subseteq':' ⊆ ','\\forall':'∀','\\exists':'∃',
+  '\\cdot':'·','\\times':'×','\\ast':'*','\\dots':'…','\\cdots':'⋯','\\ldots':'…','\\mid':' ∣ ',
+  '\\sum':'∑','\\prod':'∏','\\int':'∫','\\oint':'∮',
+  '\\quad':'&emsp;','\\qquad':'&emsp;&emsp;',
+  '\\det':'<span class="op">det</span>','\\tr':'<span class="op">tr</span>',
+  '\\cos':'<span class="op">cos</span>','\\sin':'<span class="op">sin</span>','\\tan':'<span class="op">tan</span>',
+  '\\cosh':'<span class="op">cosh</span>','\\sinh':'<span class="op">sinh</span>','\\tanh':'<span class="op">tanh</span>',
+  '\\log':'<span class="op">log</span>','\\ln':'<span class="op">ln</span>','\\exp':'<span class="op">exp</span>',
+  '\\lim':'<span class="op">lim</span>','\\max':'<span class="op">max</span>','\\min':'<span class="op">min</span>',
+  '\\Re':'<span class="op">Re</span>','\\Im':'<span class="op">Im</span>'
+};
+const BB_MAP = { R:'ℝ', C:'ℂ', Z:'ℤ', N:'ℕ', Q:'ℚ' };
+const CAL_MAP = { L:'ℒ', F:'ℱ', O:'𝒪' };
+
+function readBraceGroup(str, openIdx) {
+  if (str[openIdx] !== '{') return null;
+  let depth = 0;
+  for (let i = openIdx; i < str.length; i++) {
+    if (str[i] === '{') depth++;
+    else if (str[i] === '}') {
+      depth--;
+      if (depth === 0) return { content: str.slice(openIdx + 1, i), end: i + 1 };
+    }
+  }
+  return null;
+}
+function replaceTex1(str, cmd, renderFn) {
+  let out = str, idx;
+  while ((idx = out.indexOf(cmd + '{')) !== -1) {
+    const g = readBraceGroup(out, idx + cmd.length);
+    if (!g) break;
+    out = out.slice(0, idx) + renderFn(g.content) + out.slice(g.end);
+  }
+  return out;
+}
+function replaceTex2(str, cmd, renderFn) {
+  let out = str, idx;
+  while ((idx = out.indexOf(cmd + '{')) !== -1) {
+    const g1 = readBraceGroup(out, idx + cmd.length);
+    if (!g1) break;
+    let next = g1.end;
+    while (out[next] === ' ') next++;
+    const g2 = readBraceGroup(out, next);
+    if (!g2) break;
+    out = out.slice(0, idx) + renderFn(g1.content, g2.content) + out.slice(g2.end);
+  }
+  return out;
+}
+function replaceScriptGroup(str, sym, tag) {
+  let out = str, idx;
+  while ((idx = out.indexOf(sym + '{')) !== -1) {
+    const g = readBraceGroup(out, idx + 1);
+    if (!g) break;
+    out = out.slice(0, idx) + `<${tag}>${renderMathTex(g.content)}</${tag}>` + out.slice(g.end);
+  }
+  return out;
+}
+function renderMathTex(raw) {
+  let s = String(raw == null ? '' : raw);
+  s = s.replace(/\\\{/g, '&#123;').replace(/\\\}/g, '&#125;');
+  s = replaceTex2(s, '\\frac', (a, b) => `<span class="frac"><span>${renderMathTex(a)}</span><span>${renderMathTex(b)}</span></span>`);
+  s = replaceTex1(s, '\\sqrt', a => `<span class="sqrt"><span class="sqrt-rad">√</span><span class="sqrt-in">${renderMathTex(a)}</span></span>`);
+  s = replaceTex1(s, '\\text', a => `<span class="op">${a}</span>`);
+  s = replaceTex1(s, '\\mathrm', a => `<span class="op">${a}</span>`);
+  s = replaceTex1(s, '\\mathbf', a => `<span class="bf">${renderMathTex(a)}</span>`);
+  s = replaceTex1(s, '\\mathbb', a => `<span class="op">${BB_MAP[a.trim()] || a}</span>`);
+  s = replaceTex1(s, '\\mathcal', a => `<span class="op">${CAL_MAP[a.trim()] || a}</span>`);
+  s = replaceTex1(s, '\\hat', a => `${renderMathTex(a)}&#770;`);
+  s = replaceTex1(s, '\\bar', a => `${renderMathTex(a)}&#772;`);
+  s = replaceTex1(s, '\\vec', a => `${renderMathTex(a)}&#8407;`);
+  s = replaceScriptGroup(s, '^', 'sup');
+  s = replaceScriptGroup(s, '_', 'sub');
+  s = s.replace(/\\[a-zA-Z]+/g, m => (Object.prototype.hasOwnProperty.call(TEX_SYMS, m) ? TEX_SYMS[m] : m.slice(1)));
+  s = s.replace(/\\,/g, '&thinsp;').replace(/\\;/g, '&nbsp;').replace(/\\ /g, '&nbsp;').replace(/\\!/g, '');
+  s = s.replace(/\|\|/g, '‖');
+  s = s.replace(/\^([A-Za-z0-9α-ωΑ-Ω∞±\*+])/g, '<sup>$1</sup>');
+  s = s.replace(/_([A-Za-z0-9α-ωΑ-Ω])/g, '<sub>$1</sub>');
+  return s;
+}
+const M = s => `<span class="m">${renderMathTex(s)}</span>`;
+const VEC = arr => `<span class="vec">${arr.map(x => `<span>${renderMathTex(x)}</span>`).join('')}</span>`;
+const MAT = rows => `<span class="mat" style="grid-template-columns:repeat(${rows[0].length},auto)">${rows.flat().map(x => `<span>${renderMathTex(x)}</span>`).join('')}</span>`;
+
+// ============================================================================
+// 2. STATE, STORAGE & UTILITIES
+// ============================================================================
+const STORE_KEY = 'omega_ode_module3_v1';
+let state = loadState();
+let activeTab = 'book';
+let currentPage = 0; // 0..27
+let activeLab = 'slope';
+let resetArmed = false;
+let animFrameId = null;
+
+let quiz = {
+  active: false, mode: 'unit', unitIdx: 0, questions: [], idx: 0,
+  correct: 0, answered: false, chosen: -1, showHint: false, finished: false,
+  timerSec: 0, timerId: null
+};
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORE_KEY);
+    if (raw) return JSON.parse(raw);
+  } catch (e) {}
+  return { xp: 0, streak: 0, solved: 0, correct: 0, readPages: {}, microDone: {}, missed: [] };
+}
+function saveState() {
+  try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (e) {}
+}
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(window._tId);
+  window._tId = setTimeout(() => t.classList.remove('show'), 2500);
+}
+function updateHUD() {
+  const lvl = Math.floor(state.xp / 250) + 1;
+  const acc = state.solved > 0 ? Math.round((state.correct / state.solved) * 100) : 0;
+  document.getElementById('hudXP').textContent = state.xp + ' XP';
+  document.getElementById('hudLvl').textContent = 'Lv. ' + lvl;
+  document.getElementById('hudStreak').textContent = state.streak;
+  document.getElementById('hudSolved').textContent = state.solved;
+  document.getElementById('hudAcc').textContent = acc + '%';
+}
+function confirmReset() {
+  const btn = document.getElementById('resetBtn');
+  if (!resetArmed) {
+    resetArmed = true;
+    btn.textContent = 'Emin misin? (Tıkla)';
+    setTimeout(() => { resetArmed = false; btn.textContent = 'Sıfırla'; }, 3500);
+    return;
+  }
+  resetArmed = false;
+  btn.textContent = 'Sıfırla';
+  stopTimer();
+  stopAnim();
+  state = { xp: 0, streak: 0, solved: 0, correct: 0, readPages: {}, microDone: {}, missed: [] };
+  saveState(); updateHUD(); renderWorkspace();
+  showToast('Diferansiyel Denklemler ilerlemesi sıfırlandı.');
+}
+function stopTimer() { if (quiz.timerId) { clearInterval(quiz.timerId); quiz.timerId = null; } }
+function stopAnim() { if (animFrameId) { cancelAnimationFrame(animFrameId); animFrameId = null; } }
+const rInt = (a, b) => Math.floor(Math.random() * (b - a + 1)) + a;
+const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+const shuffle = arr => {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+};
+
+// ============================================================================
+// 3. INLINE SVG DIAGRAMS FOR ODE & PDE TEXTBOOK
+// ============================================================================
+function getSVG(kind) {
+  const wrap = (inner, cap) => `<figure class="svg-frame"><svg viewBox="0 0 420 175" style="width:100%;max-width:460px;height:auto;">${inner}</svg><figcaption>${cap}</figcaption></figure>`;
+  switch (kind) {
+    case 'slope_field':
+      return wrap(`
+        <line x1="30" y1="145" x2="395" y2="145" stroke="#334155" stroke-width="1.5"/>
+        <line x1="60" y1="15" x2="60" y2="160" stroke="#334155" stroke-width="1.5"/>
+        <line x1="75" y1="125" x2="95" y2="115" stroke="#475569" stroke-width="1.6"/>
+        <line x1="125" y1="100" x2="145" y2="82" stroke="#475569" stroke-width="1.6"/>
+        <line x1="175" y1="70" x2="195" y2="48" stroke="#475569" stroke-width="1.6"/>
+        <line x1="225" y1="45" x2="245" y2="38" stroke="#475569" stroke-width="1.6"/>
+        <line x1="275" y1="36" x2="295" y2="36" stroke="#475569" stroke-width="1.6"/>
+        <line x1="325" y1="36" x2="345" y2="36" stroke="#475569" stroke-width="1.6"/>
+        <line x1="60" y1="36" x2="390" y2="36" stroke="#f59e0b" stroke-width="1.4" stroke-dasharray="5,4"/>
+        <path d="M 60 135 C 125 130 155 42 250 38 L 385 36" fill="none" stroke="#10b981" stroke-width="3"/>
+        <path d="M 60 18 C 120 30 190 35 385 36" fill="none" stroke="#38bdf8" stroke-width="2.2" stroke-dasharray="4,3"/>
+        <text x="315" y="28" fill="#f59e0b" font-size="11" font-family="Georgia">K (Taşıma Kapasitesi)</text>
+        <text x="152" y="118" fill="#10b981" font-size="11" font-family="Georgia">y' = r y (1 - y/K)</text>
+      `, 'Şekil 1: Eğim alanı ve Lojistik büyüme eğrilerinin denge çizgisi y = K’ya yakınsaması.');
+    case 'damped_osc':
+      return wrap(`
+        <line x1="25" y1="88" x2="395" y2="88" stroke="#334155" stroke-width="1.5"/>
+        <line x1="45" y1="18" x2="45" y2="158" stroke="#334155" stroke-width="1.5"/>
+        <path d="M 45 25 Q 140 50 390 83" fill="none" stroke="#f59e0b" stroke-width="1.4" stroke-dasharray="4,3"/>
+        <path d="M 45 151 Q 140 126 390 93" fill="none" stroke="#f59e0b" stroke-width="1.4" stroke-dasharray="4,3"/>
+        <path d="M 45 25 C 70 25 80 144 105 144 C 130 144 142 48 168 48 C 194 48 208 118 234 118 C 260 118 275 68 302 68 C 328 68 345 100 390 88" fill="none" stroke="#10b981" stroke-width="2.8"/>
+        <path d="M 45 25 C 85 52 135 80 390 87" fill="none" stroke="#38bdf8" stroke-width="2.2"/>
+        <text x="242" y="34" fill="#10b981" font-size="11">Az Sönümlü (Underdamped)</text>
+        <text x="242" y="50" fill="#38bdf8" font-size="11">Kritik Sönümlü (Critical)</text>
+        <text x="115" y="164" fill="#f59e0b" font-size="11" font-family="Georgia">Zarf: ±A e^(−αt)</text>
+      `, 'Şekil 2: 2. Mertebe sönümlü salınıcıda üstel zarf altında salınım ve kritik sönüm karşılaştırması.');
+    case 'laplace_bridge':
+      return wrap(`
+        <rect x="20" y="25" width="145" height="46" rx="10" fill="rgba(16,185,129,0.16)" stroke="#10b981" stroke-width="2"/>
+        <text x="34" y="45" fill="#fff" font-size="11.5" font-weight="bold">Zaman Uzayı ODE</text>
+        <text x="36" y="61" fill="#6ee7b7" font-size="10.5" font-family="monospace">y'' + ay' + by = f(t)</text>
+        <rect x="255" y="25" width="145" height="46" rx="10" fill="rgba(56,189,248,0.16)" stroke="#38bdf8" stroke-width="2"/>
+        <text x="268" y="45" fill="#fff" font-size="11.5" font-weight="bold">s-Uzayı Cebir</text>
+        <text x="271" y="61" fill="#7dd3fc" font-size="10.5" font-family="monospace">(s²+as+b)Y(s) = F(s)</text>
+        <rect x="255" y="112" width="145" height="44" rx="10" fill="rgba(167,139,250,0.16)" stroke="#a78bfa" stroke-width="2"/>
+        <text x="275" y="138" fill="#ddd6fe" font-size="11.5" font-weight="bold">Basit Kesirler Y(s)</text>
+        <rect x="20" y="112" width="145" height="44" rx="10" fill="rgba(245,158,11,0.16)" stroke="#f59e0b" stroke-width="2"/>
+        <text x="45" y="138" fill="#fcd34d" font-size="12" font-weight="bold">Çözüm: y(t)</text>
+        <line x1="165" y1="48" x2="255" y2="48" stroke="#10b981" stroke-width="2.5"/>
+        <text x="190" y="40" fill="#10b981" font-size="12" font-family="Georgia">ℒ{·} →</text>
+        <line x1="327" y1="71" x2="327" y2="112" stroke="#38bdf8" stroke-width="2.2"/>
+        <line x1="255" y1="134" x2="165" y2="134" stroke="#f59e0b" stroke-width="2.5"/>
+        <text x="184" y="126" fill="#f59e0b" font-size="12" font-family="Georgia">← ℒ⁻¹{·}</text>
+      `, 'Şekil 3: Laplace Dönüşümü köprüsü — kalkülüsü cebire çevirip ters dönüşümle geri döner.');
+    case 'trace_det':
+      return wrap(`
+        <line x1="35" y1="145" x2="385" y2="145" stroke="#94a3b8" stroke-width="1.6"/>
+        <line x1="210" y1="15" x2="210" y2="165" stroke="#94a3b8" stroke-width="1.6"/>
+        <path d="M 65 30 Q 210 260 355 30" fill="none" stroke="#f59e0b" stroke-width="2.2"/>
+        <text x="348" y="140" fill="#94a3b8" font-size="11">tr(A)</text>
+        <text x="216" y="25" fill="#94a3b8" font-size="11">det(A)</text>
+        <text x="115" y="55" fill="#10b981" font-size="11" font-weight="bold">Kararlı Spiral</text>
+        <text x="235" y="55" fill="#f43f5e" font-size="11" font-weight="bold">Kararsız Spiral</text>
+        <text x="48" y="122" fill="#38bdf8" font-size="11">Kararlı Düğüm</text>
+        <text x="285" y="122" fill="#a78bfa" font-size="11">Kararsız Düğüm</text>
+        <text x="160" y="165" fill="#f59e0b" font-size="11.5" font-weight="bold">Eyer Noktası (det &lt; 0)</text>
+      `, 'Şekil 4: Trace-Determinant Parabolü (Δ = tr² − 4det = 0) ile 2D faz portrelerinin tam sınıflandırması.');
+    case 'fourier_gibbs':
+      return wrap(`
+        <line x1="30" y1="90" x2="390" y2="90" stroke="#334155" stroke-width="1.5"/>
+        <polyline points="40,135 40,45 210,45 210,135 380,135 380,45" fill="none" stroke="#64748b" stroke-width="2" stroke-dasharray="4,3"/>
+        <path d="M 40 90 C 48 25 56 54 68 42 C 85 50 110 43 135 46 C 160 43 185 52 198 34 C 206 55 212 152 222 146 C 235 128 265 138 295 134 C 330 137 362 128 372 148" fill="none" stroke="#10b981" stroke-width="2.5"/>
+        <circle cx="51" cy="36" r="5" fill="none" stroke="#f43f5e" stroke-width="2"/>
+        <text x="64" y="28" fill="#fda4af" font-size="11">Gibbs Aşımı (~%9)</text>
+        <text x="235" y="75" fill="#10b981" font-size="11" font-family="Georgia">S_N(x) = (4/π) ∑ sin((2k-1)x)/(2k-1)</text>
+      `, 'Şekil 5: Kare dalganın Fourier serisi yaklaşımı ve süreksizlik kenarındaki %9 Gibbs olgusu.');
+    case 'pde_heat_wave':
+      return wrap(`
+        <line x1="35" y1="145" x2="385" y2="145" stroke="#475569" stroke-width="2"/>
+        <path d="M 35 145 Q 210 -20 385 145" fill="none" stroke="#f43f5e" stroke-width="2.5"/>
+        <path d="M 35 145 Q 210 40 385 145" fill="none" stroke="#f59e0b" stroke-width="2.3"/>
+        <path d="M 35 145 Q 210 95 385 145" fill="none" stroke="#38bdf8" stroke-width="2.1"/>
+        <path d="M 35 145 Q 210 128 385 145" fill="none" stroke="#10b981" stroke-width="2"/>
+        <text x="275" y="40" fill="#f43f5e" font-size="11">t = 0 (Başlangıç)</text>
+        <text x="275" y="65" fill="#f59e0b" font-size="11">t = 1 (Soğuma)</text>
+        <text x="275" y="96" fill="#38bdf8" font-size="11">t = 3</text>
+        <text x="275" y="128" fill="#10b981" font-size="11">t → ∞ (u → 0)</text>
+      `, 'Şekil 6: 1D Isı Denklemi — yüksek frekanslı keskin modlar e^(−αn²π²t/L²) hızıyla hızla düzleşir.');
+    default:
+      return '';
+  }
+}
+
+// ============================================================================
+// 4. TEXTBOOK DATA: 7 UNITS x 4 PAGES = 28 ORIGINAL PAGES
+// ============================================================================
+const UNITS = [
+  'Ünite 1: 1. Mertebe ODE & Eğim Alanları',
+  'Ünite 2: 2. Mertebe ODE, Salınıcılar & Rezonans',
+  'Ünite 3: Laplace Dönüşümü & Konvolüsyon',
+  'Ünite 4: Lineer Sistemler & Faz Düzlemi',
+  'Ünite 5: Kuvvet Serileri, Bessel & Legendre',
+  'Ünite 6: Fourier Serileri & Sturm-Liouville',
+  'Ünite 7: PDE (Isı/Dalga/Laplace) & Neural ODE'
+];
+
+const PAGES = [
+  // UNIT 1 (0..3)
+  {
+    u:0, title:'1. Diferansiyel Denklem, Eğim Alanı & Varlık-Teklik', svg:'slope_field',
+    intuition:`Doğanın yasaları bize doğrudan "konum nedir?" diye söylemez; "değişim hızı nedir?" diye söyler (Newton ${M('m y\'\' = F')}, soğuma yasası ${M('T\' = -k(T-T_0)')}). Bir 1. mertebe ODE (${M('y\' = f(t, y)')}) düzlemdeki her ${M('(t, y)')} noktasına küçük bir eğim oku koyar (<strong>Eğim Alanı / Slope Field</strong>); çözüm eğrisi bu okları teğet olarak takip eden yörüngedir!`,
+    def:`Başlangıç Değer Problemi (IVP): ${M('y\' = f(t, y)')}, ${M('y(t_0) = y_0')}.<br><strong>Picard-Lindelöf (Varlık-Teklik) Teoremi:</strong> Eğer ${M('f(t, y)')} ve ${M('\\frac{\\partial f}{\\partial y}')} fonksiyonları ${M('(t_0, y_0)')} civarında sürekli ise, bu noktadan geçen <strong>tek bir</strong> yerel çözüm vardır.`,
+    proof:`Teklik (uniqueness) geometrik olarak şu demektir: İki farklı çözüm eğrisi düzlemde <strong>asla birbirini kesemez</strong>! Eğer kesişselerdi kesişim noktasından iki farklı gelecek çıkardı.`,
+    example:`${M('y\' = y^{1/3}, \\; y(0) = 0')} için ${M('\\frac{\\partial f}{\\partial y} = \\frac{1}{3}y^{-2/3}')}, ${M('y=0')}'da tanımsızdır! Bu yüzden hem ${M('y(t)=0')} hem ${M('y(t)=(\\frac{2}{3}t)^{3/2}')} çözümdür (teklik bozuldu!).`,
+    trap:`ODE mertebesi (order), denklemde görünen <strong>en yüksek türev derecesidir</strong>; üssü değildir! ${M('(y\')^4 + y = 0')} 4. mertebe değil, <strong>1. mertebe</strong> (lineer olmayan) bir ODE'dir!`,
+    microQ:`Picard-Lindelöf teoremine göre ${M('y\' = f(t,y)')} denkleminin çözümünün yerel olarak TEK olması için ${M('f')} dışında hangisinin sürekliliği gerekir?`,
+    microOpts:['∂f / ∂y','∂f / ∂t','f²(t,y)','∫ f dt'], microAns:0
+  },
+  {
+    u:0, title:'2. Değişkenlerine Ayrılabilir ODE & Lojistik Büyüme', svg:'slope_field',
+    intuition:`En temel çözüm tekniği: tüm ${M('y')}'leri ${M('dy')} ile sola, tüm ${M('t')}'leri ${M('dt')} ile sağa toplayıp iki tarafın integralini almak. Gerçek dünyada kaynaklar sınırlı olduğundan nüfus sonsuza gitmez; <strong>Lojistik Denklem</strong> ile taşıma kapasitesine (${M('K')}) oturur.`,
+    def:`Ayrılabilir Form: ${M('\\frac{dy}{dt} = g(t) h(y) \\implies \\int \\frac{dy}{h(y)} = \\int g(t)\\,dt + C')}.<br>Lojistik Denklem: ${M('\\frac{dy}{dt} = r y \\left(1 - \\frac{y}{K}\\right)')}.`,
+    proof:`Lojistik denklemde ${M('y=0')} (kararsız) ve ${M('y=K')} (kararlı) iki denge çözümü vardır. Basit kesirlerle entegre edilince meşhur <strong>Sigmoid</strong> eğrisi elde edilir: ${M('y(t) = \\frac{K}{1 + A e^{-rt}}')}.`,
+    example:`${M('y\' = 2t y, \\; y(0) = 3')} ⇒ ${M('\\int \\frac{dy}{y} = \\int 2t\\,dt \\implies \\ln|y| = t^2 + C \\implies y(t) = 3 e^{t^2}')}.`,
+    trap:`${M('h(y) = 0')} köklerine bölerken <strong>tekil (sabit) çözümleri kaybetme</strong>! Örneğin ${M('y\' = y^2')} çözerken ${M('y = 0')} daima bir çözümdür; ama ${M('y = -1/(t+C)')} formülünde hiçbir sonlu C için elde edilemez!`,
+    microQ:`Lojistik denklem ${M('y\' = r y(1 - y/K)')} için ${M('0 < y(0) < K')} başlangıcında ${M('t \\to \\infty')} iken ${M('y(t)')} nereye yakınsar?`,
+    microOpts:['K (Taşıma Kapasitesi)','0','∞','K / 2'], microAns:0
+  },
+  {
+    u:0, title:'3. 1. Mertebe Lineer ODE & İntegrasyon Çarpanı', svg:'slope_field',
+    intuition:`${M('y\' + p(t)y = q(t)')} denklemi ayrılabilir değildir. Ama tüm denklemi sihirli bir ${M('\\mu(t)')} fonksiyonuyla çarparsak sol taraf tam olarak çarpım türevine ${M('(\\mu y)\'')} dönüşür ve tek integralde çözülür!`,
+    def:`Standart Form: ${M('y\' + p(t) y = q(t)')}.<br><strong>İntegrasyon Çarpanı:</strong> ${M('\\mu(t) = e^{\\int p(t)\\,dt}')}.<br>Çözüm: ${M('y(t) = \\frac{1}{\\mu(t)}\\left(\\int \\mu(t) q(t)\\,dt + C\\right)')}.`,
+    proof:`${M('(\\mu y)\' = \\mu y\' + \\mu\' y')} olmasını istiyoruz. Denklemin sol tarafı ${M('\\mu y\' + \\mu p(t) y')} olduğundan ${M('\\mu\' = \\mu p(t) \\implies \\mu(t) = e^{\\int p(t)\\,dt}')}!`,
+    example:`${M('t y\' + 2y = 4t^2')} ⇒ Önce ${M('t')}'ye böl: ${M('y\' + \\frac{2}{t}y = 4t')}. ${M('\\mu = e^{\\int \\frac{2}{t}dt} = t^2')}. ${M('(t^2 y)\' = 4t^3 \\implies t^2 y = t^4 + C \\implies y = t^2 + \\frac{C}{t^2}')}.`,
+    trap:`EN SIK VİZE HATASI: İntegrasyon çarpanını bulmadan önce ${M('y\'')} katsayısını <strong>mutlaka 1 yap</strong> (standart forma getir)! Ayrıca ${M('+C')} sabitini ${M('1/\\mu(t)')} ile çarpmayı asla unutma!`,
+    microQ:`${M('y\' + 3y = e^{-t}')} lineer ODE'sinin integrasyon çarpanı ${M('\\mu(t)')} nedir?`,
+    microOpts:['e^(3t)','e^(-3t)','3t','e^(t)'], microAns:0
+  },
+  {
+    u:0, title:'4. Tam (Exact) Denklemler, Bernoulli & Homojen Dönüşümler', svg:'slope_field',
+    intuition:`Calculus II'deki korunumlu vektör alanlarını hatırla! Eğer ${M('M(x,y)\\,dx + N(x,y)\\,dy = 0')} ifadesi bir potansiyel fonksiyonun ${M('dF = F_x\\,dx + F_y\\,dy')} tam diferansiyeli ise, çözüm doğrudan seviye eğrileri ${M('F(x,y) = C')} olur.`,
+    def:`<strong>Tamlık Testi:</strong> ${M('\\frac{\\partial M}{\\partial y} = \\frac{\\partial N}{\\partial x}')}.<br><strong>Bernoulli Denklemi:</strong> ${M('y\' + p(x)y = q(x)y^n')} ⇒ ${M('v = y^{1-n}')} dönüşümüyle lineer olur!<br>Homojen Form: ${M('y\' = F(y/x)')} ⇒ ${M('v = y/x')} dönüşümüyle ayrılabilir olur.`,
+    proof:`Bernoulli'de ${M('v = y^{1-n}')} alınırsa ${M('v\' = (1-n)y^{-n}y\'')} olur; denklem ${M('y^n')}'ye bölününce ${M('v')} cinsinden saf 1. mertebe lineer ODE'ye dönüşür.`,
+    example:`${M('(2xy + 3)\\,dx + (x^2 - 1)\\,dy = 0')}: ${M('M_y = 2x = N_x')} (Tam!). ${M('F = x^2y + 3x + g(y)')}, ${M('F_y = x^2 + g\'(y) = x^2 - 1 \\implies g(y) = -y')}. Çözüm: ${M('x^2y + 3x - y = C')}.`,
+    trap:`Tam denklemde son cevabı ${M('F(x,y)')} olarak bırakma; eşittir sabit (${M('= C')}) yazmalısın! Bernoulli'de dönüşüm ${M('v = y^n')} DEĞİL, ${M('v = y^{1-n}')}'dir!`,
+    microQ:`${M('y\' + y = x y^3')} Bernoulli denklemini lineerleştirmek için hangi dönüşüm yapılır?`,
+    microOpts:['v = y⁻²','v = y³','v = y²','v = 1/y'], microAns:0
+  },
+
+  // UNIT 2 (4..7)
+  {
+    u:1, title:'5. Süperpozisyon İlkesi ve Wronskian Determinantı', svg:'damped_osc',
+    intuition:`2. mertebe lineer homojen ODE (${M('y\'\' + p(t)y\' + q(t)y = 0')}) çözümleri 2 boyutlu bir vektör uzayı oluşturur (Modül 1: Lineer Cebir!). Yani genel çözümü yazmak için birbirinden lineer bağımsız <strong>tam 2 temel çözüm (${M('y_1, y_2')})</strong> bulmamız gerekir.`,
+    def:`Süperpozisyon: ${M('y_1, y_2')} çözümse ${M('y = c_1 y_1 + c_2 y_2')} de çözümdür.<br><strong>Wronskian:</strong> ${M('W(y_1, y_2)(t) = \\det')} ${MAT([['y_1','y_2'],["y_1'","y_2'"]])} ${M('= y_1 y_2\' - y_2 y_1\'')}.<br><strong>Abel Formülü:</strong> ${M('W(t) = W(t_0) e^{-\\int_{t_0}^t p(s)\\,ds}')}.`,
+    proof:`Abel formülü şaşırtıcı bir gerçeği ispatlar: ${M('e^{-\\int p}')} asla sıfır olamayacağından, iki çözümün Wronskian'ı bir aralıkta ya <strong>her yerde sıfırdan farklıdır</strong> (bağımsız) ya da <strong>özdeş olarak 0</strong>'dır!`,
+    example:`${M('y_1 = e^{2t}, y_2 = e^{3t}')} için ${M('W = e^{2t}(3e^{3t}) - e^{3t}(2e^{2t}) = e^{5t} \\neq 0')} ⇒ Lineer bağımsız temel çözüm seti.`,
+    trap:`Süperpozisyon ilkesi YALNIZCA <strong>lineer ve homojen</strong> denklemler için geçerlidir! ${M('y\'\' + y = 1')} için iki çözümün toplamı ${M('y_1 + y_2')} sağ tarafı 2 yapar, çözüm olmaz!`,
+    microQ:`${M('y\'\' + 4y\' + 5y = 0')} denkleminin iki çözümü için Abel formülüne göre Wronskian ${M('W(t)')} hangi fonksiyona orantılıdır?`,
+    microOpts:['e^(-4t)','e^(4t)','e^(-5t)','Sabit'], microAns:0
+  },
+  {
+    u:1, title:'6. Sabit Katsayılı Homojen ODE (3 Kök Durumu)', svg:'damped_osc',
+    intuition:`${M('a y\'\' + b y\' + c y = 0')} denkleminde hangi fonksiyonun türevleri kendisinin katıdır? Üstel fonksiyon ${M('y = e^{rt}')}! Bunu yerine koyunca kalkülüs bir anda lise 2. derece denklemine (Karakteristik Denklem) dönüşür.`,
+    def:`Karakteristik Denklem: ${M('a r^2 + b r + c = 0')}.<br>1) Farklı reel kökler ${M('r_1 \\neq r_2')}: ${M('y = c_1 e^{r_1 t} + c_2 e^{r_2 t}')}.<br>2) Çift katlı kök ${M('r_1 = r_2 = r')}: ${M('y = (c_1 + c_2 t) e^{rt}')}.<br>3) Kompleks kökler ${M('r = \\alpha \\pm i\\beta')}: ${M('y = e^{\\alpha t}(c_1\\cos\\beta t + c_2\\sin\\beta t)')}.`,
+    proof:`Kompleks durumda Euler formülü ${M('e^{(\\alpha + i\\beta)t} = e^{\\alpha t}(\\cos\\beta t + i\\sin\\beta t)')} reel ve sanal kısımları ayrı ayrı iki reel bağımsız çözüm verir!`,
+    example:`${M('y\'\' - 4y\' + 13y = 0')} ⇒ ${M('r = \\frac{4 \\pm \\sqrt{16 - 52}}{2} = 2 \\pm 3i')} ⇒ ${M('y(t) = e^{2t}(c_1\\cos 3t + c_2\\sin 3t)')}.`,
+    trap:`Çift katlı kök (${M('\\Delta = 0')}) çıktığında ${M('c_1 e^{rt} + c_2 e^{rt}')} yazmak YANLIŞTIR (sadece 1 bağımsız çözüm!). İkinci bağımsız çözüm için mutlaka ${M('t')} ile çarp: ${M('c_2 t e^{rt}')}!`,
+    microQ:`${M('y\'\' - 6y\' + 9y = 0')} denkleminin genel çözümü hangisidir?`,
+    microOpts:['(c₁ + c₂t) e^(3t)','c₁ e^(3t) + c₂ e^(-3t)','e^(3t)(c₁ cos t + c₂ sin t)','c₁ e^(9t) + c₂'], microAns:0
+  },
+  {
+    u:1, title:'7. Sönümlü Harmonik Salınıcı & Fiziksel Rejimler', svg:'damped_osc',
+    intuition:`Araç amortisörü, RLC elektrik devresi veya rüzgardaki gökdelen — hepsi ${M('m y\'\' + c y\' + k y = 0')} denklemine uyar! Sönümleme katsayısı ${M('c')}'nin kritik değere (${M('2\\sqrt{mk}')}) göre büyüklüğü sistemin salınıp salınmayacağını belirler.`,
+    def:`${M('m y\'\' + c y\' + k y = 0')}, doğal frekans ${M('\\omega_0 = \\sqrt{k/m}')}, sönüm oranı ${M('\\zeta = \\frac{c}{2\\sqrt{mk}}')}.<br>• ${M('\\zeta < 1')} (${M('c^2 < 4mk')}): <strong>Az Sönümlü (Underdamped)</strong> — sönümlü salınım.<br>• ${M('\\zeta = 1')} (${M('c^2 = 4mk')}): <strong>Kritik Sönümlü</strong> — salınımsız en hızlı dönüş.<br>• ${M('\\zeta > 1')} (${M('c^2 > 4mk')}): <strong>Aşırı Sönümlü (Overdamped)</strong> — ağır yavaş dönüş.`,
+    proof:`Az sönümlü durumda sözde-frekans ${M('\\omega_d = \\omega_0\\sqrt{1 - \\zeta^2} < \\omega_0')} olur; yani sürtünme salınımı her zaman biraz yavaşlatır.`,
+    example:`${M('m=1, k=9')} olan bir amortisörde salınımsız en hızlı sönümleme (kritik sönüm) için ${M('c = 2\\sqrt{1\\cdot 9} = 6')} seçilmelidir.`,
+    trap:`Aşırı sönümlü bir sistem kritik sönümlüden daha hızlı durmaz! Aksine kökü sıfıra daha yakın olan yavaş üstel terim yüzünden dengeye daha geç döner.`,
+    microQ:`${M('m = 1, k = 16')} yay-kütle sisteminin kritik sönümlü olması için sönümleme katsayısı ${M('c')} kaç olmalıdır?`,
+    microOpts:['8','4','16','32'], microAns:0
+  },
+  {
+    u:1, title:'8. Zorlamalı Salınımlar, Rezonans & Parametrelerin Değişimi', svg:'damped_osc',
+    intuition:`Sisteme dışarıdan bir kuvvet ${M('g(t)')} etki ederse tam çözüm ${M('y = y_h + y_p')} (Homojen + Özel Çözüm) olur. Eğer dış zorlama frekansı ${M('\\omega')}, sönümsüz sistemin doğal frekansı ${M('\\omega_0')}'a eşitlenirse genlik zamanla sınırsız büyür: <strong>Saf Rezonans!</strong>`,
+    def:`Belirsiz Katsayılar: ${M('g(t)')} polinom, ${M('e^{at}')}, ${M('\\cos/\\sin')} ise aynı tipte ${M('y_p')} dene; eğer ${M('y_h')} ile çakışıyorsa ${M('t')} (veya ${M('t^2')}) ile çarp!<br><strong>Parametrelerin Değişimi (Genel Yöntem):</strong><br>${M('y_p = -y_1\\int \\frac{y_2 g}{W}\\,dt + y_2\\int \\frac{y_1 g}{W}\\,dt')}.`,
+    proof:`${M('y\'\' + \\omega_0^2 y = F_0 \\cos(\\omega_0 t)')} denkleminde ${M('\\cos(\\omega_0 t)')} zaten homojen çözüm olduğundan ${M('y_p = A t \\sin(\\omega_0 t)')} denenir ve ${M('t')} çarpanı yüzünden genlik sonsuza patlar (Tacoma Narrows Köprüsü!).`,
+    example:`${M('y\'\' + y = \\sec t')} denkleminde ${M('\\sec t')} için belirsiz katsayılar ÇALIŞMAZ; Parametrelerin Değişimi (${M('W = 1')}) ile ${M('y_p = \\cos t \\ln|\\cos t| + t\\sin t')} bulunur.`,
+    trap:`Parametrelerin Değişimi formülünü kullanmadan önce ${M('y\'\'')} katsayısının <strong>1 olduğundan</strong> emin ol (değilse ${M('g(t)')}'yi baştaki katsayıya böl)!`,
+    microQ:`${M('y\'\' + 9y = \\cos(3t)')} denkleminde belirsiz katsayılar yöntemiyle doğru ${M('y_p')} denemesi hangisidir?`,
+    microOpts:['t(A cos 3t + B sin 3t)','A cos 3t + B sin 3t','A cos 3t','A t² cos 3t'], microAns:0
+  },
+
+  // UNIT 3 (8..11)
+  {
+    u:2, title:'9. Laplace Dönüşümü Tanımı & Temel Tablo', svg:'laplace_bridge',
+    intuition:`Mühendisliğin (elektrik, kontrol, robotik) süper gücü! Laplace dönüşümü zaman uzayındaki (${M('t')}) türev ve integralleri, frekans/karmaşık ${M('s')} uzayında basit çarpma ve bölmeye çevirir.`,
+    def:`Tanım: ${M('\\mathcal{L}\\{f(t)\\} = F(s) = \\int_0^\\infty e^{-st} f(t)\\,dt')}.<br>Temel Çiftler: ${M('\\mathcal{L}\\{1\\} = \\frac{1}{s}')}, &nbsp; ${M('\\mathcal{L}\\{t^n\\} = \\frac{n!}{s^{n+1}}')}, &nbsp; ${M('\\mathcal{L}\\{e^{at}\\} = \\frac{1}{s-a}')},<br>${M('\\mathcal{L}\\{\\sin(\\omega t)\\} = \\frac{\\omega}{s^2+\\omega^2}')}, &nbsp; ${M('\\mathcal{L}\\{\\cos(\\omega t)\\} = \\frac{s}{s^2+\\omega^2}')}.`,
+    proof:`${M('\\mathcal{L}\\{e^{at}\\} = \\int_0^\\infty e^{-(s-a)t}\\,dt = \\left[-\\frac{e^{-(s-a)t}}{s-a}\\right]_0^\\infty = \\frac{1}{s-a}')} (${M('s > a')} için yakınsak).`,
+    example:`s-Kaydırma (1. Öteleme Teoremi): ${M('\\mathcal{L}\\{e^{at} f(t)\\} = F(s-a)')}. Örneğin ${M('\\mathcal{L}\\{e^{2t}\\sin(3t)\\} = \\frac{3}{(s-2)^2 + 9}')}.`,
+    trap:`${M('\\sin(\\omega t)')} payında sabit ${M('\\omega')}, ${M('\\cos(\\omega t)')} payında değişken ${M('s')} vardır — ikisini sınav heyecanıyla asla karıştırma!`,
+    microQ:`${M('\\mathcal{L}\\{e^{-3t}\\cos(2t)\\}')} ifadesinin Laplace dönüşümü nedir?`,
+    microOpts:['(s + 3) / ((s + 3)² + 4)','2 / ((s + 3)² + 4)','(s - 3) / ((s - 3)² + 4)','s / (s² + 4)'], microAns:0
+  },
+  {
+    u:2, title:'10. Türevlerin Laplace’ı & IVP Çözümü', svg:'laplace_bridge',
+    intuition:`Laplace yönteminin en büyük avantajı: başlangıç koşullarını (${M('y(0), y\'(0)')}) çözümün en sonunda sabiti bulmak için beklemek yerine, en başta <strong>otomatik olarak denklemin içine gömmesidir</strong>!`,
+    def:`1. Türev: ${M('\\mathcal{L}\\{y\'\\} = s Y(s) - y(0)')}.<br>2. Türev: ${M('\\mathcal{L}\\{y\'\'\\} = s^2 Y(s) - s y(0) - y\'(0)')}.`,
+    proof:`${M('\\int_0^\\infty e^{-st} y\'(t)\\,dt')} ifadesine kısmi integral (${M('u = e^{-st}, dv = y\'dt')}) uygulandığında sınır terimi ${M('-y(0)')} ve kalan integral ${M('+sY(s)')} verir.`,
+    example:`${M('y\' + 2y = 0, \\; y(0) = 5')} ⇒ ${M('(sY - 5) + 2Y = 0 \\implies Y(s) = \\frac{5}{s+2} \\implies y(t) = 5e^{-2t}')}.`,
+    trap:`${M('\\mathcal{L}\\{y\'\'\\}')} formülünde ${M('-s y(0) - y\'(0)')} işaretlerinin ikisi de EKSİ'dir ve ${M('s')} çarpanı ${M('y\'(0)')}'ın değil ${M('y(0)')}'ın başındadır!`,
+    microQ:`${M('y(0) = 2')} ve ${M('y\'(0) = -3')} ise ${M('\\mathcal{L}\\{y\'\'\\}')} hangisine eşittir?`,
+    microOpts:['s²Y(s) - 2s + 3','s²Y(s) - 2s - 3','s²Y(s) + 2s - 3','s²Y(s) + 3s - 2'], microAns:0
+  },
+  {
+    u:2, title:'11. Birim Basamak (Heaviside) ve Dirac Delta (Dürtü)', svg:'laplace_bridge',
+    intuition:`Bir elektrik anahtarını ${M('t = c')} anında aniden açarsan (<strong>Birim Basamak ${M('u_c(t)')}</strong>) veya bir çekiçle tam ${M('t = c')} anında sonsuz kısa bir darbe vurursan (<strong>Dirac Delta ${M('\\delta(t-c)')}</strong>) klasik yöntemler tıkanır, ama Laplace bunları tek satırda çözer!`,
+    def:`2. Öteleme (Zaman Kaydırma): ${M('\\mathcal{L}\\{u_c(t) f(t-c)\\} = e^{-cs} F(s)')}.<br>Dirac Delta: ${M('\\int_0^\\infty \\delta(t-c) f(t)\\,dt = f(c)')}, &nbsp; ${M('\\mathcal{L}\\{\\delta(t-c)\\} = e^{-cs}')} (${M('\\mathcal{L}\\{\\delta(t)\\} = 1')}).`,
+    proof:`Dirac delta aslında birim basamak fonksiyonunun genelleştirilmiş türevidir (${M('u_c\'(t) = \\delta(t-c)')}); darbe süresi ${M('\\epsilon \\to 0')} iken yüksekliği ${M('1/\\epsilon \\to \\infty')}, alanı daima 1'dir.`,
+    example:`${M('\\mathcal{L}^{-1}\\{\\frac{e^{-2s}}{s^2+1}\\} = u_2(t) \\sin(t-2)')}. (Dikkat: ${M('\\sin(t)')} değil, ${M('\\sin(t-2)')}!).`,
+    trap:`EN KLASİK LAPLACE TUZAĞI: ${M('\\mathcal{L}\\{u_c(t) f(t)\\}')} hesaplarken ${M('f(t)')}'yi mutlaka ${M('(t-c)')} cinsinden yeniden yazmalısın! Örneğin ${M('u_2(t)\\cdot t = u_2(t)[(t-2) + 2]')}.`,
+    microQ:`${M('\\mathcal{L}\\{\\delta(t - 5)\\}')} ifadesinin Laplace dönüşümü nedir?`,
+    microOpts:['e^(-5s)','e^(-5s) / s','5 e^(-s)','1 / (s - 5)'], microAns:0
+  },
+  {
+    u:2, title:'12. Konvolüsyon Teoremi ve Transfer Fonksiyonu', svg:'laplace_bridge',
+    intuition:`İki Laplace dönüşümünün çarpımının (${M('F(s)G(s)')}) ters Laplace'ı basitçe ${M('f(t)g(t)')} DEĞİLDİR! Zaman uzayında özel bir kaydırmalı integral olan <strong>Konvolüsyon (${M('f * g')})</strong> işlemine karşılık gelir.`,
+    def:`Konvolüsyon: ${M('(f * g)(t) = \\int_0^t f(\\tau) g(t - \\tau)\\,d\\tau')}.<br><strong>Konvolüsyon Teoremi:</strong> ${M('\\mathcal{L}\\{f * g\\} = F(s) \\cdot G(s)')}.<br><strong>Transfer Fonksiyonu:</strong> ${M('H(s) = \\frac{Y(s)}{X(s)} = \\frac{1}{as^2 + bs + c}')} (sıfır başlangıç koşullarında).`,
+    proof:`Dürtü yanıtı ${M('h(t) = \\mathcal{L}^{-1}\\{H(s)\\}')} bir kez bilindiğinde, sisteme giren HERHANGİ bir ${M('x(t)')} sinyaline karşı çıktı ${M('y(t) = (h * x)(t)')} olur (LTI sistemlerin temel teoremi!).`,
+    example:`${M('\\mathcal{L}^{-1}\\{\\frac{1}{s(s-1)}\\}')} basit kesirsiz de çözülür: ${M('1 * e^t = \\int_0^t e^\\tau\\,d\\tau = e^t - 1')}.`,
+    trap:`${M('\\mathcal{L}\\{f(t) g(t)\\} \\neq F(s) G(s)')}! Çarpım s-uzayında değil, konvolüsyon s-uzayında çarpıma dönüşür!`,
+    microQ:`Bir LTI sistemin transfer fonksiyonunun kutupları (paydanın kökleri) sol yarı kompleks düzlemde (${M('\\Re(s) < 0')}) ise sistem hakkında ne söylenir?`,
+    microOpts:['Asimptotik kararlıdır (çözümler sönümlenir)','Kararsızdır (patlar)','Sürekli salınır','Doğrusal değildir'], microAns:0
+  },
+
+  // UNIT 4 (12..15)
+  {
+    u:3, title:'13. Lineer ODE Sistemleri (x\' = Ax) & Mertebe İndirgeme', svg:'trace_det',
+    intuition:`Av-avcı popülasyonları, birbirine bağlı yaylar veya çoklu kimyasal tanklar tek bir denklemle değil, birbirine kenetli <strong>ODE sistemleriyle</strong> modellenir. Ayrıca HER yüksek mertebe ODE, 1. mertebe bir vektör sistemine çevrilebilir!`,
+    def:`${M('y\'\' + p y\' + q y = 0')} için ${M('x_1 = y, \\; x_2 = y\'')} seçersek:<br>${VEC(["x_1'","x_2'"])} = ${MAT([[0,1],['-q','-p']])} ${VEC(['x_1','x_2'])} &nbsp; (${M('\\mathbf{x}\' = A\\mathbf{x}')}).`,
+    proof:`Bu dönüşüm sayesinde RK4 gibi tek bir sayısal çözücü, kaçıncı mertebe olursa olsun evrendeki tüm ODE'leri çözebilir!`,
+    example:`${M('y\'\' + 4y = 0')} sistemi ${M('A = ')} ${MAT([[0,1],[-4,0]])} matrisine dönüşür. Özdeğerleri ${M('\\lambda = \\pm 2i')} (saf salınım!).`,
+    trap:`Matrisin 2. satırına katsayıları yazarken sağ tarafa attığın için <strong>eksi işaretlerini</strong> (${M('-q, -p')}) koymayı unutma!`,
+    microQ:`${M('y\'\' + 5y\' + 6y = 0')} denkleminin eşdeğer 1. mertebe matrisi ${M('A')} hangisidir?`,
+    microOpts:['[[0, 1], [-6, -5]]','[[0, 1], [6, 5]]','[[0, 1], [-5, -6]]','[[1, 0], [-6, -5]]'], microAns:0
+  },
+  {
+    u:3, title:'14. Özdeğerler, Özvektörler ve Matris Üsteli (e^{At})', svg:'trace_det',
+    intuition:`Skaler ${M('x\' = ax')} denkleminin çözümü ${M('e^{at} x_0')} idi. Matris sistemi ${M('\\mathbf{x}\' = A\\mathbf{x}')} için çözüm birebir aynı zarafettedir: ${M('\\mathbf{x}(t) = e^{At} \\mathbf{x}_0')}! Burada Modül 1 (Lineer Cebir) ile Modül 3 tam birleşir.`,
+    def:`Özdeğer Çözümü: ${M('A\\mathbf{v} = \\lambda\\mathbf{v} \\implies \\mathbf{x}(t) = e^{\\lambda t}\\mathbf{v}')}.<br>Matris Üsteli: ${M('e^{At} = I + At + \\frac{A^2 t^2}{2!} + \\dots = S e^{\\Lambda t} S^{-1}')}.`,
+    proof:`${M('\\mathbf{x}(t) = e^{\\lambda t}\\mathbf{v}')} türetilirse ${M('\\mathbf{x}\' = \\lambda e^{\\lambda t}\\mathbf{v} = e^{\\lambda t}(A\\mathbf{v}) = A\\mathbf{x}')}! Köşegenleştirilebilir matriste ${M('e^{At}')} doğrudan ${M('e^{\\lambda_i t}')} köşegeninden hesaplanır.`,
+    example:`${M('A = ')} ${MAT([[3,0],[0,-2]])} için ${M('e^{At} = ')} ${MAT([['e^{3t}',0],[0,'e^{-2t}']])}.`,
+    trap:`TEKRARLI EKSİK ÖZVEKTÖR TUZAĞI: Eğer ${M('\\lambda')} çift katlı kök ve sadece 1 özvektör ${M('\\mathbf{v}')} varsa, 2. çözüm ${M('t e^{\\lambda t}\\mathbf{v}')} DEĞİL, ${M('e^{\\lambda t}(t\\mathbf{v} + \\mathbf{w})')} olur (${M('(A-\\lambda I)\\mathbf{w} = \\mathbf{v}')} genelleştirilmiş özvektör)!`,
+    microQ:`${M('A = ')} ${MAT([[2, 0],[0, -1]])} için ${M('\\mathbf{x}\' = A\\mathbf{x}, \\; \\mathbf{x}(0) = ')} ${VEC([3, 4])} çözümü nedir?`,
+    microOpts:['(3e^(2t), 4e^(-t))ᵀ','(3e^(-2t), 4e^(t))ᵀ','(4e^(2t), 3e^(-t))ᵀ','(3+2t, 4-t)ᵀ'], microAns:0
+  },
+  {
+    u:3, title:'15. 2D Faz Portreleri & Trace-Determinant Diyagramı', svg:'trace_det',
+    intuition:`2×2 bir sistemde (${M('\\mathbf{x}\' = A\\mathbf{x}')}) özdeğerleri tek tek hesaplamadan sadece <strong>Trace (${M('T = \\tr(A)')})</strong> ve <strong>Determinant (${M('D = \\det(A)')})</strong> bakarak tüm faz portresini 2 saniyede sınıflandırabilirsin!`,
+    def:`Karakteristik Denklem: ${M('\\lambda^2 - T\\lambda + D = 0')}, &nbsp; ${M('\\Delta = T^2 - 4D')}.<br>• ${M('D < 0')}: <strong>Eyer Noktası (Saddle)</strong> — daima kararsız.<br>• ${M('D > 0, T < 0')}: <strong>Kararlı</strong> (${M('\\Delta>0')} Düğüm, ${M('\\Delta<0')} Spiral).<br>• ${M('D > 0, T = 0')}: <strong>Merkez (Center)</strong> — kapalı elips yörüngeler.<br>• ${M('D > 0, T > 0')}: <strong>Kararsız</strong> (Düğüm veya Spiral).`,
+    proof:`${M('\\lambda_1 + \\lambda_2 = T')} ve ${M('\\lambda_1 \\lambda_2 = D')}. ${M('D < 0')} ise kökler zıt işaretlidir (biri içeri çeker, diğeri dışarı iter = Eyer!). ${M('D > 0')} ve ${M('T < 0')} ise tüm reel kısımlar negatiftir (her yörünge orijine çöker!).`,
+    example:`${M('A = ')} ${MAT([[-2, 1],[-5, 0]])}: ${M('T = -2 < 0')}, ${M('D = 5 > 0')}, ${M('\\Delta = 4 - 20 = -16 < 0')} ⇒ <strong>Kararlı Spiral</strong>!`,
+    trap:`${M('T = 0, D > 0')} (Merkez) durumu hassastır; lineer olmayan bir sisteme çok küçük bir sürtünme bile eklenirse merkez anında spirale dönüşebilir!`,
+    microQ:`2×2 bir matriste ${M('\\tr(A) = -4')} ve ${M('\\det(A) = 3')} ise orijindeki denge noktasının türü nedir?`,
+    microOpts:['Kararlı Düğüm (Stable Node)','Kararlı Spiral','Eyer Noktası (Saddle)','Merkez (Center)'], microAns:0
+  },
+  {
+    u:3, title:'16. Lineer Olmayan Sistemler, Jakobiyen & Lyapunov', svg:'trace_det',
+    intuition:`Gerçek hayat (sarkaç ${M('\\theta\'\' + \\sin\\theta = 0')}, Lotka-Volterra av-avcı, Lorenz kaosu) lineer değildir. Denge noktası (${M('f=0, g=0')}) civarında çok yakından bakarsak sistem düzleşir ve <strong>Jakobiyen Matrisi</strong> ile lineer gibi davranır!`,
+    def:`${M('x\' = f(x,y), \\; y\' = g(x,y)')} için <strong>Jakobiyen Matrisi:</strong><br>${M('J(x,y) = ')} ${MAT([['f_x','f_y'],['g_x','g_y']])}.<br><strong>Lyapunov Fonksiyonu ${M('V(x,y)')}:</strong> Pozitif tanımlı enerji benzeri ${M('V > 0')} için yörünge boyunca ${M('\\dot{V} = \\nabla V \\cdot \\mathbf{x}\' < 0')} ise denge kesin kararlıdır!`,
+    proof:`Hartman-Grobman Teoremi: Eğer ${M('J(x^*, y^*)')} özdeğerlerinin reel kısımları sıfırdan farklıysa (hiperbolik nokta), lineer olmayan sistemin yerel faz portresi lineer sistemle topolojik olarak aynıdır!`,
+    example:`Sönümsüz sarkaçta ${M('V(\\theta, \\omega) = \\frac{1}{2}\\omega^2 + (1 - \\cos\\theta)')} mekanik enerjidir; sürtünme eklenince ${M('\\dot{V} = -c\\omega^2 \\le 0')} olur ve sarkaç dibe oturur.`,
+    trap:`Lineerizasyon ${M('\\Re(\\lambda) = 0')} (Merkez) durumunda kesin karar veremez; o zaman yüksek mertebe terimler veya Lyapunov fonksiyonu gerekir!`,
+    microQ:`Lineerizasyonda Jakobiyen matrisi ${M('J')} hangi noktada değerlendirilir?`,
+    microOpts:['Denge (kritik) noktalarında (x\'=0, y\'=0)','Yalnızca (1,1) noktasında','t = ∞ iken','Rastgele bir noktada'], microAns:0
+  },
+
+  // UNIT 5 (16..19)
+  {
+    u:4, title:'17. Adi Noktalar Civarında Kuvvet Serisi Çözümleri', svg:'fourier_gibbs',
+    intuition:`${M('y\'\' - x y = 0')} (Airy denklemi — kuantum ve optikte çok ünlü!) gibi değişken katsayılı denklemlerin ${M('e^x, \\sin x')} cinsinden çözümü yoktur. Çözümü sonsuz bir polinom ${M('y(x) = \\sum_{n=0}^\\infty a_n x^n')} olarak ararız!`,
+    def:`${M('y\'\' + P(x)y\' + Q(x)y = 0')}. Eğer ${M('P, Q')} fonksiyonları ${M('x_0')}'da analitikse ${M('x_0')} <strong>Adi Nokta (Ordinary Point)</strong>'dır.<br>Seri: ${M('y = \\sum_{n=0}^\\infty a_n (x-x_0)^n')}, ${M('y\' = \\sum_{n=1}^\\infty n a_n (x-x_0)^{n-1}')}, ${M('y\'\' = \\sum_{n=2}^\\infty n(n-1) a_n (x-x_0)^{n-2}')}.`,
+    proof:`Türevleri yerine koyup tüm toplamların indislerini aynı ${M('x^k')} kuvvetine kaydırarak katsayılar arasında bir <strong>özyineleme bağıntısı (recurrence relation)</strong> buluruz.`,
+    example:`${M('y\'\' + y = 0')} için ${M('(k+2)(k+1)a_{k+2} + a_k = 0 \\implies a_{k+2} = -\\frac{a_k}{(k+2)(k+1)}')} ⇒ Çift katsayılar ${M('\\cos x')}, tek katsayılar ${M('\\sin x')} üretir!`,
+    trap:`Serinin yakınsaklık yarıçapı ${M('R')}, ${M('x_0')}'dan kompleks düzlemdeki en yakın tekil noktaya olan uzaklıktan en az o kadar büyüktür!`,
+    microQ:`${M('(x^2 + 4)y\'\' + y = 0')} denkleminin ${M('x_0 = 0')} merkezli kuvvet serisi çözümünün garantili yakınsaklık yarıçapı kaçtır?`,
+    microOpts:['2 (Tekillikler ±2i)','4','∞','1'], microAns:0
+  },
+  {
+    u:4, title:'18. Düzenli Tekil Noktalar ve Frobenius Yöntemi', svg:'fourier_gibbs',
+    intuition:`Fizikteki en önemli denklemler (Bessel, Hidrojen atomu radyal denklemi) ${M('x = 0')}'da tekildir! Ama tekillik yeterince "nazik" ise (<strong>Düzenli Tekil Nokta</strong>), seriyi kesirli/negatif bir ${M('x^r')} çarpanıyla başlatarak çözeriz.`,
+    def:`${M('x_0 = 0')} düzenli tekil noktadır ${M('\\iff x P(x)')} ve ${M('x^2 Q(x)')}, ${M('x=0')}'da analitiktir.<br><strong>Frobenius Serisi:</strong> ${M('y(x) = x^r \\sum_{n=0}^\\infty a_n x^n')} (${M('a_0 \\neq 0')}).<br><strong>İndis Denklemi (Indicial Equation):</strong> ${M('r(r-1) + p_0 r + q_0 = 0')}.`,
+    proof:`En küçük kuvvetin katsayısı ${M('a_0[r(r-1) + p_0 r + q_0] = 0')} verir. Kök farkı ${M('r_1 - r_2')} tam sayı değilse doğrudan iki bağımsız Frobenius serisi çıkar; tam sayıysa 2. çözümde ${M('\\ln x')} terimi doğabilir!`,
+    example:`Euler-Cauchy denklemi ${M('x^2 y\'\' + a x y\' + b y = 0')} Frobenius'un en saf halidir: ${M('y = x^r')} koyup doğrudan ${M('r(r-1) + ar + b = 0')} çözülür!`,
+    trap:`Euler-Cauchy denkleminde ${M('r^2 + ar + b = 0')} yazma! ${M('(x^r)\'\' = r(r-1)x^{r-2}')} olduğundan orta katsayı ${M('(a - 1)')} olur!`,
+    microQ:`Euler-Cauchy denklemi ${M('x^2 y\'\' - 3x y\' + 4y = 0')} için indis denkleminin kökleri nelerdir?`,
+    microOpts:['r₁ = r₂ = 2 (Çift katlı)','r = 1 ve 4','r = 2 ve -2','r = 3 ve 1'], microAns:0
+  },
+  {
+    u:4, title:'19. Bessel Denklemi ve Silindirik Dalgalar', svg:'pde_heat_wave',
+    intuition:`Bir gitar teli (1D) sinüs dalgalarıyla titreşir; peki yuvarlak bir <strong>davul zarı</strong> veya fiber optik kablo içindeki elektromanyetik dalga nasıl titreşir? Cevap: sinüsün silindirik kardeşi olan <strong>Bessel Fonksiyonları (${M('J_\\nu(x)')})</strong>!`,
+    def:`Mertebesi ${M('\\nu')} olan Bessel Denklemi:<br>${M('x^2 y\'\' + x y\' + (x^2 - \\nu^2) y = 0')}.<br>Genel Çözüm: ${M('y(x) = c_1 J_\\nu(x) + c_2 Y_\\nu(x)')}.`,
+    proof:`${M('x=0')} düzenli tekil noktadır ve indis kökleri ${M('r = \\pm \\nu')} çıkar. 1. tür ${M('J_\\nu(x)')} orijinde sonludur; 2. tür ${M('Y_\\nu(x)')} (Neumann) ise ${M('x \\to 0^+')} iken ${M('-\\infty')}'a gider.`,
+    example:`${M('J_0(x) = 1 - \\frac{x^2}{4} + \\frac{x^4}{64} - \\dots')} grafiği genliği ${M('1/\\sqrt{x}')} hızıyla sönümlenen bir kosinüs dalgasına benzer.`,
+    trap:`Fiziksel problemlerde (dolu silindir veya davul merkezi ${M('r=0')}) sıcaklık/yer değiştirme sonsuz olamayacağından ${M('Y_\\nu')} katsayısı ${M('c_2 = 0')} atılır!`,
+    microQ:`Bessel denkleminin ${M('x = 0')} noktasında sonlu (sınırlı) kalan çözüm ailesi hangisidir?`,
+    microOpts:['1. tür Bessel fonksiyonu J_ν(x)','2. tür Bessel fonksiyonu Y_ν(x)','ln(x)','1/x'], microAns:0
+  },
+  {
+    u:4, title:'20. Legendre Polinomları ve Küresel Ortogonallik', svg:'pde_heat_wave',
+    intuition:`Silindirde Bessel neyse, <strong>kürede (gezegen yerçekimi, Hidrojen atomu küresel harmonikleri)</strong> Legendre Polinomları ${M('P_n(x)')} odur!`,
+    def:`Legendre Denklemi: ${M('(1 - x^2) y\'\' - 2x y\' + n(n+1) y = 0')}.<br>İlk Polinomlar: ${M('P_0(x) = 1')}, &nbsp; ${M('P_1(x) = x')}, &nbsp; ${M('P_2(x) = \\frac{1}{2}(3x^2 - 1)')}.<br><strong>Ortogonallik:</strong> ${M('\\int_{-1}^{1} P_m(x) P_n(x)\\,dx = \\frac{2}{2n+1}\\delta_{mn}')}.`,
+    proof:`${M('n')} negatif olmayan bir tam sayı olduğunda kuvvet serisi sonlu terimde kesilerek ${M('x = \\pm 1')} kutuplarında ıraksamayan ${M('n')}. derece polinom verir (Rodrigues Formülü: ${M('P_n(x) = \\frac{1}{2^n n!}\\frac{d^n}{dx^n}(x^2-1)^n')}).`,
+    example:`Modül 2 (Kuantum Fiziği)'nde gördüğümüz Hidrojen atomunun ${M('Y_\\ell^m(\\theta,\\phi)')} açısal çözümleri doğrudan Legendre polinomlarıdır (${M('x = \\cos\\theta')})!`,
+    trap:`Legendre polinomları ${M('[0, 1]')} üzerinde değil, ${M('[-1, 1]')} aralığında birbirine diktir (ortogonaldir)!`,
+    microQ:`${M('\\int_{-1}^{1} P_2(x) P_5(x)\\,dx')} integralinin değeri nedir?`,
+    microOpts:['0','2/5','2/11','1'], microAns:0
+  },
+
+  // UNIT 6 (20..23)
+  {
+    u:5, title:'21. Fourier Serileri ve Trigonometrik Ortogonallik', svg:'fourier_gibbs',
+    intuition:`Joseph Fourier (1822) matematik dünyasını sarsan bir iddia ortaya attı: Keskin köşeli veya sıçramalı olsa bile <strong>her periyodik fonksiyon</strong>, farklı frekanslardaki saf sinüs ve kosinüs dalgalarının toplamı olarak yazılabilir!`,
+    def:`${M('2L')} periyotlu Fourier Serisi:<br>${M('f(x) = \\frac{a_0}{2} + \\sum_{n=1}^{\\infty} \\left[a_n \\cos\\left(\\frac{n\\pi x}{L}\\right) + b_n \\sin\\left(\\frac{n\\pi x}{L}\\right)\\right]')}.<br>${M('a_n = \\frac{1}{L}\\int_{-L}^{L} f(x)\\cos\\left(\\frac{n\\pi x}{L}\\right)dx')}, &nbsp; ${M('b_n = \\frac{1}{L}\\int_{-L}^{L} f(x)\\sin\\left(\\frac{n\\pi x}{L}\\right)dx')}.`,
+    proof:`Modül 1 (Lineer Cebir)'deki ortonormal baz izdüşümü ile birebir aynıdır! ${M('\\int_{-L}^L \\sin(\\frac{m\\pi x}{L})\\sin(\\frac{n\\pi x}{L})\\,dx = L\\delta_{mn}')} olduğundan her katsayı tek bir iç çarpımla çekip alınır.`,
+    example:`Dirichlet Teoremi: Bir sıçrama (süreksizlik) noktası ${M('x_0')}'da Fourier serisi tam olarak sağ ve sol limitlerin ortalamasına yakınsar: ${M('\\frac{f(x_0^+) + f(x_0^-)}{2}')}!`,
+    trap:`Sabit terimin başında ${M('\\frac{a_0}{2}')} yazmayı unutma! ${M('a_0 / 2')} basitçe fonksiyonun bir periyottaki ortalama değeridir.`,
+    microQ:`Bir süreksizlik noktası ${M('x_0')}'da sol limit -1, sağ limit +3 ise Fourier serisi ${M('x_0')}'da hangi değere yakınsar?`,
+    microOpts:['1','3','-1','0'], microAns:0
+  },
+  {
+    u:5, title:'22. Çift/Tek Simetri, Yarım Aralık & Gibbs Olgusu', svg:'fourier_gibbs',
+    intuition:`Sınavda bir Fourier sorusunu çözmeden önce 3 saniye durup fonksiyonun <strong>çift (${M('f(-x)=f(x)')})</strong> mi <strong>tek (${M('f(-x)=-f(x)')})</strong> mi olduğuna bak — bu kontrol integral yükünün yarısını anında sıfırlar!`,
+    def:`• <strong>Çift Fonksiyon:</strong> Tüm ${M('b_n = 0')} (sadece Kosinüs serisi!).<br>• <strong>Tek Fonksiyon:</strong> Tüm ${M('a_n = 0')} (sadece Sinüs serisi!).<br><strong>Parseval Özdeşliği:</strong> ${M('\\frac{1}{L}\\int_{-L}^L |f(x)|^2\\,dx = \\frac{a_0^2}{2} + \\sum_{n=1}^\\infty (a_n^2 + b_n^2)')} (Enerji korunumu!).`,
+    proof:`Sıçramalı bir dalgaya (ör. Kare Dalga) sonlu ${M('N')} terimli Fourier toplamı ile yaklaşırken, ${M('N \\to \\infty')} olsa bile köşelerde sıçramanın yaklaşık <strong>%9</strong>'u kadar kalıcı bir taşma (<strong>Gibbs Olgusu</strong>) oluşur (Lab 4'te gör!).`,
+    example:`${M('f(x) = x')} (${M('[-\\pi, \\pi]')}) tek fonksiyondur ⇒ ${M('a_n = 0')} ve ${M('x = 2\\sum_{n=1}^\\infty \\frac{(-1)^{n+1}}{n}\\sin(nx)')}.`,
+    trap:`Parseval özdeşliği ile meşhur Basel serisi ${M('\\sum_{n=1}^\\infty \\frac{1}{n^2} = \\frac{\\pi^2}{6}')} gibi toplamları sınavda 3 satırda ispatlayabilirsin!`,
+    microQ:`${M('[-\\pi, \\pi]')} aralığında ${M('f(x) = x^2')} çift fonksiyonunun Fourier serisinde hangi katsayılar özdeş olarak sıfırdır?`,
+    microOpts:['Tüm bₙ katsayıları','Tüm aₙ katsayıları','Yalnızca a₀','Hiçbiri'], microAns:0
+  },
+  {
+    u:5, title:'23. Sturm-Liouville Özdeğer Problemleri', svg:'pde_heat_wave',
+    intuition:`Fourier serileri, Bessel ve Legendre polinomları aslında tek bir büyük çatının alt dallarıdır! <strong>Sturm-Liouville Teorisi</strong>, diferansiyel operatörler için Lineer Cebir'deki <strong>Spektral Teorem</strong>'in (Hermitik matrislerin) sonsuz boyutlu karşılığıdır!`,
+    def:`Sturm-Liouville Formu:<br>${M('\\frac{d}{dx}\\left[p(x)\\frac{dy}{dx}\\right] + [q(x) + \\lambda w(x)] y = 0')} (${M('w(x) > 0')}: ağırlık fonksiyonu).`,
+    proof:`Düzenli bir Sturm-Liouville probleminde: 1) Tüm özdeğerler ${M('\\lambda_n')} <strong>reeldir</strong> ve sonsuza artar. 2) Farklı özdeğerlerin özfonksiyonları ${M('w(x)')} ağırlığına göre <strong>diktir</strong>: ${M('\\int_a^b y_m(x) y_n(x) w(x)\\,dx = 0')}.`,
+    example:`${M('y\'\' + \\lambda y = 0, \\; y(0)=y(L)=0')} için ${M('p=1, q=0, w=1')}: özdeğerler ${M('\\lambda_n = (\\frac{n\\pi}{L})^2')} ve özfonksiyonlar ${M('\\sin(\\frac{n\\pi x}{L})')}!`,
+    trap:`${M('\\lambda < 0')}, ${M('\\lambda = 0')} ve ${M('\\lambda > 0')} olmak üzere 3 durumu da kontrol et! Neumann koşullarında (${M('y\'(0)=y\'(L)=0')}) ${M('\\lambda = 0')} da bir özdeğerdir (${M('y_0 = 1')})!`,
+    microQ:`${M('y\'\' + \\lambda y = 0, \\; y(0) = 0, \\; y(\\pi) = 0')} sınır değer probleminin özdeğerleri ${M('\\lambda_n')} nedir?`,
+    microOpts:['n² (n = 1, 2, 3, ...)','n (n = 1, 2, 3, ...)','(n + ½)²','0'], microAns:0
+  },
+  {
+    u:5, title:'24. Kompleks Fourier Serisi & Fourier Dönüşümü', svg:'fourier_gibbs',
+    intuition:`Periyodik olmayan bir sinyali (ör. tek bir ses darbesi veya Kuantum dalga paketi) analiz etmek için periyodu ${M('L \\to \\infty')} göndeririz; kesikli frekans toplamı (${M('\\sum')}) sürekli <strong>Fourier Dönüşümü (${M('\\int')})</strong> olur!`,
+    def:`Fourier Dönüşümü: ${M('\\hat{f}(\\omega) = \\mathcal{F}\\{f(t)\\} = \\int_{-\\infty}^{\\infty} f(t) e^{-i\\omega t}\\,dt')}.<br>Ters Dönüşüm: ${M('f(t) = \\frac{1}{2\\pi}\\int_{-\\infty}^{\\infty} \\hat{f}(\\omega) e^{i\\omega t}\\,d\\omega')}.<br>Türev Özelliği: ${M('\\mathcal{F}\\{f\'(t)\\} = i\\omega \\hat{f}(\\omega)')}.`,
+    proof:`Gaussian fonksiyonunun (${M('e^{-a t^2}')}) Fourier dönüşümü yine bir Gaussian'dır! Zaman genişliği daraldıkça frekans genişliği büyür (sinyal işlemede ve Kuantumda Belirsizlik İlkesi!).`,
+    example:`Sayısal sinyal işlemede (DSP) ve görüntü işlemede FFT (Fast Fourier Transform), ${M('O(N^2)')} işlemini ${M('O(N \\log N)')}'ye indirerek modern iletişimi mümkün kılar.`,
+    trap:`Fourier dönüşümünde ${M('f\'(t) \\leftrightarrow i\\omega \\hat{f}(\\omega)')} sayesinde 2. türev ${M('f\'\'(t) \\leftrightarrow -\\omega^2 \\hat{f}(\\omega)')} olur — PDE'leri anında cebire çevirir!`,
+    microQ:`Fourier dönüşümünde zaman türevi ${M('f\'(t)')} frekans uzayında ne ile çarpıma karşılık gelir?`,
+    microOpts:['iω','-ω²','1 / (iω)','e^(-iω)'], microAns:0
+  },
+
+  // UNIT 7 (24..27)
+  {
+    u:6, title:'25. 1D Isı (Difüzyon) Denklemi & Değişkenlere Ayırma', svg:'pde_heat_wave',
+    intuition:`Bir metal çubuğun uçları ${M('0^\\circ')} buzda tutulurken ortası ısıtılırsa sıcaklık dağılımı ${M('u(x,t)')} zamanla nasıl yayılır? <strong>Değişkenlere Ayırma</strong> ile bu PDE'yi uzay ve zaman ODE'lerine parçalayıp Fourier serisiyle birleştiririz!`,
+    def:`1D Isı Denklemi (Parabolik PDE): ${M('\\frac{\\partial u}{\\partial t} = \\alpha \\frac{\\partial^2 u}{\\partial x^2}')}.<br>Dirichlet (${M('u(0,t)=u(L,t)=0')}) Çözümü:<br>${M('u(x,t) = \\sum_{n=1}^{\\infty} b_n \\sin\\left(\\frac{n\\pi x}{L}\\right) e^{-\\alpha (n\\pi/L)^2 t}')}.`,
+    proof:`${M('u(x,t) = X(x)T(t)')} koyup ${M('\\alpha X T')} ile bölünce ${M('\\frac{T\'}{\\alpha T} = \\frac{X\'\'}{X} = -\\lambda')} ayrılır. ${M('X(x)')} sinüs modlarını, ${M('T(t)')} ise üstel soğumayı verir!`,
+    example:`${M('n^2')} çarpanı yüzünden yüksek frekanslı keskin köşeler çok hızlı sönümlenir; kısa süre sonra geriye sadece pürüzsüz 1. mod (${M('\\sin(\\pi x/L)')}) kalır!`,
+    trap:`Eğer uçlar 0 değil sabit ${M('T_1, T_2')} sıcaklıklarındaysa önce <strong>kararlı durum (steady-state)</strong> ${M('v(x)')} doğrusu bulunup ${M('u(x,t) = v(x) + w(x,t)')} homojenleştirilir!`,
+    microQ:`1D ısı denkleminde ${M('n = 2')} modu, ${M('n = 1')} moduna göre kaç kat daha hızlı sönümlenir (üstel katsayı oranı)?`,
+    microOpts:['4 kat','2 kat','√2 kat','Aynı hızda'], microAns:0
+  },
+  {
+    u:6, title:'26. 1D Dalga Denklemi ve D’Alembert Çözümü', svg:'pde_heat_wave',
+    intuition:`İki ucu sabitlenmiş bir gitar telini çekip bıraktığında dalgalar ısı gibi eriyip kaybolmaz; ${M('c')} hızıyla sola ve sağa gidip uçlardan yansıyarak sonsuza dek titreşir!`,
+    def:`1D Dalga Denklemi (Hiperbolik PDE): ${M('\\frac{\\partial^2 u}{\\partial t^2} = c^2 \\frac{\\partial^2 u}{\\partial x^2}')}.<br><strong>D’Alembert Çözümü (Sonsuz Tel):</strong><br>${M('u(x,t) = \\frac{1}{2}[f(x-ct) + f(x+ct)] + \\frac{1}{2c}\\int_{x-ct}^{x+ct} g(s)\\,ds')}.`,
+    proof:`Karakteristik koordinatlar ${M('\\xi = x - ct, \\; \\eta = x + ct')} ile denklem ${M('u_{\\xi\\eta} = 0')} olur ⇒ ${M('u = F(x-ct) + G(x+ct)')} (sağa ve sola giden iki dalganın toplamı!).`,
+    example:`Durgun halden (${M('g=0')}) bırakılan bir darbe tam ikiye bölünür: yarısı sağa (${M('x-ct')}), yarısı sola (${M('x+ct')}) gider!`,
+    trap:`Isı denkleminde zamana göre 1. türev (sadece 1 başlangıç şartı ${M('u(x,0)')}), Dalga denkleminde ise 2. türev olduğu için <strong>2 başlangıç şartı</strong> (${M('u(x,0)=f(x)')} ve hız ${M('u_t(x,0)=g(x)')}) gerekir!`,
+    microQ:`Dalga denklemi ${M('u_{tt} = 9 u_{xx}')} için dalganın yayılma hızı ${M('c')} kaçtır?`,
+    microOpts:['3','9','81','1/3'], microAns:0
+  },
+  {
+    u:6, title:'27. 2D Laplace Denklemi & Harmonik Fonksiyonlar', svg:'pde_heat_wave',
+    intuition:`Bir levhanın ısısı uzun süre sonra artık zamana bağlı değişmiyorsa (${M('u_t = 0')}) veya yük bulunmayan uzayda elektrostatik potansiyel arıyorsak <strong>Laplace Denklemi (${M('\\nabla^2 u = 0')})</strong> elde edilir.`,
+    def:`2D Laplace Denklemi (Eliptik PDE): ${M('\\frac{\\partial^2 u}{\\partial x^2} + \\frac{\\partial^2 u}{\\partial y^2} = 0')}.<br>2. Mertebe PDE Sınıflandırması (${M('A u_{xx} + B u_{xy} + C u_{yy} = 0')}):<br>${M('B^2 - 4AC > 0')}: Hiperbolik (Dalga), ${M('= 0')}: Parabolik (Isı), ${M('< 0')}: Eliptik (Laplace).`,
+    proof:`<strong>Ortalama Değer & Maksimum İlkesi:</strong> Harmonik bir fonksiyonun herhangi bir çember merkezindeki değeri, çember üzerindeki değerlerin tam ortalamasıdır! Bu yüzden içeride yerel max/min olamaz — en sıcak/soğuk nokta DAİMA <strong>sınırdadır</strong>!`,
+    example:`Dikdörtgen levhada değişkenlere ayırma bir eksende ${M('\\sin/\\cos')}, diğer eksende ise hiperbolik ${M('\\sinh/\\cosh')} çözümleri üretir.`,
+    trap:`Modül 3'te gördüğün Eliptik/Parabolik/Hiperbolik ayrımı, konik kesitlerin diskriminantı ${M('B^2 - 4AC')} ile birebir aynıdır!`,
+    microQ:`Laplace denklemini sağlayan harmonik bir fonksiyonun maksimum ve minimum değerleri bir bölgede nerede bulunur?`,
+    microOpts:['Daima bölgenin sınırında (boundary)','Daima tam merkezde','Rastgele iç noktalarda','Daima sıfırdır'], microAns:0
+  },
+  {
+    u:6, title:'28. Sayısal Çözücüler (RK4), Neural ODE & Diffusion (YZ Köprüsü)', svg:'slope_field',
+    intuition:`Mühendislikte ve Yapay Zekada çoğu gerçek ODE analitik çözülemez. Bilgisayarla adım adım ilerleriz (Euler, <strong>Runge-Kutta RK4</strong>). Üstelik modern Yapay Zekada <strong>ResNet</strong>, <strong>Neural ODE</strong> ve <strong>Stable Diffusion / Flow Matching</strong> doğrudan diferansiyel denklemlerdir!`,
+    def:`Euler Yöntemi (${M('\\mathcal{O}(h)')}): ${M('y_{n+1} = y_n + h f(t_n, y_n)')}.<br><strong>RK4 (${M('\\mathcal{O}(h^4)')}):</strong> Adım başında, ortasında (2 kez) ve sonunda 4 eğim (${M('k_1,k_2,k_3,k_4')}) alıp ağırlıklı ortalama alır: ${M('y_{n+1} = y_n + \\frac{h}{6}(k_1 + 2k_2 + 2k_3 + k_4)')}.<br><strong>Neural ODE:</strong> ${M('\\frac{d\\mathbf{h}}{dt} = f_\\theta(\\mathbf{h}(t), t)')} (sürekli derinlikli ResNet!).`,
+    proof:`ResNet katmanı ${M('h_{t+1} = h_t + f_\\theta(h_t)')} tam olarak ${M('h = 1')} adımlı Euler diskretizasyonudur! Diffusion modelleri (SDE/ODE) ise görüntüyü gürültüye götüren ısı difüzyonunu zamanı tersine çevirerek (Score Matching) geri çözer!`,
+    example:`Adım boyutu ${M('h')} yarıya indirildiğinde Euler'in hatası 2 kat azalırken, RK4'ün global hatası ${M('2^4 = 16')} kat azalır!`,
+    trap:`Katı (Stiff) ODE'lerde açık (explicit) Euler yöntemi adım boyutu küçük tutulmazsa sayısal olarak patlar; bu durumda kapalı (implicit / Backward Euler) yöntemler kullanılır.`,
+    microQ:`Adım boyutu ${M('h')} yarıya indirildiğinde 4. mertebe Runge-Kutta (RK4) yönteminin global hatası yaklaşık kaç kat azalır?`,
+    microOpts:['16 kat (2⁴)','2 kat','4 kat','8 kat'], microAns:0
+  }
+];
+
+// ============================================================================
+// 5. SEQUENTIAL QUESTION BANK (UNIT 1..7, EASY -> MEDIUM -> HARD)
+// ============================================================================
+function buildMCQ(unitIdx, diff, q, correct, distractors, hint, steps) {
+  const cStr = String(correct);
+  const set = new Set([cStr]);
+  for (const d of distractors) {
+    if (set.size >= 4) break;
+    const s = String(d);
+    if (s !== cStr && s !== 'NaN') set.add(s);
+  }
+  let k = 1;
+  while (set.size < 4) set.add(String(k++));
+  const opts = shuffle([...set]);
+  return { unitIdx, unitName: UNITS[unitIdx], diff, q, opts, ansIdx: opts.indexOf(cStr), hint, steps };
+}
+
+function generateQuestion(unitIdx, diff) {
+  // UNIT 1: 1st Order ODE
+  if (unitIdx === 0) {
+    if (diff === 'Kolay') {
+      const k = rInt(2, 7), y0 = rInt(2, 6);
+      return buildMCQ(0, diff,
+        `${M(`y' = ${k}y`)} ve ${M(`y(0) = ${y0}`)} başlangıç değer probleminin çözümü hangisidir?`,
+        M(`${y0} e^{${k}t}`), [M(`${k} e^{${y0}t}`), M(`${y0} e^{-${k}t}`), M(`e^{${k}t} + ${y0}`)],
+        `Ayrılabilir denklem: ${M('y(t) = C e^{kt}')}.`,
+        `${M(`y(t) = C e^{${k}t}`)} ve ${M(`y(0) = C = ${y0} \\implies y(t) = ${y0}e^{${k}t}`)}.`);
+    }
+    if (diff === 'Orta') {
+      const a = rInt(2, 6);
+      return buildMCQ(0, diff,
+        `${M(`t y' + ${a} y = t^3`)} lineer denkleminin standart formdaki integrasyon çarpanı ${M('\\mu(t)')} (${M('t>0')}) nedir?`,
+        M(`t^${a}`), [M(`e^{${a}t}`), M(`t^{-${a}}`), M(`${a}t`)],
+        `Önce ${M('t')}'ye bölerek ${M('p(t) = a/t')} bul, sonra ${M('e^{\\int p(t)dt}')} hesapla.`,
+        `Standart form: ${M(`y' + \\frac{${a}}{t}y = t^2`)}. ${M(`\\mu(t) = e^{\\int \\frac{${a}}{t}dt} = e^{${a}\\ln t} = t^${a}`)}.`);
+    }
+    const n = pick([3, 4, 5]);
+    return buildMCQ(0, diff,
+      `${M(`y' + 2xy = x^2 y^${n}`)} Bernoulli denklemini lineer hale getiren standart dönüşüm nedir?`,
+      M(`v = y^{${1-n}}`), [M(`v = y^${n}`), M(`v = y^{${n-1}}`), M(`v = y^{-${n}}`)],
+      `Bernoulli dönüşümü daima ${M('v = y^{1-n}')}'dir.`,
+      `${M(`n = ${n}`)} olduğundan ${M(`v = y^{1-${n}} = y^{${1-n}}`)} dönüşümü denklemi lineerleştirir.`);
+  }
+
+  // UNIT 2: 2nd Order ODE & Resonance
+  if (unitIdx === 1) {
+    if (diff === 'Kolay') {
+      const r1 = rInt(1, 4), r2 = rInt(r1 + 1, 7);
+      return buildMCQ(1, diff,
+        `${M(`y'' - ${r1+r2}y' + ${r1*r2}y = 0`)} denkleminin karakteristik kökleri nelerdir?`,
+        `${r1} ve ${r2}`, [`-${r1} ve -${r2}`, `${r1} ve -${r2}`, `${r1+r2} ve ${r1*r2}`],
+        `${M('r^2 - (r_1+r_2)r + r_1 r_2 = (r-r_1)(r-r_2) = 0')}.`,
+        `Çarpanlara ayır: ${M(`(r - ${r1})(r - ${r2}) = 0 \\implies r_1 = ${r1}, \\; r_2 = ${r2}`)}.`);
+    }
+    if (diff === 'Orta') {
+      const k = pick([4, 9, 16, 25]), m = 1, cc = 2 * Math.sqrt(k);
+      return buildMCQ(1, diff,
+        `${M(`y'' + c y' + ${k}y = 0`)} yay-kütle sisteminin <strong>kritik sönümlü</strong> olması için ${M('c > 0')} kaç olmalıdır?`,
+        cc, [cc / 2, k, 2 * k],
+        `Kritik sönüm şartı: ${M('\\Delta = c^2 - 4mk = 0')}.`,
+        `${M(`c^2 = 4(1)(${k}) = ${4*k} \\implies c = ${cc}`)}.`);
+    }
+    const w = pick([2, 3, 4, 5]);
+    return buildMCQ(1, diff,
+      `${M(`y'' + ${w*w}y = 5\\sin(${w}t)`)} zorlamalı denkleminde belirsiz katsayılar için doğru ${M('y_p')} kalıbı nedir?`,
+      M(`t(A\\cos ${w}t + B\\sin ${w}t)`), [M(`A\\cos ${w}t + B\\sin ${w}t`), M(`A\\sin ${w}t`), M(`t^2(A\\cos ${w}t + B\\sin ${w}t)`)],
+      `Homojen çözüm ${M(`\\cos(${w}t), \\sin(${w}t)`)} ile çakışma (Rezonans!) var mı kontrol et.`,
+      `Doğal frekans ${M(`\\omega_0 = ${w}`)} zorlama frekansına eşit olduğundan ${M('t')} ile çarpılır: ${M(`t(A\\cos ${w}t + B\\sin ${w}t)`)}.`);
+  }
+
+  // UNIT 3: Laplace Transform
+  if (unitIdx === 2) {
+    if (diff === 'Kolay') {
+      const a = rInt(2, 6), w = rInt(2, 5);
+      return buildMCQ(2, diff,
+        `${M(`\\mathcal{L}\\{e^{${a}t}\\sin(${w}t)\\}`)} Laplace dönüşümü hangisidir?`,
+        M(`\\frac{${w}}{(s-${a})^2 + ${w*w}}`), [M(`\\frac{s-${a}}{(s-${a})^2 + ${w*w}}`), M(`\\frac{${w}}{(s+${a})^2 + ${w*w}}`), M(`\\frac{${w}}{s^2 + ${w*w}}`)],
+        `1. Öteleme Teoremi: ${M('s \\to s - a')}.`,
+        `${M(`\\mathcal{L}\\{\\sin(${w}t)\\} = \\frac{${w}}{s^2+${w*w}}`)} içinde ${M(`s \\to s - ${a}`)} yazılır.`);
+    }
+    if (diff === 'Orta') {
+      const c = rInt(2, 7), a = rInt(1, 5);
+      return buildMCQ(2, diff,
+        `${M(`\\mathcal{L}^{-1}\\left\\{\\frac{e^{-${c}s}}{s - ${a}}\\right\\}`)} ters Laplace dönüşümü nedir?`,
+        M(`u_${c}(t)\\, e^{${a}(t-${c})}`), [M(`u_${c}(t)\\, e^{${a}t}`), M(`e^{${a}(t+${c})}`), M(`\\delta(t-${c}) e^{${a}t}`)],
+        `2. Öteleme Teoremi: ${M('e^{-cs} F(s) \\leftrightarrow u_c(t) f(t-c)')}.`,
+        `${M(`\\mathcal{L}^{-1}\\{\\frac{1}{s-${a}}\\} = e^{${a}t}`)}; ${M(`e^{-${c}s}`)} zaman kaydırması ile ${M(`u_${c}(t)e^{${a}(t-${c})}`)}.`);
+    }
+    const y0 = rInt(1, 5), yp0 = rInt(1, 5);
+    return buildMCQ(2, diff,
+      `${M(`y(0) = ${y0}`)} ve ${M(`y'(0) = ${yp0}`)} koşullarıyla ${M('\\mathcal{L}\\{y\'\' + 3y\'\\}')} ifadesi nedir?`,
+      M(`(s^2+3s)Y(s) - ${y0}s - ${yp0 + 3*y0}`), [M(`(s^2+3s)Y(s) - ${y0}s - ${yp0}`), M(`(s^2+3s)Y(s) + ${y0}s + ${yp0 + 3*y0}`), M(`(s^2+3s)Y(s) - ${yp0}s - ${y0}`)],
+      `${M('s^2Y - sy(0) - y\'(0) + 3(sY - y(0))')} açılımını topla.`,
+      `Sabit terim: ${M(`-${yp0} - 3(${y0}) = -${yp0 + 3*y0}`)}. Sonuç: ${M(`(s^2+3s)Y(s) - ${y0}s - ${yp0 + 3*y0}`)}.`);
+  }
+
+  // UNIT 4: Linear Systems & Phase Plane
+  if (unitIdx === 3) {
+    if (diff === 'Kolay') {
+      const a = rInt(-5, -2), d = rInt(1, 4);
+      return buildMCQ(3, diff,
+        `${M('\\mathbf{x}\' = A\\mathbf{x}')} sisteminde ${M('A = ')} ${MAT([[a, 0],[0, d]])} ise orijin ne tür bir denge noktasıdır?`,
+        'Eyer Noktası (Saddle — Kararsız)', ['Kararlı Düğüm', 'Kararlı Spiral', 'Merkez (Center)'],
+        `Determinant işaretine (${M('\\det(A) = \\lambda_1 \\lambda_2')}) bak!`,
+        `${M(`\\det(A) = (${a})(${d}) = ${a*d} < 0`)} (özdeğerler zıt işaretli) ⇒ kesinlikle Eyer Noktası!`);
+    }
+    if (diff === 'Orta') {
+      return buildMCQ(3, diff,
+        `2×2 bir matriste ${M('\\tr(A) = -2')} ve ${M('\\det(A) = 5')} ise faz portresindeki orijin noktası nasıldır?`,
+        'Kararlı Spiral (Stable Spiral)', ['Kararlı Düğüm', 'Kararsız Spiral', 'Eyer Noktası'],
+        `${M('\\Delta = T^2 - 4D')} diskriminantını ve ${M('T')} işaretini kontrol et.`,
+        `${M('\\Delta = (-2)^2 - 4(5) = -16 < 0')} (kompleks kökler → spiral) ve ${M('T = -2 < 0')} (reel kısım negatif → kararlı).`);
+    }
+    const a = rInt(2, 5);
+    return buildMCQ(3, diff,
+      `${M(`y'' + ${a}y' + 7y = 0`)} denklemini 1. mertebe ${M('\\mathbf{x}\' = A\\mathbf{x}')} sistemine çevirdiğimizde ${M('\\tr(A)')} ve ${M('\\det(A)')} sırasıyla kaçtır?`,
+      `-${a} ve 7`, [`${a} ve 7`, `-7 ve ${a}`, `0 ve -7`],
+      `Eşlikçi matris ${M('A = ')} ${MAT([[0,1],[-7,-a]])}.`,
+      `${M(`\\tr(A) = 0 + (-${a}) = -${a}`)}, ${M('\\det(A) = 0 - (-7)(1) = 7')}.`);
+  }
+
+  // UNIT 5: Power Series, Frobenius, Bessel, Legendre
+  if (unitIdx === 4) {
+    if (diff === 'Kolay') {
+      const k = pick([2, 3, 4, 5]);
+      return buildMCQ(4, diff,
+        `${M(`(x^2 + ${k*k}) y'' + x y' - y = 0`)} denkleminin ${M('x_0 = 0')} etrafındaki kuvvet serisi çözümünün garantili yakınsaklık yarıçapı kaçtır?`,
+        k, [k*k, 1, '∞'],
+        `Kompleks düzlemde ${M(`x^2 + ${k*k} = 0`)} tekilliklerinin orijine uzaklığını bul.`,
+        `Tekil noktalar ${M(`x = \\pm ${k}i`)} olup orijine uzaklıkları ${M(`R = ${k}`)}.`);
+    }
+    if (diff === 'Orta') {
+      const r1 = rInt(1, 4), r2 = rInt(r1 + 1, 6);
+      const a = 1 - (r1 + r2), b = r1 * r2;
+      return buildMCQ(4, diff,
+        `Euler-Cauchy denklemi ${M(`x^2 y'' ${a>=0?'+':''}${a}x y' + ${b}y = 0`)} için indis kökleri nelerdir?`,
+        `${r1} ve ${r2}`, [`-${r1} ve -${r2}`, `${r1-1} ve ${r2-1}`, `${r1+1} ve ${r2+1}`],
+        `İndis denklemi: ${M('r(r-1) + a r + b = 0')}.`,
+        `${M(`r^2 + (${a}-1)r + ${b} = r^2 - ${r1+r2}r + ${b} = (r-${r1})(r-${r2}) = 0`)}.`);
+    }
+    const n = rInt(1, 4);
+    return buildMCQ(4, diff,
+      `Legendre polinomları için ${M(`\\int_{-1}^{1} [P_${n}(x)]^2\\,dx`)} integralinin değeri kaçtır?`,
+      M(`\\frac{2}{${2*n+1}}`), [M(`\\frac{1}{${2*n+1}}`), '0', '2'],
+      `Ortogonallik norm karesi: ${M('\\frac{2}{2n+1}')}.`,
+      `${M(`n = ${n}`)} yerine konduğunda ${M(`\\frac{2}{2(${n})+1} = \\frac{2}{${2*n+1}}`)}.`);
+  }
+
+  // UNIT 6: Fourier Series & Sturm-Liouville
+  if (unitIdx === 5) {
+    if (diff === 'Kolay') {
+      const left = rInt(-4, 2), right = left + pick([2, 4, 6]);
+      return buildMCQ(5, diff,
+        `Parçalı düzgün bir fonksiyonun ${M('x_0')} sıçrama noktasında sol limiti ${left}, sağ limiti ${right} ise Fourier serisi ${M('x_0')}'da hangi değere yakınsar?`,
+        (left + right) / 2, [left, right, right - left],
+        `Dirichlet Teoremi: sağ ve sol limitlerin aritmetik ortalaması.`,
+        `${M(`\\frac{${left} + (${right})}{2} = ${(left+right)/2}`)}.`);
+    }
+    if (diff === 'Orta') {
+      const L = pick([2, 3, 4]), n = rInt(1, 3);
+      return buildMCQ(5, diff,
+        `${M(`y'' + \\lambda y = 0, \\; y(0) = 0, \\; y(${L}) = 0`)} Sturm-Liouville probleminin ${n}. özdeğeri ${M(`\\lambda_${n}`)} nedir?`,
+        M(`\\frac{${n*n}\\pi^2}{${L*L}}`), [M(`\\frac{${n}\\pi}{${L}}`), M(`\\frac{${n*n}\\pi^2}{${L}}`), M(`${n*n}\\pi^2`)],
+        `${M('\\lambda_n = (\\frac{n\\pi}{L})^2')}.`,
+        `${M(`\\lambda_${n} = \\left(\\frac{${n}\\pi}{${L}}\\right)^2 = \\frac{${n*n}\\pi^2}{${L*L}}`)}.`);
+    }
+    return buildMCQ(5, diff,
+      `Fourier dönüşümü ${M('\\hat{f}(\\omega) = \\mathcal{F}\\{f(t)\\}')} bilindiğinde, ikinci türevin dönüşümü ${M('\\mathcal{F}\\{f\'\'(t)\\}')} hangisidir?`,
+      M('-\\omega^2 \\hat{f}(\\omega)'), [M('\\omega^2 \\hat{f}(\\omega)'), M('i\\omega \\hat{f}(\\omega)'), M('-i\\omega \\hat{f}(\\omega)')],
+      `Her türev ${M('i\\omega')} ile çarpar; iki türev ${M('(i\\omega)^2')} ile çarpar!`,
+      `${M('(i\\omega)^2 \\hat{f}(\\omega) = -\\omega^2 \\hat{f}(\\omega)')}.`);
+  }
+
+  // UNIT 7: PDE & Numerical / Neural ODE
+  if (diff === 'Kolay') {
+    const c = rInt(2, 6);
+    return buildMCQ(6, diff,
+      `${M(`u_{tt} = ${c*c} u_{xx}`)} 1D dalga denkleminde dalga yayılma hızı ${M('c')} kaçtır?`,
+      c, [c*c, 2*c, 1/c],
+      `Standart dalga denklemi ${M('u_{tt} = c^2 u_{xx}')}.`,
+      `${M(`c^2 = ${c*c} \\implies c = ${c}`)}.`);
+  }
+  if (diff === 'Orta') {
+    const n = pick([2, 3, 4]);
+    return buildMCQ(6, diff,
+      `1D Isı denkleminde (${M('u(0,t)=u(L,t)=0')}) ${n}. modun üstel sönümleme hızı, 1. moda göre kaç kat daha büyüktür?`,
+      n*n, [n, 2*n, n+1],
+      `Zaman çarpanı ${M('e^{-\\alpha (n\\pi/L)^2 t}')} içindeki ${M('n^2')} faktörüne bak.`,
+      `${M(`n = ${n}`)} için sönümleme katsayısı ${M(`n^2 = ${n*n}`)} kat daha büyüktür.`);
+  }
+  return buildMCQ(6, diff,
+    `${M('u_{xx} + 4 u_{xy} + 4 u_{yy} = 0')} kısmi diferansiyel denklemi hangi PDE sınıfına girer?`,
+    'Parabolik', ['Eliptik', 'Hiperbolik', 'Lineer Olmayan'],
+    `Diskriminant ${M('B^2 - 4AC')} hesapla (${M('A=1, B=4, C=4')}).`,
+    `${M('B^2 - 4AC = 4^2 - 4(1)(4) = 0')} olduğundan Parabolik PDE'dir!`);
+}
+
+// ============================================================================
+// 6. 14 CLASSIC WRITTEN EXAM ARCHIVE (İTÜ MAT 202E / MIT 18.03)
+// ============================================================================
+const CLASSIC_EXAMS = [
+  { id:'d1', unit:1, tag:'Vize • 12 Puan', q:`${M('x y\' + 3y = 5x^2, \\; y(1) = 2')} başlangıç değer problemini integrasyon çarpanıyla çözün.`, hint:`Önce ${M('x')}'e böl: ${M('p(x) = 3/x \\implies \\mu(x) = x^3')}.`, sol:`1) ${M('y\' + \\frac{3}{x}y = 5x')}, ${M('\\mu(x) = x^3')}.<br>2) ${M('(x^3 y)\' = 5x^4 \\implies x^3 y = x^5 + C')}.<br>3) ${M('y(1) = 2 \\implies 1 + C = 2 \\implies C = 1')}.<br>Sonuç: ${M('y(x) = x^2 + \\frac{1}{x^3}')}.` },
+  { id:'d2', unit:1, tag:'Vize • 12 Puan', q:`${M('(3x^2 y + 2y)\\,dx + (x^3 + 2x - 4y)\\,dy = 0')} denkleminin tam olduğunu gösterip genel çözümünü bulun.`, hint:`${M('M_y')} ve ${M('N_x')} türevlerini eşitle, sonra ${M('M')}'yi ${M('x')}'e göre entegre et.`, sol:`1) ${M('M_y = 3x^2 + 2 = N_x')} (Tam ✓).<br>2) ${M('F(x,y) = x^3 y + 2xy + g(y)')}.<br>3) ${M('F_y = x^3 + 2x + g\'(y) = x^3 + 2x - 4y \\implies g(y) = -2y^2')}.<br>Çözüm: ${M('x^3 y + 2xy - 2y^2 = C')}.` },
+  { id:'d3', unit:1, tag:'Vize • 12 Puan', q:`${M('y\' + \\frac{1}{x}y = x y^2')} Bernoulli denkleminin genel çözümünü bulun.`, hint:`${M('v = y^{1-2} = y^{-1}')} dönüşümü yap: ${M('v\' = -y^{-2} y\'')}.`, sol:`1) ${M('y^2')}'ye böl: ${M('y^{-2}y\' + \\frac{1}{x}y^{-1} = x \\implies -v\' + \\frac{1}{x}v = x \\implies v\' - \\frac{1}{x}v = -x')}.<br>2) ${M('\\mu = 1/x \\implies (v/x)\' = -1 \\implies v/x = -x + C \\implies v = -x^2 + Cx')}.<br>3) ${M('y(x) = \\frac{1}{Cx - x^2}')} (ve tekil çözüm ${M('y = 0')}).` },
+  { id:'d4', unit:2, tag:'Vize • 15 Puan', q:`${M('y\'\' - 4y\' + 4y = 6 e^{2t}')} denkleminin genel çözümünü belirsiz katsayılarla bulun.`, hint:`Karakteristik kök ${M('r = 2')} çift katlıdır; bu yüzden ${M('y_p')} için ${M('t^2')} çarpanı gerekir!`, sol:`1) ${M('y_h = (c_1 + c_2 t) e^{2t}')}.<br>2) Çakışma yüzünden ${M('y_p = A t^2 e^{2t}')} dene: yerine konduğunda ${M('2A e^{2t} = 6 e^{2t} \\implies A = 3')}.<br>3) Genel Çözüm: ${M('y(t) = (c_1 + c_2 t + 3t^2) e^{2t}')}.` },
+  { id:'d5', unit:2, tag:'Vize • 15 Puan', q:`${M('y\'\' + y = \\tan t')} denkleminin özel çözümünü Parametrelerin Değişimi ile bulun.`, hint:`${M('y_1 = \\cos t, y_2 = \\sin t, W = 1')}; ${M('\\int \\frac{\\sin^2 t}{\\cos t}\\,dt = \\int (\\sec t - \\cos t)\\,dt')}.`, sol:`1) ${M('u_1\' = -\\sin t \\tan t = \\cos t - \\sec t \\implies u_1 = \\sin t - \\ln|\\sec t + \\tan t|')}.<br>2) ${M('u_2\' = \\cos t \\tan t = \\sin t \\implies u_2 = -\\cos t')}.<br>3) ${M('y_p = u_1\\cos t + u_2\\sin t = -\\cos t \\ln|\\sec t + \\tan t|')}.` },
+  { id:'d6', unit:3, tag:'Vize • 15 Puan', q:`${M('y\'\' + 4y = \\delta(t - \\pi), \\; y(0) = 0, \\; y\'(0) = 0')} dürtü problemini Laplace dönüşümüyle çözün.`, hint:`${M('(s^2 + 4)Y(s) = e^{-\\pi s}')} ⇒ 2. öteleme teoremini uygula.`, sol:`1) ${M('Y(s) = e^{-\\pi s}\\cdot \\frac{1}{2} \\frac{2}{s^2+4}')}.<br>2) Ters Laplace: ${M('y(t) = \\frac{1}{2} u_\\pi(t) \\sin(2(t - \\pi)) = \\frac{1}{2} u_\\pi(t) \\sin(2t)')}.` },
+  { id:'d7', unit:3, tag:'Vize • 12 Puan', q:`Konvolüsyon teoremini kullanarak ${M('\\mathcal{L}^{-1}\\left\\{\\frac{1}{s^2(s-2)}\\right\\}')} hesaplayın.`, hint:`${M('f(t) = t')} ve ${M('g(t) = e^{2t}')} için ${M('\\int_0^t (t-\\tau) e^{2\\tau}\\,d\\tau')} al.`, sol:`${M('\\int_0^t (t-\\tau)e^{2\\tau}\\,d\\tau = \\frac{e^{2t} - 2t - 1}{4}')}.` },
+  { id:'d8', unit:4, tag:'Final • 15 Puan', q:`${M('\\mathbf{x}\' = ')} ${MAT([[1, 2],[2, 1]])} ${M('\\mathbf{x}')} sisteminin genel çözümünü bulup faz portresini sınıflandırın.`, hint:`Simetrik matris: ${M('\\tr=2, \\det=-3')}.`, sol:`1) ${M('\\lambda_1 = 3, \\mathbf{v}_1 = ')} ${VEC([1,1])}; ${M('\\lambda_2 = -1, \\mathbf{v}_2 = ')} ${VEC([1,-1])}.<br>2) ${M('\\mathbf{x}(t) = c_1 e^{3t}')}${VEC([1,1])} + ${M('c_2 e^{-t}')}${VEC([1,-1])}.<br>3) ${M('\\det = -3 < 0')} ⇒ Orijin <strong>Eyer Noktası</strong>dır.` },
+  { id:'d9', unit:4, tag:'Final • 15 Puan', q:`${M('x\' = x - xy, \\; y\' = -y + xy')} Lotka-Volterra sisteminin denge noktalarını ve Jakobiyenlerini inceleyin.`, hint:`Denge noktaları: ${M('(0,0)')} ve ${M('(1,1)')}.`, sol:`${M('J(x,y) = ')} ${MAT([['1-y','-x'],['y','-1+x']])}.<br>• ${M('(0,0)')}'da ${M('J = ')} ${MAT([[1,0],[0,-1]])} ⇒ Eyer Noktası.<br>• ${M('(1,1)')}'de ${M('J = ')} ${MAT([[0,-1],[1,0]])} ⇒ ${M('\\lambda = \\pm i')} (Merkez — periyodik av-avcı döngüleri!).` },
+  { id:'d10', unit:5, tag:'Final • 14 Puan', q:`${M('y\'\' - x y = 0')} (Airy Denklemi) için ${M('x_0 = 0')} civarında katsayı özyineleme bağıntısını çıkarın.`, hint:`${M('y\'\'')} indisini ${M('k=n-2')}, ${M('xy')} indisini ${M('k=n+1')} ile ${M('x^k')}'da birleştir.`, sol:`${M('2a_2 = 0 \\implies a_2 = 0')}.<br>${M('k \\ge 1')} için: ${M('(k+2)(k+1)a_{k+2} - a_{k-1} = 0 \\implies a_{k+2} = \\frac{a_{k-1}}{(k+2)(k+1)}')}.<br>İlk terimler: ${M('y_1 = 1 + \\frac{x^3}{6} + \\dots')}, ${M('y_2 = x + \\frac{x^4}{12} + \\dots')}.` },
+  { id:'d11', unit:5, tag:'Final • 12 Puan', q:`${M('x^2 y\'\' - 5x y\' + 9y = 0')} (${M('x > 0')}) Euler-Cauchy denklemini çözün.`, hint:`${M('r(r-1) - 5r + 9 = 0')}.`, sol:`${M('r^2 - 6r + 9 = (r-3)^2 = 0 \\implies r_1 = r_2 = 3')}.<br>Euler-Cauchy çift katlı kökte ${M('\\ln x')} çarpanı gelir: ${M('y(x) = (c_1 + c_2 \\ln x) x^3')}.` },
+  { id:'d12', unit:6, tag:'Final • 15 Puan', q:`${M('f(x) = |x|')} (${M('-\\pi \\le x \\le \\pi')}) fonksiyonunun Fourier serisini bulup Parseval/nokta yerine koyma ile ${M('\\sum_{k=1}^\\infty \\frac{1}{(2k-1)^2} = \\frac{\\pi^2}{8}')} olduğunu gösterin.`, hint:`Çift fonksiyon ⇒ ${M('b_n = 0')}, ${M('a_0 = \\pi')}.`, sol:`1) ${M('a_n = \\frac{2}{\\pi}\\int_0^\\pi x\\cos(nx)\\,dx = \\frac{2((-1)^n - 1)}{\\pi n^2}')} (yalnızca tek ${M('n=2k-1')} için ${M('-\\frac{4}{\\pi(2k-1)^2}')}).<br>2) ${M('|x| = \\frac{\\pi}{2} - \\frac{4}{\\pi}\\sum_{k=1}^\\infty \\frac{\\cos((2k-1)x)}{(2k-1)^2}')}.<br>3) ${M('x = 0')} koy: ${M('0 = \\frac{\\pi}{2} - \\frac{4}{\\pi}\\sum \\frac{1}{(2k-1)^2} \\implies \\sum \\frac{1}{(2k-1)^2} = \\frac{\\pi^2}{8}')} ✓.` },
+  { id:'d13', unit:7, tag:'Final • 16 Puan', q:`${M('u_t = 3 u_{xx}')} (${M('0 < x < \\pi')}), ${M('u(0,t)=u(\\pi,t)=0')} ve ${M('u(x,0) = 4\\sin(x) - 2\\sin(3x)')} ısı probleminin tam çözümünü yazın.`, hint:`Başlangıç koşulu zaten 2 sinüs modunun toplamı; integral almadan doğrudan katsayıları eşleştir!`, sol:`${M('b_1 = 4, \\; b_3 = -2')}, diğer tüm ${M('b_n = 0')}.<br>${M('\\alpha = 3, L = \\pi \\implies u(x,t) = 4 e^{-3t}\\sin(x) - 2 e^{-27t}\\sin(3x)')}.` },
+  { id:'d14', unit:7, tag:'Final • 12 Puan', q:`${M('y\' = y, \\; y(0) = 1')} için adım boyutu ${M('h = 0.5')} seçilerek 1 adımda Euler ve RK4 tahminlerini (${M('e^{0.5} \\approx 1.6487')}) karşılaştırın.`, hint:`RK4 için ${M('k_1 = y_0, k_2 = y_0 + 0.25k_1, k_3 = y_0 + 0.25k_2, k_4 = y_0 + 0.5k_3')}.`, sol:`• Euler: ${M('y_1 = 1 + 0.5(1) = 1.5000')} (%9 hata).<br>• RK4: ${M('k_1=1, k_2=1.25, k_3=1.3125, k_4=1.65625')}.<br>${M('y_1 = 1 + \\frac{0.5}{6}(1 + 2.5 + 2.625 + 1.65625) = 1.6484')} (%0.02 hata!).` }
+];
+
+// ============================================================================
+// 7. MAIN TAB ROUTER & RENDERERS
+// ============================================================================
+function switchTab(t) {
+  stopTimer();
+  stopAnim();
+  activeTab = t;
+  document.querySelectorAll('.nav-tab').forEach(b => b.classList.toggle('active', b.dataset.tab === t));
+  if (t === 'quiz' && !quiz.active) startQuiz('unit', 0);
+  else renderWorkspace();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function renderWorkspace() {
+  const ws = document.getElementById('workspace');
+  if (activeTab === 'book') ws.innerHTML = renderBook();
+  else if (activeTab === 'labs') { ws.innerHTML = renderLabs(); setTimeout(() => initActiveLab(), 30); }
+  else if (activeTab === 'quiz') ws.innerHTML = renderQuiz();
+  else if (activeTab === 'classic') ws.innerHTML = renderClassic();
+  else if (activeTab === 'cheat') ws.innerHTML = renderCheat();
+}
+
+// --- TAB 1: 28-PAGE TEXTBOOK ---
+function renderBook() {
+  const p = PAGES[currentPage];
+  const isRead = !!state.readPages[currentPage];
+  const readCount = Object.keys(state.readPages).length;
+  const pct = Math.round((readCount / PAGES.length) * 100);
+  const mDone = !!state.microDone[currentPage];
+
+  return `
+    <div class="book-layout">
+      <aside class="card toc-panel">
+        <div style="display:flex;justify-content:space-between;font-size:11.5px;color:var(--muted);margin-bottom:6px;">
+          <span>Kitap İlerlemesi</span><b style="color:var(--emerald);">${readCount}/28 (%${pct})</b>
+        </div>
+        <div style="height:6px;background:var(--bg);border-radius:99px;overflow:hidden;margin-bottom:12px;">
+          <div style="height:100%;width:${pct}%;background:linear-gradient(90deg,var(--emerald),var(--cyan),var(--amber));transition:width 0.3s;"></div>
+        </div>
+        ${UNITS.map((uName, ui) => `
+          <div class="toc-unit">${uName}</div>
+          ${PAGES.map((pg, idx) => pg.u !== ui ? '' : `
+            <button class="toc-btn ${idx === currentPage ? 'active' : ''}" onclick="goPage(${idx})">
+              <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${pg.title}</span>
+              ${state.readPages[idx] ? '<span style="color:var(--emerald);font-weight:800;">✓</span>' : ''}
+            </button>
+          `).join('')}
+        `).join('')}
+      </aside>
+
+      <article class="card">
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;padding-bottom:12px;margin-bottom:16px;border-bottom:1px solid var(--border);">
+          <span class="badge b-emerald">${UNITS[p.u]}</span>
+          <span class="mono" style="font-size:12px;color:var(--muted);">Sayfa ${currentPage + 1} / 28</span>
+        </div>
+
+        <h1 style="font-size:23px;font-weight:800;color:#fff;margin-bottom:12px;">${p.title}</h1>
+
+        <div class="sec-label" style="color:var(--emerald);">1. Sezgisel &amp; Fiziksel Mantık</div>
+        <p style="font-size:15px;color:var(--text);margin-bottom:10px;">${p.intuition}</p>
+        ${getSVG(p.svg)}
+
+        <div class="box-def">
+          <div class="sec-label" style="color:var(--emerald);">2. Matematiksel Tanım &amp; Kilit Formüller</div>
+          <div style="font-size:15px;line-height:1.85;">${p.def}</div>
+        </div>
+
+        <div class="box-proof">
+          <div class="sec-label" style="color:var(--cyan);">3. İspat / Türetme Mantığı</div>
+          <div style="font-size:14.5px;">${p.proof}</div>
+        </div>
+
+        <div class="box-ex">
+          <div class="sec-label" style="color:var(--violet);">4. Sayısal &amp; Mühendislik Örneği</div>
+          <div style="font-size:14.5px;">${p.example}</div>
+        </div>
+
+        <div class="box-trap">
+          <div class="sec-label" style="color:var(--amber);">⚠️ İTÜ / MIT Vize-Final Tuzağı</div>
+          <div style="font-size:14.5px;">${p.trap}</div>
+        </div>
+
+        <div class="card-sub" style="margin-top:18px;">
+          <div class="sec-label" style="color:var(--emerald);">🎯 Anladım mı? Mikro Kontrol (+15 XP)</div>
+          <p style="font-size:14.5px;font-weight:600;color:#fff;margin-bottom:12px;">${p.microQ}</p>
+          <div class="grid-2">
+            ${p.microOpts.map((opt, oi) => `
+              <button class="opt-btn ${mDone && oi === p.microAns ? 'correct' : ''}" onclick="checkMicro(${currentPage}, ${oi}, this)">
+                <span style="color:var(--muted);font-family:var(--font-mono);">${['A','B','C','D'][oi]})</span>
+                <span>${opt}</span>
+              </button>
+            `).join('')}
+          </div>
+        </div>
+
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-top:22px;padding-top:16px;border-top:1px solid var(--border);">
+          <button class="btn" ${currentPage === 0 ? 'disabled' : ''} onclick="goPage(${currentPage - 1})">← Önceki Sayfa</button>
+          <button class="btn ${isRead ? 'btn-emerald' : 'btn-cyan'}" onclick="markRead(${currentPage})">${isRead ? '✓ Sayfa Tamamlandı' : 'Sayfayı Okudum (+10 XP)'}</button>
+          <button class="btn btn-emerald" ${currentPage === PAGES.length - 1 ? 'disabled' : ''} onclick="goPage(${currentPage + 1})">Sonraki Sayfa →</button>
+        </div>
+      </article>
+    </div>
+  `;
+}
+function goPage(i) { currentPage = Math.max(0, Math.min(PAGES.length - 1, i)); renderWorkspace(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+function markRead(i) {
+  if (!state.readPages[i]) { state.readPages[i] = true; state.xp += 10; saveState(); updateHUD(); showToast('Sayfa tamamlandı! +10 XP'); }
+  renderWorkspace();
+}
+function checkMicro(pageIdx, chosen, btn) {
+  const p = PAGES[pageIdx];
+  if (chosen === p.microAns) {
+    btn.classList.add('correct');
+    if (!state.microDone[pageIdx]) {
+      state.microDone[pageIdx] = true; state.xp += 15; saveState(); updateHUD();
+      showToast('Harika! Mikro Kontrol doğru (+15 XP)');
+    }
+  } else {
+    btn.classList.add('wrong');
+    setTimeout(() => btn.classList.remove('wrong'), 700);
+  }
+}
+
+// --- TAB 2: 5 INTERACTIVE ODE/PDE CANVAS LABS ---
+function renderLabs() {
+  const labButtons = [
+    ['slope', '1. Eğim Alanı & RK4 Yörüngeleri'],
+    ['osc', '2. Sönümlü Salınıcı & Rezonans'],
+    ['phase', '3. 2D Faz Portresi (x\'=Ax) & Trace-Det'],
+    ['fourier', '4. Fourier Serisi & Gibbs Olgusu'],
+    ['pde', '5. Canlı 1D Isı & Dalga PDE Simülatörü']
+  ];
+  let content = '';
+  if (activeLab === 'slope') {
+    content = `
+      <div class="grid-2">
+        <div>
+          <canvas id="labCanvas" class="lab-canvas" style="cursor:crosshair;"></canvas>
+          <p style="font-size:11.5px;color:var(--muted);margin-top:6px;">💡 Canvas üzerinde herhangi bir ${M('(t_0, y_0)')} noktasına tıklayarak RK4 çözüm eğrisi çiz! Eğrilerin hiç kesişmediğini (Picard-Lindelöf) gözlemle.</p>
+        </div>
+        <div class="card-sub">
+          <h3 style="font-size:15px;color:#fff;margin-bottom:10px;">1. Mertebe ODE Seçimi</h3>
+          <div style="margin-bottom:12px;">
+            <select id="sl_ode" style="width:100%;">
+              <option value="logistic">y' = y (1 - y/2)  [Lojistik Büyüme]</option>
+              <option value="linear">y' = -y + sin(2t)  [Lineer Zorlamalı]</option>
+              <option value="line">y' = y - t  [Asimptot y = t + 1]</option>
+              <option value="circle">y' = -t / y  [Çember Ailesi]</option>
+            </select>
+          </div>
+          <div style="display:flex;gap:8px;margin-bottom:12px;">
+            <button class="btn btn-sm btn-emerald" onclick="slopeClear(false)">Varsayılan Eğriler</button>
+            <button class="btn btn-sm btn-rose" onclick="slopeClear(true)">Eğrileri Temizle</button>
+          </div>
+          <div id="labReadout" class="box-def" style="margin:0;font-size:13.5px;"></div>
+        </div>
+      </div>`;
+  } else if (activeLab === 'osc') {
+    content = `
+      <div class="grid-2">
+        <div><canvas id="labCanvas" class="lab-canvas"></canvas></div>
+        <div class="card-sub">
+          <h3 style="font-size:15px;color:#fff;margin-bottom:10px;">${M('m y\'\' + c y\' + k y = F_0 \\cos(\\omega t)')}</h3>
+          <div class="slider-row"><label>Kütle m <b id="v_om">1.0</b></label><input id="sl_om" type="range" min="0.5" max="3" step="0.1" value="1"></div>
+          <div class="slider-row"><label>Sönümleme c <b id="v_oc">0.3</b></label><input id="sl_oc" type="range" min="0" max="6" step="0.1" value="0.3"></div>
+          <div class="slider-row"><label>Yay Sabiti k <b id="v_ok">4.0</b></label><input id="sl_ok" type="range" min="1" max="12" step="0.2" value="4"></div>
+          <div class="slider-row"><label>Zorlama Genliği F₀ <b id="v_oF">0.0</b></label><input id="sl_oF" type="range" min="0" max="3" step="0.1" value="0"></div>
+          <div class="slider-row"><label>Zorlama Frekansı ω <b id="v_ow">2.0</b></label><input id="sl_ow" type="range" min="0.4" max="5" step="0.1" value="2"></div>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;margin:8px 0;">
+            <button class="btn btn-sm btn-amber" onclick="setOscPreset('res')">⚡ Saf Rezonans</button>
+            <button class="btn btn-sm btn-cyan" onclick="setOscPreset('crit')">Kritik Sönüm</button>
+            <button class="btn btn-sm" onclick="setOscPreset('beats')">Vuru (Beats)</button>
+          </div>
+          <div id="labReadout" class="box-def" style="margin:8px 0 0;font-size:13px;"></div>
+        </div>
+      </div>`;
+  } else if (activeLab === 'phase') {
+    content = `
+      <div class="grid-2">
+        <div>
+          <canvas id="labCanvas" class="lab-canvas" style="cursor:crosshair;"></canvas>
+          <p style="font-size:11.5px;color:var(--muted);margin-top:6px;">💡 Faz düzleminde bir noktaya tıklayarak yeni yörünge başlat! Sarı kesikli çizgiler reel özvektör doğrularıdır.</p>
+        </div>
+        <div class="card-sub">
+          <h3 style="font-size:15px;color:#fff;margin-bottom:10px;">2D Sistem ${M('\\mathbf{x}\' = A\\mathbf{x}')}</h3>
+          <div class="slider-row"><label>a (A₁₁) <b id="v_pa">-0.5</b></label><input id="sl_pa" type="range" min="-3" max="3" step="0.1" value="-0.5"></div>
+          <div class="slider-row"><label>b (A₁₂) <b id="v_pb">2.0</b></label><input id="sl_pb" type="range" min="-3" max="3" step="0.1" value="2.0"></div>
+          <div class="slider-row"><label>c (A₂₁) <b id="v_pc">-2.0</b></label><input id="sl_pc" type="range" min="-3" max="3" step="0.1" value="-2.0"></div>
+          <div class="slider-row"><label>d (A₂₂) <b id="v_pd">-0.5</b></label><input id="sl_pd" type="range" min="-3" max="3" step="0.1" value="-0.5"></div>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;margin:8px 0;">
+            <button class="btn btn-sm" onclick="setPhaseMat(-0.5,2,-2,-0.5)">Kararlı Spiral</button>
+            <button class="btn btn-sm" onclick="setPhaseMat(1,2,2,1)">Eyer</button>
+            <button class="btn btn-sm" onclick="setPhaseMat(0,2,-2,0)">Merkez</button>
+            <button class="btn btn-sm" onclick="setPhaseMat(-2,1,0,-1)">Kararlı Düğüm</button>
+          </div>
+          <div id="labReadout" class="box-def" style="margin:8px 0 0;font-size:13.5px;"></div>
+        </div>
+      </div>`;
+  } else if (activeLab === 'fourier') {
+    content = `
+      <div class="grid-2">
+        <div><canvas id="labCanvas" class="lab-canvas"></canvas></div>
+        <div class="card-sub">
+          <h3 style="font-size:15px;color:#fff;margin-bottom:10px;">Fourier Serisi Sentezleyici &amp; Gibbs</h3>
+          <div style="margin-bottom:12px;">
+            <select id="sl_fw" style="width:100%;">
+              <option value="square">Kare Dalga (Tek — Gibbs %9 Aşım!)</option>
+              <option value="saw">Testere Dişi (Tek — 1/n)</option>
+              <option value="tri">Üçgen Dalga (Çift — Hızlı 1/n²)</option>
+            </select>
+          </div>
+          <div class="slider-row"><label>Harmonik Sayısı N <b id="v_fN">5</b></label><input id="sl_fN" type="range" min="1" max="40" step="1" value="5"></div>
+          <div id="labReadout" class="box-def" style="margin:10px 0 0;font-size:13.5px;"></div>
+        </div>
+      </div>`;
+  } else {
+    content = `
+      <div class="grid-2">
+        <div><canvas id="labCanvas" class="lab-canvas"></canvas></div>
+        <div class="card-sub">
+          <h3 style="font-size:15px;color:#fff;margin-bottom:10px;">Canlı 1D Isı &amp; Dalga PDE</h3>
+          <div class="grid-2" style="gap:8px;margin-bottom:10px;">
+            <select id="sl_pdeMode">
+              <option value="heat">🔥 Isı Denklemi (u_t = α u_xx)</option>
+              <option value="wave">🌊 Dalga Denklemi (u_tt = c² u_xx)</option>
+            </select>
+            <select id="sl_pdeIC">
+              <option value="tri">Üçgen Çekme (Gitar Teli)</option>
+              <option value="box">Kare Sıcaklık Darbesi</option>
+              <option value="mode2">1. + 3. Mod Karışımı</option>
+            </select>
+          </div>
+          <div class="slider-row"><label>Yayılım / Dalga Hızı (α veya c) <b id="v_pc">1.0</b></label><input id="sl_pc" type="range" min="0.2" max="2.5" step="0.1" value="1.0"></div>
+          <div style="display:flex;gap:8px;margin:10px 0;">
+            <button class="btn btn-sm btn-emerald" id="pdePlayBtn" onclick="togglePdePlay()">⏸ Duraklat</button>
+            <button class="btn btn-sm btn-cyan" onclick="resetPdeTime()">↺ t = 0 Sıfırla</button>
+          </div>
+          <div id="labReadout" class="box-def" style="margin:10px 0 0;font-size:13.5px;"></div>
+        </div>
+      </div>`;
+  }
+
+  return `
+    <div class="card">
+      <div style="display:flex;flex-wrap:wrap;gap:7px;margin-bottom:16px;padding-bottom:12px;border-bottom:1px solid var(--border);">
+        ${labButtons.map(([id, lbl]) => `<button class="btn btn-sm ${activeLab === id ? 'btn-emerald' : ''}" onclick="stopAnim();activeLab='${id}';renderWorkspace();">${lbl}</button>`).join('')}
+      </div>
+      ${content}
+    </div>
+  `;
+}
+
+function getCanvasCtx() {
+  const c = document.getElementById('labCanvas');
+  if (!c) return null;
+  const dpr = window.devicePixelRatio || 1;
+  const rect = c.getBoundingClientRect();
+  c.width = Math.max(300, rect.width) * dpr;
+  c.height = Math.max(240, rect.height) * dpr;
+  const ctx = c.getContext('2d');
+  ctx.scale(dpr, dpr);
+  return { canvas: c, ctx, W: rect.width, H: rect.height };
+}
+
+let slopeSeeds = [[-2.5, 0.3], [-2.5, 2.8], [-2.5, -0.4], [0, 1.0]];
+let phaseSeeds = [[1.8, 0.5], [-1.8, -0.5], [0.5, -1.8], [-0.5, 1.8]];
+
+function initActiveLab() {
+  stopAnim();
+  const g = getCanvasCtx();
+  if (!g) return;
+  const { canvas, ctx, W, H } = g;
+
+  // LAB 1: SLOPE FIELD & RK4 TRAJECTORIES
+  if (activeLab === 'slope') {
+    const fMap = {
+      logistic: (t, y) => y * (1 - y / 2),
+      linear: (t, y) => -y + Math.sin(2 * t),
+      line: (t, y) => y - t,
+      circle: (t, y) => Math.abs(y) < 0.08 ? 0 : -t / y
+    };
+    const tx = t => ((t + 3.5) / 7) * W;
+    const ty = y => H - ((y + 3) / 6) * H;
+    const draw = () => {
+      const kind = sl_ode.value, f = fMap[kind];
+      ctx.clearRect(0, 0, W, H);
+      // Axes
+      ctx.strokeStyle = '#1e2f44'; ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.moveTo(0, ty(0)); ctx.lineTo(W, ty(0)); ctx.moveTo(tx(0), 0); ctx.lineTo(tx(0), H); ctx.stroke();
+
+      // Slope segments
+      ctx.strokeStyle = 'rgba(148,163,184,0.38)'; ctx.lineWidth = 1.3;
+      for (let t = -3.2; t <= 3.2; t += 0.45) {
+        for (let y = -2.6; y <= 2.6; y += 0.42) {
+          const m = f(t, y);
+          if (!isFinite(m)) continue;
+          const ang = Math.atan(m * (H / 6) / (W / 7));
+          const len = 8, px = tx(t), py = ty(y);
+          ctx.beginPath();
+          ctx.moveTo(px - len * Math.cos(ang), py + len * Math.sin(ang));
+          ctx.lineTo(px + len * Math.cos(ang), py - len * Math.sin(ang));
+          ctx.stroke();
+        }
+      }
+
+      // RK4 Trajectories
+      const colors = ['#10b981', '#38bdf8', '#a78bfa', '#f59e0b', '#f43f5e'];
+      const trace = (t0, y0, dir, col) => {
+        let t = t0, y = y0, h = 0.04 * dir;
+        ctx.strokeStyle = col; ctx.lineWidth = 2.4; ctx.beginPath(); ctx.moveTo(tx(t), ty(y));
+        for (let i = 0; i < 190; i++) {
+          if (t < -3.6 || t > 3.6 || y < -3.2 || y > 3.2) break;
+          const k1 = f(t, y);
+          const k2 = f(t + h/2, y + h*k1/2);
+          const k3 = f(t + h/2, y + h*k2/2);
+          const k4 = f(t + h, y + h*k3);
+          if (!isFinite(k1+k2+k3+k4)) break;
+          y += (h / 6) * (k1 + 2*k2 + 2*k3 + k4);
+          t += h;
+          ctx.lineTo(tx(t), ty(y));
+        }
+        ctx.stroke();
+      };
+      slopeSeeds.forEach(([t0, y0], idx) => {
+        const col = colors[idx % colors.length];
+        trace(t0, y0, 1, col); trace(t0, y0, -1, col);
+        ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(tx(t0), ty(y0), 4, 0, Math.PI*2); ctx.fill();
+      });
+      labReadout.innerHTML = `<b>Aktif Denklem:</b> ${sl_ode.options[sl_ode.selectedIndex].text}<br><b>Çizilen Eğri Sayısı:</b> ${slopeSeeds.length} (RK4 ${M('\\mathcal{O}(h^4)')} hassasiyet)`;
+    };
+    canvas.onclick = e => {
+      const r = canvas.getBoundingClientRect();
+      const t0 = ((e.clientX - r.left) / W) * 7 - 3.5;
+      const y0 = (1 - (e.clientY - r.top) / H) * 6 - 3;
+      slopeSeeds.push([t0, y0]);
+      if (slopeSeeds.length > 10) slopeSeeds.shift();
+      draw();
+    };
+    window.slopeClear = empty => { slopeSeeds = empty ? [] : [[-2.5,0.3],[-2.5,2.8],[-2.5,-0.4],[0,1.0]]; draw(); };
+    sl_ode.onchange = draw;
+    draw();
+  }
+
+  // LAB 2: DAMPED & FORCED OSCILLATOR + RESONANCE
+  else if (activeLab === 'osc') {
+    const draw = () => {
+      const m = +sl_om.value, c = +sl_oc.value, k = +sl_ok.value, F0 = +sl_oF.value, w = +sl_ow.value;
+      v_om.textContent = m.toFixed(1); v_oc.textContent = c.toFixed(1); v_ok.textContent = k.toFixed(1);
+      v_oF.textContent = F0.toFixed(1); v_ow.textContent = w.toFixed(1);
+      const w0 = Math.sqrt(k / m), zeta = c / (2 * Math.sqrt(m * k));
+
+      // RK4 integrate y'' = (F0*cos(w*t) - c*v - k*y) / m
+      const pts = [];
+      let y = 1.0, v = 0.0, t = 0, dt = 0.03, maxY = 1.5;
+      for (let i = 0; i <= 600; i++) {
+        pts.push([t, y]);
+        maxY = Math.max(maxY, Math.abs(y));
+        const acc = (tt, yy, vv) => (F0 * Math.cos(w * tt) - c * vv - k * yy) / m;
+        const k1y = v, k1v = acc(t, y, v);
+        const k2y = v + dt*k1v/2, k2v = acc(t+dt/2, y+dt*k1y/2, v+dt*k1v/2);
+        const k3y = v + dt*k2v/2, k3v = acc(t+dt/2, y+dt*k2y/2, v+dt*k2v/2);
+        const k4y = v + dt*k3v, k4v = acc(t+dt, y+dt*k3y, v+dt*k3v);
+        y += (dt/6)*(k1y + 2*k2y + 2*k3y + k4y);
+        v += (dt/6)*(k1v + 2*k2v + 2*k3v + k4v);
+        t += dt;
+      }
+
+      ctx.clearRect(0, 0, W, H);
+      ctx.strokeStyle = '#1e2f44'; ctx.beginPath(); ctx.moveTo(0, H/2); ctx.lineTo(W, H/2); ctx.stroke();
+      const scY = (H * 0.42) / Math.min(12, maxY);
+      ctx.strokeStyle = (F0 > 0 && c === 0 && Math.abs(w - w0) < 0.15) ? '#f43f5e' : '#10b981';
+      ctx.lineWidth = 2.4; ctx.beginPath();
+      pts.forEach(([tt, yy], i) => {
+        const px = 16 + (tt / 18) * (W - 32);
+        const py = H/2 - yy * scY;
+        i === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py);
+      });
+      ctx.stroke();
+
+      let regime = zeta === 0 ? 'Sönümsüz (Undamped)' : zeta < 0.97 ? 'Az Sönümlü (Underdamped)' : zeta <= 1.03 ? 'Kritik Sönümlü!' : 'Aşırı Sönümlü (Overdamped)';
+      const isRes = F0 > 0 && c <= 0.15 && Math.abs(w - w0) < 0.18;
+      labReadout.innerHTML = `<b>Doğal Frekans:</b> ${M(`\\omega_0 = ${w0.toFixed(2)}`)} rad/s | <b>Sönüm Oranı:</b> ${M(`\\zeta = ${zeta.toFixed(2)}`)}<br>
+        <b>Rejim:</b> ${isRes ? '<span class="badge b-rose">⚡ SAF REZONANS (GENLİK PATLIYOR!)</span>' : `<span class="badge b-emerald">${regime}</span>`}<br>
+        <b>Maksimum Genlik:</b> ${maxY.toFixed(2)}`;
+    };
+    window.setOscPreset = p => {
+      if (p === 'res') { sl_om.value=1; sl_oc.value=0; sl_ok.value=4; sl_oF.value=1.0; sl_ow.value=2.0; }
+      else if (p === 'crit') { sl_om.value=1; sl_oc.value=4; sl_ok.value=4; sl_oF.value=0; }
+      else { sl_om.value=1; sl_oc.value=0; sl_ok.value=4; sl_oF.value=1.2; sl_ow.value=2.3; }
+      draw();
+    };
+    [sl_om, sl_oc, sl_ok, sl_oF, sl_ow].forEach(el => el.oninput = draw);
+    draw();
+  }
+
+  // LAB 3: 2D PHASE PORTRAIT (x' = Ax) & TRACE-DET
+  else if (activeLab === 'phase') {
+    const tx = x => W/2 + x * (W / 6), ty = y => H/2 - y * (H / 6);
+    const draw = () => {
+      const a = +sl_pa.value, b = +sl_pb.value, c = +sl_pc.value, d = +sl_pd.value;
+      v_pa.textContent = a.toFixed(1); v_pb.textContent = b.toFixed(1);
+      v_pc.textContent = c.toFixed(1); v_pd.textContent = d.toFixed(1);
+      const T = a + d, D = a*d - b*c, disc = T*T - 4*D;
+
+      ctx.clearRect(0, 0, W, H);
+      ctx.strokeStyle = '#1e2f44'; ctx.beginPath(); ctx.moveTo(0, H/2); ctx.lineTo(W, H/2); ctx.moveTo(W/2, 0); ctx.lineTo(W/2, H); ctx.stroke();
+
+      // Vector field grid
+      ctx.strokeStyle = 'rgba(148,163,184,0.32)'; ctx.lineWidth = 1.1;
+      for (let x = -2.6; x <= 2.6; x += 0.52) {
+        for (let y = -2.6; y <= 2.6; y += 0.52) {
+          const dx = a*x + b*y, dy = c*x + d*y, len = Math.hypot(dx, dy) || 1;
+          const px = tx(x), py = ty(y);
+          ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(px + (dx/len)*10, py - (dy/len)*10); ctx.stroke();
+        }
+      }
+
+      // Real Eigenlines
+      if (disc >= 0) {
+        [(T+Math.sqrt(disc))/2, (T-Math.sqrt(disc))/2].forEach(lam => {
+          let vx = b, vy = lam - a;
+          if (Math.hypot(vx, vy) < 1e-4) { vx = lam - d; vy = c; }
+          if (Math.hypot(vx, vy) < 1e-4) { vx = 1; vy = 0; }
+          const l = Math.hypot(vx, vy); vx /= l; vy /= l;
+          ctx.strokeStyle = 'rgba(245,158,11,0.55)'; ctx.setLineDash([5,4]); ctx.lineWidth = 1.6;
+          ctx.beginPath(); ctx.moveTo(tx(-3*vx), ty(-3*vy)); ctx.lineTo(tx(3*vx), ty(3*vy)); ctx.stroke(); ctx.setLineDash([]);
+        });
+      }
+
+      // RK4 Trajectories
+      const cols = ['#10b981', '#38bdf8', '#a78bfa', '#f59e0b', '#f43f5e'];
+      phaseSeeds.forEach(([x0, y0], idx) => {
+        let x = x0, y = y0, dt = 0.025;
+        ctx.strokeStyle = cols[idx % cols.length]; ctx.lineWidth = 2.2; ctx.beginPath(); ctx.moveTo(tx(x), ty(y));
+        for (let i = 0; i < 240; i++) {
+          if (Math.hypot(x, y) > 4.5) break;
+          const k1x = a*x+b*y, k1y = c*x+d*y;
+          const k2x = a*(x+dt*k1x/2)+b*(y+dt*k1y/2), k2y = c*(x+dt*k1x/2)+d*(y+dt*k1y/2);
+          x += dt*k2x; y += dt*k2y;
+          ctx.lineTo(tx(x), ty(y));
+        }
+        ctx.stroke();
+        ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(tx(x0), ty(y0), 4, 0, Math.PI*2); ctx.fill();
+      });
+
+      let cls = '';
+      if (D < -0.02) cls = '<span class="badge b-rose">Eyer Noktası (Kararsız)</span>';
+      else if (Math.abs(D) <= 0.02) cls = '<span class="badge b-amber">Dejenere (det = 0)</span>';
+      else if (Math.abs(T) < 0.05) cls = '<span class="badge b-cyan">Merkez (Nötr Kararlı)</span>';
+      else if (T < 0) cls = disc >= 0 ? '<span class="badge b-emerald">Kararlı Düğüm</span>' : '<span class="badge b-emerald">Kararlı Spiral</span>';
+      else cls = disc >= 0 ? '<span class="badge b-rose">Kararsız Düğüm</span>' : '<span class="badge b-rose">Kararsız Spiral</span>';
+
+      labReadout.innerHTML = `${M(`\\tr(A) = ${T.toFixed(2)}, \\; \\det(A) = ${D.toFixed(2)}, \\; \\Delta = ${disc.toFixed(2)}`)}<br><b>Sınıf:</b> ${cls}`;
+    };
+    canvas.onclick = e => {
+      const r = canvas.getBoundingClientRect();
+      phaseSeeds.push([((e.clientX-r.left) - W/2)/(W/6), (H/2 - (e.clientY-r.top))/(H/6)]);
+      if (phaseSeeds.length > 10) phaseSeeds.shift();
+      draw();
+    };
+    window.setPhaseMat = (a,b,c,d) => { sl_pa.value=a; sl_pb.value=b; sl_pc.value=c; sl_pd.value=d; draw(); };
+    [sl_pa, sl_pb, sl_pc, sl_pd].forEach(el => el.oninput = draw);
+    draw();
+  }
+
+  // LAB 4: FOURIER SERIES & GIBBS PHENOMENON
+  else if (activeLab === 'fourier') {
+    const draw = () => {
+      const kind = sl_fw.value, N = +sl_fN.value;
+      v_fN.textContent = N;
+      ctx.clearRect(0, 0, W, H);
+      ctx.strokeStyle = '#1e2f44'; ctx.beginPath(); ctx.moveTo(0, H/2); ctx.lineTo(W, H/2); ctx.moveTo(W/2, 0); ctx.lineTo(W/2, H); ctx.stroke();
+
+      const target = x => {
+        const xm = ((x + Math.PI) % (2*Math.PI) + 2*Math.PI) % (2*Math.PI) - Math.PI;
+        if (kind === 'square') return xm >= 0 ? 1 : -1;
+        if (kind === 'saw') return xm / Math.PI;
+        return 1 - 2 * Math.abs(xm) / Math.PI;
+      };
+      const approx = x => {
+        let s = 0;
+        for (let k = 1; k <= N; k++) {
+          if (kind === 'square') { const m = 2*k - 1; s += (4 / (Math.PI * m)) * Math.sin(m * x); }
+          else if (kind === 'saw') { s += (2 / (Math.PI * k)) * (k % 2 === 1 ? 1 : -1) * Math.sin(k * x); }
+          else { const m = 2*k - 1; s += (8 / (Math.PI * Math.PI * m * m)) * Math.cos(m * x); }
+        }
+        return s;
+      };
+
+      // Target wave
+      ctx.strokeStyle = 'rgba(148,163,184,0.45)'; ctx.lineWidth = 1.6; ctx.setLineDash([4,4]); ctx.beginPath();
+      for (let px = 15; px <= W-15; px += 2) {
+        const x = ((px - W/2) / (W/2 - 15)) * (2 * Math.PI);
+        const py = H/2 - target(x) * (H * 0.34);
+        px === 15 ? ctx.moveTo(px, py) : ctx.lineTo(px, py);
+      }
+      ctx.stroke(); ctx.setLineDash([]);
+
+      // Fourier partial sum
+      let peak = 0;
+      ctx.strokeStyle = '#10b981'; ctx.lineWidth = 2.6; ctx.beginPath();
+      for (let px = 15; px <= W-15; px += 2) {
+        const x = ((px - W/2) / (W/2 - 15)) * (2 * Math.PI);
+        const v = approx(x); peak = Math.max(peak, Math.abs(v));
+        const py = H/2 - v * (H * 0.34);
+        px === 15 ? ctx.moveTo(px, py) : ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+
+      labReadout.innerHTML = `<b>Terim Sayısı:</b> ${M(`N = ${N}`)} | <b>Maksimum Tepe:</b> ${peak.toFixed(3)}<br>
+        <b>Gözlem:</b> ${kind === 'tri' ? 'Üçgen dalga sürekli olduğu için Gibbs aşımı YOKTUR ve 1/n² hızıyla çok hızlı yakınsar!' : 'Süreksizlik köşesinde N artsa bile ~%9 Gibbs aşımı (tepe ≈ 1.18) kalıcıdır!'}`;
+    };
+    sl_fw.onchange = draw; sl_fN.oninput = draw;
+    draw();
+  }
+
+  // LAB 5: LIVE 1D HEAT & WAVE PDE SIMULATOR
+  else {
+    let t = 0, playing = true;
+    window.togglePdePlay = () => {
+      playing = !playing;
+      const b = document.getElementById('pdePlayBtn');
+      if (b) b.textContent = playing ? '⏸ Duraklat' : '▶ Oynat';
+    };
+    window.resetPdeTime = () => { t = 0; };
+    const getBn = (ic, n) => {
+      if (ic === 'tri') return (8 / (Math.PI * Math.PI * n * n)) * Math.sin(n * Math.PI / 2);
+      if (ic === 'box') return (2 / (n * Math.PI)) * (Math.cos(n * Math.PI / 4) - Math.cos(3 * n * Math.PI / 4));
+      return n === 1 ? 0.75 : n === 3 ? 0.35 : 0;
+    };
+    const loop = () => {
+      if (activeTab !== 'labs' || activeLab !== 'pde') return;
+      const mode = sl_pdeMode.value, ic = sl_pdeIC.value, spd = +sl_pc.value;
+      v_pc.textContent = spd.toFixed(1);
+      if (playing) t += 0.015;
+      if (mode === 'heat' && t > 3.5) t = 0;
+
+      ctx.clearRect(0, 0, W, H);
+      const baseY = mode === 'heat' ? H - 45 : H / 2;
+      ctx.strokeStyle = '#334155'; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(25, baseY); ctx.lineTo(W - 25, baseY); ctx.stroke();
+
+      ctx.strokeStyle = mode === 'heat' ? '#f59e0b' : '#38bdf8';
+      ctx.fillStyle = mode === 'heat' ? 'rgba(245,158,11,0.18)' : 'rgba(56,189,248,0.16)';
+      ctx.lineWidth = 2.8;
+      ctx.beginPath();
+      const Npts = 140;
+      for (let i = 0; i <= Npts; i++) {
+        const x = i / Npts; // [0, 1]
+        let u = 0;
+        for (let n = 1; n <= 19; n++) {
+          const bn = getBn(ic, n);
+          if (Math.abs(bn) < 1e-6) continue;
+          const timePart = mode === 'heat'
+            ? Math.exp(-spd * 0.25 * n * n * Math.PI * Math.PI * t)
+            : Math.cos(spd * n * Math.PI * t);
+          u += bn * Math.sin(n * Math.PI * x) * timePart;
+        }
+        const px = 25 + x * (W - 50);
+        const py = baseY - u * (mode === 'heat' ? H * 0.65 : H * 0.38);
+        i === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+
+      labReadout.innerHTML = `<b>PDE:</b> ${mode === 'heat' ? M('u_t = \\alpha u_{xx}') : M('u_{tt} = c^2 u_{xx}')} | <b>Zaman:</b> ${M(`t = ${t.toFixed(2)}`) } s<br>
+        <b>Fiziksel Fark:</b> ${mode === 'heat' ? 'Isı denkleminde yüksek frekanslı keskin köşeler hızla düzleşip sıfıra soğur.' : 'Dalga denkleminde enerji korunur ve tel uçlardan yansıyarak sürekli titreşir!'}`;
+      animFrameId = requestAnimationFrame(loop);
+    };
+    sl_pdeMode.onchange = () => { t = 0; };
+    sl_pdeIC.onchange = () => { t = 0; };
+    loop();
+  }
+}
+
+// --- TAB 3: PEDAGOGICALLY ORDERED QUESTION BANK ---
+function startQuiz(mode, unitIdx = 0) {
+  stopTimer();
+  let qs = [], timer = 0;
+
+  if (mode === 'missed') {
+    qs = [...state.missed];
+    if (!qs.length) { showToast('Yanlışlarım defterin boş — harikasın!'); return; }
+  } else if (mode === 'unit') {
+    const plan = ['Kolay','Kolay','Kolay','Kolay','Orta','Orta','Orta','Zor','Zor','Zor'];
+    qs = plan.map(d => generateQuestion(unitIdx, d));
+  } else if (mode === 'midterm') {
+    timer = 40 * 60;
+    for (let u = 0; u < 4; u++) ['Kolay','Kolay','Orta','Orta','Zor','Zor'].forEach(d => qs.push(generateQuestion(u, d)));
+  } else {
+    timer = 60 * 60;
+    for (let u = 0; u < 7; u++) ['Kolay','Kolay','Orta','Orta','Zor'].forEach(d => qs.push(generateQuestion(u, d)));
+  }
+
+  quiz = { active: true, mode, unitIdx, questions: qs, idx: 0, correct: 0, answered: false, chosen: -1, showHint: false, finished: false, timerSec: timer, timerId: null };
+  if (timer > 0) {
+    quiz.timerId = setInterval(() => {
+      quiz.timerSec--;
+      const el = document.getElementById('qTimer');
+      if (el) el.textContent = fmtClock(quiz.timerSec);
+      if (quiz.timerSec <= 0) { stopTimer(); quiz.finished = true; renderWorkspace(); }
+    }, 1000);
+  }
+  renderWorkspace();
+}
+function fmtClock(s) { return `${String(Math.floor(s/60)).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`; }
+
+function answerQuiz(i) {
+  if (quiz.answered) return;
+  const q = quiz.questions[quiz.idx];
+  quiz.answered = true; quiz.chosen = i;
+  const ok = i === q.ansIdx;
+  state.solved++;
+  if (ok) {
+    quiz.correct++; state.correct++; state.streak++; state.xp += 15;
+    state.missed = state.missed.filter(m => m.q !== q.q);
+    showToast('Doğru! +15 XP');
+  } else {
+    state.streak = 0; state.xp += 3;
+    if (!state.missed.some(m => m.q === q.q)) state.missed.push(q);
+    showToast('Yanlış — Yanlışlarım Defterine eklendi (+3 XP)');
+  }
+  saveState(); updateHUD(); renderWorkspace();
+}
+function nextQuizQ() {
+  if (quiz.idx + 1 >= quiz.questions.length) { stopTimer(); quiz.finished = true; }
+  else { quiz.idx++; quiz.answered = false; quiz.chosen = -1; quiz.showHint = false; }
+  renderWorkspace();
+}
+function getGrade(pct) {
+  if (pct >= 90) return 'AA'; if (pct >= 85) return 'BA'; if (pct >= 80) return 'BB';
+  if (pct >= 75) return 'CB'; if (pct >= 70) return 'CC'; if (pct >= 60) return 'DC';
+  if (pct >= 50) return 'DD'; return 'FF';
+}
+
+function renderQuiz() {
+  const header = `
+    <div class="card" style="margin-bottom:16px;">
+      <div class="sec-label" style="color:var(--emerald);">1. Ünite Bazlı Testler (10 Soru: 4 Kolay → 3 Orta → 3 Zor)</div>
+      <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px;">
+        ${UNITS.map((u, i) => `<button class="btn btn-sm ${quiz.mode==='unit'&&quiz.unitIdx===i?'btn-emerald':''}" onclick="startQuiz('unit',${i})">${u}</button>`).join('')}
+      </div>
+      <div class="sec-label" style="color:var(--cyan);">2. Süreli İTÜ MAT 202E / MIT 18.03 Sınav Simülasyonları</div>
+      <div style="display:flex;flex-wrap:wrap;gap:7px;">
+        <button class="btn btn-sm ${quiz.mode==='midterm'?'btn-amber':''}" onclick="startQuiz('midterm')">Vize Simülasyonu (Ünite 1-4 • 24 Soru • 40dk)</button>
+        <button class="btn btn-sm ${quiz.mode==='final'?'btn-emerald':''}" onclick="startQuiz('final')">Final Simülasyonu (Ünite 1-7 • 35 Soru • 60dk)</button>
+        <button class="btn btn-sm btn-rose" onclick="startQuiz('missed')">Yanlışlarım Defteri (${state.missed.length})</button>
+      </div>
+    </div>`;
+
+  if (quiz.finished) {
+    const pct = Math.round((quiz.correct / quiz.questions.length) * 100);
+    return header + `
+      <div class="card" style="text-align:center;padding:34px;">
+        <div style="font-size:44px;margin-bottom:8px;">${pct >= 75 ? '🏆' : '📈'}</div>
+        <h2 style="font-size:22px;color:#fff;margin-bottom:6px;">Sınav Tamamlandı!</h2>
+        <p style="font-size:16px;margin-bottom:18px;">Doğru: <b style="color:var(--emerald);">${quiz.correct} / ${quiz.questions.length}</b> (%${pct}) • Harf Notu: <b style="color:var(--cyan);">${getGrade(pct)}</b></p>
+        <button class="btn btn-emerald" onclick="startQuiz('${quiz.mode}', ${quiz.unitIdx})">Yeni Sayılarla Tekrar Çöz</button>
+      </div>`;
+  }
+
+  const q = quiz.questions[quiz.idx];
+  if (!q) return header;
+  const dCls = q.diff === 'Kolay' ? 'b-emerald' : q.diff === 'Orta' ? 'b-amber' : 'b-rose';
+
+  return header + `
+    <div class="card">
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:14px;">
+        <div style="display:flex;gap:8px;align-items:center;">
+          <span class="badge ${dCls}">${q.diff}</span>
+          <span class="badge b-emerald">${q.unitName}</span>
+        </div>
+        <div class="mono" style="font-size:12.5px;display:flex;gap:12px;">
+          ${quiz.timerSec > 0 ? `<span style="color:var(--amber);">⏱ <b id="qTimer">${fmtClock(quiz.timerSec)}</b></span>` : ''}
+          <span>Soru ${quiz.idx + 1} / ${quiz.questions.length} • Doğru: <b style="color:var(--emerald);">${quiz.correct}</b></span>
+        </div>
+      </div>
+
+      <div class="card-sub" style="font-size:15.5px;font-weight:600;color:#fff;margin-bottom:15px;">${q.q}</div>
+
+      <div class="grid-2" style="margin-bottom:14px;">
+        ${q.opts.map((o, i) => {
+          let cls = '';
+          if (quiz.answered) {
+            if (i === q.ansIdx) cls = 'correct';
+            else if (i === quiz.chosen) cls = 'wrong';
+          }
+          return `<button class="opt-btn ${cls}" ${quiz.answered ? 'disabled' : ''} onclick="answerQuiz(${i})">
+            <span class="mono" style="color:var(--muted);">${['A','B','C','D'][i]})</span><span>${o}</span>
+          </button>`;
+        }).join('')}
+      </div>
+
+      ${!quiz.answered ? `
+        <button class="btn btn-sm" onclick="quiz.showHint=!quiz.showHint;renderWorkspace();">💡 İpucu ${quiz.showHint ? 'Gizle' : 'Göster'}</button>
+        ${quiz.showHint ? `<div class="box-trap" style="margin-top:10px;font-size:13.5px;">${q.hint}</div>` : ''}
+      ` : `
+        <div class="box-def" style="margin-bottom:14px;">
+          <div class="sec-label" style="color:var(--emerald);">Adım Adım Çözüm</div>
+          <div style="font-size:14.5px;">${q.steps}</div>
+        </div>
+        <button class="btn btn-emerald" onclick="nextQuizQ()">${quiz.idx + 1 >= quiz.questions.length ? 'Sonucu Gör →' : 'Sonraki Soru →'}</button>
+      `}
+    </div>`;
+}
+
+// --- TAB 4: 14 CLASSIC WRITTEN EXAMS ---
+function renderClassic() {
+  return `
+    <div style="display:flex;flex-direction:column;gap:14px;">
+      <div class="card-sub" style="font-size:13.5px;color:var(--muted);">
+        Gerçek İTÜ MAT 202E ve MIT 18.03 yazılı sınav standartlarında hazırlanmış 14 klasik soru. Önce kağıt-kalemle çözmeyi dene, ardından ipucu ve tam çözümü aç.
+      </div>
+      ${CLASSIC_EXAMS.map((ex, i) => `
+        <div class="card">
+          <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
+            <span class="badge b-emerald">Soru ${i + 1}</span>
+            <span class="badge b-cyan">Ünite ${ex.unit}</span>
+            <span class="badge b-amber">${ex.tag}</span>
+          </div>
+          <div style="font-size:15px;font-weight:600;color:#fff;margin-bottom:12px;">${ex.q}</div>
+          <details style="margin-bottom:8px;">
+            <summary style="cursor:pointer;font-size:13px;font-weight:600;color:var(--amber);">💡 İpucu Aç</summary>
+            <div class="box-trap" style="margin-top:8px;font-size:14px;">${ex.hint}</div>
+          </details>
+          <details>
+            <summary style="cursor:pointer;font-size:13px;font-weight:600;color:var(--emerald);">✅ Tam Yazılı Çözümü Göster</summary>
+            <div class="box-ex" style="margin-top:8px;font-size:14px;line-height:1.75;">${ex.sol}</div>
+          </details>
+        </div>
+      `).join('')}
+    </div>`;
+}
+
+// --- TAB 5: PRINTABLE A4 SUMMARY ---
+function renderCheat() {
+  return `
+    <div class="card">
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:16px;padding-bottom:12px;border-bottom:1px solid var(--border);">
+        <div>
+          <h2 style="font-size:20px;font-weight:800;color:#fff;">📄 Diferansiyel Denklemler — A4 Laplace, Fourier &amp; Tuzak Özeti</h2>
+          <p style="font-size:12.5px;color:var(--muted);">Vize ve final öncesi tek sayfalık yazdırılabilir başvuru kartı.</p>
+        </div>
+        <button class="btn btn-emerald no-print" onclick="window.print()">🖨️ A4 Yazdır / PDF</button>
+      </div>
+
+      <div class="grid-2" style="margin-bottom:16px;">
+        <div class="box-def" style="margin:0;">
+          <div class="sec-label" style="color:var(--emerald);">1. 1. ve 2. Mertebe ODE Yöntemleri</div>
+          <div style="font-size:13.5px;line-height:1.85;">
+            • Lineer: ${M('y\'+py=q \\implies \\mu=e^{\\int p\\,dt}')}<br>
+            • Tam: ${M('M_y = N_x')}; &nbsp; Bernoulli: ${M('v = y^{1-n}')}<br>
+            • Çift Kök: ${M('(c_1+c_2 t)e^{rt}')}; Kompleks: ${M('e^{\\alpha t}(c_1\\cos\\beta t + c_2\\sin\\beta t)')}<br>
+            • Kritik Sönüm: ${M('c = 2\\sqrt{mk}')} (${M('\\zeta = 1')})
+          </div>
+        </div>
+        <div class="box-def" style="margin:0;">
+          <div class="sec-label" style="color:var(--emerald);">2. Laplace Dönüşümü Altın Tablosu</div>
+          <div style="font-size:13.5px;line-height:1.85;">
+            • ${M('\\mathcal{L}\\{e^{at}\\} = \\frac{1}{s-a}')}, &nbsp; ${M('\\mathcal{L}\\{t^n\\} = \\frac{n!}{s^{n+1}}')}<br>
+            • ${M('\\mathcal{L}\\{\\sin\\omega t\\} = \\frac{\\omega}{s^2+\\omega^2}')}, &nbsp; ${M('\\mathcal{L}\\{\\cos\\omega t\\} = \\frac{s}{s^2+\\omega^2}')}<br>
+            • ${M('\\mathcal{L}\\{y\'\'\\} = s^2 Y - s y(0) - y\'(0)')}<br>
+            • ${M('\\mathcal{L}\\{u_c(t)f(t-c)\\} = e^{-cs}F(s)')}, &nbsp; ${M('\\mathcal{L}\\{\\delta(t-c)\\} = e^{-cs}')}
+          </div>
+        </div>
+        <div class="box-def" style="margin:0;">
+          <div class="sec-label" style="color:var(--emerald);">3. Faz Düzlemi &amp; Özel Fonksiyonlar</div>
+          <div style="font-size:13.5px;line-height:1.85;">
+            • ${M('D<0')}: Eyer | ${M('D>0, T<0')}: Kararlı (${M('\\Delta>0')} Düğüm, ${M('\\Delta<0')} Spiral)<br>
+            • ${M('D>0, T=0')}: Merkez | Euler-Cauchy: ${M('r(r-1)+ar+b=0')}<br>
+            • Bessel: ${M('x^2y\'\'+xy\'+(x^2-\\nu^2)y=0')}<br>
+            • Legendre: ${M('\\int_{-1}^1 P_m P_n\\,dx = \\frac{2}{2n+1}\\delta_{mn}')}
+          </div>
+        </div>
+        <div class="box-def" style="margin:0;">
+          <div class="sec-label" style="color:var(--emerald);">4. Fourier Serileri &amp; 3 Büyük PDE</div>
+          <div style="font-size:13.5px;line-height:1.85;">
+            • Isı (Parabolik): ${M('u_t = \\alpha u_{xx} \\implies e^{-\\alpha(n\\pi/L)^2 t}')}<br>
+            • Dalga (Hiperbolik): ${M('u_{tt} = c^2 u_{xx}')} (D'Alembert)<br>
+            • Laplace (Eliptik): ${M('u_{xx} + u_{yy} = 0')} (Maksimum sınırda!)<br>
+            • Fourier Türev: ${M('\\mathcal{F}\\{f\'\\} = i\\omega\\hat{f}')}, ${M('\\mathcal{F}\\{f\'\'\\} = -\\omega^2\\hat{f}')}
+          </div>
+        </div>
+      </div>
+
+      <div class="box-trap" style="margin:0;">
+        <div class="sec-label" style="color:var(--amber);">⚠️ En Sık Düşülen 8 ODE / PDE Vize &amp; Final Tuzağı</div>
+        <ol style="padding-left:18px;font-size:13.5px;line-height:1.8;">
+          <li>İntegrasyon çarpanı ${M('\\mu(t)')} bulmadan önce ${M('y\'')} katsayısını mutlaka <strong>1 yap</strong>!</li>
+          <li>Çift katlı kökte ${M('t')} çarpanını (${M('c_2 t e^{rt}')}), Euler-Cauchy'de ise ${M('\\ln x')} çarpanını unutma.</li>
+          <li>Belirsiz katsayılarda ${M('y_p')} terimi ${M('y_h')} ile çakışıyorsa ${M('t')} (veya ${M('t^2')}) ile çarp.</li>
+          <li>Laplace zaman kaydırmasında ${M('u_c(t)f(t)')} içindeki ${M('f(t)')}'yi mutlaka ${M('(t-c)')} cinsinden yaz.</li>
+          <li>${M('\\mathcal{L}\\{f\\cdot g\\} \\neq F\\cdot G')}! s-uzayında çarpım zaman uzayında <strong>konvolüsyondur</strong>.</li>
+          <li>Fourier serisinde sabit terim ${M('a_0')} değil ${M('a_0 / 2')}'dir; çift/tek simetriyi ilk saniyede kontrol et.</li>
+          <li>Isı denkleminde uç sıcaklıkları sıfır değilse önce kararlı durum ${M('v(x)')} doğrusunu ayır.</li>
+          <li>Eksik özvektörlü tekrarlı kökte 2. çözüm ${M('t e^{\\lambda t}\\mathbf{v}')} değil, ${M('e^{\\lambda t}(t\\mathbf{v} + \\mathbf{w})')}'dir!</li>
+        </ol>
+      </div>
+    </div>`;
+}
+
+// ============================================================================
+// 8. MODULE MANAGER MODAL
+// ============================================================================
+function openModuleModal() { document.getElementById('moduleModal').classList.add('open'); }
+function closeModuleModal() { document.getElementById('moduleModal').classList.remove('open'); }
+function importModuleJSON() {
+  const txt = document.getElementById('jsonImportArea').value.trim();
+  if (!txt) { showToast('Lütfen geçerli bir JSON modül paketi yapıştır.'); return; }
+  try {
+    const parsed = JSON.parse(txt);
+    if (!parsed.title) throw new Error('title alanı eksik');
+    localStorage.setItem('omega_custom_module_' + Date.now(), txt);
+    showToast(`"${parsed.title}" modülü doğrulandı ve yerel depoya kaydedildi!`);
+    closeModuleModal();
+  } catch (err) {
+    showToast('Geçersiz JSON formatı: ' + err.message);
+  }
+}
+function exportCurrentSummary() {
+  const el = document.createElement('textarea');
+  el.value = JSON.stringify(state, null, 2);
+  document.body.appendChild(el);
+  el.select();
+  try { document.execCommand('copy'); showToast('ODE/PDE ilerleme JSON verisi panoya kopyalandı!'); }
+  catch (e) { showToast('Kopyalama desteklenmedi.'); }
+  document.body.removeChild(el);
+}
+
+// ============================================================================
+// 9. BOOT
+// ============================================================================
+window.onload = function () {
+  updateHUD();
+  renderWorkspace();
+  window.addEventListener('resize', () => {
+    if (activeTab === 'labs') initActiveLab();
+  });
+};
+</script>
+</body>
+</html>

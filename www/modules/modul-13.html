@@ -1,0 +1,1973 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OMEGA Akademi — Modül 13: Üretken YZ (VAE, GAN, Diffusion) &amp; Graf Sinir Ağları (GNN)</title>
+<style>
+  :root {
+    --bg: #070610;
+    --bg2: #0f0c1f;
+    --card: #15112c;
+    --elev: #1e183f;
+    --border: #2c2459;
+    --border-hi: #443787;
+    --text: #e2e8f0;
+    --muted: #94a3b8;
+    --fuchsia: #d946ef;
+    --fuchsia-hi: #e879f9;
+    --teal: #14b8a6;
+    --cyan: #22d3ee;
+    --emerald: #10b981;
+    --amber: #f59e0b;
+    --rose: #f43f5e;
+    --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    --font-mono: 'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Consolas, monospace;
+    --font-math: 'Cambria Math', 'STIX Two Math', Georgia, 'Times New Roman', serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    min-height: 100%;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-sans);
+    line-height: 1.62;
+    overflow-x: hidden;
+  }
+  body {
+    background-image:
+      radial-gradient(circle at 12% 7%, rgba(217,70,239,0.15) 0%, transparent 40%),
+      radial-gradient(circle at 88% 12%, rgba(20,184,166,0.13) 0%, transparent 38%),
+      radial-gradient(circle at 50% 94%, rgba(34,211,238,0.09) 0%, transparent 40%);
+  }
+
+  ::-webkit-scrollbar { width: 7px; height: 7px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: #2c2259; border-radius: 99px; }
+  ::-webkit-scrollbar-thumb:hover { background: #433487; }
+
+  /* Crisp Offline GenAI & GNN Math Engine */
+  .m { font-family: var(--font-math); font-style: italic; color: #f8fafc; font-size: 1.05em; }
+  .m .op { font-style: normal; font-family: var(--font-math); }
+  .m .bf { font-style: normal; font-weight: 700; font-family: var(--font-math); }
+  .m sub, .m sup { font-size: 0.72em; line-height: 0; position: relative; vertical-align: baseline; font-style: normal; }
+  .m sup { top: -0.48em; }
+  .m sub { bottom: -0.24em; }
+  .m .sqrt { display: inline-flex; align-items: baseline; margin: 0 2px; }
+  .m .sqrt-rad { font-style: normal; font-size: 1.12em; line-height: 1; margin-right: 1px; }
+  .m .sqrt-in { border-top: 1.4px solid #cbd5e1; padding: 0 3px; line-height: 1.25; }
+  .m .overbar { border-top: 1.3px solid #f8fafc; padding-top: 1px; display: inline-block; line-height: 1.05; }
+  .mono { font-family: var(--font-mono); }
+
+  .frac {
+    display: inline-flex; flex-direction: column; align-items: center;
+    vertical-align: middle; margin: 0 3px; font-size: 0.92em; line-height: 1.15;
+    font-family: var(--font-math); font-style: italic;
+  }
+  .frac > span:first-child { border-bottom: 1.4px solid #cbd5e1; padding: 0 4px 1px; }
+  .frac > span:last-child { padding: 1px 4px 0; }
+
+  .vec {
+    display: inline-flex; flex-direction: column; align-items: center;
+    vertical-align: middle; padding: 2px 6px; margin: 0 3px;
+    border-left: 1.8px solid #94a3b8; border-right: 1.8px solid #94a3b8;
+    border-radius: 5px; font-family: var(--font-math); font-size: 0.92em; line-height: 1.25;
+    color: #f8fafc; background: rgba(15, 12, 31, 0.55);
+  }
+  .mat {
+    display: inline-grid; gap: 2px 10px; align-items: center; justify-items: center;
+    vertical-align: middle; padding: 4px 8px; margin: 2px 4px;
+    border-left: 2px solid #94a3b8; border-right: 2px solid #94a3b8;
+    border-radius: 6px; font-family: var(--font-math); font-size: 0.93em; line-height: 1.25;
+    color: #f8fafc; background: rgba(15, 12, 31, 0.55);
+  }
+
+  /* Top HUD */
+  .topbar {
+    position: sticky; top: 0; z-index: 40;
+    background: rgba(7, 6, 16, 0.93); backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+  }
+  .topbar-inner {
+    max-width: 1360px; margin: 0 auto; padding: 10px 18px;
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+  }
+  .brand { display: flex; align-items: center; gap: 11px; }
+  .logo {
+    width: 38px; height: 38px; border-radius: 11px; display: grid; place-items: center;
+    font-weight: 900; font-size: 19px; color: #fff;
+    background: linear-gradient(135deg, var(--fuchsia), var(--teal), var(--cyan));
+    box-shadow: 0 4px 18px rgba(217,70,239,0.40);
+  }
+  .hud-group { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .pill {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 5px 10px; border-radius: 9px; font-size: 12px; font-weight: 600;
+    background: var(--card); border: 1px solid var(--border);
+  }
+
+  /* Buttons */
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    padding: 8px 14px; border-radius: 10px; border: 1px solid var(--border-hi);
+    background: var(--elev); color: var(--text); font-size: 12.5px; font-weight: 600;
+    cursor: pointer; transition: all 0.16s ease; font-family: inherit;
+  }
+  .btn:hover:not(:disabled) { border-color: var(--fuchsia-hi); background: #292057; transform: translateY(-1px); }
+  .btn:disabled { opacity: 0.42; cursor: not-allowed; }
+  .btn-sm { padding: 5px 10px; font-size: 11.5px; border-radius: 8px; }
+  .btn-fuchsia { background: linear-gradient(135deg, #e879f9, #a21caf); border-color: transparent; color: #fff; font-weight: 700; }
+  .btn-teal { background: linear-gradient(135deg, #2dd4bf, #0f766e); border-color: transparent; color: #021a18; font-weight: 700; }
+  .btn-cyan { background: linear-gradient(135deg, #22d3ee, #0891b2); border-color: transparent; color: #03151e; font-weight: 700; }
+  .btn-emerald { background: linear-gradient(135deg, #34d399, #059669); border-color: transparent; color: #021a11; font-weight: 700; }
+  .btn-amber { background: linear-gradient(135deg, #fbbf24, #d97706); border-color: transparent; color: #190f02; font-weight: 700; }
+  .btn-rose { background: rgba(244,63,94,0.14); border-color: rgba(244,63,94,0.45); color: #fda4af; }
+
+  /* Workspace & Tabs */
+  .container { max-width: 1360px; margin: 0 auto; padding: 18px; }
+  .nav-tabs {
+    display: flex; flex-wrap: wrap; gap: 7px;
+    margin-bottom: 18px; padding-bottom: 12px; border-bottom: 1px solid var(--border);
+  }
+  .nav-tab {
+    padding: 9px 15px; border-radius: 11px; border: 1px solid var(--border);
+    background: var(--card); color: var(--muted); font-size: 13px; font-weight: 600;
+    cursor: pointer; transition: all 0.15s;
+  }
+  .nav-tab:hover { color: #fff; border-color: var(--border-hi); }
+  .nav-tab.active {
+    background: linear-gradient(135deg, rgba(217,70,239,0.28), rgba(20,184,166,0.18));
+    border-color: var(--fuchsia-hi); color: #fff; box-shadow: 0 4px 16px rgba(217,70,239,0.20);
+  }
+
+  /* Cards & Grids */
+  .card {
+    background: rgba(21, 17, 44, 0.93); border: 1px solid var(--border);
+    border-radius: 16px; padding: 20px;
+  }
+  .card-sub {
+    background: var(--bg2); border: 1px solid var(--border);
+    border-radius: 12px; padding: 15px;
+  }
+  .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+
+  /* Textbook Layout */
+  .book-layout { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 18px; align-items: start; }
+  .toc-panel { position: sticky; top: 74px; max-height: calc(100vh - 96px); overflow-y: auto; padding: 14px; }
+  .toc-unit {
+    font-size: 11px; font-weight: 800; color: var(--fuchsia-hi); text-transform: uppercase;
+    letter-spacing: 0.04em; margin: 12px 0 5px; padding: 0 6px;
+  }
+  .toc-unit:first-of-type { margin-top: 4px; }
+  .toc-btn {
+    width: 100%; text-align: left; display: flex; align-items: center; justify-content: space-between; gap: 6px;
+    padding: 6px 9px; border-radius: 8px; border: 1px solid transparent;
+    background: transparent; color: var(--muted); font-size: 12px; cursor: pointer;
+    margin-bottom: 2px; transition: all 0.14s; font-family: inherit;
+  }
+  .toc-btn:hover { background: var(--elev); color: var(--text); }
+  .toc-btn.active {
+    background: rgba(217,70,239,0.22); border-color: rgba(232,121,249,0.55);
+    color: #fff; font-weight: 600;
+  }
+
+  /* Pedagogical Callout Boxes */
+  .sec-label {
+    font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em;
+    margin-bottom: 6px; display: flex; align-items: center; gap: 6px;
+  }
+  .box-def {
+    background: #090616; border: 1px solid rgba(217,70,239,0.38); border-left: 4px solid var(--fuchsia-hi);
+    border-radius: 12px; padding: 15px 17px; margin: 14px 0;
+  }
+  .box-proof {
+    background: rgba(20,184,166,0.08); border: 1px solid rgba(20,184,166,0.34); border-left: 4px solid var(--teal);
+    border-radius: 12px; padding: 15px 17px; margin: 14px 0;
+  }
+  .box-ex {
+    background: rgba(34,211,238,0.08); border: 1px solid rgba(34,211,238,0.32); border-left: 4px solid var(--cyan);
+    border-radius: 12px; padding: 15px 17px; margin: 14px 0;
+  }
+  .box-trap {
+    background: rgba(245,158,11,0.08); border: 1px solid rgba(245,158,11,0.38); border-left: 4px solid var(--amber);
+    border-radius: 12px; padding: 15px 17px; margin: 14px 0;
+  }
+  .svg-frame {
+    background: #060510; border: 1px solid var(--border); border-radius: 14px;
+    padding: 14px; margin: 14px 0; text-align: center;
+  }
+  .svg-frame figcaption { font-size: 11.5px; color: var(--muted); margin-top: 8px; }
+
+  /* Badges */
+  .badge {
+    display: inline-flex; align-items: center; padding: 2px 9px;
+    border-radius: 99px; font-size: 11px; font-weight: 700;
+  }
+  .b-fuchsia { background: rgba(217,70,239,0.20); color: #f5d0fe; border: 1px solid rgba(232,121,249,0.45); }
+  .b-teal { background: rgba(20,184,166,0.18); color: #5eead4; border: 1px solid rgba(45,212,191,0.42); }
+  .b-cyan { background: rgba(34,211,238,0.16); color: #67e8f9; border: 1px solid rgba(34,211,238,0.40); }
+  .b-emerald { background: rgba(16,185,129,0.16); color: #6ee7b7; border: 1px solid rgba(52,211,153,0.40); }
+  .b-amber { background: rgba(245,158,11,0.18); color: #fcd34d; border: 1px solid rgba(245,158,11,0.40); }
+  .b-rose { background: rgba(244,63,94,0.18); color: #fda4af; border: 1px solid rgba(244,63,94,0.42); }
+
+  /* Quiz Options */
+  .opt-btn {
+    width: 100%; text-align: left; padding: 13px 15px; border-radius: 11px;
+    border: 1px solid var(--border-hi); background: var(--bg2); color: var(--text);
+    font-size: 14px; cursor: pointer; transition: all 0.15s;
+    display: flex; align-items: center; gap: 10px; font-family: inherit;
+  }
+  .opt-btn:hover:not(:disabled) { border-color: var(--fuchsia-hi); background: var(--elev); }
+  .opt-btn.correct { border-color: var(--emerald); background: rgba(16,185,129,0.18); color: #d1fae5; font-weight: 700; }
+  .opt-btn.wrong { border-color: var(--rose); background: rgba(244,63,94,0.18); color: #ffe4e6; }
+
+  /* Canvas & Controls */
+  .lab-canvas {
+    width: 100%; height: 350px; background: #05040e; border: 1px solid var(--border-hi);
+    border-radius: 14px; display: block; touch-action: none;
+  }
+  .slider-row { margin-bottom: 11px; font-size: 12.5px; }
+  .slider-row label { display: flex; justify-content: space-between; color: var(--muted); margin-bottom: 3px; }
+  .slider-row b { color: #fff; font-family: var(--font-mono); }
+  input[type="range"] { width: 100%; accent-color: var(--fuchsia-hi); cursor: pointer; }
+  input[type="number"], input[type="text"], textarea, select {
+    background: var(--bg); border: 1px solid var(--border-hi); color: #fff;
+    border-radius: 8px; padding: 6px 9px; font-family: var(--font-mono); font-size: 13px; outline: none;
+  }
+  input:focus, textarea:focus, select:focus { border-color: var(--fuchsia-hi); }
+
+  /* Modal & Toast */
+  .modal-bg {
+    position: fixed; inset: 0; z-index: 60; background: rgba(4,4,12,0.82); backdrop-filter: blur(6px);
+    display: none; align-items: center; justify-content: center; padding: 16px;
+  }
+  .modal-bg.open { display: flex; }
+  .modal-box {
+    width: 100%; max-width: 820px; max-height: 88vh; overflow-y: auto;
+    background: var(--card); border: 1px solid var(--border-hi); border-radius: 16px; padding: 22px;
+  }
+  .toast {
+    position: fixed; bottom: 20px; right: 20px; z-index: 90;
+    background: #140f2b; border: 1px solid var(--fuchsia-hi); color: #fff;
+    padding: 11px 16px; border-radius: 12px; font-size: 13px; font-weight: 600;
+    box-shadow: 0 12px 30px rgba(0,0,0,0.55); transform: translateY(100px); opacity: 0;
+    transition: all 0.25s; pointer-events: none;
+  }
+  .toast.show { transform: translateY(0); opacity: 1; }
+
+  @media (max-width: 980px) {
+    .book-layout { grid-template-columns: 1fr; }
+    .toc-panel { position: static; max-height: 230px; }
+    .grid-2, .grid-3 { grid-template-columns: 1fr; }
+  }
+  @media print {
+    body { background: #fff !important; color: #000 !important; }
+    .topbar, .nav-tabs, .no-print { display: none !important; }
+    .card, .card-sub, .box-def, .box-trap, .box-ex, .box-proof {
+      background: #fff !important; color: #000 !important;
+      border-color: #999 !important; box-shadow: none !important;
+    }
+    .m, .vec, .mat { color: #000 !important; border-color: #000 !important; background: transparent !important; }
+    .m .sqrt-in, .frac > span:first-child, .m .overbar { border-color: #000 !important; }
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <div class="logo">❖</div>
+      <div>
+        <div style="font-weight:800;font-size:15px;color:#fff;letter-spacing:-0.01em;">
+          OMEGA Akademi <span style="color:var(--fuchsia-hi);">• Modül 13: Üretken YZ &amp; Graf Sinir Ağları (GNN)</span>
+        </div>
+        <div style="font-size:11px;color:var(--muted);">Sıfırdan İTÜ YZVM 404 &amp; Stanford CS236 / CS224W Seviyesine • %100 Çevrimdışı</div>
+      </div>
+    </div>
+    <div class="hud-group">
+      <button class="btn btn-sm btn-fuchsia" onclick="openModuleModal()">📦 YZVM Yol Haritası</button>
+      <div class="pill"><span style="color:var(--amber);">⚡</span><span class="mono" id="hudXP">0 XP</span><span style="color:var(--muted);">|</span><span id="hudLvl" style="color:var(--fuchsia-hi);">Lv. 1</span></div>
+      <div class="pill" title="Doğru Serisi">🔥 <span class="mono" id="hudStreak" style="color:var(--amber);">0</span></div>
+      <div class="pill"><span style="color:var(--muted);">Çözülen:</span> <span class="mono" id="hudSolved">0</span> (<span class="mono" id="hudAcc" style="color:var(--emerald);">0%</span>)</div>
+      <button class="btn btn-sm btn-rose" id="resetBtn" onclick="confirmReset()">Sıfırla</button>
+    </div>
+  </div>
+</header>
+
+<main class="container">
+  <nav class="nav-tabs">
+    <button class="nav-tab active" data-tab="book" onclick="switchTab('book')">📖 1. Ders Kitabı (7 Ünite • 28 Sayfa)</button>
+    <button class="nav-tab" data-tab="labs" onclick="switchTab('labs')">🧬 2. Canlı GenAI &amp; GNN Labları (5 Simülasyon)</button>
+    <button class="nav-tab" data-tab="quiz" onclick="switchTab('quiz')">🎯 3. Sıralı Soru Bankası (Kolay → Zor)</button>
+    <button class="nav-tab" data-tab="classic" onclick="switchTab('classic')">✍️ 4. Klasik Vize/Final Arşivi (14 Soru)</button>
+    <button class="nav-tab" data-tab="cheat" onclick="switchTab('cheat')">📄 5. A4 Diffusion, Flow &amp; GNN Özeti</button>
+  </nav>
+
+  <section id="workspace"></section>
+</main>
+
+<!-- MODULE MANAGER & YZVM ROADMAP MODAL -->
+<div id="moduleModal" class="modal-bg" onclick="if(event.target===this) closeModuleModal()">
+  <div class="modal-box">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;padding-bottom:10px;border-bottom:1px solid var(--border);">
+      <h2 style="font-size:18px;font-weight:800;color:#fff;">📦 OMEGA Akademi — YZVM Uzmanlık Yol Haritası</h2>
+      <button class="btn btn-sm" onclick="closeModuleModal()">✕ Kapat</button>
+    </div>
+    <p style="font-size:13.5px;color:var(--muted);margin-bottom:14px;">
+      Modül 1–12 tamamlandı! Şimdi <strong>Modül 13: Üretken Yapay Zeka (VAE, Normalizing Flows, GAN, Diffusion/Flow Matching) &amp; Graf Sinir Ağları (GNN)</strong> ile üretken modellerin ve geometrik grafların tüm matematiğine hakimiz.
+    </p>
+    <div class="grid-2" style="margin-bottom:16px;">
+      <div class="card-sub" style="border-color:var(--emerald);">
+        <span class="badge b-emerald" style="margin-bottom:6px;">✓ MODÜL 1–12 TAMAMLANDI</span>
+        <div style="font-weight:700;color:#fff;">Matematik, Fizik, ML/DL, ANN, CV &amp; NLP/LLM</div>
+        <div style="font-size:12px;color:var(--muted);">336 Sayfa • 60 Lab • 168 Klasik Soru</div>
+      </div>
+      <div class="card-sub" style="border-color:var(--fuchsia-hi);">
+        <span class="badge b-fuchsia" style="margin-bottom:6px;">● AKTİF MODÜL 13</span>
+        <div style="font-weight:700;color:#fff;">Üretken YZ &amp; Graf Sinir Ağları (GNN)</div>
+        <div style="font-size:12px;color:var(--muted);">VAE, Flows, WGAN, DDPM, Flow Matching, GCN/GAT, WL, EGNN</div>
+      </div>
+      <div class="card-sub">
+        <span class="badge b-teal" style="margin-bottom:6px;">MODÜL 14 (SIRADAKİ)</span>
+        <div style="font-weight:700;color:#fff;">Pekiştirmeli Öğrenme (RL) &amp; İleri Zaman Serileri</div>
+        <div style="font-size:12px;color:var(--muted);">MDP, Bellman, DQN, PPO, MCTS/AlphaZero, ARIMA, Kalman, S4/Mamba</div>
+      </div>
+      <div class="card-sub">
+        <span class="badge b-amber" style="margin-bottom:6px;">MODÜL 15 (FİNAL)</span>
+        <div style="font-weight:700;color:#fff;">Python/Algoritmalar, Veri Müh. &amp; MLOps Sistemleri</div>
+        <div style="font-size:12px;color:var(--muted);">DSA, SQL/NoSQL, Spark/Kafka, Docker/CI-CD, vLLM &amp; Drift İzleme</div>
+      </div>
+    </div>
+    <div class="card-sub">
+      <div class="sec-label" style="color:var(--fuchsia-hi);">İlerleme Yedekleme &amp; JSON Modül İçe Aktar</div>
+      <textarea id="jsonImportArea" rows="3" style="width:100%;margin-bottom:10px;" placeholder='{"title":"Yeni Ders Modülü","units":[]}'></textarea>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="btn btn-fuchsia btn-sm" onclick="importModuleJSON()">Modülü Doğrula &amp; Kaydet</button>
+        <button class="btn btn-sm" onclick="exportCurrentSummary()">Modül 13 İlerlemesini Kopyala</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script>
+// ============================================================================
+// 1. OFFLINE GENERATIVE AI & GNN MATH ENGINE (ZERO RAW LATEX LEAKS)
+// ============================================================================
+const TEX_SYMS = {
+  '\\alpha':'α','\\beta':'β','\\gamma':'γ','\\delta':'δ','\\epsilon':'ε','\\varepsilon':'ε',
+  '\\zeta':'ζ','\\eta':'η','\\theta':'θ','\\iota':'ι','\\kappa':'κ','\\lambda':'λ',
+  '\\mu':'μ','\\nu':'ν','\\xi':'ξ','\\pi':'π','\\rho':'ρ','\\sigma':'σ',
+  '\\tau':'τ','\\upsilon':'υ','\\phi':'φ','\\varphi':'φ','\\chi':'χ','\\psi':'ψ','\\omega':'ω',
+  '\\Gamma':'Γ','\\Delta':'Δ','\\Theta':'Θ','\\Lambda':'Λ','\\Xi':'Ξ','\\Pi':'Π',
+  '\\Sigma':'Σ','\\Phi':'Φ','\\Psi':'Ψ','\\Omega':'Ω','\\ell':'ℓ',
+  '\\odot':'⊙','\\otimes':'⊗','\\oplus':'⊕','\\sim':' ~ ','\\propto':' ∝ ','\\perp':' ⊥ ',
+  '\\gg':' ≫ ','\\ll':' ≪ ','\\iff':' ⇔ ','\\implies':' ⇒ ','\\to':' → ','\\rightarrow':' → ',
+  '\\leftarrow':' ← ','\\leftrightarrow':' ↔ ','\\mapsto':' ↦ ',
+  '\\le':' ≤ ','\\leq':' ≤ ','\\ge':' ≥ ','\\geq':' ≥ ','\\neq':' ≠ ','\\approx':' ≈ ','\\equiv':' ≡ ',
+  '\\pm':' ± ','\\mp':' ∓ ','\\infty':'∞','\\partial':'∂','\\nabla':'∇',
+  '\\in':' ∈ ','\\notin':' ∉ ','\\subset':' ⊂ ','\\subseteq':' ⊆ ','\\cup':' ∪ ','\\cap':' ∩ ',
+  '\\forall':'∀','\\exists':'∃','\\cdot':'·','\\times':'×','\\dots':'…','\\cdots':'⋯','\\ldots':'…','\\mid':' ∣ ',
+  '\\circ':' ∘ ','\\left':'','\\right':'','\\big':'','\\Big':'','\\lfloor':'⌊','\\rfloor':'⌋',
+  '\\sum':'∑','\\prod':'∏','\\int':'∫',
+  '\\quad':'&emsp;','\\qquad':'&emsp;&emsp;',
+  '\\argmin':'<span class="op">arg min</span>','\\argmax':'<span class="op">arg max</span>',
+  '\\softmax':'<span class="op">softmax</span>','\\ReLU':'<span class="op">ReLU</span>',
+  '\\LeakyReLU':'<span class="op">LeakyReLU</span>','\\MLP':'<span class="op">MLP</span>',
+  '\\FID':'<span class="op">FID</span>','\\ELBO':'<span class="op">ELBO</span>',
+  '\\AGG':'<span class="op">AGG</span>','\\MSG':'<span class="op">MSG</span>','\\UPD':'<span class="op">UPD</span>',
+  '\\Var':'<span class="op">Var</span>','\\cos':'<span class="op">cos</span>',
+  '\\sin':'<span class="op">sin</span>','\\tanh':'<span class="op">tanh</span>',
+  '\\log':'<span class="op">log</span>','\\ln':'<span class="op">ln</span>','\\exp':'<span class="op">exp</span>',
+  '\\lim':'<span class="op">lim</span>','\\max':'<span class="op">max</span>','\\min':'<span class="op">min</span>',
+  '\\sup':'<span class="op">sup</span>','\\inf':'<span class="op">inf</span>',
+  '\\det':'<span class="op">det</span>','\\tr':'<span class="op">tr</span>'
+};
+const BB_MAP = { R:'ℝ', C:'ℂ', Z:'ℤ', N:'ℕ', E:'𝔼', P:'ℙ' };
+const CAL_MAP = { L:'ℒ', N:'𝒩', O:'𝒪', D:'𝒟', H:'ℋ', G:'𝒢', V:'𝒱', E:'ℰ', M:'ℳ', X:'𝒳' };
+
+function readBraceGroup(str, openIdx) {
+  if (str[openIdx] !== '{') return null;
+  let depth = 0;
+  for (let i = openIdx; i < str.length; i++) {
+    if (str[i] === '{') depth++;
+    else if (str[i] === '}') {
+      depth--;
+      if (depth === 0) return { content: str.slice(openIdx + 1, i), end: i + 1 };
+    }
+  }
+  return null;
+}
+function replaceTex1(str, cmd, renderFn) {
+  let out = str, idx;
+  while ((idx = out.indexOf(cmd + '{')) !== -1) {
+    const g = readBraceGroup(out, idx + cmd.length);
+    if (!g) break;
+    out = out.slice(0, idx) + renderFn(g.content) + out.slice(g.end);
+  }
+  return out;
+}
+function replaceTex2(str, cmd, renderFn) {
+  let out = str, idx;
+  while ((idx = out.indexOf(cmd + '{')) !== -1) {
+    const g1 = readBraceGroup(out, idx + cmd.length);
+    if (!g1) break;
+    let next = g1.end;
+    while (out[next] === ' ') next++;
+    const g2 = readBraceGroup(out, next);
+    if (!g2) break;
+    out = out.slice(0, idx) + renderFn(g1.content, g2.content) + out.slice(g2.end);
+  }
+  return out;
+}
+function replaceScriptGroup(str, sym, tag) {
+  let out = str, idx;
+  while ((idx = out.indexOf(sym + '{')) !== -1) {
+    const g = readBraceGroup(out, idx + 1);
+    if (!g) break;
+    out = out.slice(0, idx) + `<${tag}>${renderMathTex(g.content)}</${tag}>` + out.slice(g.end);
+  }
+  return out;
+}
+function renderMathTex(raw) {
+  let s = String(raw == null ? '' : raw);
+  s = s.replace(/\\\{/g, '&#123;').replace(/\\\}/g, '&#125;').replace(/\\\|/g, '‖').replace(/\\_/g, '&#95;');
+  s = replaceTex2(s, '\\frac', (a, b) => `<span class="frac"><span>${renderMathTex(a)}</span><span>${renderMathTex(b)}</span></span>`);
+  s = replaceTex1(s, '\\sqrt', a => `<span class="sqrt"><span class="sqrt-rad">√</span><span class="sqrt-in">${renderMathTex(a)}</span></span>`);
+  s = replaceTex1(s, '\\overline', a => `<span class="overbar">${renderMathTex(a)}</span>`);
+  s = replaceTex1(s, '\\bar', a => `<span class="overbar">${renderMathTex(a)}</span>`);
+  s = replaceTex1(s, '\\hat', a => `${renderMathTex(a)}&#770;`);
+  s = replaceTex1(s, '\\tilde', a => `${renderMathTex(a)}&#771;`);
+  s = replaceTex1(s, '\\text', a => `<span class="op">${a}</span>`);
+  s = replaceTex1(s, '\\mathrm', a => `<span class="op">${a}</span>`);
+  s = replaceTex1(s, '\\mathbf', a => `<span class="bf">${renderMathTex(a)}</span>`);
+  s = replaceTex1(s, '\\boldsymbol', a => `<span class="bf">${renderMathTex(a)}</span>`);
+  s = replaceTex1(s, '\\mathbb', a => `<span class="op">${BB_MAP[a.trim()] || a}</span>`);
+  s = replaceTex1(s, '\\mathcal', a => `<span class="op">${CAL_MAP[a.trim()] || a}</span>`);
+  s = replaceTex1(s, '\\underbrace', a => `(${renderMathTex(a)})`);
+  s = replaceScriptGroup(s, '^', 'sup');
+  s = replaceScriptGroup(s, '_', 'sub');
+  s = s.replace(/\\[a-zA-Z]+/g, m => (Object.prototype.hasOwnProperty.call(TEX_SYMS, m) ? TEX_SYMS[m] : m.slice(1)));
+  s = s.replace(/\\,/g, '&thinsp;').replace(/\\;/g, '&nbsp;').replace(/\\ /g, '&nbsp;').replace(/\\!/g, '');
+  s = s.replace(/\|\|/g, '‖');
+  s = s.replace(/\^([A-Za-z0-9α-ωΑ-Ω∞±\*+'])/g, '<sup>$1</sup>');
+  s = s.replace(/_([A-Za-z0-9α-ωΑ-Ω])/g, '<sub>$1</sub>');
+  return s;
+}
+const M = s => `<span class="m">${renderMathTex(s)}</span>`;
+const VEC = arr => `<span class="vec">${arr.map(x => `<span>${renderMathTex(x)}</span>`).join('')}</span>`;
+const MAT = rows => `<span class="mat" style="grid-template-columns:repeat(${rows[0].length},auto)">${rows.flat().map(x => `<span>${renderMathTex(x)}</span>`).join('')}</span>`;
+
+// ============================================================================
+// 2. STATE, STORAGE & UTILITIES
+// ============================================================================
+const STORE_KEY = 'omega_genai_gnn_module13_v1';
+let state = loadState();
+let activeTab = 'book';
+let currentPage = 0; // 0..27
+let activeLab = 'vae';
+let resetArmed = false;
+
+let quiz = {
+  active: false, mode: 'unit', unitIdx: 0, questions: [], idx: 0,
+  correct: 0, answered: false, chosen: -1, showHint: false, finished: false,
+  timerSec: 0, timerId: null
+};
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORE_KEY);
+    if (raw) return JSON.parse(raw);
+  } catch (e) {}
+  return { xp: 0, streak: 0, solved: 0, correct: 0, readPages: {}, microDone: {}, missed: [] };
+}
+function saveState() {
+  try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (e) {}
+}
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(window._tId);
+  window._tId = setTimeout(() => t.classList.remove('show'), 2500);
+}
+function updateHUD() {
+  const lvl = Math.floor(state.xp / 250) + 1;
+  const acc = state.solved > 0 ? Math.round((state.correct / state.solved) * 100) : 0;
+  document.getElementById('hudXP').textContent = state.xp + ' XP';
+  document.getElementById('hudLvl').textContent = 'Lv. ' + lvl;
+  document.getElementById('hudStreak').textContent = state.streak;
+  document.getElementById('hudSolved').textContent = state.solved;
+  document.getElementById('hudAcc').textContent = acc + '%';
+}
+function confirmReset() {
+  const btn = document.getElementById('resetBtn');
+  if (!resetArmed) {
+    resetArmed = true;
+    btn.textContent = 'Emin misin? (Tıkla)';
+    setTimeout(() => { resetArmed = false; btn.textContent = 'Sıfırla'; }, 3500);
+    return;
+  }
+  resetArmed = false;
+  btn.textContent = 'Sıfırla';
+  stopTimer();
+  state = { xp: 0, streak: 0, solved: 0, correct: 0, readPages: {}, microDone: {}, missed: [] };
+  saveState(); updateHUD(); renderWorkspace();
+  showToast('Modül 13 ilerlemesi sıfırlandı.');
+}
+function stopTimer() { if (quiz.timerId) { clearInterval(quiz.timerId); quiz.timerId = null; } }
+const rInt = (a, b) => Math.floor(Math.random() * (b - a + 1)) + a;
+const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+const shuffle = arr => {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+};
+
+// ============================================================================
+// 3. INLINE SVG DIAGRAMS FOR GENERATIVE AI & GRAPH NEURAL NETWORKS
+// ============================================================================
+function getSVG(kind) {
+  const wrap = (inner, cap) => `<figure class="svg-frame"><svg viewBox="0 0 420 175" style="width:100%;max-width:460px;height:auto;">${inner}</svg><figcaption>${cap}</figcaption></figure>`;
+  switch (kind) {
+    case 'vae_reparam':
+      return wrap(`
+        <rect x="18" y="54" width="64" height="54" rx="9" fill="#0f0c1f" stroke="#22d3ee" stroke-width="2"/>
+        <text x="43" y="85" fill="#67e8f9" font-size="13" font-weight="bold">x</text>
+        <rect x="108" y="28" width="66" height="36" rx="8" fill="rgba(217,70,239,0.22)" stroke="#e879f9"/>
+        <text x="122" y="51" fill="#f5d0fe" font-size="12" font-weight="bold">μ_φ(x)</text>
+        <rect x="108" y="96" width="66" height="36" rx="8" fill="rgba(217,70,239,0.22)" stroke="#e879f9"/>
+        <text x="122" y="119" fill="#f5d0fe" font-size="12" font-weight="bold">σ_φ(x)</text>
+        <circle cx="222" cy="144" r="18" fill="rgba(245,158,11,0.20)" stroke="#fbbf24" stroke-width="2"/>
+        <text x="206" y="148" fill="#fcd34d" font-size="10.5" font-weight="bold">ε~𝒩(0,I)</text>
+        <circle cx="235" cy="80" r="24" fill="rgba(16,185,129,0.22)" stroke="#10b981" stroke-width="2.2"/>
+        <text x="216" y="84" fill="#6ee7b7" font-size="11" font-weight="bold">z=μ+σε</text>
+        <rect x="302" y="52" width="96" height="56" rx="10" fill="rgba(20,184,166,0.18)" stroke="#2dd4bf" stroke-width="2"/>
+        <text x="316" y="77" fill="#5eead4" font-size="11.5" font-weight="bold">Decoder p_θ</text>
+        <text x="328" y="95" fill="#fff" font-size="11">x̂ = g_θ(z)</text>
+        <line x1="82" y1="72" x2="108" y2="48" stroke="#64748b" stroke-width="2"/>
+        <line x1="82" y1="88" x2="108" y2="112" stroke="#64748b" stroke-width="2"/>
+        <line x1="174" y1="48" x2="215" y2="68" stroke="#e879f9" stroke-width="2"/>
+        <line x1="174" y1="112" x2="215" y2="92" stroke="#e879f9" stroke-width="2"/>
+        <line x1="226" y1="126" x2="232" y2="104" stroke="#fbbf24" stroke-width="2" stroke-dasharray="3,2"/>
+        <line x1="259" y1="80" x2="302" y2="80" stroke="#10b981" stroke-width="2.4"/>
+      `, 'Şekil 1: VAE & Reparametrization Trick — rastgelelik dışarıdan ε olarak verildiği için gradyan μ ve σ’dan sorunsuz akar.');
+    case 'flow_bijection':
+      return wrap(`
+        <circle cx="72" cy="84" r="42" fill="rgba(34,211,238,0.14)" stroke="#22d3ee" stroke-width="2"/>
+        <text x="48" y="88" fill="#67e8f9" font-size="12" font-weight="bold">z ~ 𝒩(0, I)</text>
+        <rect x="160" y="54" width="100" height="58" rx="10" fill="rgba(217,70,239,0.20)" stroke="#e879f9" stroke-width="2"/>
+        <text x="176" y="79" fill="#f5d0fe" font-size="12" font-weight="bold">x = f_θ(z)</text>
+        <text x="172" y="98" fill="#fbbf24" font-size="10.5">Tersinir (f⁻¹)</text>
+        <path d="M 318 46 Q 370 30 385 84 Q 368 134 316 116 Q 346 84 318 46 Z" fill="rgba(16,185,129,0.22)" stroke="#10b981" stroke-width="2.2"/>
+        <text x="322" y="144" fill="#6ee7b7" font-size="11.5" font-weight="bold">Veri p_X(x)</text>
+        <line x1="114" y1="84" x2="160" y2="84" stroke="#22d3ee" stroke-width="2.2"/>
+        <line x1="260" y1="84" x2="314" y2="84" stroke="#10b981" stroke-width="2.2"/>
+        <text x="72" y="164" fill="#e2e8f0" font-size="11.5" font-family="Georgia">ln p_X(x) = ln p_Z(f⁻¹(x)) + ln |det ∂f⁻¹/∂x|</text>
+      `, 'Şekil 2: Normalizing Flow — kesin olabilirlik (exact likelihood) hesabı için tersinir ve üçgensel Jakobiyenli katmanlar.');
+    case 'gan_game':
+      return wrap(`
+        <circle cx="48" cy="84" r="24" fill="#0f0c1f" stroke="#22d3ee" stroke-width="2"/>
+        <text x="30" y="88" fill="#67e8f9" font-size="11" font-weight="bold">z~𝒩</text>
+        <rect x="104" y="56" width="88" height="56" rx="10" fill="rgba(217,70,239,0.22)" stroke="#e879f9" stroke-width="2"/>
+        <text x="116" y="81" fill="#f5d0fe" font-size="12" font-weight="bold">Generator</text>
+        <text x="128" y="99" fill="#fff" font-size="11">G(z) = x̃</text>
+        <rect x="234" y="42" width="110" height="84" rx="10" fill="rgba(244,63,94,0.18)" stroke="#f43f5e" stroke-width="2"/>
+        <text x="247" y="72" fill="#fda4af" font-size="12" font-weight="bold">Discriminator</text>
+        <text x="255" y="92" fill="#fff" font-size="11">D(x) ∈ (0, 1)</text>
+        <text x="248" y="112" fill="#fbbf24" font-size="10">Gerçek mi Sahte mi?</text>
+        <line x1="72" y1="84" x2="104" y2="84" stroke="#22d3ee" stroke-width="2"/>
+        <line x1="192" y1="84" x2="234" y2="84" stroke="#e879f9" stroke-width="2"/>
+        <line x1="289" y1="16" x2="289" y2="42" stroke="#10b981" stroke-width="2.2"/>
+        <text x="250" y="13" fill="#6ee7b7" font-size="11">Gerçek Veri x</text>
+        <text x="64" y="158" fill="#94a3b8" font-size="11" font-family="Georgia">WGAN: 1-Lipschitz Critic ile Wasserstein-1 (Earth Mover) Mesafesi</text>
+      `, 'Şekil 3: GAN Minimax & WGAN-GP — Generator ve Discriminator/Critic arasındaki çekişmeli oyun.');
+    case 'diff_flow':
+      return wrap(`
+        <circle cx="62" cy="86" r="30" fill="rgba(16,185,129,0.20)" stroke="#10b981" stroke-width="2.2"/>
+        <text x="44" y="90" fill="#6ee7b7" font-size="12" font-weight="bold">Veri x₀</text>
+        <circle cx="358" cy="86" r="30" fill="rgba(244,63,94,0.20)" stroke="#f43f5e" stroke-width="2.2"/>
+        <text x="336" y="90" fill="#fda4af" font-size="11.5" font-weight="bold">𝒩(0, I)</text>
+        <path d="M 328 74 C 280 28 240 120 190 46 C 155 18 125 96 92 76" fill="none" stroke="#f59e0b" stroke-width="2.2" stroke-dasharray="4,3"/>
+        <line x1="328" y1="92" x2="92" y2="92" stroke="#22d3ee" stroke-width="3"/>
+        <text x="152" y="28" fill="#fcd34d" font-size="11">DDPM (Eğri Stokastik SDE — 50-1000 adım)</text>
+        <text x="135" y="114" fill="#67e8f9" font-size="11.5" font-weight="bold">← Flow Matching (Düz Yol ODE — 4-20 adım!)</text>
+        <text x="115" y="156" fill="#94a3b8" font-size="11" font-family="Georgia">xₜ = (1−t)x₀ + t x₁  ⇒  v_θ(xₜ, t) ≈ x₁ − x₀</text>
+      `, 'Şekil 4: Klasik DDPM stokastik eğri yolu vs Modern Flow Matching / Rectified Flow düz doğrusal hız alanı.');
+    case 'gnn_mpnn':
+      return wrap(`
+        <line x1="125" y1="86" x2="62" y2="38" stroke="#2dd4bf" stroke-width="2.2"/>
+        <line x1="125" y1="86" x2="54" y2="124" stroke="#2dd4bf" stroke-width="2.2"/>
+        <line x1="125" y1="86" x2="188" y2="44" stroke="#2dd4bf" stroke-width="2.2"/>
+        <line x1="125" y1="86" x2="184" y2="132" stroke="#2dd4bf" stroke-width="2.2"/>
+        <circle cx="62" cy="38" r="14" fill="#0f0c1f" stroke="#22d3ee" stroke-width="2"/><text x="56" y="42" fill="#67e8f9" font-size="11">u₁</text>
+        <circle cx="54" cy="124" r="14" fill="#0f0c1f" stroke="#22d3ee" stroke-width="2"/><text x="48" y="128" fill="#67e8f9" font-size="11">u₂</text>
+        <circle cx="188" cy="44" r="14" fill="#0f0c1f" stroke="#22d3ee" stroke-width="2"/><text x="182" y="48" fill="#67e8f9" font-size="11">u₃</text>
+        <circle cx="184" cy="132" r="14" fill="#0f0c1f" stroke="#22d3ee" stroke-width="2"/><text x="178" y="136" fill="#67e8f9" font-size="11">u₄</text>
+        <circle cx="125" cy="86" r="20" fill="rgba(217,70,239,0.28)" stroke="#e879f9" stroke-width="2.6"/><text x="121" y="90" fill="#fff" font-size="13" font-weight="bold">v</text>
+        <rect x="234" y="34" width="166" height="106" rx="10" fill="#0f0c1f" stroke="#443787" stroke-width="1.8"/>
+        <text x="248" y="58" fill="#e879f9" font-size="12" font-weight="bold">Mesaj Geçirme (MPNN)</text>
+        <text x="246" y="80" fill="#67e8f9" font-size="11">1) m_v = AGG({h_u})</text>
+        <text x="246" y="102" fill="#6ee7b7" font-size="11">2) h_v' = UPD(h_v, m_v)</text>
+        <text x="246" y="126" fill="#fbbf24" font-size="10.5">Permütasyon Eşdeğerli!</text>
+      `, 'Şekil 5: Graf Sinir Ağı Mesaj Geçirme — hedef v düğümü komşularından (u₁..u₄) permütasyon-değişmez mesaj toplar.');
+    case 'wl_egnn':
+      return wrap(`
+        <g transform="translate(88,82)">
+          <polygon points="0,-42 36,-21 36,21 0,42 -36,21 -36,-21" fill="none" stroke="#22d3ee" stroke-width="2.2"/>
+          <circle cx="0" cy="-42" r="5" fill="#e879f9"/><circle cx="36" cy="-21" r="5" fill="#e879f9"/>
+          <circle cx="36" cy="21" r="5" fill="#e879f9"/><circle cx="0" cy="42" r="5" fill="#e879f9"/>
+          <circle cx="-36" cy="21" r="5" fill="#e879f9"/><circle cx="-36" cy="-21" r="5" fill="#e879f9"/>
+          <text x="-46" y="68" fill="#67e8f9" font-size="11">C₆ (Altıgen — deg=2)</text>
+        </g>
+        <text x="195" y="88" fill="#f43f5e" font-size="14" font-weight="bold">1-WL: = ?</text>
+        <g transform="translate(322,82)">
+          <polygon points="-45,-28 -15,-28 -30,22" fill="none" stroke="#10b981" stroke-width="2.2"/>
+          <polygon points="15,-28 45,-28 30,22" fill="none" stroke="#10b981" stroke-width="2.2"/>
+          <circle cx="-45" cy="-28" r="5" fill="#e879f9"/><circle cx="-15" cy="-28" r="5" fill="#e879f9"/><circle cx="-30" cy="22" r="5" fill="#e879f9"/>
+          <circle cx="15" cy="-28" r="5" fill="#e879f9"/><circle cx="45" cy="-28" r="5" fill="#e879f9"/><circle cx="30" cy="22" r="5" fill="#e879f9"/>
+          <text x="-52" y="68" fill="#6ee7b7" font-size="11">C₃ ∪ C₃ (İki Üçgen — deg=2)</text>
+        </g>
+      `, 'Şekil 6: 1-WL Sınırı — standart MPNN/GCN bu iki 2-düzenli grafı birbirinden ayırt edemez (aynı hesaplama ağacı!).');
+    default:
+      return '';
+  }
+}
+
+// ============================================================================
+// 4. TEXTBOOK DATA: 7 UNITS x 4 PAGES = 28 ORIGINAL PAGES
+// ============================================================================
+const UNITS = [
+  'Ünite 1: Üretken Modelleme & VAE / ELBO',
+  'Ünite 2: Normalizing Flows & Jakobiyen',
+  'Ünite 3: GAN, Oyun Teorisi & Wasserstein',
+  'Ünite 4: Diffusion (DDPM), Score & Flow Matching',
+  'Ünite 5: Graf Teorisi, Spektral GCN & GAT',
+  'Ünite 6: WL İfade Gücü, Over-Smoothing & GT',
+  'Ünite 7: Geometrik GNN (E(3)) & AlphaFold'
+];
+
+const PAGES = [
+  // UNIT 1 (0..3)
+  {
+    u:0, title:'1. Ayırt Edici vs Üretken Modeller & Gizli Değişkenler', svg:'vae_reparam',
+    intuition:`Sınıflandırıcı (Ayırt Edici) modeller yalnızca ${M('p(y \\mid x)')} karar sınırını öğrenir ("bu fotoğraf kedi mi?"). <strong>Üretken Modeller (Generative AI)</strong> ise verinin bizzat ortak dağılımını <strong>${M('p_\\theta(x)')}</strong> öğrenerek daha önce hiç var olmamış gerçekçi kediler, moleküller veya müzikler sentezler!`,
+    def:`• <strong>Üretken 4 Büyük Aile:</strong><br>1) <strong>Otoregresif (GPT, PixelCNN):</strong> Kesin ${M('\\prod p(x_t|x_{<t})')}, yavaş sıralı örnekleme.<br>2) <strong>Normalizing Flows:</strong> Kesin ${M('p(x)')} + tersinir Jakobiyen.<br>3) <strong>VAE &amp; Diffusion:</strong> Alt sınır (ELBO) / Score tahmini.<br>4) <strong>GAN:</strong> Açık yoğunluk yok (Implicit), oyun teorisiyle hızlı örnekleme!<br>• <strong>Gizli Değişken Modeli:</strong> ${M('p_\\theta(x) = \\int p_\\theta(x \\mid z)\\, p(z)\\, dz')} (genelde ${M('p(z) = \\mathcal{N}(0, I)')}).`,
+    proof:`Neden ${M('p_\\theta(x) = \\int p_\\theta(x\\mid z)p(z)\\,dz')} doğrudan maksimize edilemez? Çünkü ${M('z \\in \\mathbb{R}^{128}')} yüksek boyutlu uzayında bu integral ve gerçek sonsal ${M('p_\\theta(z\\mid x) = p_\\theta(x\\mid z)p(z)/p_\\theta(x)')} analitik olarak <strong>hesaplanamaz (intractable)</strong>!`,
+    example:`<strong>Üretken Üçlem (Generative Trilemma):</strong> Yüksek Örnek Kalitesi + Hızlı Örnekleme + Mod Kapsamı (Çeşitlilik) — GAN hız+kalitede, VAE hız+çeşitlilikte, Diffusion/Flow Matching ise kalite+çeşitlilikte parlar!`,
+    trap:`İyi bir log-olabilirlik (${M('\\ln p(x)')}) her zaman görsel olarak keskin resim anlamına gelmez; tam tersi, muhteşem keskinlikteki bir GAN tüm veri setinden sadece 5 yüzü ezberlemiş olabilir!`,
+    microQ:`Doğrudan gizli değişken integrali ${M('p_\\theta(x) = \\int p_\\theta(x\\mid z)p(z)\\,dz')} yerine bir tanıyıcı ağ ${M('q_\\phi(z\\mid x)')} kullanarak alt sınır (ELBO) maksimize eden aile hangisidir?`,
+    microOpts:['Variational Autoencoder (VAE)','Vanilla GAN','K-Means','Random Forest'], microAns:0
+  },
+  {
+    u:0, title:'2. VAE Matematiği: ELBO Türetimi & Varyasyonel Boşluk', svg:'vae_reparam',
+    intuition:`Hesaplanamayan gerçek sonsal ${M('p_\\theta(z\\mid x)')} yerine kolay örneklenebilen bir Gaussian <strong>Encoder ağı ${M('q_\\phi(z\\mid x) = \\mathcal{N}(\\mu_\\phi(x), \\mathrm{diag}(\\sigma_\\phi^2(x)))')}</strong> koyuyoruz! Peki bu yaklaşımın gerçek log-olabilirlikten ne kadar saptığını kesin olarak yazabilir miyiz?`,
+    def:`<strong>Kesin ELBO Kimliği (Evidence Lower Bound):</strong><br>${M('\\ln p_\\theta(x) = \\underbrace{\\mathbb{E}_{q_\\phi(z|x)}[\\ln p_\\theta(x\\mid z)] - D_{KL}(q_\\phi(z\\mid x) \\| p(z))}_{\\ELBO(\\theta, \\phi; x)} + \\underbrace{D_{KL}(q_\\phi(z\\mid x) \\| p_\\theta(z\\mid x))}_{\\ge 0 \\text{ (Varyasyonel Boşluk)}}')}.`,
+    proof:`${M('D_{KL}(q_\\phi(z\\mid x)\\|p_\\theta(z\\mid x)) = \\mathbb{E}_q[\\ln q_\\phi(z\\mid x) - \\ln p_\\theta(x,z) + \\ln p_\\theta(x)]')} ifadesini yeniden düzenle! Sol taraf Gibbs eşitsizliği gereği daima ${M('\\ge 0')} olduğundan <strong>${M('\\ln p_\\theta(x) \\ge \\ELBO')}</strong> kesin alt sınırdır ve ELBO'yu büyütmek iki şeyi aynı anda yapar: hem ${M('\\ln p_\\theta(x)')}'i büyütür hem de ${M('q_\\phi')}'yi gerçek sonsala yaklaştırır!`,
+    example:`Kapalı Form Gaussian KL (${M('d')} boyutlu):<br>${M('D_{KL}(\\mathcal{N}(\\mu,\\sigma^2)\\|\\mathcal{N}(0,I)) = -\\frac{1}{2}\\sum_{j=1}^d \\left(1 + \\ln\\sigma_j^2 - \\mu_j^2 - \\sigma_j^2\\right)')}.`,
+    trap:`Encoder pratikte ${M('\\sigma')} yerine <strong>${M('\\ln(\\sigma^2)')} (log-variance)</strong> üretir! Neden? Çünkü log-varyans ${M('(-\\infty, +\\infty)')} arasında sınırsızdır ve ${M('\\sigma = \\exp(0.5 \\cdot \\text{logvar})')} daima kesin pozitif kalır!`,
+    microQ:`${M('\\ln p_\\theta(x) - \\ELBO(\\theta, \\phi; x)')} farkı tam olarak hangi bilgi-teorik büyüklüğe eşittir?`,
+    microOpts:['D_KL(q_φ(z | x) ‖ p_θ(z | x))','H(x)','0','D_KL(p(z) ‖ q_φ(z | x))'], microAns:0
+  },
+  {
+    u:0, title:'3. Reparametrization Trick, β-VAE & Posterior Collapse', svg:'vae_reparam',
+    intuition:`VAE'de Encoder ${M('(\\mu, \\sigma)')} üretiyor, sonra ${M('z \\sim \\mathcal{N}(\\mu, \\sigma^2)')} rastgele örneklenip Decoder'a veriliyor. Ama rastgele bir zar atma düğümünün türevi alınamaz! Kingma &amp; Welling (2013) bunu tek satırlık sihirle çözdü:`,
+    def:`• <strong>Reparametrization Trick:</strong> ${M('\\epsilon \\sim \\mathcal{N}(0, I)')} dışarıdan sabit gürültü olarak çekilir ve deterministik birleştirilir:<br><strong>${M('z = \\mu_\\phi(x) + \\sigma_\\phi(x) \\odot \\epsilon')}</strong>.<br>• <strong>${M('\\beta')}-VAE (Disentanglement):</strong> ${M('\\mathcal{L} = -\\mathbb{E}_q[\\ln p_\\theta(x\\mid z)] + \\beta\\, D_{KL}(q_\\phi(z\\mid x)\\|p(z))')} (${M('\\beta > 1')} gizli eksenleri bağımsız — ör. saç rengi, gülümseme, açı — faktörlere ayırır!).`,
+    proof:`Dışarıdan gelen ${M('\\epsilon')}'un ${M('\\phi')}'ye göre türevi 0 olduğundan ${M('\\nabla_\\phi \\mathbb{E}_{q_\\phi}[f(z)] = \\mathbb{E}_{\\epsilon}[\\nabla_z f(z)\\cdot \\nabla_\\phi(\\mu_\\phi + \\sigma_\\phi\\odot\\epsilon)]')} düşük varyanslı Backprop verir!`,
+    example:`<strong>Posterior Collapse:</strong> Eğer Decoder çok güçlü (ör. bir Transformer/PixelCNN) ise, Encoder'dan gelen ${M('z')} kodunu tamamen görmezden gelir ve ${M('q_\\phi(z\\mid x) = \\mathcal{N}(0, I)')} (${M('D_{KL} = 0')}) çöküşü yaşanır! Çözüm: <strong>KL Annealing</strong> (başta ${M('\\beta = 0 \\to 1')}) veya <strong>Free Bits</strong>!`,
+    trap:`Klasik Gaussian Decoder (${M('\\ln p(x\\mid z) \\propto -||x-\\hat{x}||^2')}) ortalama alma eğilimi yüzünden hafif <strong>bulanık (blurry)</strong> görüntüler üretir! Bu yüzden Stable Diffusion VAE'si eğitimde <strong>Perceptual (LPIPS) + PatchGAN</strong> kayıplarıyla keskinleştirilir!`,
+    microQ:`${M('\\beta')}-VAE'de ${M('\\beta > 1')} seçilmesinin temel tasarım amacı nedir?`,
+    microOpts:['Gizli uzay boyutlarının birbirinden bağımsız (disentangled) yorumlanabilir özellikler öğrenmesini teşvik etmek','KL terimini sıfırlamak','Eğitimi 10× hızlandırmak','Gürültüyü kaldırmak'], microAns:0
+  },
+  {
+    u:0, title:'4. VQ-VAE, Kod Defteri (Codebook) & Straight-Through Estimator', svg:'vae_reparam',
+    intuition:`Dil ve akıl yürütme doğası gereği <strong>ayrıktır (discrete tokens)</strong>! Sürekli gizli vektör ${M('z')} yerine görüntüyü/sesi sonlu bir sözlükten (<strong>Codebook</strong>) seçilen ayrık tokenlara kodlarsak ne olur? İşte <strong>VQ-VAE</strong> (DALL-E, Stable Audio, Video Tokenizer'ların temeli)!`,
+    def:`Encoder çıktısı ${M('z_e(x)')}, kod defterindeki ${M('K')} vektörden en yakınına yuvarlanır:<br>${M('z_q(x) = e_k, \\quad k = \\argmin_j ||z_e(x) - e_j||_2')}.<br><strong>Straight-Through Estimator (STE):</strong> ${M('\\argmin')} türevsizdir ⇒ geri geçişte gradyanı ${M('z_q')}'dan ${M('z_e')}'ye doğrudan kopyala: <code>z_q = z_e + (z_q - z_e).detach()</code>!<br><strong>VQ-VAE Kaybı:</strong> ${M('||x - \\hat{x}||^2 + ||\\mathrm{sg}[z_e] - e||^2 + \\beta ||z_e - \\mathrm{sg}[e]||^2')} (<code>sg</code> = stop-gradient!).`,
+    proof:`3. terim olan <strong>Commitment Loss</strong> (${M('\\beta ||z_e - \\mathrm{sg}[e]||^2')}) olmasaydı Encoder çıktıları ${M('z_e')} sınırsız büyüyüp kod defteri vektörlerinden kopabilirdi!`,
+    example:`VQ-VAE ile ${M('256\\times 256')} bir fotoğraf ${M('32\\times 32 = 1024')} adet ayrık token ID'sine dönüşür — artık bir GPT/Transformer doğrudan bu görsel tokenlar üzerinde metin gibi fotoğraf üretebilir!`,
+    trap:`<strong>Codebook Collapse:</strong> Kod defterindeki 1024 vektörden sadece 20'si kullanılıp geri kalanı ölebilir! Çözüm: EMA güncellemesi, ölü kodları yeniden başlatma veya <strong>FSQ (Finite Scalar Quantization)</strong>!`,
+    microQ:`VQ-VAE'de türevlenemeyen en yakın komşu (${M('\\argmin')}) kuantizasyon adımından Encoder'a gradyan geçirmek için kullanılan teknik hangisidir?`,
+    microOpts:['Straight-Through Estimator (STE: z_q = z_e + (z_q − z_e).detach())','Reparametrization Trick','Beam Search','Laplace Smoothing'], microAns:0
+  },
+
+  // UNIT 2 (4..7)
+  {
+    u:1, title:'5. Normalizing Flows: Değişken Değiştirme & Jakobiyen Determinantı', svg:'flow_bijection',
+    intuition:`VAE yalnızca alt sınır (ELBO) hesaplar; GAN hiç olasılık yoğunluğu vermez. Peki karmaşık bir veri dağılımının <strong>TAM KESİN olasılık yoğunluğunu (${M('p_X(x)')})</strong> hesaplayan bir derin ağ kurabilir miyiz? EVET: Tersinir katmanlar zinciri = <strong>Normalizing Flow!</strong>`,
+    def:`Tersinir dönüşüm ${M('x = f_\\theta(z)')} (${M('z = f_\\theta^{-1}(x)')}, ${M('z \\sim p_Z = \\mathcal{N}(0, I)')}):<br><strong>Değişken Değiştirme Yasası:</strong><br><strong>${M('\\ln p_X(x) = \\ln p_Z(f_\\theta^{-1}(x)) + \\ln \\left|\\det \\frac{\\partial f_\\theta^{-1}(x)}{\\partial x}\\right|')}</strong>.<br>${M('K')} katmanlı bileşke ${M('f = f_K \\circ \\dots \\circ f_1')} için log-determinantlar basitçe <strong>toplanır</strong>: ${M('\\sum_{k=1}^K \\ln |\\det J_k|')}!`,
+    proof:`Modül 1 (Determinant = hacim ölçeği) + Modül 7 (Olasılık dönüşümü)! Eğer dönüşüm uzayı 2 kat genişletiyorsa toplam olasılığın 1 kalması için yoğunluk ${M('1/2')} katına inmelidir — işte ${M('|\\det J|')} faktörü tam bu hacim düzeltmesidir!`,
+    example:`${M('f(z) = 3z + 5')} (1D) için ${M('z = (x-5)/3')}, ${M('|\\frac{dz}{dx}| = \\frac{1}{3}')} ⇒ ${M('\\ln p_X(x) = \\ln p_Z((x-5)/3) - \\ln 3')}.`,
+    trap:`Genel bir ${M('d\\times d')} matrisin determinantını hesaplamak <strong>${M('\\mathcal{O}(d^3)')}</strong> sürer — ${M('d = 10.000')} pikselde imkansızdır! Bu yüzden tüm Flow mimarileri Jakobiyeni <strong>üçgensel</strong> (determinant = köşegen çarpımı, ${M('\\mathcal{O}(d)')}!) olacak şekilde tasarlanır!`,
+    microQ:`Normalizing Flow mimarilerinin Jakobiyen matrisini üçgensel (triangular) olacak şekilde tasarlamasının temel hesaplamalı sebebi nedir?`,
+    microOpts:['Determinantın 𝒪(d³) yerine sadece köşegen elemanlarının çarpımıyla 𝒪(d) sürede hesaplanabilmesi','Ağırlıkları sıfırlamak için','Sadece 1D veride çalıştığı için','ReLU’yu kaldırmak için'], microAns:0
+  },
+  {
+    u:1, title:'6. Coupling Katmanları: RealNVP, Glow & Tersinirlik Hilesi', svg:'flow_bijection',
+    intuition:`İçinde istediğin kadar karmaşık, <em>tersinir bile olmayan</em> derin sinir ağları (${M('s, t')} = ResNet/MLP!) kullanıp yine de katmanın tamamını 1 satırda tersinir ve üçgensel Jakobiyenli nasıl yaparsın? Dinh et al. (<strong>RealNVP</strong>) bunu zekice bir bölme hilesiyle başardı!`,
+    def:`Girdi ${M('x \\in \\mathbb{R}^d')} iki yarıya bölünür: ${M('(x_{1:k}, \\; x_{k+1:d})')}:<br>• <strong>Affine Coupling Katmanı (İleri):</strong><br>${M('y_{1:k} = x_{1:k}')}, &nbsp; <strong>${M('y_{k+1:d} = x_{k+1:d} \\odot \\exp(s(x_{1:k})) + t(x_{1:k})')}</strong>.<br>• <strong>Anlık Ters (${M('s, t')} tersinir olmasa bile!):</strong><br>${M('x_{1:k} = y_{1:k}')}, &nbsp; ${M('x_{k+1:d} = (y_{k+1:d} - t(y_{1:k})) \\odot \\exp(-s(y_{1:k}))')}.<br>• <strong>Log-Determinant:</strong> Jakobiyen alt-üçgenseldir ⇒ <strong>${M('\\ln|\\det J| = \\sum_j s(x_{1:k})_j')}</strong>!`,
+    proof:`${M('\\frac{\\partial y_{1:k}}{\\partial x_{1:k}} = I')}, ${M('\\frac{\\partial y_{1:k}}{\\partial x_{k+1:d}} = 0')}, ${M('\\frac{\\partial y_{k+1:d}}{\\partial x_{k+1:d}} = \\mathrm{diag}(e^{s})')} ⇒ blok-alt-üçgensel matrisin determinantı yalnızca köşegenlerin çarpımıdır: ${M('\\prod e^{s_j}')}! (Lab 2'de canlı bük!).`,
+    example:`<strong>Glow (OpenAI, 2018):</strong> Sabit kanal değişimi yerine öğrenilebilir <strong>Tersinir 1×1 Konvolüsyon</strong> (${M('W = P L U')}) ekleyerek fotogerçekçi insan yüzleri üretti!`,
+    trap:`Her Coupling katmanında hangi yarının sabit tutulduğunu mutlaka <strong>dönüşümlü (alternating)</strong> değiştir — yoksa 1. yarı hiç dönüşmeden kalır!`,
+    microQ:`RealNVP Affine Coupling katmanında ${M('y_2 = x_2 \\odot \\exp(s(x_1)) + t(x_1)')} dönüşümünün ${M('\\ln|\\det J|')} değeri nedir?`,
+    microOpts:['∑ s(x₁)_j  (ölçek ağı çıktılarının toplamı)','∑ t(x₁)_j','0','det(W)'], microAns:0
+  },
+  {
+    u:1, title:'7. Sürekli Normalizing Flows (CNF), Neural ODE & FFJORD', svg:'flow_bijection',
+    intuition:`Ayrık katmanlar yerine dönüşümü sürekli zamanlı bir diferansiyel denklem (Modül 3: <strong>Neural ODE</strong>!) olarak tanımlarsak, katı üçgensel Jakobiyen kısıtından tamamen kurtuluruz!`,
+    def:`• <strong>Sürekli Akış:</strong> ${M('\\frac{d\\mathbf{z}(t)}{dt} = f_\\theta(\\mathbf{z}(t), t)')} (${M('t \\in [0, 1]')}).<br>• <strong>Anlık Değişken Değiştirme (Chen et al., 2018):</strong><br><strong>${M('\\frac{\\partial \\ln p(\\mathbf{z}(t))}{\\partial t} = -\\tr\\left(\\frac{\\partial f_\\theta}{\\partial \\mathbf{z}(t)}\\right) = -\\nabla \\cdot f_\\theta')}</strong> (Determinant yerine <strong>İz / Diverjans</strong>!).<br>• <strong>FFJORD (Hutchinson İz Tahmincisi):</strong> ${M('\\tr(J) = \\mathbb{E}_{\\epsilon}[\\epsilon^T J \\epsilon]')} ile tek bir VJP geçişinde ${M('\\mathcal{O}(d)')} maliyetle sapmasız iz tahmini!`,
+    proof:`Akışkanlar mekaniğindeki <strong>Süreklilik (Transport) Denklemi</strong> ${M('\\partial_t p + \\nabla\\cdot(p f) = 0')} doğrudan log-yoğunluğun zamana göre değişiminin negatif diverjans (${M('-\\nabla\\cdot f')}) olduğunu ispatlar!`,
+    example:`Ayrık Flow'da determinant ${M('\\mathcal{O}(d^3)')} iken, Sürekli Flow'da yalnızca <strong>Trace</strong> gerekir — bu devrim doğrudan 4. Ünitedeki <strong>Flow Matching</strong> modellerinin teorik temelini attı!`,
+    trap:`Klasik CNF eğitiminde her adımda ODE çözücü içinden geri yayılım (Adjoint yöntemi) çok yavaştı; <strong>Flow Matching</strong> ODE çözmeden doğrudan hız alanını (simulation-free!) eşleyerek bu sorunu tamamen çözdü!`,
+    microQ:`Sürekli Normalizing Flow (Neural ODE) modelinde log-olasılık yoğunluğunun zamana göre değişimi (${M('\\partial_t \\ln p(z(t))')}) Jakobiyenin determinantı yerine hangi operatöre eşittir?`,
+    microOpts:['Negatif İz / Diverjans (−tr(∂f/∂z) = −∇·f)','Determinantın karesi','L1 Normu','Kovaryans'], microAns:0
+  },
+  {
+    u:1, title:'8. Otoregresif Modeller: MADE, PixelCNN & WaveNet', svg:'flow_bijection',
+    intuition:`Bir görüntüyü pikseller dizisi, bir sesi ise saniyede 16.000 dalga örneği olarak düşünüp Zincir Kuralı ile tek tek üretmek: yüksek kesin olabilirlik ama çok yavaş örnekleme!`,
+    def:`• <strong>MADE (Masked Autoencoder):</strong> MLP ağırlıklarını alt-üçgensel maskeyle çarparak tek ileri geçişte ${M('p(x_i \\mid x_{<i})')} verir.<br>• <strong>PixelCNN:</strong> Maskeli 2D konvolüsyon (sağ ve alt pikseller 0 maskeli!) ile görüntüyü piksel piksel üretir.<br>• <strong>WaveNet (DeepMind):</strong> Üstel artan <strong>Dilated Causal 1D Konvolüsyon</strong> (${M('d = 1, 2, 4, 8, \\dots, 512')}) ile insan kalitesinde ham ses sentezi yapar!`,
+    proof:`Otoregresif bir akışta (MAF / IAF) ${M('x_i')} yalnızca ${M('x_{<i}')}'ye bağlı olduğundan Jakobiyen doğal olarak alt-üçgenseldir: <strong>MAF</strong> yoğunluk değerlendirmede paralel/hızlı ama örneklemede yavaş; <strong>IAF</strong> ise örneklemede hızlı ama yoğunlukta yavaştır!`,
+    example:`Parallel WaveNet, yavaş öğretmen WaveNet'ten hızlı öğrenci IAF akışına bilgi damıtarak (Probability Density Distillation) ses sentezini 1000× hızlandırdı!`,
+    trap:`PixelCNN'de tek tip maskeli konvolüsyon sağ üst köşede <strong>Kör Nokta (Blind Spot)</strong> yaratır — bunu çözmek için dikey ve yatay yığın (Gated PixelCNN) ayrımı kullanılır.`,
+    microQ:`WaveNet mimarisinin saniyede 16.000 örneklik ham ses dalgalarında çok geniş zaman alıcı alanına ulaşmak için kullandığı temel katman hangisidir?`,
+    microOpts:['Üstel artan Dilated Causal 1D Konvolüsyon (d = 1, 2, 4, 8, …)','2D MaxPooling','Global Average Pooling','K-Means'], microAns:0
+  },
+
+  // UNIT 3 (8..11)
+  {
+    u:2, title:'9. GAN Minimax Oyunu, Optimal Discriminator & JS-Diverjans', svg:'gan_game',
+    intuition:`2014'te Ian Goodfellow açık bir yoğunluk formülü yazmadan iki sinir ağını sıfır-toplamlı bir <strong>Oyun Teorisi</strong> arenasına koydu: Generator (${M('G')}) sahte örnek üretir, Discriminator (${M('D')}) yakalar!`,
+    def:`<strong>Minimax Amaç:</strong><br>${M('\\min_G \\max_D V(D, G) = \\mathbb{E}_{x\\sim p_{\\text{data}}}[\\ln D(x)] + \\mathbb{E}_{z\\sim p(z)}[\\ln(1 - D(G(z)))]')}.<br>• <strong>Optimal Discriminator:</strong> ${M('D^*_G(x) = \\frac{p_{\\text{data}}(x)}{p_{\\text{data}}(x) + p_g(x)}')}.<br>• <strong>G’nin Gerçek Amacı:</strong> ${M('V(D^*_G, G) = 2\\, D_{\\mathrm{JS}}(p_{\\text{data}} \\| p_g) - \\ln 4')}!`,
+    proof:`${M('D^*_G')} yerine konduğunda ${M('M = \\frac{1}{2}(p_{\\text{data}} + p_g)')} olmak üzere ${M('D_{\\mathrm{JS}} = \\frac{1}{2}D_{KL}(p_{\\text{data}}\\|M) + \\frac{1}{2}D_{KL}(p_g\\|M)')} çıkar! ${M('D_{\\mathrm{JS}} \\ge 0')} olduğundan global minimum tam <strong>${M('p_g = p_{\\text{data}}')}</strong> (${M('V^* = -\\ln 4, \\; D^* = 0.5')}) noktasındadır!`,
+    example:`Doygunluk-Yapmayan (Non-Saturating) GAN kaybı: Başlangıçta ${M('D(G(z)) \\approx 0')} iken ${M('\\ln(1-D)')} türevi neredeyse 0'dır; bu yüzden pratikte ${M('\\max_G \\ln D(G(z))')} (güçlü erken gradyan!) kullanılır!`,
+    trap:`GAN eğitiminde tek bir skaler kayıp eğrisinin düşmesi modelin iyileştiğini GÖSTERMEZ — çünkü iki oyuncu aynı anda hareket ettiği için kayıp salınır; kalite mutlaka <strong>FID</strong> ile izlenir!`,
+    microQ:`Sabit bir Generator ${M('G')} için Discriminator optimal (${M('D^*_G')}) eğitildiğinde, klasik GAN minimax amacı hangi istatistiksel uzaklığı minimize etmeye dönüşür?`,
+    microOpts:['Jensen-Shannon (JS) Diverjansı','Öklid Mesafesi','L1 Normu','Cosine Benzerliği'], microAns:0
+  },
+  {
+    u:2, title:'10. GAN Patolojileri: Mode Collapse & Ayrık Destek Krizi', svg:'gan_game',
+    intuition:`Klasik GAN eğitmek neden bıçak sırtında yürümek gibidir? Arjovsky &amp; Bottou (2017) iki ölümcül matematiksel kusuru ortaya çıkardı!`,
+    def:`1) <strong>Ayrık Destek (Disjoint Support) &amp; Sıfır Gradyan:</strong> Gerçek görüntüler yüksek boyutlu uzayda ince düşük boyutlu bir <strong>manifold</strong> (Modül 6!) üzerindedir. Başlangıçta ${M('p_{\\text{data}}')} ile ${M('p_g')} neredeyse hiç kesişmez ⇒ ${M('D_{KL} = +\\infty')}, <strong>${M('D_{\\mathrm{JS}} = \\ln 2')} (SABİT!)</strong> ⇒ <strong>${M('\\nabla_\\theta D_{\\mathrm{JS}} = 0')}</strong> (Generator'a sıfır sinyal gider!).<br>2) <strong>Mode Collapse:</strong> Generator tüm 10 rakamı üretmek yerine Discriminator'ı kandıran tek bir "7" rakamına kilitlenip çeşitliliği yok eder!`,
+    proof:`Lab 5'te canlı gör! İki dağılım çakışmadığında JS-Diverjansı düz bir platoya (${M('\\ln 2 \\approx 0.693')}) oturur — bu yüzden Discriminator "çok iyi" eğitildiğinde Generator paradoksal olarak <strong>hiç öğrenemez!</strong>`,
+    example:`Çift-oyunculu eşzamanlı GD (${M('\\min_x \\max_y xy')}): Çözüm ${M('(0,0)')} olsa da gradyan döngüsel çemberler çizip merkeze asla yakınsamaz (limit döngüsü / salınım)!`,
+    trap:`GAN'da Discriminator'ı kusursuzlaştırmak (aşırı eğitmek) klasik JS kaybında Generator'ı öldürür; ama WGAN'da Critic'i ne kadar iyi eğitirsen Generator o kadar <strong>iyi</strong> gradyan alır!`,
+    microQ:`Gerçek veri manifoldu ile üretici dağılımı başlangıçta hiç çakışmıyorsa, klasik GAN'daki Jensen-Shannon (JS) diverjansı ve gradyanı ne olur?`,
+    microOpts:['JS = ln 2 sabit kalır ve Generator’a giden gradyan 0 olur','JS = 0 olur','Gradyan sonsuza patlar','Otomatik yakınsar'], microAns:0
+  },
+  {
+    u:2, title:'11. Wasserstein-1 (Earth Mover) Mesafesi & WGAN-GP', svg:'gan_game',
+    intuition:`İki toprak yığını birbirinden 5 metre uzakta (hiç çakışmıyor!). KL "sonsuz", JS "sabit 0.693" der — ama <strong>Wasserstein-1 (Toprak Taşıyıcı / Optimal Transport)</strong> mesafesi doğrudan "5 metre!" der ve yaklaştıkça <strong>5 → 4 → 3 → 0</strong> pürüzsüz gradyan verir!`,
+    def:`• <strong>Kantorovich-Rubinstein İkiliği (WGAN):</strong><br><strong>${M('W_1(p_r, p_g) = \\sup_{||f||_L \\le 1} \\; \\mathbb{E}_{x\\sim p_r}[f(x)] - \\mathbb{E}_{\\tilde{x}\\sim p_g}[f(\\tilde{x})]')}</strong><br>(${M('f')}: Sigmoid'siz <strong>Critic</strong> ağı, kesin <strong>1-Lipschitz</strong> şartıyla!).<br>• <strong>WGAN-GP (Gradient Penalty — Gulrajani 2017):</strong> Ağırlık kırpma (clipping) yerine gerçek ve sahte arasındaki rastgele noktalarda ${M('\\hat{x} = \\epsilon x + (1-\\epsilon)\\tilde{x}')} gradyan normunu 1'e sabitler:<br>${M('+ \\lambda\\, \\mathbb{E}_{\\hat{x}}\\big[(||\\nabla_{\\hat{x}} f(\\hat{x})||_2 - 1)^2\\big]')}.`,
+    proof:`Türevlenebilir ${M('f')} fonksiyonunun 1-Lipschitz (${M('|f(x)-f(y)| \\le ||x-y||')}) olmasının gerek ve yeter şartı her yerde ${M('||\\nabla f(x)||_2 \\le 1')} olmasıdır (ve optimal Critic'te doğru çizgisi boyunca tam 1'dir!).`,
+    example:`<strong>Spectral Normalization (Miyato 2018):</strong> Her katman ağırlığını en büyük tekil değerine (${M('W / \\sigma_{\\max}(W)')}) bölerek ağın tamamını garantili 1-Lipschitz yapar (SNGAN, BigGAN, StyleGAN)!`,
+    trap:`WGAN-GP'de Critic ağı içinde <strong>BatchNorm KULLANMA!</strong> Çünkü Gradient Penalty her örneğin kendi bağımsız gradyan normunu cezalandırır; BatchNorm örnekler arası korelasyon sokup cezayı bozar (LayerNorm kullan)!`,
+    microQ:`WGAN-GP'de Critic ağı üzerinde 1-Lipschitz şartını sağlamak için eklenen Gradient Penalty terimi ${M('||\\nabla_{\\hat{x}} f(\\hat{x})||_2')} normunu hangi değere iter?`,
+    microOpts:['1','0','∞','0.5'], microAns:0
+  },
+  {
+    u:2, title:'12. Conditional GAN, StyleGAN & Değerlendirme (FID / IS)', svg:'gan_game',
+    intuition:`Rastgele yüz üretmek eğlencelidir ama "gözlüklü, gülümseyen, 30 yaşında" kontrolü (<strong>Conditioning</strong>) isteriz! Ayrıca bir üretken modelin kalitesini objektif bir sayıyla nasıl ölçeriz?`,
+    def:`• <strong>StyleGAN (Karras et al.):</strong> Rastgele ${M('z')} doğrudan resme verilmez; 8-katmanlı Mapping Network ile ayrıştırılmış stil uzayı <strong>${M('w \\in \\mathcal{W}')}</strong>'ye çevrilir ve her çözünürlük katmanına <strong>AdaIN (Adaptive Instance Norm)</strong> ile enjekte edilir (kaba katman: poz/şekil; ince katman: ten/saç!).<br>• <strong>FID (Fréchet Inception Distance — Düşük = İyi!):</strong> Gerçek ve sahte görüntülerin Inception-v3 özellik dağılımlarını Gaussian ${M('\\mathcal{N}(\\mu_r, \\Sigma_r)')} ve ${M('\\mathcal{N}(\\mu_g, \\Sigma_g)')} kabul edip 2-Wasserstein mesafesini hesaplar:<br><strong>${M('\\FID = ||\\mu_r - \\mu_g||_2^2 + \\tr\\left(\\Sigma_r + \\Sigma_g - 2(\\Sigma_r \\Sigma_g)^{1/2}\\right)')}</strong>!`,
+    proof:`<strong>Inception Score (IS)</strong> yalnızca üretilen görüntülere bakar (gerçek veriyle hiç kıyaslamaz — tek bir mükemmel köpek resmi üretse bile kandırılabilir!). <strong>FID</strong> ise gerçek dağılımın ortalama ve kovaryansıyla kıyasladığı için Mode Collapse'ı anında cezalandırır!`,
+    example:`<strong>Pix2Pix / CycleGAN:</strong> Eşleştirilmiş (harita → uydu) veya eşleştirilmemiş (at ↔ zebra, Cycle Consistency ${M('||F(G(x)) - x||_1')}) görüntüden görüntüye çeviri!`,
+    trap:`FID hesabı örneklem boyutuna duyarlıdır — 100 görüntüyle hesaplanan FID ile 50.000 görüntüyle hesaplanan FID (standart FID-50k) asla kıyaslanmaz!`,
+    microQ:`Üretken görüntü modellerinde gerçek ve üretilen görüntülerin Inception-v3 özellik dağılımları arasındaki Fréchet (2-Wasserstein) mesafesini ölçen standart metrik hangisidir?`,
+    microOpts:['FID (Fréchet Inception Distance — düşük = iyi)','BLEU','Perplexity','Accuracy'], microAns:0
+  },
+
+  // UNIT 4 (12..15)
+  {
+    u:3, title:'13. İleri Difüzyon Süreci & Kapalı Form x_t Türetimi', svg:'diff_flow',
+    intuition:`2020'den bu yana üretken görsel, video ve protein tasarımının tartışmasız kralı: <strong>Diffusion Modelleri (Ho et al., DDPM)</strong>! İleri süreçte eğitim gerektirmez — görüntüyü ${M('T = 1000')} adımda yavaşça Gaussian gürültüsüne eritiriz!`,
+    def:`• <strong>Tek Adım İleri Geçiş:</strong> ${M('q(x_t \\mid x_{t-1}) = \\mathcal{N}(x_t; \\; \\sqrt{1 - \\beta_t}\\, x_{t-1}, \\; \\beta_t I)')}.<br>• <strong>Mucize Kapalı Form (Herhangi bir ${M('t')} anına 1 adımda zıpla!):</strong><br>${M('\\alpha_t = 1 - \\beta_t')}, &nbsp; ${M('\\bar{\\alpha}_t = \\prod_{s=1}^t \\alpha_s')}:<br><strong>${M('x_t = \\sqrt{\\bar{\\alpha}_t}\\, x_0 + \\sqrt{1 - \\bar{\\alpha}_t}\\, \\epsilon, \\quad \\epsilon \\sim \\mathcal{N}(0, I)')}</strong>!`,
+    proof:`İki bağımsız Gaussian'ın toplamı yine Gaussian'dır (Modül 7!): ${M('\\sqrt{\\alpha_t}(\\sqrt{\\alpha_{t-1}}x_{t-2} + \\sqrt{1-\\alpha_{t-1}}\\epsilon_1) + \\sqrt{1-\\alpha_t}\\epsilon_2')} ifadesinin varyansları toplamı ${M('\\alpha_t(1-\\alpha_{t-1}) + (1-\\alpha_t) = 1 - \\alpha_t\\alpha_{t-1}')} olur ⇒ tümevarımla tam ${M('1 - \\bar{\\alpha}_t')} çıkar!`,
+    example:`Eğitimde 1000 adımı sırayla yürümeye hiç gerek yoktur! Her görüntü için rastgele bir ${M('t \\sim \\mathrm{Unif}\\{1,\\dots,T\\}')} seçip kapalı formda 1 satırda ${M('x_t')} üretilir!`,
+    trap:`Lineer ${M('\\beta_t')} takvimi görüntüyü çok hızlı yok eder; <strong>Cosine Noise Schedule</strong> (Nichol &amp; Dhariwal) bilgiyi zamana daha dengeli yayar!`,
+    microQ:`DDPM ileri difüzyon sürecinde ${M('x_0')}'dan doğrudan keyfi bir ${M('t')} anındaki ${M('x_t')} örneğini tek adımda üretmemizi sağlayan kapalı formdaki sinyal ve gürültü katsayıları nelerdir?`,
+    microOpts:['√ᾱ_t · x₀ + √(1 − ᾱ_t) · ε','ᾱ_t · x₀ + (1 − ᾱ_t) · ε','x₀ + t · ε','x₀ / t + ε'], microAns:0
+  },
+  {
+    u:3, title:'14. Ters Difüzyon, Varyasyonel Alt Sınır & ε-Tahmin Kaybı', svg:'diff_flow',
+    intuition:`İleri adım çok küçük (${M('\\beta_t \\ll 1')}) olduğunda, ters geçiş ${M('q(x_{t-1} \\mid x_t)')} de bir <strong>Gaussian</strong> olur! Ama ortalamasını hesaplamak için tüm veri dağılımını bilmek gerekir — işte bunu U-Net veya DiT sinir ağına (${M('\\epsilon_\\theta(x_t, t)')}) öğretiriz!`,
+    def:`• <strong>DDPM Varyasyonel Kaybı → Basitleştirilmiş Kayıp:</strong><br><strong>${M('\\mathcal{L}_{\\text{simple}}(\\theta) = \\mathbb{E}_{t, x_0, \\epsilon}\\Big[\\,||\\epsilon - \\epsilon_\\theta(\\sqrt{\\bar{\\alpha}_t}x_0 + \\sqrt{1-\\bar{\\alpha}_t}\\epsilon, \\; t)||_2^2\\,\\Big]')}</strong>!<br>• <strong>Ters Örnekleme Adımı (${M('t \\to t-1')}):</strong><br>${M('x_{t-1} = \\frac{1}{\\sqrt{\\alpha_t}}\\left(x_t - \\frac{1-\\alpha_t}{\\sqrt{1-\\bar{\\alpha}_t}}\\epsilon_\\theta(x_t, t)\\right) + \\sigma_t z')} (${M('z\\sim\\mathcal{N}(0,I)')}).`,
+    proof:`${M('x_0')} verildiğinde ters sonsal ${M('q(x_{t-1}\\mid x_t, x_0)')} tamamen kapalı formda Gaussian'dır! İki Gaussian arasındaki KL-Diverjansı açıp ortalama yerine gürültü ${M('\\epsilon')} parametrizasyonu konduğunda ağırlıksız tertemiz MSE gürültü kaybı doğar!`,
+    example:`Alternatif parametrizasyonlar: Gürültü tahmini (${M('\\epsilon')}-prediction), temiz görüntü tahmini (${M('x_0')}-prediction) ve hız tahmini (<strong>${M('v')}-prediction:</strong> ${M('v = \\sqrt{\\bar{\\alpha}_t}\\epsilon - \\sqrt{1-\\bar{\\alpha}_t}x_0')})!`,
+    trap:`Örneklemenin en son adımında (${M('t = 1 \\to 0')}) ekstra gürültü ${M('\\sigma_1 z')} <strong>EKLENMEZ</strong> (${M('z = 0')}) ki nihai görüntü temiz çıksın!`,
+    microQ:`DDPM'de ters difüzyon ağı ${M('\\epsilon_\\theta(x_t, t)')} eğitilirken optimize edilen basitleştirilmiş kayıp fonksiyonu aşağıdakilerden hangisidir?`,
+    microOpts:['Eklenen gerçek gürültü ε ile tahmin edilen ε_θ arasındaki MSE kaybı','İki Discriminator arası Hinge Loss','Kosinüs benzerliği','L1 ağırlık toplamı'], microAns:0
+  },
+  {
+    u:3, title:'15. Score Matching, Langevin Dinamiği & SDE/ODE Birleşimi', svg:'diff_flow',
+    intuition:`Yang Song (2020) müthiş bir keşif yaptı: Difüzyon modelleri aslında fizik ve istatistikteki <strong>Score-Based Generative Modeling</strong> ile birebir aynı şeydir! Bilinmeyen normalizasyon sabiti ${M('Z')} olmadan bir dağılımı nasıl öğrenirsin? Log-olasılığın <strong>gradyanını (Score)</strong> öğrenerek!`,
+    def:`• <strong>Stein Score Fonksiyonu:</strong> ${M('s_\\theta(x) \\approx \\nabla_x \\ln p(x)')} (${M('\\nabla_x \\ln Z = 0')} — normalizasyon sabiti yok oldu!).<br>• <strong>Difüzyon-Score Özdeşliği:</strong> <strong>${M('\\nabla_{x_t} \\ln p(x_t) = -\\frac{1}{\\sqrt{1 - \\bar{\\alpha}_t}}\\, \\epsilon_\\theta(x_t, t)')}</strong>!<br>• <strong>Langevin Örneklemesi:</strong> ${M('x_{k+1} = x_k + \\frac{\\eta}{2}\\nabla_x \\ln p(x_k) + \\sqrt{\\eta}\\, z_k')} (yüksek yoğunluk tepelerine gürültülü tırmanış!).<br>• <strong>Probability Flow ODE:</strong> Her stokastik SDE'nin aynı marjinal dağılımları üreten <strong>deterministik bir ODE</strong> ikizi vardır!`,
+    proof:`İleri SDE ${M('dx = f(x,t)\\,dt + g(t)\\,dW')} için Anderson'ın (1982) ters-zaman SDE teoremi tam ters akışı verir: ${M('dx = [f(x,t) - g(t)^2 \\nabla_x \\ln p_t(x)]\\,dt + g(t)\\,d\\bar{W}')}!`,
+    example:`Lab 3'te canlı izle! Gürültü bulutunun her noktası Score vektör alanını takip ederek 2D veri dağılımının (halka/iki ay) üzerine akıyor!`,
+    trap:`Tek bir gürültü seviyesinde Score Matching düşük yoğunluklu boşluklarda kör olur; bu yüzden çoklu gürültü seviyeleri (${M('\\sigma_1 > \\dots > \\sigma_L')}, yani Difüzyon!) şarttır!`,
+    microQ:`Score Fonksiyonu ${M('\\nabla_x \\ln p(x)')} öğrenmenin klasik enerji-tabanlı olasılık modellerine (${M('p(x) = e^{-E(x)}/Z')}) göre en büyük matematiksel avantajı nedir?`,
+    microOpts:['x’e göre türev alındığında hesaplanamayan normalizasyon sabiti Z’nin (∇_x ln Z = 0) tamamen yok olması','Sadece 1D çalışması','Negatif olasılık üretmesi','Hiç gürültü kullanmaması'], microAns:0
+  },
+  {
+    u:3, title:'16. DDIM, Latent Diffusion (SD/DiT), CFG & Flow Matching', svg:'diff_flow',
+    intuition:`Klasik DDPM'in 1000 adımlık yavaş örneklemesini ve piksel uzayındaki dev maliyetini aşan 4 modern devrim, bugün <strong>Flux, Stable Diffusion 3 ve Sora</strong>'yı çalıştırıyor!`,
+    def:`1) <strong>DDIM (Deterministik):</strong> 1000 adım yerine 20–50 adımda aynı ağırlıklarla 20× hızlı üretim!<br>2) <strong>Latent Diffusion (LDM / DiT):</strong> Piksel yerine VAE'nin 8× sıkıştırılmış gizli uzayında difüzyon; U-Net yerine <strong>DiT (Diffusion Transformer)</strong>!<br>3) <strong>Classifier-Free Guidance (CFG):</strong> Tek ağda bazen metin şartı ${M('c')} boş (${M('\\emptyset')}) bırakılarak eğitilir; üretimde:<br><strong>${M('\\tilde{\\epsilon}_\\theta(x_t, c) = \\epsilon_\\theta(x_t, \\emptyset) + w\\,[\\epsilon_\\theta(x_t, c) - \\epsilon_\\theta(x_t, \\emptyset)]')}</strong> (${M('w > 1')}).<br>4) <strong>Flow Matching / Rectified Flow (SD3 / Flux):</strong> Doğrusal interpolasyon ${M('x_t = (1-t)x_0 + t x_1')} ve düz hız alanı kaybı: <strong>${M('\\mathbb{E}[||v_\\theta(x_t, t) - (x_1 - x_0)||_2^2]')}</strong>!`,
+    proof:`Flow Matching'in neden DDPM'den çok daha az adımda (4–15 adım!) keskin sonuç verdiğini Şekil 4'te gör: Eğri yollar yerine <strong>düz doğrular</strong> üzerinde Euler ODE adımı atmak çok az kesme hatası yapar!`,
+    example:`CFG'de ${M('w = 1')} standart koşullu üretimdir; ${M('w = 7.5')} metin şartına yüksek sadakat verir; ${M('w = 25')} görüntüyü aşırı doygunlukla yakar.`,
+    trap:`CFG çıkarımda her adım için <strong>2 ileri geçiş</strong> (koşullu ${M('c')} ve koşulsuz ${M('\\emptyset')}) gerektirir — bu yüzden batch=2 olarak paralel çalıştırılır!`,
+    microQ:`Stable Diffusion 3 ve Flux modellerinin kullandığı Flow Matching (Rectified Flow) yaklaşımı, gürültü ${M('x_1')} ile veri ${M('x_0')} arasında sinir ağına doğrudan neyi tahmin ettirir?`,
+    microOpts:['Doğrusal yol üzerindeki hız vektör alanını: v_θ(x_t, t) ≈ x₁ − x₀','Kovaryans determinantını','Discriminator olasılığını','Sadece sınıf etiketini'], microAns:0
+  },
+
+  // UNIT 5 (16..19)
+  {
+    u:4, title:'17. Graf Temsili: Komşuluk (A), Derece (D) & Graf Laplasyeni (L)', svg:'gnn_mpnn',
+    intuition:`Şimdi 2. büyük dünyamıza geçiyoruz: <strong>Graf Sinir Ağları (GNN)!</strong> Görüntüler düzenli 2D ızgara, metinler 1D dizidir — ama sosyal ağlar, moleküller, yol haritaları ve finansal işlem ağları düzensiz <strong>Graflardır (${M('\\mathcal{G} = (\\mathcal{V}, \\mathcal{E})')})</strong>!`,
+    def:`${M('N')} düğümlü graf için:<br>• <strong>Komşuluk Matrisi ${M('A \\in \\{0,1\\}^{N\\times N}')}:</strong> ${M('A_{ij}=1 \\iff (i,j)\\in\\mathcal{E}')}.<br>• <strong>Derece Matrisi ${M('D')}:</strong> Köşegeninde ${M('D_{ii} = \\sum_j A_{ij}')}.<br>• <strong>Graf Laplasyeni:</strong> ${M('L = D - A')} (simetrik, <strong>Pozitif Yarı-Tanımlı!</strong>) ve <strong>Normalize Laplasyen:</strong> ${M('L_{\\text{sym}} = I - D^{-1/2} A D^{-1/2}')}.<br>• <strong>Dirichlet Enerjisi (Pürüzsüzlük):</strong> <strong>${M('\\mathbf{x}^T L \\mathbf{x} = \\frac{1}{2}\\sum_{(i,j)\\in\\mathcal{E}} (x_i - x_j)^2 \\ge 0')}</strong>!`,
+    proof:`${M('L')} matrisinin 0 özdeğerinin katlılığı tam olarak graftaki <strong>bağlantılı bileşen sayısına (${M('b_0')})</strong> eşittir! İkinci en küçük özdeğer ${M('\\lambda_2')} (Fiedler değeri) grafın ne kadar sıkı bağlı olduğunu ölçer (Spektral Kümeleme!).`,
+    example:`${M('A^k_{ij}')} elemanı, ${M('i')} düğümünden ${M('j')} düğümüne tam ${M('k')} uzunluğundaki farklı yürüyüşlerin (walks) sayısını verir!`,
+    trap:`Graf düğümlerinin numaralandırması tamamen keyfidir! Bu yüzden bir GNN katmanı her permütasyon matrisi ${M('P')} için:<br>• Düğüm görevinde <strong>Eşdeğerli:</strong> ${M('f(P A P^T, P X) = P f(A, X)')},<br>• Graf görevinde <strong>Değişmez:</strong> ${M('g(P A P^T, P X) = g(A, X)')} olmak ZORUNDADIR!`,
+    microQ:`Simetrik graf Laplasyeni ${M('L = D - A')} için ${M('0')} özdeğerinin cebirsel katlılığı graf hakkında hangi topolojik bilgiyi verir?`,
+    microOpts:['Graftaki bağlantılı bileşen (connected component) sayısını','Toplam kenar sayısını','Maksimum dereceyi','Üçgen sayısını'], microAns:0
+  },
+  {
+    u:4, title:'18. Spektral Graf Konvolüsyonu & GCN (Kipf & Welling, 2017)', svg:'gnn_mpnn',
+    intuition:`2D görüntüde "sol, sağ, yukarı, aşağı" bellidir — ama grafta bir düğümün 3, diğerinin 500 komşusu vardır! Konvolüsyonu grafa nasıl genelleriz? Önce <strong>Graf Fourier Dönüşümü</strong> (${M('L = U \\Lambda U^T')}) ile spektral alana çıkıldı, sonra Kipf &amp; Welling bunu tek satırlık şaheser <strong>GCN</strong> formülüne indirdi!`,
+    def:`• <strong>Spektral Konvolüsyon:</strong> ${M('g_\\theta * x = U g_\\theta(\\Lambda) U^T x')} (sorun: ${M('\\mathcal{O}(N^3)')} özdeğer ayrışımı + farklı graflara genellemez!).<br>• <strong>ChebNet → 1. Derece Yaklaşım + Yeniden Normalizasyon Hilesi (${M('\\tilde{A} = A + I')}):</strong><br><strong>GCN Katman Denklemi:</strong><br><strong>${M('H^{(l+1)} = \\sigma\\left(\\tilde{D}^{-1/2} \\tilde{A} \\tilde{D}^{-1/2} H^{(l)} W^{(l)}\\right)')}</strong>!`,
+    proof:`Neden düz ${M('A H W')} değil de <strong>${M('\\tilde{D}^{-1/2} \\tilde{A} \\tilde{D}^{-1/2}')}</strong>?<br>1) ${M('+I')} (self-loop): Düğüm güncellenirken <strong>kendi özelliklerini de</strong> unutmasın!<br>2) Simetrik ${M('\\tilde{D}^{-1/2}')} ölçekleme: 1000 komşulu popüler bir düğümün özellik toplamının patlamasını önler (${M('h_i\' = \\sum_{j\\in\\mathcal{N}(i)\\cup\\{i\\}} \\frac{1}{\\sqrt{\\tilde{d}_i \\tilde{d}_j}} h_j W')})!`,
+    example:`GCN'de ağırlık matrisi ${M('W^{(l)} \\in \\mathbb{R}^{F_{\\text{in}} \\times F_{\\text{out}}}')} tüm düğümlerce paylaşılır — yani parametre sayısı grafın düğüm sayısı ${M('N')}'den tamamen <strong>bağımsızdır</strong>!`,
+    trap:`GCN aslında bir <strong>Alçak Geçiren (Low-Pass) Graf Filtresidir</strong> — her katman komşuların ortalamasını alarak graf sinyalini pürüzsüzleştirir! (Bu da 6. Ünitedeki Over-Smoothing'in kökenidir!).`,
+    microQ:`GCN formülündeki ${M('\\tilde{A} = A + I')} matrisine birim matris ${M('I')} (self-loop) eklenmesinin sebebi nedir?`,
+    microOpts:['Her düğümün güncellenirken yalnızca komşularını değil kendi mevcut özelliklerini de hesaba katabilmesi','Matrisi sıfırlamak','Kenarları silmek','Determinantı 0 yapmak'], microAns:0
+  },
+  {
+    u:4, title:'19. Genel Mesaj Geçirme Çerçevesi (MPNN) & GraphSAGE', svg:'gnn_mpnn',
+    intuition:`2017'de Gilmer et al. neredeyse tüm uzamsal GNN'lerin tek bir soyut şablona oturduğunu gösterdi: <strong>MPNN (Message Passing Neural Networks)</strong>! Ve Stanford'un <strong>GraphSAGE</strong>'i bunu 100 milyon düğümlü Pinterest/Facebook graflarına ölçekledi!`,
+    def:`• <strong>MPNN 3 Adımı (Katman ${M('l')}):</strong><br>1) <strong>Mesaj:</strong> ${M('m_{u\\to v} = \\MSG(h_v^{(l)}, h_u^{(l)}, e_{uv})')}<br>2) <strong>Topla (Permütasyon Değişmez!):</strong> ${M('\\bar{m}_v = \\AGG_{u\\in\\mathcal{N}(v)}(\\{m_{u\\to v}\\})')} (Sum / Mean / Max)<br>3) <strong>Güncelle:</strong> ${M('h_v^{(l+1)} = \\UPD(h_v^{(l)}, \\bar{m}_v)')}.<br>• <strong>GraphSAGE (İndüktif &amp; Komşu Örnekleme):</strong> Tüm ${M('A')} matrisini RAM'e yüklemek yerine her düğüm için sabit sayıda (ör. ${M('S_1=25, S_2=10')}) komşu örnekler ve kendi vektörünü komşu özetiyle <strong>birleştirir (Concat)</strong>: ${M('h_v\' = \\sigma(W [h_v \\Vert \\AGG(\\{h_u\\})])')}.`,
+    proof:`<strong>Transdüktif vs İndüktif:</strong> Klasik matris faktörizasyonu (DeepWalk/Node2Vec) yeni gelen bir düğüme vektör üretemez (transdüktif). GraphSAGE ağırlıkları paylaşımlı toplama fonksiyonları öğrendiği için <strong>hiç görmediği yeni düğümlere ve yeni graflara (indüktif!)</strong> anında geneller!`,
+    example:`${M('k')} katmanlı bir MPNN, her düğümün tam olarak <strong>${M('k')}-atlamalı (${M('k')}-hop) komşuluğundan</strong> bilgi toplar!`,
+    trap:`GraphSAGE'de "Concat" işlemi (${M('[h_v \\Vert m_v]')}) düğümün kendi kimliğini komşulardan net ayırdığı için heterofilik graflarda GCN'in ortalamasından çok daha iyi çalışır!`,
+    microQ:`GraphSAGE'in milyonlarca düğümlü dev graflarda çalışabilmesini ve eğitimde görülmemiş yeni düğümlere (indüktif) genelleyebilmesini sağlayan temel tasarım nedir?`,
+    microOpts:['Sabit boyutlu rastgele komşu örneklemesi ve düğümden bağımsız paylaşımlı toplayıcı (aggregator) fonksiyonlar öğrenmesi','Tüm N×N Laplasyenin özdeğerlerini hesaplaması','Her düğüme ayrı bir sabit vektör ezberletmesi','Kenarları rastgele silmesi'], microAns:0
+  },
+  {
+    u:4, title:'20. Graph Attention Networks (GAT / GATv2)', svg:'gnn_mpnn',
+    intuition:`GCN'de her komşunun ağırlığı yalnızca düğüm derecesiyle (${M('1/\\sqrt{d_i d_j}')}) sabit belirlenir! Oysa bir makalenin atıf yaptığı 20 makaleden 2'si çok kritik, 18'i yüzeysel olabilir! <strong>GAT (Veličković et al., 2018)</strong> komşu ağırlıklarını özelliklere göre <strong>dinamik Attention</strong> ile öğrenir!`,
+    def:`• <strong>GAT Dikkat Katsayıları (${M('j \\in \\mathcal{N}(i) \\cup \\{i\\}')}):</strong><br>${M('e_{ij} = \\LeakyReLU\\left(\\mathbf{a}^T [W h_i \\Vert W h_j]\\right)')}, &nbsp; ${M('\\alpha_{ij} = \\frac{\\exp(e_{ij})}{\\sum_{k\\in\\mathcal{N}(i)} \\exp(e_{ik})}')}.<br>• <strong>Güncelleme (Multi-Head ${M('K')} başlık):</strong> ${M('h_i\' = \\Big\\Vert_{k=1}^K \\sigma\\left(\\sum_{j\\in\\mathcal{N}(i)} \\alpha_{ij}^k W^k h_j\\right)')}.<br>• <strong>GATv2 Düzeltmesi (Brody et al., 2022):</strong> Orijinal GAT'ta ${M('\\mathbf{a}^T')} ile ${M('W')} arasında doğrusal olmayan katman olmadığı için sıralama Query'den bağımsız (Statik Attention!) kalıyordu ⇒ <strong>GATv2</strong> ${M('\\mathbf{a}^T')} çarpımını LeakyReLU'nun <strong>dışına</strong> aldı: ${M('e_{ij} = \\mathbf{a}^T \\LeakyReLU(W [h_i \\Vert h_j])')} (Dinamik Attention!)`,
+    proof:`GAT aslında <strong>Graf komşuluğuyla maskelenmiş bir Transformer Self-Attention</strong> katmanıdır! Her düğüm tüm ${M('N')} düğüme değil yalnızca kendi kenar komşularına (${M('\\mathcal{O}(|\\mathcal{E}|)')}) dikkat uygular!`,
+    example:`Lab 4'te GCN (sabit derece ağırlığı) ile GAT (özellik benzerliğine göre dinamik ağırlık) arasındaki mesaj yayılımını canlı karşılaştır!`,
+    trap:`GAT'ta ara katmanlarda ${M('K')} başlık <strong>birleştirilir (Concat)</strong>, en son sınıflandırma çıkış katmanında ise başlıkların <strong>ortalaması (Mean)</strong> alınır!`,
+    microQ:`GATv2 makalesinin orijinal GAT'ta keşfedip düzelttiği temel kusur nedir?`,
+    microOpts:['Orijinal GAT’ta W ve aᵀ ardışık doğrusal olduğundan dikkat sıralamasının Query düğümünden bağımsız (statik) kalması','GAT’ın Softmax kullanmaması','GAT’ın sadece ağaçlarda çalışması','GAT’ın bias içermemesi'], microAns:0
+  },
+
+  // UNIT 6 (20..23)
+  {
+    u:5, title:'21. GNN İfade Gücü: 1-WL İzomorfizm Testi & GIN', svg:'wl_egnn',
+    intuition:`Bir GNN tüm farklı grafları (ör. iki farklı ilaç molekülünü) birbirinden kesin olarak ayırt edebilir mi? HAYIR! Xu et al. (ICLR 2019 — <strong>"How Powerful Are Graph Neural Networks?"</strong>) GNN'lerin teorik sınırını klasik graf teorisindeki <strong>Weisfeiler-Lehman (1-WL)</strong> testiyle tam eşitledi!`,
+    def:`• <strong>1-WL Renk İyileştirme Testi:</strong> Her adımda her düğümün rengini, kendi rengi ile komşularının <strong>çoklu kümesinin (multiset)</strong> birebir hash'iyle güncelle.<br>• <strong>Teorem (Xu et al.):</strong> Hiçbir standart MPNN, <strong>1-WL testinden daha güçlü OLAMAZ!</strong> (Örn. Altıgen ${M('C_6')} ile iki ayrı üçgeni ${M('C_3 \\cup C_3')} ayırt edemez — Şekil 6!).<br>• <strong>GIN (Graph Isomorphism Network — 1-WL kadar güçlü!):</strong> Birebir (injective) çoklu küme fonksiyonu için <strong>Mean/Max DEĞİL, mutlaka SUM (Toplam)</strong> + MLP kullanılır:<br><strong>${M('h_v^{(l+1)} = \\MLP^{(l)}\\left((1 + \\epsilon^{(l)}) h_v^{(l)} + \\sum_{u\\in\\mathcal{N}(v)} h_u^{(l)}\\right)')}</strong>!`,
+    proof:`Neden Mean ve Max yetersizdir? ${M('\\{A, B\\}')} ile ${M('\\{A, A, B, B\\}')} çoklu kümelerinin <strong>Mean</strong>'i de <strong>Max</strong>'ı da birebir aynıdır (derece/sayı bilgisi kaybolur!); ama <strong>SUM</strong> ikisini anında ayırır!`,
+    example:`Molekül sınıflandırmada (kimya grafı) atom komşu sayısı hayati olduğu için GIN (SUM), GCN (Mean)'i açık ara geçer!`,
+    trap:`1-WL sınırını aşmak için GNN'lere <strong>alt-yapı sayımı (üçgen/döngü sayısı), rastgele özellikler veya k-WL (yüksek mertebe)</strong> eklenir!`,
+    microQ:`GIN (Graph Isomorphism Network) teorisine göre çoklu kümeleri (multiset) birebir (injective) ayırt edebilen ve 1-WL testinin tam gücüne ulaşan toplama (aggregation) operatörü hangisidir?`,
+    microOpts:['SUM (Toplama)','MEAN (Ortalama)','MAX (Maksimum)','MIN (Minimum)'], microAns:0
+  },
+  {
+    u:5, title:'22. GNN’in İki Büyük Hastalığı: Over-Smoothing & Over-Squashing', svg:'gnn_mpnn',
+    intuition:`CNN'leri 152 katman (ResNet) ve LLM'leri 100 katman yapabiliyoruz. Peki neden 20 katmanlı bir GCN kurduğunda doğruluk %85'ten <strong>%15'e (rastgele tahmine!)</strong> çöküyor?! İşte GNN'lerin en ünlü iki darboğazı:`,
+    def:`1) <strong>Over-Smoothing (Aşırı Düzleşme):</strong> Her GCN katmanı komşu ortalaması aldığından katman sayısı ${M('L \\to \\infty')} iken Dirichlet enerjisi ${M('E(H^{(L)}) = \\tr((H^{(L)})^T L H^{(L)}) \\to 0')} olur — <strong>graftaki TÜM düğümler birbirinin tıpatıp aynısı olur!</strong><br>2) <strong>Over-Squashing (Aşırı Sıkışma — Alon &amp; Yahav, 2021):</strong> ${M('r')}-atlamalı komşuluktaki düğüm sayısı üstel (${M('\\sim d^r')}) büyür; tüm bu üstel bilgiyi tek bir sabit boyutlu vektöre (${M('\\mathbb{R}^{64}')}) dar bir köprü kenarından sıkıştırmak bilgi kaybı yaratır (negatif <strong>Ollivier-Ricci eğriliği</strong> — Modül 6!).`,
+    proof:`Over-Smoothing Çözümleri: <strong>Residual / Skip Bağlantıları</strong>, <strong>JKNet (Jumping Knowledge)</strong>, <strong>DropEdge</strong> (rastgele kenar düşürme) ve <strong>PairNorm / APPNP</strong> (${M('H = (1-\\alpha)\\tilde{A}H + \\alpha H^{(0)}')} — Personalized PageRank!).`,
+    example:`Over-Squashing Çözümü: <strong>Graf Yeniden Kablolama (Graph Rewiring)</strong> — negatif eğrilikli darboğaz köprülerinin yanına kısayol kenarları eklemek veya Global Graph Transformer kullanmak!`,
+    trap:`Lab 4'te canlı izle! "+1 GCN Katmanı" butonuna 12 kez bastığında tüm düğüm renklerinin tek bir gri ortalamada nasıl eriyip Dirichlet enerjisinin 0'a düştüğünü gözlerinle gör!`,
+    microQ:`Çok derin (ör. 20 katmanlı) bir GCN'de tüm düğüm temsillerinin neredeyse özdeş bir vektöre çöküp Dirichlet enerjisinin sıfıra gitmesi olgusuna ne ad verilir?`,
+    microOpts:['Over-Smoothing (Aşırı Düzleşme)','Over-Squashing','Mode Collapse','Vanishing Bias'], microAns:0
+  },
+  {
+    u:5, title:'23. Heterofili, Link Prediction & Büyük Ölçekli GNN Eğitimi', svg:'gnn_mpnn',
+    intuition:`"Bana arkadaşını söyle sana kim olduğunu söyleyeyim" (<strong>Homofili</strong>) sosyal ve atıf ağlarında çalışır. Peki ya protein bağlanma ağlarında veya dolandırıcılık ağlarında bağlı düğümler çoğunlukla <strong>farklı sınıftansa (Heterofili)</strong>?!`,
+    def:`• <strong>Homofili Oranı:</strong> ${M('h = \\frac{|\\{(u,v)\\in\\mathcal{E} : y_u = y_v\\}|}{|\\mathcal{E}|}')} (${M('h \\to 1')} homofilik, ${M('h \\to 0')} heterofilik!).<br>• <strong>Heterofilik GNN Hileleri:</strong> Kendi düğümünü komşulardan <code>Concat</code> ile ayır, negatif dikkat ağırlıklarına izin ver, 2-hop komşuları ayrı topla (H2GCN).<br>• <strong>Link Prediction (Kenar Tahmini — Öneri Sistemleri):</strong> ${M('\\hat{y}_{uv} = \\sigma(h_u^T h_v)')} (pozitif kenarlar + negatif rastgele çiftler ile BCE veya <strong>BPR</strong> sıralama kaybı!).`,
+    proof:`Büyük graflarda (100M düğüm) tam grafı GPU'ya koyamazsın! Çözümler: <strong>Neighbor Sampling (GraphSAGE)</strong>, <strong>Cluster-GCN</strong> (grafı METIS ile yoğun alt-kümelere böl) ve <strong>GraphSAINT</strong>.`,
+    example:`Pinterest'in <strong>PinSage</strong>'i (3 milyar düğüm, 18 milyar kenar!) ve Uber Eats'in restoran öneri motoru, devasa iki-parçalı (bipartite) Kullanıcı–Ürün graflarında GraphSAGE + Link Prediction çalıştırır!`,
+    trap:`Link Prediction'da <strong>Veri Sızıntısı Tuzağı:</strong> Test kenarlarını mesaj geçirme grafından (${M('A_{\\text{train}}')}) <strong>MUTLAKA SİL!</strong> Test kenarı ${M('A')} içinde kalırsa GNN doğrudan cevabı komşuluktan kopya çeker!`,
+    microQ:`Komşu düğümlerin çoğunlukla FARKLI sınıf etiketlerine sahip olduğu (ör. dolandırıcı–kurban veya protein etkileşim) graflara ne ad verilir?`,
+    microOpts:['Heterofilik Graf','Homofilik Graf','Tam Graf','Büzülebilir Graf'], microAns:0
+  },
+  {
+    u:5, title:'24. Graph Transformers (Graphormer, GPS) & Laplasyen PE', svg:'wl_egnn',
+    intuition:`Madem Over-Squashing uzak düğümlerin iletişim kuramamasından doğuyor, tüm düğümleri doğrudan <strong>Global Self-Attention</strong> ile birbirine bağlarsak ne olur? İşte <strong>Graph Transformers!</strong> Ama tek bir soru var: Düz Transformer grafın kenar yapısını nasıl anlayacak?!`,
+    def:`Graf yapısını Transformer'a kodlamanın 3 Altın Yolu:<br>1) <strong>Laplasyen Pozisyon Kodlaması (LapPE):</strong> Graf Laplasyeni ${M('L')} matrisinin en küçük ${M('k')} özvektörünü düğüm pozisyon vektörü olarak ekle!<br>2) <strong>Random Walk SE (RWSE):</strong> ${M('[P^1_{ii}, P^2_{ii}, \\dots, P^k_{ii}]')} (düğümün kendisine ${M('k')} adımda dönme olasılıkları — döngüleri sayar!).<br>3) <strong>Graphormer Dikkat Önyargısı (Spatial Encoding):</strong> Dikkat skoruna en kısa yol mesafesi (${M('\\phi(u, v)')}) ve kenar özellikleri ekle:<br><strong>${M('A_{ij} = \\frac{(h_i W_Q)(h_j W_K)^T}{\\sqrt{d_k}} + b_{\\text{spd}(i, j)} + c_{\\text{edge}}')}</strong>!`,
+    proof:`<strong>GPS (General, Powerful, Scalable) Tarifi:</strong> Her katmanda 1 yerel MPNN (GINE/GAT) + 1 global Transformer paralel çalıştırılıp toplanır — hem yerel kimya bağlarını hem global uzun menzilli etkileşimleri kusursuz yakalar!`,
+    example:`Graphormer (Microsoft, 2021) OGB-LSC kuantum kimya yarışmasında tüm saf MPNN'leri geçerek 1. oldu.`,
+    trap:`Laplasyen özvektörlerinin <strong>işaret belirsizliği (Sign Ambiguity: ${M('\\pm \\mathbf{u}_k')})</strong> vardır! Eğitimde rastgele işaret çevirme (Sign Flip) veya SignNet kullanılmazsa model aynı grafa farklı yanıtlar verir!`,
+    microQ:`Graf Laplasyeninin özvektörlerini düğüm pozisyon kodlaması (LapPE) olarak kullanan Graph Transformer'larda mutlaka çözülmesi gereken temel matematiksel belirsizlik nedir?`,
+    microOpts:['Özvektörlerin işaret belirsizliği (±uₖ aynı özdeğere sahiptir)','Özdeğerlerin karmaşık olması','Laplasyenin tekil olmaması','Sadece 1 düğüm çalışması'], microAns:0
+  },
+
+  // UNIT 7 (24..27)
+  {
+    u:6, title:'25. Geometrik GNN: E(3) / SE(3) Eşdeğerliği & EGNN', svg:'wl_egnn',
+    intuition:`Bir 3D molekülün her atomunun hem kimyasal özelliği (${M('h_i')}) hem de 3D uzay koordinatı (${M('\\mathbf{x}_i \\in \\mathbb{R}^3')}) vardır. Molekülü uzayda döndürdüğünde tahmin edilen enerji <strong>DEĞİŞMEZ (Invariant)</strong>, tahmin edilen atomik kuvvet vektörleri ise molekülle birlikte <strong>AYNI AÇIYLA DÖNMELİDİR (Equivariant)</strong>!`,
+    def:`<strong>EGNN (E(n)-Equivariant GNN — Satorras et al., 2021):</strong><br>1) <strong>Değişmez Mesaj:</strong> ${M('m_{ij} = \\phi_e\\big(h_i, \\; h_j, \\; ||\\mathbf{x}_i - \\mathbf{x}_j||^2, \\; a_{ij}\\big)')} (yalnızca mesafe karesi!).<br>2) <strong>Eşdeğerli Koordinat Güncellemesi:</strong><br><strong>${M('\\mathbf{x}_i^{(l+1)} = \\mathbf{x}_i^{(l)} + C \\sum_{j\\neq i} (\\mathbf{x}_i^{(l)} - \\mathbf{x}_j^{(l)})\\, \\phi_x(m_{ij})')}</strong>!<br>3) <strong>Özellik Güncellemesi:</strong> ${M('h_i^{(l+1)} = \\phi_h(h_i^{(l)}, \\sum_j m_{ij})')}.`,
+    proof:`${M('\\mathbf{x}_i \\to R\\mathbf{x}_i + \\mathbf{t}')} (${M('R \\in O(3)')}) uygula: ${M('||(R\\mathbf{x}_i+\\mathbf{t}) - (R\\mathbf{x}_j+\\mathbf{t})||^2 = ||\\mathbf{x}_i - \\mathbf{x}_j||^2')} ⇒ ${M('m_{ij}')} tamamen değişmez! Koordinat farkı ise ${M('R(\\mathbf{x}_i - \\mathbf{x}_j)')} çıktığı için ${M('\\mathbf{x}_i^{(l+1)} \\to R\\mathbf{x}_i^{(l+1)} + \\mathbf{t}')} — tam <strong>E(3)-Eşdeğerlilik</strong> 2 satırda ispatlandı!`,
+    example:`Daha yüksek hassasiyet için (ör. moleküler dinamik potansiyelleri — NequIP / MACE) küresel harmonikler ve Clebsch-Gordan tensör çarpımlarıyla <strong>SO(3)-Equivariant</strong> ağlar kullanılır.`,
+    trap:`${M('E(3)')} grubu ayna yansımasını da içerir! Biyokimyada <strong>Kiralite (Sağ-el vs Sol-el molekül)</strong> farklı ilaç etkisi yarattığı için yansıma-hassas <strong>${M('SE(3)')}</strong> (çapraz çarpım / yönlü açılar) gerekir!`,
+    microQ:`EGNN (E(n)-Equivariant GNN) katmanında 3D koordinatların ${M('\\mathbf{x}_i\' = \\mathbf{x}_i + \\sum_j (\\mathbf{x}_i - \\mathbf{x}_j)\\phi_x(m_{ij})')} şeklinde güncellenmesi hangi simetriyi matematiksel olarak garantiler?`,
+    microOpts:['3D döndürme, öteleme ve yansıma altında tam E(3)-Eşdeğerliliği','Sadece 1D ötelemeyi','Ölçek büyütme değişmezliğini','Hiçbir simetriyi'], microAns:0
+  },
+  {
+    u:6, title:'26. Üretken Graf Modelleri: Molekül & İlaç Tasarımı', svg:'wl_egnn',
+    intuition:`Şimdi Modül 13'ün iki yarısını — <strong>Üretken YZ (Diffusion/Flow)</strong> ile <strong>GNN</strong>'leri — tek bir potada birleştiriyoruz: Sıfırdan yeni bir kanser ilacı molekülü (graf + 3D koordinat) nasıl üretilir?!`,
+    def:`• <strong>E(3) Equivariant Diffusion Model (EDM — Hoogeboom 2022):</strong> Hem 3D atom koordinatlarına (${M('\\mathbf{x}')}) hem atom tiplerine (${M('\\mathbf{h}')}) gürültü ekler; ters gürültü giderme ağı olarak <strong>EGNN</strong> kullanır!<br>• <strong>DiGress (Discrete Graph Diffusion):</strong> Ayrık komşuluk matrisi ${M('A')} ve atom sınıfları üzerinde sürekli Gaussian yerine <strong>ayrık Markov geçiş matrisleriyle</strong> difüzyon yapar!<br>• <strong>Junction Tree VAE:</strong> Molekülü tek tek atomlar yerine geçerli kimyasal alt-halkalar (ağaç) halinde üreterek <strong>%100 kimyasal geçerlilik (valans kuralı)</strong> garantiler!`,
+    proof:`3D molekül difüzyonunda ağırlık merkezi (${M('\\sum \\mathbf{x}_i = 0')}) öteleme-değişmez alt uzayda tutulur (Zero-CoM Gaussian) ki öteleme simetrisi bozulmasın!`,
+    example:`<strong>DiffDock:</strong> Bir ilaç molekülünün hedef proteinin cebine 3D olarak nasıl kenetleneceğini (Molecular Docking) öteleme + SO(3) dönme + burulma açıları üzerinde <strong>Riemann Diffusion</strong> ile çözer!`,
+    trap:`Molekül üretiminde yalnızca geçerlilik (validity) yetmez — <strong>Yenilik (Novelty), Benzersizlik (Uniqueness) ve Sentetik Erişilebilirlik (SA Score)</strong> birlikte ölçülmelidir!`,
+    microQ:`3D molekül üreten E(3) Equivariant Diffusion (EDM) modelinde ters difüzyon gürültü tahmin ağı olarak klasik 2D U-Net yerine ne kullanılır?`,
+    microOpts:['3D Eşdeğerli Graf Sinir Ağı (EGNN)','1D RNN','Sadece Linear katman','Klasik CNN'], microAns:0
+  },
+  {
+    u:6, title:'27. AlphaFold 2 & AlphaFold 3: Evoformer + 3D Diffusion (2024 Nobel!)', svg:'wl_egnn',
+    intuition:`50 yıllık "Protein Katlama Problemi" (1D amino asit dizisinden 3D protein yapısını tahmin etmek) 2020'de <strong>AlphaFold 2</strong> ile çözüldü ve 2024 Nobel Kimya Ödülü'nü getirdi! 2024'te <strong>AlphaFold 3</strong> ise bunu DNA, RNA ve ilaç molekülleriyle <strong>Diffusion</strong> tabanlı tam biyomoleküler modele taşıdı!`,
+    def:`• <strong>AlphaFold 2 (2 Büyük Blok):</strong><br>1) <strong>Evoformer:</strong> Evrimsel hizalama (MSA) ile 2D <strong>Çift Temsili (Pair Representation ${M('z_{ij}')})</strong> arasında <strong>Üçgen Çarpımsal Güncelleme &amp; Üçgen Dikkat</strong> (${M('i\\to k\\to j')} — üçgen eşitsizliği geometrisi!) uygular.<br>2) <strong>Structure Module (IPA):</strong> Her amino asidi katı bir 3D çerçeve (${M('T_i \\in SE(3)')}) olarak tutup <strong>Invariant Point Attention</strong> ile atomları 3D yerleştirir + <strong>FAPE Kaybı</strong> (SE(3)-değişmez!).<br>• <strong>AlphaFold 3 Devrimi:</strong> Karmaşık IPA/burulma açıları yerine doğrudan tüm atomların 3D koordinatları üzerinde <strong>Diffusion Modülü</strong> çalıştırır!`,
+    proof:`Neden AlphaFold 3'te SE(3)-eşdeğerli katı çerçeveler yerine rastgele döndürme veri artırmalı <strong>Diffusion Transformer</strong> seçildi? Çünkü DNA + protein + küçük ilaç molekülünün tüm atomları farklı simetrilere sahiptir — basit atomik difüzyon hepsini tek birleşik mimaride çözer!`,
+    example:`AlphaFold 2'nin <strong>Recycling (3 kez geri besleme)</strong> tekniği, 3D tahmini tekrar Evoformer'a vererek ekstra parametre eklemeden etkin derinliği 3 katına çıkarır!`,
+    trap:`AlphaFold 2 statik tek bir kristal yapıyı mükemmel tahmin eder ama proteinlerin esnek hareketli durumlarını (konformasyon topluluğu) yakalamak için AF3 gibi <strong>Üretken Diffusion</strong> modelleri gerekir!`,
+    microQ:`AlphaFold 3'ün, AlphaFold 2'deki amino asitlere özel SE(3) Structure Module (IPA) yerine tüm protein, DNA ve ilaç atomlarını tek çatıda üretmek için geçtiği üretken mimari hangisidir?`,
+    microOpts:['Doğrudan 3D atom koordinatları üzerinde çalışan Diffusion Modülü','Vanilla GAN','Klasik HMM','Sadece 1D LSTM'], microAns:0
+  },
+  {
+    u:6, title:'28. Gerçek Dünya GenAI & GNN Mühendisliği: Seçim Rehberi', svg:'gnn_mpnn',
+    intuition:`Modül 13'ün finalinde bir İTÜ/MIT YZVM mühendisinin masadaki en kritik kararını netleştiriyoruz: Hangi gerçek dünya probleminde <strong>VAE, Flow, GAN, Diffusion</strong> veya <strong>GCN/GAT/GIN/Graph Transformer</strong> seçmelisin?`,
+    def:`• <strong>Üretken Model Seçimi:</strong><br>– <em>Yüksek kaliteli görüntü/video/ses:</em> <strong>Latent Flow Matching / Diffusion (DiT)</strong>.<br>– <em>Kesin olasılık yoğunluğu / anomali tespiti:</em> <strong>Normalizing Flow</strong> veya <strong>VAE (ELBO)</strong>.<br>– <em>Ultra-hızlı 1-adım üretim (süper çözünürlük / VAE decoder):</em> <strong>GAN / Adversarial Distillation</strong>.<br>• <strong>GNN Seçimi:</strong><br>– <em>Homofilik sosyal/atıf grafı:</em> <strong>GCN / GATv2 / APPNP</strong>.<br>– <em>Dev ölçekli öneri/dolandırıcılık (100M düğüm):</em> <strong>GraphSAGE (Sampling) + Link Prediction</strong>.<br>– <em>Küçük kimya molekülleri:</em> <strong>GIN / GPS Graph Transformer / EGNN (3D)</strong>.`,
+    proof:`Unutma: Modern sistemler nadiren saf tek bir ailedir! <strong>Stable Diffusion / Flux</strong> = <em>VQ/KL-VAE + Transformer (Metin) + PatchGAN (VAE eğitimi) + Flow Matching DiT</em>; <strong>AlphaFold 3</strong> = <em>Pairformer (GNN/Attn) + Diffusion</em>!`,
+    example:`Finansal dolandırıcılık tespitinde (Anti-Money Laundering) işlem ağı zamana bağlıdır → <strong>Temporal GNN (TGN)</strong> hem graf topolojisini hem zaman damgalarını birlikte işler!`,
+    trap:`Graf problemi çözerken önce mutlaka <strong>"Grafı tamamen atıp sadece düğüm özellikleriyle XGBoost / MLP çalıştırırsam kaç alırım?"</strong> taban çizgisini (Baseline) ölç! Eğer özellikler tek başına yeterliyse gereksiz GNN karmaşıklığından kaçın!`,
+    microQ:`Milyonlarca kullanıcı ve üründen oluşan dev bir e-ticaret öneri grafında gerçek zamanlı yeni kullanıcılar için en uygun GNN yaklaşımı hangisidir?`,
+    microOpts:['GraphSAGE (komşu örneklemeli indüktif GNN) + Link Prediction','Tam N×N Spektral Özdeğer Ayrışımı','20 katmanlı düz GCN (Over-smoothing!)','Sadece 1-WL renklendirmesi'], microAns:0
+  }
+];
+
+// ============================================================================
+// 5. SEQUENTIAL QUESTION BANK (UNIT 1..7, EASY -> MEDIUM -> HARD)
+// ============================================================================
+function buildMCQ(unitIdx, diff, q, correct, distractors, hint, steps) {
+  const cStr = String(correct);
+  const set = new Set([cStr]);
+  for (const d of distractors) {
+    if (set.size >= 4) break;
+    const s = String(d);
+    if (s !== cStr && s !== 'NaN') set.add(s);
+  }
+  let k = 1;
+  while (set.size < 4) set.add(String(k++));
+  const opts = shuffle([...set]);
+  return { unitIdx, unitName: UNITS[unitIdx], diff, q, opts, ansIdx: opts.indexOf(cStr), hint, steps };
+}
+
+function generateQuestion(unitIdx, diff) {
+  // UNIT 1: VAE & ELBO
+  if (unitIdx === 0) {
+    if (diff === 'Kolay') {
+      const mu = pick([1, 2, -2]);
+      const kl = Number((0.5 * mu * mu).toFixed(2));
+      return buildMCQ(0, diff,
+        `1D VAE'de ${M(`q(z\\mid x) = \\mathcal{N}(${mu}, 1)`)} ile standart öncül ${M('p(z) = \\mathcal{N}(0, 1)')} arasındaki KL-Diverjans ${M('-\\frac{1}{2}(1 + \\ln\\sigma^2 - \\mu^2 - \\sigma^2)')} kaçtır?`,
+        kl, [mu * mu, 0, kl + 0.5],
+        `${M('\\sigma = 1 \\implies \\ln(1) = 0')} ve ${M('1 - 1 = 0')} gider, geriye ${M('\\frac{1}{2}\\mu^2')} kalır!`,
+        `${M(`D_{KL} = -\\frac{1}{2}(1 + 0 - (${mu})^2 - 1) = \\frac{${mu*mu}}{2} = ${kl}`)}.`);
+    }
+    if (diff === 'Orta') {
+      const recon = pick([-4.2, -3.5, -5.0]), kl = pick([1.2, 1.5, 2.0]);
+      const elbo = Number((recon - kl).toFixed(1));
+      return buildMCQ(0, diff,
+        `Bir VAE için beklenen log-olabilirlik ${M(`\\mathbb{E}_q[\\ln p(x\\mid z)] = ${recon}`)} ve ${M(`D_{KL}(q\\|p) = ${kl}`)} ise ELBO değeri kaçtır?`,
+        elbo, [Number((recon + kl).toFixed(1)), Number((-recon + kl).toFixed(1)), kl],
+        `${M('\\ELBO = \\mathbb{E}_q[\\ln p(x\\mid z)] - D_{KL}(q\\|p)')}.`,
+        `${M(`${recon} - ${kl} = ${elbo}`)} (Not: kayıp fonksiyonu −ELBO = ${(-elbo).toFixed(1)} minimize edilir!).`);
+    }
+    return buildMCQ(0, diff,
+      `VAE eğitiminde çok güçlü bir Decoder kullanıldığında Encoder'ın gizli kodu görmezden gelip ${M('q_\\phi(z\\mid x) = \\mathcal{N}(0, I)')} (${M('D_{KL} \\to 0')}) durumuna kilitlenmesine ne ad verilir?`,
+      'Posterior Collapse (Sonsal Çökme)', ['Mode Collapse', 'Over-Smoothing', 'Router Collapse'],
+      `KL Annealing (${M('\\beta: 0 \\to 1')}) veya VQ-VAE ile önlenir!`,
+      `Encoder'ın anlamlı gizli kod üretmeyi bırakıp öncüle çökmesine <strong>Posterior Collapse</strong> denir.`);
+  }
+
+  // UNIT 2: Normalizing Flows
+  if (unitIdx === 1) {
+    if (diff === 'Kolay') {
+      const a = pick([2, 4, 5, 10]);
+      return buildMCQ(1, diff,
+        `1D Normalizing Flow dönüşümü ${M(`x = ${a} z + 7`)} için ters dönüşüm Jakobiyen mutlak değeri ${M('\\left|\\frac{dz}{dx}\\right|')} nedir?`,
+        M(`\\frac{1}{${a}}`), [M(`${a}`), M(`\\frac{1}{7}`), '1'],
+        `${M(`z = (x - 7)/${a} \\implies dz/dx = 1/${a}`)}.`,
+        `${M(`\\left|\\frac{dz}{dx}\\right| = \\frac{1}{${a}}`)}.`);
+    }
+    if (diff === 'Orta') {
+      const s1 = rInt(-2, 3), s2 = rInt(-2, 4), s3 = rInt(1, 3);
+      const sum = s1 + s2 + s3;
+      return buildMCQ(1, diff,
+        `RealNVP Affine Coupling katmanında ${M('s(x_1) = (' + s1 + ', ' + s2 + ', ' + s3 + ')')} ise bu katmanın ileri log-determinantı ${M('\\ln|\\det J|')} kaçtır?`,
+        sum, [s1 * s2 * s3, Math.exp(sum).toFixed(1), 0],
+        `Köşegen elemanlar ${M('e^{s_j}')} olduğundan ${M('\\ln|\\det J| = \\sum s_j')}.`,
+        `${M(`${s1} + (${s2}) + ${s3} = ${sum}`)}.`);
+    }
+    return buildMCQ(1, diff,
+      `Sürekli Normalizing Flow (CNF / FFJORD) modelinde ${M('\\tr(\\partial f / \\partial z)')} izini tek bir VJP geçişinde ${M('\\mathcal{O}(d)')} maliyetle sapmasız tahmin eden yöntem hangisidir?`,
+      'Hutchinson İz Tahmincisi (𝔼[εᵀ J ε])', ['BPE Algoritması', 'NMS', 'Weisfeiler-Lehman Testi'],
+      `${M('\\mathbb{E}[\\epsilon\\epsilon^T] = I \\implies \\mathbb{E}[\\epsilon^T J \\epsilon] = \\tr(J)')}!`,
+      `Hutchinson tahmincisi rastgele Rademacher/Gaussian ${M('\\epsilon')} vektörüyle ${M('\\tr(J)')}'yi sapmasız hesaplar.`);
+  }
+
+  // UNIT 3: GAN & Wasserstein
+  if (unitIdx === 2) {
+    if (diff === 'Kolay') {
+      const pr = pick([0.6, 0.75, 0.8]), pg = Number((1 - pr).toFixed(2));
+      return buildMCQ(2, diff,
+        `Bir ${M('x')} noktasında ${M(`p_{\\text{data}}(x) = ${pr}`)} ve ${M(`p_g(x) = ${pg}`)} ise optimal GAN Discriminator çıktısı ${M('D^*(x)')} kaçtır?`,
+        pr, [pg, 0.5, Number((pr / pg).toFixed(2))],
+        `${M('D^*(x) = \\frac{p_{\\text{data}}(x)}{p_{\\text{data}}(x) + p_g(x)}')}.`,
+        `${M(`\\frac{${pr}}{${pr} + ${pg}} = \\frac{${pr}}{1.0} = ${pr}`)}.`);
+    }
+    if (diff === 'Orta') {
+      const d = rInt(2, 9);
+      return buildMCQ(2, diff,
+        `1D'de tek noktada yoğunlaşmış ${M('P = \\delta_0')} ve ${M(`Q = \\delta_{${d}}`)} dağılımları arasındaki Wasserstein-1 (Earth Mover) mesafesi ${M('W_1(P, Q)')} kaçtır?`,
+        d, ['ln 2', '∞', 0],
+        `Tüm 1 birim olasılık kütlesini ${M('0')}'dan ${M(`${d}`)}'ye taşıma maliyeti!`,
+        `${M(`W_1(\\delta_0, \\delta_${d}) = |${d} - 0| = ${d}`)} (oysa JS = ln 2 sabit, KL = ∞!).`);
+    }
+    return buildMCQ(2, diff,
+      `WGAN-GP'de Critic ağında neden <strong>BatchNorm</strong> yerine LayerNorm veya InstanceNorm kullanılmalıdır?`,
+      'Gradient Penalty her örneğin bağımsız gradyan normunu cezalandırır; BatchNorm örnekler arası bağımlılık sokarak bu cezayı bozar',
+      ['BatchNorm 1D’de çalışmaz', 'BatchNorm ağırlıkları 0 yapar', 'GPU desteklemez'],
+      `GP terimi tekil ${M('\\hat{x}')} örnekleri için ${M('||\\nabla_{\\hat{x}} f(\\hat{x})||_2')} hesaplar.`,
+      `BatchNorm bir örneğin çıktısını tüm batch'e bağladığı için WGAN-GP'nin 1-Lipschitz gradyan cezasını geçersiz kılar.`);
+  }
+
+  // UNIT 4: Diffusion, Score & Flow Matching
+  if (unitIdx === 3) {
+    if (diff === 'Kolay') {
+      const abar = pick([0.36, 0.64, 0.81]);
+      const sSig = Math.sqrt(abar), sNoise = Math.sqrt(Number((1 - abar).toFixed(2)));
+      return buildMCQ(3, diff,
+        `DDPM'de ${M(`\\bar{\\alpha}_t = ${abar}`)} iken ${M('x_t = \\sqrt{\\bar{\\alpha}_t}x_0 + \\sqrt{1-\\bar{\\alpha}_t}\\epsilon')} formülündeki sinyal katsayısı ${M('\\sqrt{\\bar{\\alpha}_t}')} kaçtır?`,
+        Number(sSig.toFixed(2)), [abar, Number((1 - abar).toFixed(2)), Number(sNoise.toFixed(2))],
+        `Sinyal katsayısı doğrudan ${M('\\sqrt{\\bar{\\alpha}_t}')}.`,
+        `${M(`\\sqrt{${abar}} = ${sSig.toFixed(2)}`)}.`);
+    }
+    if (diff === 'Orta') {
+      const eu = 2, ec = 5, w = pick([3, 4, 5]);
+      const res = eu + w * (ec - eu);
+      return buildMCQ(3, diff,
+        `Classifier-Free Guidance (CFG)'de koşulsuz tahmin ${M(`\\epsilon_\\emptyset = ${eu}`)}, koşullu tahmin ${M(`\\epsilon_c = ${ec}`)} ve rehberlik ölçeği ${M(`w = ${w}`)} ise yönlendirilmiş tahmin ${M('\\tilde{\\epsilon}')} kaçtır?`,
+        res, [ec, eu + ec, w * ec],
+        `${M('\\tilde{\\epsilon} = \\epsilon_\\emptyset + w(\\epsilon_c - \\epsilon_\\emptyset)')}.`,
+        `${M(`${eu} + ${w}(${ec} - ${eu}) = ${eu} + ${w*(ec-eu)} = ${res}`)}.`);
+    }
+    return buildMCQ(3, diff,
+      `DDPM'in gürültü tahmini ${M('\\epsilon_\\theta(x_t, t)')} ile Score fonksiyonu ${M('\\nabla_{x_t}\\ln p(x_t)')} arasındaki kesin ilişki nedir?`,
+      M('\\nabla_{x_t}\\ln p(x_t) = -\\frac{1}{\\sqrt{1 - \\bar{\\alpha}_t}} \\epsilon_\\theta(x_t, t)'),
+      [M('\\nabla_{x_t}\\ln p(x_t) = +\\sqrt{\\bar{\\alpha}_t}\\,\\epsilon_\\theta'), M('\\nabla_{x_t}\\ln p(x_t) = \\epsilon_\\theta^2'), 'İlişkisizdir'],
+      `Gürültüyü çıkarmak = yüksek olasılık yönüne (Score yönüne) gitmek ⇒ negatif işaretli!`,
+      `${M('\\nabla_{x_t}\\ln q(x_t|x_0) = -\\frac{x_t - \\sqrt{\\bar{\\alpha}_t}x_0}{1-\\bar{\\alpha}_t} = -\\frac{\\epsilon}{\\sqrt{1-\\bar{\\alpha}_t}}')}.`);
+  }
+
+  // UNIT 5: Graph Theory, Spectral GCN & GAT
+  if (unitIdx === 4) {
+    if (diff === 'Kolay') {
+      const k = rInt(2, 5);
+      return buildMCQ(4, diff,
+        `${k} ayrı bağlantılı bileşenden (kümeden) oluşan yönsüz bir grafın Laplasyen matrisi ${M('L = D - A')} için kaç tane <strong>0 özdeğeri</strong> vardır?`,
+        k, [1, 0, k * 2],
+        `0 özdeğerinin katlılığı = bağlantılı bileşen sayısı (${M('b_0')}).`,
+        `Her bağlantılı bileşen 0 özdeğerine karşılık gelen bağımsız bir sabit özvektör üretir ⇒ tam ${k} tane.`);
+    }
+    if (diff === 'Orta') {
+      const d1 = pick([3, 8]), d2 = pick([3, 8]);
+      const coef = Number((1 / Math.sqrt((d1 + 1) * (d2 + 1))).toFixed(3));
+      return buildMCQ(4, diff,
+        `Self-loop eklenmiş (${M('\\tilde{A} = A + I')}) bir GCN katmanında orijinal dereceleri ${M(`d_i = ${d1}`)} ve ${M(`d_j = ${d2}`)} olan iki komşu düğüm arasındaki simetrik normalizasyon katsayısı ${M('1/\\sqrt{\\tilde{d}_i \\tilde{d}_j}')} nedir?`,
+        coef, [Number((1 / Math.sqrt(d1 * d2)).toFixed(3)), Number((1 / (d1 + d2)).toFixed(3)), 1],
+        `Self-loop yüzünden ${M('\\tilde{d}_i = d_i + 1')} ve ${M('\\tilde{d}_j = d_j + 1')}!`,
+        `${M(`\\frac{1}{\\sqrt{(${d1}+1)(${d2}+1)}} = \\frac{1}{\\sqrt{${(d1+1)*(d2+1)}}} \\approx ${coef}`)}.`);
+    }
+    return buildMCQ(4, diff,
+      `1D özellik vektörü ${M('x = (1, 3)^T')} tek bir kenarla bağlı 2 düğümlü grafta Dirichlet Enerjisi ${M('x^T L x = \\sum_{(i,j)}(x_i - x_j)^2')} kaçtır?`,
+      '4', ['2', '10', '0'],
+      `Tek kenar (1,2) için ${M('(x_1 - x_2)^2')}.`,
+      `${M('(1 - 3)^2 = (-2)^2 = 4')} (Komşular eşitlendikçe Dirichlet enerjisi 0'a iner!).`);
+  }
+
+  // UNIT 6: WL Expressivity, Over-Smoothing & Graph Transformers
+  if (unitIdx === 5) {
+    if (diff === 'Kolay') {
+      return buildMCQ(5, diff,
+        `Standart mesaj geçirme GNN'leri (GCN, GraphSAGE, GAT) ve 1-WL testi aşağıdaki iki 6 düğümlü 2-düzenli graf çiftinden hangisini birbirinden AYIRT EDEMEZ?`,
+        'Bir altıgen (C₆) ile iki ayrık üçgen (C₃ ∪ C₃)',
+        ['Bir üçgen ile bir kare', 'Yıldız graf ile zincir graf', '2 düğümlü ile 5 düğümlü graf'],
+        `İkisinde de her düğümün derecesi 2 olduğundan sonsuz açılmış hesaplama ağaçları birebir aynıdır!`,
+        `${M('C_6')} ve ${M('C_3 \\cup C_3')} graflarında tüm düğümler 2 komşulu olduğundan 1-WL ve standart MPNN bunları ayıramaz!`);
+    }
+    if (diff === 'Orta') {
+      return buildMCQ(5, diff,
+        `GraphSAGE veya GCN'de Link Prediction (kenar tahmini) eğitirken test kenarlarını komşuluk matrisi ${M('A')}'dan silmemek hangi kritik hataya yol açar?`,
+        'Veri Sızıntısı (Data Leakage — model tahmin edeceği kenarı mesaj geçirmede doğrudan görür!)',
+        ['Over-Smoothing', 'Mode Collapse', 'Posterior Collapse'],
+        `Mesaj geçirme grafı yalnızca eğitim kenarlarından oluşmalıdır!`,
+        `Test kenarları ${M('A')}'da bırakılırsa GNN iki düğümü doğrudan komşu görüp hileli %99 AUC alır.`);
+    }
+    return buildMCQ(5, diff,
+      `Uzak düğümlerden gelen üstel sayıda mesajın (${M('\\sim d^r')}) dar bir köprü kenarından tek bir sabit boyutlu vektöre sıkışarak kaybolması olgusuna ne ad verilir?`,
+      'Over-Squashing (Aşırı Sıkışma)', ['Over-Smoothing', 'Label Smoothing', 'Posterior Collapse'],
+      `Negatif Ricci eğrilikli darboğaz köprüleri ve Graf Yeniden Kablolama (Rewiring) ile ilişkilidir!`,
+      `Alon & Yahav (2021) bu darboğaza <strong>Over-Squashing</strong> adını vermiştir.`);
+  }
+
+  // UNIT 7: Geometric GNN (E(3)) & AlphaFold
+  if (diff === 'Kolay') {
+    return buildMCQ(6, diff,
+      `3D bir molekülün toplam potansiyel enerjisini tahmin eden bir GNN, 3D döndürme ve ötelemelere (${M('SE(3)')}) karşı nasıl davranmalıdır?`,
+      'Değişmez (Invariant: E(R·X + t) = E(X))',
+      ['Eşdeğerli (Enerji de dönmeli)', 'Ölçeğe bağlı değişmeli', 'Rastgele değişmeli'],
+      `Enerji skaler bir büyüklüktür — molekül dönünce enerjisi değişmez!`,
+      `Skaler enerji <strong>Invariant</strong>, atomlara etki eden 3D kuvvet vektörleri ise <strong>Equivariant</strong> olmalıdır.`);
+  }
+  if (diff === 'Orta') {
+    return buildMCQ(6, diff,
+      `EGNN mesaj fonksiyonu ${M('m_{ij} = \\phi_e(h_i, h_j, ||\\mathbf{x}_i - \\mathbf{x}_j||^2)')} neden ham 3D koordinatlar ${M('(\\mathbf{x}_i, \\mathbf{x}_j)')} yerine yalnızca ikili mesafe karesini ${M('||\\mathbf{x}_i - \\mathbf{x}_j||^2')} kullanır?`,
+      'İkili mesafe karesi E(3) (döndürme, öteleme ve yansıma) altında tamamen değişmez (invariant) olduğu için',
+      ['Sadece 2D çalıştığı için', 'Karekök almak pahalı olmadığı için', 'Koordinatlar tamsayı olduğu için'],
+      `${M('||(R\\mathbf{x}_i+\\mathbf{t}) - (R\\mathbf{x}_j+\\mathbf{t})||^2 = ||\\mathbf{x}_i - \\mathbf{x}_j||^2')}.`,
+      `Mesafe karesi tüm katı hareketler altında değişmez kaldığından mesajlar tam E(3)-invariant olur.`);
+  }
+  return buildMCQ(6, diff,
+    `İlaç kimyasında birbirinin ayna görüntüsü olan iki kiral (enantiomer) molekül tamamen farklı biyolojik etki gösterebilir. Ayna yansımasını ayırt edebilmesi için 3D GNN hangi simetri grubuna eşdeğerli olmalıdır?`,
+    M('SE(3) \\text{ (Yalnızca döndürme + öteleme, yansımaya değişmez DEĞİL!)}'),
+    [M('E(3) \\text{ (Yansımayı da aynı sayar)}'), M('O(3)'), M('S_n')],
+    `${M('E(3)')} ayna yansımasını (${M('\\det R = -1')}) içerir; ${M('SE(3)')} yalnızca öz-döndürmeleri (${M('\\det R = +1')}) içerir!`,
+    `Kiraliteyi ayırt etmek için yansımayı hariç tutan <strong>${M('SE(3)')}</strong> (ör. çapraz çarpım veya yönlü dihedral açılar) şarttır.`);
+}
+
+// ============================================================================
+// 6. 14 CLASSIC WRITTEN EXAM ARCHIVE (İTÜ YZVM 404 / CS236 / CS224W)
+// ============================================================================
+const CLASSIC_EXAMS = [
+  { id:'gg1', unit:1, tag:'Vize • 14 Puan', q:`${M('q_\\phi(z\\mid x) = \\mathcal{N}(\\mu, \\sigma^2)')} ve ${M('p(z) = \\mathcal{N}(0, 1)')} (1D) için ${M('D_{KL}(q\\|p) = -\\frac{1}{2}(1 + \\ln\\sigma^2 - \\mu^2 - \\sigma^2)')} kapalı formunu doğrudan integral/beklenti ile türetin.`, hint:`${M('\\mathbb{E}_q[z^2] = \\mu^2 + \\sigma^2')} ve ${M('h(q) = \\frac{1}{2}\\ln(2\\pi e \\sigma^2)')}.`, sol:`1) ${M('D_{KL}(q\\|p) = \\mathbb{E}_q[\\ln q(z)] - \\mathbb{E}_q[\\ln p(z)] = -h(q) + \\frac{1}{2}\\ln(2\\pi) + \\frac{1}{2}\\mathbb{E}_q[z^2]')}.<br>2) ${M('= -\\frac{1}{2}\\ln(2\\pi e \\sigma^2) + \\frac{1}{2}\\ln(2\\pi) + \\frac{\\mu^2+\\sigma^2}{2}')}.<br>3) Sadeleştir: ${M('= -\\frac{1}{2}(1 + \\ln\\sigma^2 - \\mu^2 - \\sigma^2)')} ✓!` },
+  { id:'gg2', unit:1, tag:'Vize • 14 Puan', q:`Jensen Eşitsizliği kullanmadan doğrudan ${M('D_{KL}(q_\\phi(z\\mid x) \\| p_\\theta(z\\mid x))')} tanımından başlayarak ${M('\\ln p_\\theta(x) = \\ELBO + D_{KL}(q_\\phi \\| p_\\theta(z\\mid x))')} tam özdeşliğini ispatlayın.`, hint:`${M('p_\\theta(z\\mid x) = p_\\theta(x,z)/p_\\theta(x)')} yerine koy!`, sol:`${M('D_{KL}(q_\\phi\\|p_\\theta(z|x)) = \\mathbb{E}_q\\left[\\ln\\frac{q_\\phi(z|x) p_\\theta(x)}{p_\\theta(x,z)}\\right] = \\ln p_\\theta(x) - \\mathbb{E}_q\\left[\\ln\\frac{p_\\theta(x|z)p(z)}{q_\\phi(z|x)}\\right]')}.<br>İkinci terimi karşıya at: ${M('\\ln p_\\theta(x) = \\underbrace{\\mathbb{E}_q[\\ln p_\\theta(x|z)] - D_{KL}(q_\\phi\\|p(z))}_{\\ELBO} + D_{KL}(q_\\phi\\|p_\\theta(z|x))')} ✓!` },
+  { id:'gg3', unit:2, tag:'Vize • 14 Puan', q:`2D RealNVP Affine Coupling katmanı ${M('y_1 = x_1, \\; y_2 = x_2 e^{s(x_1)} + t(x_1)')} için ${M('2\\times 2')} Jakobiyen matrisini yazıp determinantının ${M('e^{s(x_1)}')} olduğunu ve tersinin nasıl hesaplandığını gösterin.`, hint:`${M('\\partial y_1 / \\partial x_2 = 0')} olduğundan matris alt-üçgenseldir!`, sol:`1) ${M('J = ')} ${MAT([[1, 0],["x_2 s'(x_1)e^{s(x_1)} + t'(x_1)", "e^{s(x_1)}"]])}.<br>2) Alt-üçgensel determinant = köşegen çarpımı: ${M('\\det(J) = 1 \\cdot e^{s(x_1)} = e^{s(x_1)} \\implies \\ln|\\det J| = s(x_1)')}.<br>3) Ters: ${M('x_1 = y_1, \\; x_2 = (y_2 - t(y_1)) e^{-s(y_1)}')} ✓.` },
+  { id:'gg4', unit:2, tag:'Vize • 12 Puan', q:`${M('Z \\sim \\mathcal{N}(0, 1)')} iken 1D tersinir akış ${M('X = e^{aZ + b}')} (${M('a > 0')}) ile üretilen Log-Normal dağılımın kesin yoğunluğunu ${M('p_X(x)')} değişken değiştirme formülüyle bulun.`, hint:`${M('z = (\\ln x - b)/a')} ve ${M('|dz/dx| = 1/(ax)')}.`, sol:`${M('p_X(x) = p_Z\\left(\\frac{\\ln x - b}{a}\\right) \\cdot \\frac{1}{a x} = \\frac{1}{a x \\sqrt{2\\pi}} \\exp\\left(-\\frac{(\\ln x - b)^2}{2 a^2}\\right)')} (${M('x > 0')}).` },
+  { id:'gg5', unit:3, tag:'Vize • 15 Puan', q:`Optimal Discriminator ${M('D^*(x) = \\frac{p_r(x)}{p_r(x)+p_g(x)}')} ifadesini GAN minimax amacına yerleştirerek ${M('V(D^*, G) = 2 D_{\\mathrm{JS}}(p_r \\| p_g) - \\ln 4')} olduğunu ispatlayın.`, hint:`${M('M = \\frac{1}{2}(p_r + p_g)')} yaz ve ${M('\\frac{p_r}{p_r+p_g} = \\frac{p_r}{2M}')} şeklinde ayır!`, sol:`${M('V(D^*, G) = \\mathbb{E}_{p_r}\\left[\\ln\\frac{p_r}{2M}\\right] + \\mathbb{E}_{p_g}\\left[\\ln\\frac{p_g}{2M}\\right] = D_{KL}(p_r\\|M) - \\ln 2 + D_{KL}(p_g\\|M) - \\ln 2')}.<br>${M('= 2 D_{\\mathrm{JS}}(p_r\\|p_g) - \\ln 4')} ✓!` },
+  { id:'gg6', unit:3, tag:'Vize • 12 Puan', q:`1D'de ${M('p_r = \\mathcal{N}(0, 1)')} ve ${M('p_g = \\mathcal{N}(3, 4)')} (${M('\\sigma_r=1, \\sigma_g=2')}) için 1D Fréchet (FID) mesafesini ${M('(\\mu_r-\\mu_g)^2 + (\\sigma_r - \\sigma_g)^2')} hesaplayın.`, hint:`1D'de ${M('\\sigma_r^2 + \\sigma_g^2 - 2\\sigma_r\\sigma_g = (\\sigma_r - \\sigma_g)^2')}!`, sol:`${M('\\FID = (0 - 3)^2 + (1 - 2)^2 = 9 + 1 = 10')} ✓.` },
+  { id:'gg7', unit:4, tag:'Vize • 15 Puan', q:`DDPM'de iki ardışık adım ${M('x_1 = \\sqrt{\\alpha_1}x_0 + \\sqrt{1-\\alpha_1}\\epsilon_1')} ve ${M('x_2 = \\sqrt{\\alpha_2}x_1 + \\sqrt{1-\\alpha_2}\\epsilon_2')} (${M('\\epsilon_1, \\epsilon_2 \\sim \\mathcal{N}(0,I)')} bağımsız) birleştirildiğinde ${M('x_2 = \\sqrt{\\alpha_1\\alpha_2}x_0 + \\sqrt{1-\\alpha_1\\alpha_2}\\bar{\\epsilon}')} olduğunu ispatlayın.`, hint:`Bağımsız Gaussianların toplam varyansı: ${M('\\Var(a\\epsilon_1 + b\\epsilon_2) = a^2 + b^2')}.`, sol:`${M('x_2 = \\sqrt{\\alpha_1\\alpha_2}x_0 + \\sqrt{\\alpha_2(1-\\alpha_1)}\\epsilon_1 + \\sqrt{1-\\alpha_2}\\epsilon_2')}.<br>Gürültü varyansı: ${M('\\alpha_2(1-\\alpha_1) + (1-\\alpha_2) = \\alpha_2 - \\alpha_1\\alpha_2 + 1 - \\alpha_2 = 1 - \\alpha_1\\alpha_2')}.<br>O halde ${M('x_2 = \\sqrt{\\bar{\\alpha}_2}x_0 + \\sqrt{1-\\bar{\\alpha}_2}\\bar{\\epsilon}')} ✓!` },
+  { id:'gg8', unit:4, tag:'Final • 14 Puan', q:`Rectified Flow / Flow Matching'de ${M('x_t = (1-t)x_0 + t x_1')} yolu üzerinde ${M('\\mathbb{E}[||v_\\theta(x_t, t) - (x_1 - x_0)||_2^2]')} kaybını minimize eden optimal hız alanı ${M('v^*(x, t)')} hangi koşullu beklentiye eşittir?`, hint:`MSE kaybını minimize eden fonksiyon daima koşullu beklentidir (Modül 7)!`, sol:`${M('v^*(x, t) = \\mathbb{E}[x_1 - x_0 \\mid x_t = x]')} — yani ${M('t')} anında ${M('x')} noktasından geçen tüm doğrusal yolların ortalama hız vektörüdür!` },
+  { id:'gg9', unit:5, tag:'Final • 14 Puan', q:`3 düğümlü yol grafı ${M('1 - 2 - 3')} (kenarlar: (1,2) ve (2,3)) için ${M('A, D, L = D - A')} matrislerini yazıp ${M('L')}'nin tüm özdeğerlerini bulun.`, hint:`${M('L = ')} ${MAT([[1,-1,0],[-1,2,-1],[0,-1,1]])}; ${M('\\tr(L) = 4')}, bir özdeğer kesin 0!`, sol:`${M('A = ')}${MAT([[0,1,0],[1,0,1],[0,1,0]])}, ${M('D = ')}${MAT([[1,0,0],[0,2,0],[0,0,1]])}, ${M('L = ')}${MAT([[1,-1,0],[-1,2,-1],[0,-1,1]])}.<br>Karakteristik denklem: ${M('-\\lambda(\\lambda - 1)(\\lambda - 3) = 0 \\implies \\lambda = 0, 1, 3')} (1 tane 0 ⇒ graf bağlantılı ✓; Fiedler ${M('\\lambda_2 = 1')}).` },
+  { id:'gg10', unit:5, tag:'Final • 14 Puan', q:`Yukarıdaki ${M('1 - 2 - 3')} yol grafında self-loop eklenmiş (${M('\\tilde{A} = A + I')}) simetrik normalize GCN yayılım matrisi ${M('\\hat{A} = \\tilde{D}^{-1/2}\\tilde{A}\\tilde{D}^{-1/2}')}'yi hesaplayın.`, hint:`${M('\\tilde{d} = (2, 3, 2)')}!`, sol:`${M('\\tilde{D}^{-1/2} = \\mathrm{diag}(1/\\sqrt{2}, 1/\\sqrt{3}, 1/\\sqrt{2})')}.<br>${M('\\hat{A} = ')} ${MAT([['1/2','1/√6',0],['1/√6','1/3','1/√6'],[0,'1/√6','1/2']])} (Simetrik ve özdeğerleri ${M('[-1, 1]')} arasında!).` },
+  { id:'gg11', unit:6, tag:'Final • 14 Puan', q:`İki düğümün komşu özellik çoklu kümeleri ${M('S_1 = \\{1, 3\\}')} ve ${M('S_2 = \\{1, 1, 3, 3\\}')} veriliyor. <strong>MEAN</strong>, <strong>MAX</strong> ve <strong>SUM</strong> toplayıcılarının çıktısını hesaplayıp GIN'in neden SUM seçtiğini gösterin.`, hint:`Her üç fonksiyonu doğrudan ${M('S_1')} ve ${M('S_2')}'ye uygula.`, sol:`• MEAN: ${M('2')} vs ${M('2')} (AYIRAMADI ✗!).<br>• MAX: ${M('3')} vs ${M('3')} (AYIRAMADI ✗!).<br>• SUM: ${M('4')} vs ${M('8')} (AYIRDI ✓! Bu yüzden GIN SUM kullanır!).` },
+  { id:'gg12', unit:6, tag:'Final • 14 Puan', q:`${M('L')} katmanlı bir lineer GCN (${M('H^{(L)} = \\hat{A}^L H^{(0)}')}) için ${M('\\hat{A}')}'nın en büyük özdeğeri ${M('\\lambda_1 = 1')} (özvektörü ${M('\\mathbf{v}_1 = \\tilde{D}^{1/2}\\mathbf{1}')}) ve diğer tüm ${M('|\\lambda_i| < 1')} iken ${M('L \\to \\infty')} limitinde <strong>Over-Smoothing</strong>'i spektral açılımla ispatlayın.`, hint:`${M('\\hat{A}^L = \\sum_{i=1}^N \\lambda_i^L \\mathbf{v}_i \\mathbf{v}_i^T')} yazıp ${M('L\\to\\infty')} gönder!`, sol:`${M('i \\ge 2')} için ${M('|\\lambda_i| < 1 \\implies \\lambda_i^L \\to 0')}.<br>Geriye yalnızca Rank-1 terim kalır: ${M('\\lim_{L\\to\\infty} \\hat{A}^L H^{(0)} = \\mathbf{v}_1 (\\mathbf{v}_1^T H^{(0)})')} — tüm düğüm özellikleri tek bir 1D doğrultuya (${M('\\tilde{D}^{1/2}\\mathbf{1}')}) çöker!` },
+  { id:'gg13', unit:7, tag:'Final • 15 Puan', q:`EGNN koordinat güncelleme kuralı ${M('\\mathbf{x}_i\' = \\mathbf{x}_i + \\sum_j (\\mathbf{x}_i - \\mathbf{x}_j) \\phi_x(||\\mathbf{x}_i - \\mathbf{x}_j||^2)')} için girişe ${M('\\tilde{\\mathbf{x}}_i = R\\mathbf{x}_i + \\mathbf{t}')} (${M('R \\in O(3)')}) uygulandığında çıktının tam ${M('R\\mathbf{x}_i\' + \\mathbf{t}')} olduğunu ispatlayın.`, hint:`${M('R^T R = I')} sayesinde mesafe karesinin değişmediğini kullan.`, sol:`1) ${M('\\tilde{\\mathbf{x}}_i - \\tilde{\\mathbf{x}}_j = R(\\mathbf{x}_i - \\mathbf{x}_j)')} ve ${M('||R(\\mathbf{x}_i - \\mathbf{x}_j)||^2 = ||\\mathbf{x}_i - \\mathbf{x}_j||^2')}.<br>2) ${M('\\tilde{\\mathbf{x}}_i\' = (R\\mathbf{x}_i + \\mathbf{t}) + \\sum_j R(\\mathbf{x}_i - \\mathbf{x}_j)\\phi_x(||\\mathbf{x}_i-\\mathbf{x}_j||^2) = R\\left[\\mathbf{x}_i + \\sum_j (\\mathbf{x}_i-\\mathbf{x}_j)\\phi_x\\right] + \\mathbf{t} = R\\mathbf{x}_i\' + \\mathbf{t}')} ✓!` },
+  { id:'gg14', unit:7, tag:'Final • 12 Puan', q:`Moleküler üretimde 1000 üretilen molekülden 900'ü kimyasal olarak geçerli (Valid), bunların 720'si birbirinden farklı (Unique) ve bu 720'nin 540'ı eğitim setinde hiç yok (Novel). Geçerlilik, Benzersizlik ve Yenilik oranlarını hesaplayın.`, hint:`Unique = benzersiz / geçerli; Novel = yeni / benzersiz.`, sol:`• Validity: ${M('900 / 1000 = %90')}.<br>• Uniqueness: ${M('720 / 900 = %80')}.<br>• Novelty: ${M('540 / 720 = %75')}.` }
+];
+
+// ============================================================================
+// 7. MAIN TAB ROUTER & RENDERERS
+// ============================================================================
+function switchTab(t) {
+  stopTimer();
+  activeTab = t;
+  document.querySelectorAll('.nav-tab').forEach(b => b.classList.toggle('active', b.dataset.tab === t));
+  if (t === 'quiz' && !quiz.active) startQuiz('unit', 0);
+  else renderWorkspace();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function renderWorkspace() {
+  const ws = document.getElementById('workspace');
+  if (activeTab === 'book') ws.innerHTML = renderBook();
+  else if (activeTab === 'labs') { ws.innerHTML = renderLabs(); setTimeout(() => initActiveLab(), 30); }
+  else if (activeTab === 'quiz') ws.innerHTML = renderQuiz();
+  else if (activeTab === 'classic') ws.innerHTML = renderClassic();
+  else if (activeTab === 'cheat') ws.innerHTML = renderCheat();
+}
+
+// --- TAB 1: 28-PAGE TEXTBOOK ---
+function renderBook() {
+  const p = PAGES[currentPage];
+  const isRead = !!state.readPages[currentPage];
+  const readCount = Object.keys(state.readPages).length;
+  const pct = Math.round((readCount / PAGES.length) * 100);
+  const mDone = !!state.microDone[currentPage];
+
+  return `
+    <div class="book-layout">
+      <aside class="card toc-panel">
+        <div style="display:flex;justify-content:space-between;font-size:11.5px;color:var(--muted);margin-bottom:6px;">
+          <span>Kitap İlerlemesi</span><b style="color:var(--fuchsia-hi);">${readCount}/28 (%${pct})</b>
+        </div>
+        <div style="height:6px;background:var(--bg);border-radius:99px;overflow:hidden;margin-bottom:12px;">
+          <div style="height:100%;width:${pct}%;background:linear-gradient(90deg,var(--fuchsia),var(--teal),var(--cyan));transition:width 0.3s;"></div>
+        </div>
+        ${UNITS.map((uName, ui) => `
+          <div class="toc-unit">${uName}</div>
+          ${PAGES.map((pg, idx) => pg.u !== ui ? '' : `
+            <button class="toc-btn ${idx === currentPage ? 'active' : ''}" onclick="goPage(${idx})">
+              <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${pg.title}</span>
+              ${state.readPages[idx] ? '<span style="color:var(--emerald);font-weight:800;">✓</span>' : ''}
+            </button>
+          `).join('')}
+        `).join('')}
+      </aside>
+
+      <article class="card">
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;padding-bottom:12px;margin-bottom:16px;border-bottom:1px solid var(--border);">
+          <span class="badge b-fuchsia">${UNITS[p.u]}</span>
+          <span class="mono" style="font-size:12px;color:var(--muted);">Sayfa ${currentPage + 1} / 28</span>
+        </div>
+
+        <h1 style="font-size:23px;font-weight:800;color:#fff;margin-bottom:12px;">${p.title}</h1>
+
+        <div class="sec-label" style="color:var(--fuchsia-hi);">1. Sezgisel &amp; Geometrik Mantık</div>
+        <p style="font-size:15px;color:var(--text);margin-bottom:10px;">${p.intuition}</p>
+        ${getSVG(p.svg)}
+
+        <div class="box-def">
+          <div class="sec-label" style="color:var(--fuchsia-hi);">2. Matematiksel Formülasyon &amp; Mimari Denklemler</div>
+          <div style="font-size:15px;line-height:1.85;">${p.def}</div>
+        </div>
+
+        <div class="box-proof">
+          <div class="sec-label" style="color:var(--teal);">3. İspat / Teorik Temel</div>
+          <div style="font-size:14.5px;">${p.proof}</div>
+        </div>
+
+        <div class="box-ex">
+          <div class="sec-label" style="color:var(--cyan);">4. Örnek &amp; Gerçek Dünya Uygulaması</div>
+          <div style="font-size:14.5px;">${p.example}</div>
+        </div>
+
+        <div class="box-trap">
+          <div class="sec-label" style="color:var(--amber);">⚠️ İTÜ YZVM / CS236 / CS224W Sınav &amp; Pratik Tuzağı</div>
+          <div style="font-size:14.5px;">${p.trap}</div>
+        </div>
+
+        <div class="card-sub" style="margin-top:18px;">
+          <div class="sec-label" style="color:var(--fuchsia-hi);">🎯 Anladım mı? Mikro Kontrol (+15 XP)</div>
+          <p style="font-size:14.5px;font-weight:600;color:#fff;margin-bottom:12px;">${p.microQ}</p>
+          <div class="grid-2">
+            ${p.microOpts.map((opt, oi) => `
+              <button class="opt-btn ${mDone && oi === p.microAns ? 'correct' : ''}" onclick="checkMicro(${currentPage}, ${oi}, this)">
+                <span style="color:var(--muted);font-family:var(--font-mono);">${['A','B','C','D'][oi]})</span>
+                <span>${opt}</span>
+              </button>
+            `).join('')}
+          </div>
+        </div>
+
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-top:22px;padding-top:16px;border-top:1px solid var(--border);">
+          <button class="btn" ${currentPage === 0 ? 'disabled' : ''} onclick="goPage(${currentPage - 1})">← Önceki Sayfa</button>
+          <button class="btn ${isRead ? 'btn-emerald' : 'btn-teal'}" onclick="markRead(${currentPage})">${isRead ? '✓ Sayfa Tamamlandı' : 'Sayfayı Okudum (+10 XP)'}</button>
+          <button class="btn btn-fuchsia" ${currentPage === PAGES.length - 1 ? 'disabled' : ''} onclick="goPage(${currentPage + 1})">Sonraki Sayfa →</button>
+        </div>
+      </article>
+    </div>
+  `;
+}
+function goPage(i) { currentPage = Math.max(0, Math.min(PAGES.length - 1, i)); renderWorkspace(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+function markRead(i) {
+  if (!state.readPages[i]) { state.readPages[i] = true; state.xp += 10; saveState(); updateHUD(); showToast('Sayfa tamamlandı! +10 XP'); }
+  renderWorkspace();
+}
+function checkMicro(pageIdx, chosen, btn) {
+  const p = PAGES[pageIdx];
+  if (chosen === p.microAns) {
+    btn.classList.add('correct');
+    if (!state.microDone[pageIdx]) {
+      state.microDone[pageIdx] = true; state.xp += 15; saveState(); updateHUD();
+      showToast('Harika! Mikro Kontrol doğru (+15 XP)');
+    }
+  } else {
+    btn.classList.add('wrong');
+    setTimeout(() => btn.classList.remove('wrong'), 700);
+  }
+}
+
+// --- TAB 2: 5 INTERACTIVE GENAI & GNN LABS ---
+function renderLabs() {
+  const labButtons = [
+    ['vae', '1. VAE Latent Uzay & β-ELBO'],
+    ['flow', '2. 2D Normalizing Flow (Jakobiyen)'],
+    ['diff', '3. 2D Diffusion & Flow Matching'],
+    ['gnn', '4. GCN/GAT Mesaj Geçirme & Over-Smoothing'],
+    ['wgan', '5. GAN: JS-Diverjans vs Wasserstein-1']
+  ];
+  let content = '';
+  if (activeLab === 'vae') {
+    content = `
+      <div class="grid-2">
+        <div><canvas id="labCanvas" class="lab-canvas"></canvas></div>
+        <div class="card-sub">
+          <h3 style="font-size:15px;color:#fff;margin-bottom:10px;">VAE Encoder ${M('q_\\phi(z\\mid x) = \\mathcal{N}(\\mu, \\sigma^2)')} vs Prior ${M('\\mathcal{N}(0, 1)')}</h3>
+          <div class="slider-row"><label>Ortalama μ <b id="v_vm">1.2</b></label><input id="sl_vm" type="range" min="-2.5" max="2.5" step="0.1" value="1.2"></div>
+          <div class="slider-row"><label>Std Sapma σ <b id="v_vs">0.60</b></label><input id="sl_vs" type="range" min="0.15" max="2.2" step="0.05" value="0.60"></div>
+          <div class="slider-row"><label>β-VAE KL Ağırlığı β <b id="v_vb">1.0</b></label><input id="sl_vb" type="range" min="0.0" max="5.0" step="0.2" value="1.0"></div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;margin:8px 0;">
+            <button class="btn btn-sm btn-rose" onclick="sl_vm.value=0;sl_vs.value=1.0;sl_vm.dispatchEvent(new Event('input'))">Posterior Collapse (KL=0!)</button>
+            <button class="btn btn-sm btn-teal" onclick="sl_vm.value=1.8;sl_vs.value=0.20;sl_vm.dispatchEvent(new Event('input'))">Klasik AE (Yüksek KL)</button>
+          </div>
+          <div id="labReadout" class="box-def" style="margin:8px 0 0;font-size:13.5px;"></div>
+        </div>
+      </div>`;
+  } else if (activeLab === 'flow') {
+    content = `
+      <div class="grid-2">
+        <div><canvas id="labCanvas" class="lab-canvas"></canvas></div>
+        <div class="card-sub">
+          <h3 style="font-size:15px;color:#fff;margin-bottom:10px;">2D RealNVP Affine Coupling &amp; ${M('\\ln|\\det J|')}</h3>
+          <p style="font-size:12.5px;color:var(--muted);margin-bottom:10px;">Basit ${M('z \\sim \\mathcal{N}(0, I)')} nokta bulutu, tersinir ${M('y_1 = x_1, \\; y_2 = x_2 e^{s(x_1)} + t(x_1)')} katmanıyla bükülür!</p>
+          <div class="slider-row"><label>Öteleme Genliği t(x₁) = a·sin(x₁) <b id="v_fa">1.2</b></label><input id="sl_fa" type="range" min="-2.0" max="2.0" step="0.1" value="1.2"></div>
+          <div class="slider-row"><label>Ölçek s(x₁) = c·cos(x₁) <b id="v_fc">0.4</b></label><input id="sl_fc" type="range" min="-1.0" max="1.0" step="0.1" value="0.4"></div>
+          <div class="slider-row"><label>Akış İlerlemesi (z → x) <b id="v_ft">100%</b></label><input id="sl_ft" type="range" min="0" max="100" step="2" value="100"></div>
+          <div id="labReadout" class="box-def" style="margin:8px 0 0;font-size:13.5px;"></div>
+        </div>
+      </div>`;
+  } else if (activeLab === 'diff') {
+    content = `
+      <div class="grid-2">
+        <div><canvas id="labCanvas" class="lab-canvas"></canvas></div>
+        <div class="card-sub">
+          <h3 style="font-size:15px;color:#fff;margin-bottom:10px;">2D Diffusion &amp; Flow Matching Gürültü Giderici</h3>
+          <div style="margin-bottom:10px;">
+            <select id="sl_dfData" style="width:100%;">
+              <option value="ring">Halka Dağılımı (1D Manifold)</option>
+              <option value="two">İki Ay / Çift Modlu Dağılım</option>
+              <option value="spiral">2D Spiral Dağılımı</option>
+            </select>
+          </div>
+          <div class="slider-row"><label>Zaman t (0: Temiz Veri ↔ 1: Saf Gürültü 𝒩(0,I)) <b id="v_dt">0.40</b></label><input id="sl_dt" type="range" min="0" max="1" step="0.02" value="0.40"></div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;margin:10px 0;">
+            <button class="btn btn-sm btn-fuchsia" onclick="animateDenoise()">✨ Ters Difüzyon / Flow Oynat (t: 1 → 0)</button>
+            <button class="btn btn-sm btn-rose" onclick="sl_dt.value=1;sl_dt.dispatchEvent(new Event('input'))">t = 1 (Saf Gürültü)</button>
+            <button class="btn btn-sm btn-emerald" onclick="sl_dt.value=0;sl_dt.dispatchEvent(new Event('input'))">t = 0 (Veri x₀)</button>
+          </div>
+          <div id="labReadout" class="box-def" style="margin:8px 0 0;font-size:13.5px;"></div>
+        </div>
+      </div>`;
+  } else if (activeLab === 'gnn') {
+    content = `
+      <div class="grid-2">
+        <div>
+          <canvas id="labCanvas" class="lab-canvas" style="cursor:pointer;"></canvas>
+          <p style="font-size:11.5px;color:var(--muted);margin-top:6px;">💡 Graf düğümlerine tıklayarak başlangıç sinyalini (+1 / −1) değiştir, sonra "+1 Katman" ile mesaj yayılımını ve 10+ katmanda <strong>Over-Smoothing</strong> çöküşünü gör!</p>
+        </div>
+        <div class="card-sub">
+          <h3 style="font-size:15px;color:#fff;margin-bottom:10px;">GNN Mesaj Geçirme &amp; Over-Smoothing Labı</h3>
+          <div style="margin-bottom:10px;">
+            <select id="sl_gnnType" style="width:100%;">
+              <option value="gcn">GCN (Simetrik Derece Normalizasyonu — D⁻¹/² Ã D⁻¹/²)</option>
+              <option value="gat">GAT (Özellik Benzerliğine Göre Dinamik Attention)</option>
+              <option value="appnp">APPNP / Skip (+0.25 Başlangıç H⁰ — Çökmez!)</option>
+            </select>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0;">
+            <button class="btn btn-sm btn-fuchsia" onclick="gnnStep(1)">⚡ +1 GNN Katmanı</button>
+            <button class="btn btn-sm btn-amber" onclick="gnnStep(10)">⏩ +10 Katman (Over-Smooth Testi)</button>
+            <button class="btn btn-sm" onclick="gnnReset()">↺ Katman 0’a Sıfırla</button>
+          </div>
+          <div id="labReadout" class="box-def" style="margin:8px 0 0;font-size:13.5px;"></div>
+        </div>
+      </div>`;
+  } else {
+    content = `
+      <div class="grid-2">
+        <div><canvas id="labCanvas" class="lab-canvas"></canvas></div>
+        <div class="card-sub">
+          <h3 style="font-size:15px;color:#fff;margin-bottom:10px;">GAN: JS-Diverjans vs Wasserstein-1 (Ayrık Destek)</h3>
+          <div class="slider-row"><label>Üretici Konumu θ (Gerçek = 0.0) <b id="v_wth">2.5</b></label><input id="sl_wth" type="range" min="-4.0" max="4.0" step="0.1" value="2.5"></div>
+          <div class="slider-row"><label>Dağılım Yayılımı σ <b id="v_wsig">0.35</b></label><input id="sl_wsig" type="range" min="0.15" max="1.2" step="0.05" value="0.35"></div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;margin:8px 0;">
+            <button class="btn btn-sm btn-rose" onclick="sl_wth.value=3.0;sl_wsig.value=0.20;sl_wth.dispatchEvent(new Event('input'))">Ayrık Destek (JS Gradyan = 0!)</button>
+            <button class="btn btn-sm btn-emerald" onclick="sl_wth.value=0.0;sl_wsig.value=0.60;sl_wth.dispatchEvent(new Event('input'))">Tam Örtüşme (Nash Dengesi)</button>
+          </div>
+          <div id="labReadout" class="box-def" style="margin:8px 0 0;font-size:13.5px;"></div>
+        </div>
+      </div>`;
+  }
+
+  return `
+    <div class="card">
+      <div style="display:flex;flex-wrap:wrap;gap:7px;margin-bottom:16px;padding-bottom:12px;border-bottom:1px solid var(--border);">
+        ${labButtons.map(([id, lbl]) => `<button class="btn btn-sm ${activeLab === id ? 'btn-fuchsia' : ''}" onclick="activeLab='${id}';renderWorkspace();">${lbl}</button>`).join('')}
+      </div>
+      ${content}
+    </div>
+  `;
+}
+
+function getCanvasCtx() {
+  const c = document.getElementById('labCanvas');
+  if (!c) return null;
+  const dpr = window.devicePixelRatio || 1;
+  const rect = c.getBoundingClientRect();
+  c.width = Math.max(280, rect.width) * dpr;
+  c.height = Math.max(220, rect.height) * dpr;
+  const ctx = c.getContext('2d');
+  ctx.scale(dpr, dpr);
+  return { canvas: c, ctx, W: rect.width, H: rect.height };
+}
+
+// Persistent lab states
+const FLOW_BASE_PTS = Array.from({ length: 140 }, (_, i) => {
+  const u1 = ((i * 73 + 17) % 997) / 998 + 0.001;
+  const u2 = ((i * 191 + 43) % 997) / 998 + 0.001;
+  const r = Math.sqrt(-2 * Math.log(u1)) * 0.65;
+  return [r * Math.cos(2 * Math.PI * u2), r * Math.sin(2 * Math.PI * u2)];
+});
+const GNN_NODES = [
+  { x: 0.16, y: 0.30 }, { x: 0.16, y: 0.72 }, { x: 0.36, y: 0.50 },
+  { x: 0.64, y: 0.50 }, { x: 0.84, y: 0.28 }, { x: 0.84, y: 0.72 },
+  { x: 0.50, y: 0.22 }, { x: 0.50, y: 0.78 }
+];
+const GNN_EDGES = [[0,1],[0,2],[1,2],[2,3],[3,4],[3,5],[4,5],[0,6],[6,4],[1,7],[7,5]];
+let gnnInitFeat = [1.0, 0.9, 0.7, -0.7, -1.0, -0.9, 0.4, -0.4];
+let gnnFeat = [...gnnInitFeat];
+let gnnLayer = 0;
+
+function initActiveLab() {
+  const g = getCanvasCtx();
+  if (!g) return;
+  const { canvas, ctx, W, H } = g;
+
+  // LAB 1: VAE LATENT SPACE & BETA-ELBO
+  if (activeLab === 'vae') {
+    const draw = () => {
+      const mu = +sl_vm.value, sig = +sl_vs.value, beta = +sl_vb.value;
+      v_vm.textContent = mu.toFixed(1); v_vs.textContent = sig.toFixed(2); v_vb.textContent = beta.toFixed(1);
+      const kl = -0.5 * (1 + Math.log(sig*sig) - mu*mu - sig*sig);
+      const reconLoss = 0.25 + 0.45 * Math.pow(sig, 1.4) + 0.08 * Math.exp(-mu*mu);
+      const negElbo = reconLoss + beta * kl;
+
+      ctx.clearRect(0, 0, W, H);
+      const padL = 30, padB = 34, pw = W - 60, ph = H - 64;
+      const tx = z => padL + ((z + 4.5) / 9) * pw;
+      const ty = y => H - padB - Math.min(1, y / 1.1) * ph;
+      ctx.strokeStyle = '#334155'; ctx.beginPath(); ctx.moveTo(padL, H - padB); ctx.lineTo(W - padL, H - padB); ctx.stroke();
+
+      const pdf = (z, m, s) => (1 / (s * Math.sqrt(2 * Math.PI))) * Math.exp(-0.5 * Math.pow((z - m) / s, 2));
+      // Prior N(0, 1) dashed cyan
+      ctx.strokeStyle = '#22d3ee'; ctx.lineWidth = 2.2; ctx.setLineDash([5,4]); ctx.beginPath();
+      for (let z = -4.5; z <= 4.5; z += 0.08) z===-4.5?ctx.moveTo(tx(z),ty(pdf(z,0,1))):ctx.lineTo(tx(z),ty(pdf(z,0,1)));
+      ctx.stroke(); ctx.setLineDash([]);
+
+      // Encoder q(z|x) filled fuchsia
+      ctx.fillStyle = 'rgba(217,70,239,0.22)'; ctx.strokeStyle = '#e879f9'; ctx.lineWidth = 2.8;
+      ctx.beginPath(); ctx.moveTo(tx(-4.5), H - padB);
+      for (let z = -4.5; z <= 4.5; z += 0.06) ctx.lineTo(tx(z), ty(pdf(z, mu, sig)));
+      ctx.lineTo(tx(4.5), H - padB); ctx.closePath(); ctx.fill(); ctx.stroke();
+
+      // Reparametrized samples z = mu + sig * eps
+      [-1.3, -0.5, 0.2, 0.9, 1.5].forEach(eps => {
+        const zs = mu + sig * eps;
+        ctx.fillStyle = '#fbbf24'; ctx.beginPath(); ctx.arc(tx(zs), H - padB - 6, 4.5, 0, Math.PI*2); ctx.fill();
+      });
+
+      const status = kl < 0.02 ? '<span class="badge b-rose">⚠️ POSTERIOR COLLAPSE (KL ≈ 0 — Gizli Kod Boş!)</span>'
+        : kl > 2.5 ? '<span class="badge b-amber">Yüksek KL (Öncülden Kopuk — Delikli Latent Uzay)</span>'
+        : '<span class="badge b-emerald">Sağlıklı VAE Dengesi ✓</span>';
+      labReadout.innerHTML = `<b style="color:var(--fuchsia-hi);">D_KL(q‖p):</b> ${kl.toFixed(3)} nat &nbsp;|&nbsp; <b style="color:var(--cyan);">Rekonstrüksiyon:</b> ${reconLoss.toFixed(3)}<br>
+        <b>Toplam Kayıp (−β-ELBO):</b> <b style="color:var(--amber);">${negElbo.toFixed(3)}</b><br>${status}`;
+    };
+    [sl_vm, sl_vs, sl_vb].forEach(el => el.oninput = draw);
+    draw();
+  }
+
+  // LAB 2: 2D NORMALIZING FLOW (REALNVP COUPLING)
+  else if (activeLab === 'flow') {
+    const draw = () => {
+      const a = +sl_fa.value, c = +sl_fc.value, tMix = (+sl_ft.value) / 100;
+      v_fa.textContent = a.toFixed(1); v_fc.textContent = c.toFixed(1); v_ft.textContent = sl_ft.value + '%';
+
+      ctx.clearRect(0, 0, W, H);
+      const ox = W/2, oy = H/2, sc = Math.min(W, H) * 0.17;
+      ctx.strokeStyle = '#1e183f'; ctx.beginPath(); ctx.moveTo(0,oy); ctx.lineTo(W,oy); ctx.moveTo(ox,0); ctx.lineTo(ox,H); ctx.stroke();
+
+      let avgLogDet = 0;
+      FLOW_BASE_PTS.forEach(([z1, z2]) => {
+        const s = c * Math.cos(z1) * tMix;
+        const t = a * Math.sin(z1) * tMix;
+        const x1 = z1;
+        const x2 = z2 * Math.exp(s) + t;
+        avgLogDet += s;
+        ctx.fillStyle = z1 >= 0 ? 'rgba(232,121,249,0.85)' : 'rgba(34,211,238,0.85)';
+        ctx.beginPath(); ctx.arc(ox + x1*sc, oy - x2*sc, 3.8, 0, Math.PI*2); ctx.fill();
+      });
+      avgLogDet /= FLOW_BASE_PTS.length;
+
+      labReadout.innerHTML = `<b>Coupling Kuralı:</b> ${M(`x_1 = z_1, \\; x_2 = z_2 \\exp(${c.toFixed(1)}\\cos z_1) + ${a.toFixed(1)}\\sin z_1`)}<br>
+        <b>Ortalama ${M('\\ln|\\det J| = s(z_1)')}:</b> <b style="color:var(--emerald);">${avgLogDet.toFixed(3)}</b> (Ortalama hacim çarpanı: ${Math.exp(avgLogDet).toFixed(2)}×)<br>
+        <b>Özellik:</b> Nokta sayısı ve birebir eşleme korunur — 1 satırda tam tersi alınabilir!`;
+    };
+    [sl_fa, sl_fc, sl_ft].forEach(el => el.oninput = draw);
+    draw();
+  }
+
+  // LAB 3: 2D DIFFUSION & FLOW MATCHING
+  else if (activeLab === 'diff') {
+    const N = 150;
+    const noisePts = FLOW_BASE_PTS.slice(0, N).map(([x, y]) => [x * 1.35, y * 1.35]);
+    const getClean = kind => Array.from({ length: N }, (_, i) => {
+      const u = (i / N) * Math.PI * 2;
+      if (kind === 'ring') return [1.35 * Math.cos(u), 1.35 * Math.sin(u)];
+      if (kind === 'two') {
+        const half = i < N/2;
+        const a = ((i % (N/2)) / (N/2)) * Math.PI;
+        return half ? [Math.cos(a) - 0.5, Math.sin(a) - 0.25] : [1 - Math.cos(a) - 0.5, -Math.sin(a) + 0.35];
+      }
+      const r = 0.2 + (i / N) * 1.45, ang = (i / N) * Math.PI * 3.5;
+      return [r * Math.cos(ang), r * Math.sin(ang)];
+    });
+    const draw = () => {
+      const kind = sl_dfData.value, t = +sl_dt.value;
+      v_dt.textContent = t.toFixed(2);
+      const clean = getClean(kind);
+      const ox = W/2, oy = H/2, sc = Math.min(W, H) * 0.23;
+
+      ctx.clearRect(0, 0, W, H);
+      ctx.strokeStyle = '#1e183f'; ctx.beginPath(); ctx.moveTo(0,oy); ctx.lineTo(W,oy); ctx.moveTo(ox,0); ctx.lineTo(ox,H); ctx.stroke();
+
+      // Ghost target manifold
+      clean.forEach(([x0, y0]) => {
+        ctx.fillStyle = 'rgba(16,185,129,0.16)';
+        ctx.beginPath(); ctx.arc(ox + x0*sc, oy - y0*sc, 3, 0, Math.PI*2); ctx.fill();
+      });
+
+      // Interpolated xt = (1 - t)*x0 + t*x1 (Flow Matching straight path!) + velocity arrows
+      for (let i = 0; i < N; i++) {
+        const [x0, y0] = clean[i], [x1, y1] = noisePts[i];
+        const xt = (1 - t) * x0 + t * x1, yt = (1 - t) * y0 + t * y1;
+        if (i % 7 === 0 && t > 0.04) {
+          ctx.strokeStyle = 'rgba(34,211,238,0.45)'; ctx.lineWidth = 1.2;
+          ctx.beginPath(); ctx.moveTo(ox + xt*sc, oy - yt*sc); ctx.lineTo(ox + (xt + (x0-x1)*0.22)*sc, oy - (yt + (y0-y1)*0.22)*sc); ctx.stroke();
+        }
+        ctx.fillStyle = t > 0.7 ? '#f43f5e' : t > 0.25 ? '#e879f9' : '#10b981';
+        ctx.beginPath(); ctx.arc(ox + xt*sc, oy - yt*sc, 3.8, 0, Math.PI*2); ctx.fill();
+      }
+      labReadout.innerHTML = `<b>Flow Matching Yolu:</b> ${M(`x_t = (${(1-t).toFixed(2)}) x_0 + (${t.toFixed(2)}) x_1`)}<br>
+        <b>Durum:</b> ${t < 0.05 ? '<span class="badge b-emerald">Temiz Veri Dağılımı x₀</span>' : t > 0.92 ? '<span class="badge b-rose">Saf Gaussian Gürültü 𝒩(0, I)</span>' : '<span class="badge b-fuchsia">Mavi oklar: Ters Hız / Score Alanı v_θ(x_t, t)</span>'}`;
+    };
+    window.animateDenoise = () => {
+      sl_dt.value = 1.0;
+      const tick = () => {
+        if (activeTab !== 'labs' || activeLab !== 'diff') return;
+        const nv = Math.max(0, (+sl_dt.value) - 0.02);
+        sl_dt.value = nv.toFixed(2); draw();
+        if (nv > 0.001) requestAnimationFrame(tick);
+      };
+      tick();
+    };
+    sl_dfData.onchange = draw; sl_dt.oninput = draw;
+    draw();
+  }
+
+  // LAB 4: INTERACTIVE GNN MESSAGE PASSING & OVER-SMOOTHING
+  else if (activeLab === 'gnn') {
+    const dirichlet = f => GNN_EDGES.reduce((s, [u, v]) => s + Math.pow(f[u] - f[v], 2), 0);
+    const draw = () => {
+      ctx.clearRect(0, 0, W, H);
+      const deg = new Array(8).fill(1); // +1 for self-loop
+      GNN_EDGES.forEach(([u, v]) => { deg[u]++; deg[v]++; });
+
+      // Draw edges (highlight bridge edge 2-3!)
+      GNN_EDGES.forEach(([u, v]) => {
+        const p1 = GNN_NODES[u], p2 = GNN_NODES[v];
+        const isBridge = (u === 2 && v === 3);
+        ctx.strokeStyle = isBridge ? '#fbbf24' : 'rgba(148,163,184,0.45)';
+        ctx.lineWidth = isBridge ? 3.2 : 2;
+        ctx.beginPath(); ctx.moveTo(p1.x*W, p1.y*H); ctx.lineTo(p2.x*W, p2.y*H); ctx.stroke();
+      });
+
+      // Draw nodes colored by feature value [-1 (cyan) .. 0 (slate) .. +1 (fuchsia)]
+      GNN_NODES.forEach((nd, i) => {
+        const val = gnnFeat[i];
+        const col = val >= 0
+          ? `rgb(${Math.round(90 + val*142)}, ${Math.round(90 + val*31)}, ${Math.round(110 + val*139)})`
+          : `rgb(${Math.round(90 + val*56)}, ${Math.round(90 - val*121)}, ${Math.round(110 - val*128)})`;
+        ctx.fillStyle = col; ctx.strokeStyle = '#fff'; ctx.lineWidth = 2.2;
+        ctx.beginPath(); ctx.arc(nd.x*W, nd.y*H, 20, 0, Math.PI*2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#fff'; ctx.font = 'bold 11.5px monospace'; ctx.textAlign = 'center';
+        ctx.fillText(val.toFixed(2), nd.x*W, nd.y*H + 4);
+      });
+
+      const eDir = dirichlet(gnnFeat);
+      const e0 = dirichlet(gnnInitFeat);
+      const ratio = e0 > 0 ? (eDir / e0) * 100 : 0;
+      const warn = ratio < 8 ? '<span class="badge b-rose">⚠️ OVER-SMOOTHING! (Tüm düğümler aynı griye çöktü!)</span>'
+        : '<span class="badge b-emerald">Düğüm Sinyalleri Ayırt Edilebilir ✓</span>';
+      labReadout.innerHTML = `<b>Katman Sayısı L:</b> ${gnnLayer} &nbsp;|&nbsp; <b>Dirichlet Enerjisi ${M('x^T L x')}:</b> <b style="color:var(--cyan);">${eDir.toFixed(3)}</b> (Başlangıcın %${ratio.toFixed(1)}’i)<br>${warn}`;
+    };
+    window.gnnStep = steps => {
+      const mode = sl_gnnType.value;
+      const adj = Array.from({ length: 8 }, (_, i) => [i]);
+      GNN_EDGES.forEach(([u, v]) => { adj[u].push(v); adj[v].push(u); });
+      for (let s = 0; s < steps; s++) {
+        const nf = new Array(8).fill(0);
+        for (let i = 0; i < 8; i++) {
+          if (mode === 'gcn' || mode === 'appnp') {
+            let sum = 0;
+            adj[i].forEach(j => { sum += gnnFeat[j] / Math.sqrt(adj[i].length * adj[j].length); });
+            nf[i] = mode === 'appnp' ? 0.75 * sum + 0.25 * gnnInitFeat[i] : sum;
+          } else {
+            // GAT: higher attention to neighbors with closer features!
+            const exps = adj[i].map(j => Math.exp(-2.2 * Math.abs(gnnFeat[i] - gnnFeat[j])));
+            const tot = exps.reduce((a, b) => a + b, 0);
+            let sum = 0; adj[i].forEach((j, idx) => { sum += (exps[idx] / tot) * gnnFeat[j]; });
+            nf[i] = sum;
+          }
+        }
+        gnnFeat = nf; gnnLayer++;
+      }
+      draw();
+    };
+    window.gnnReset = () => { gnnFeat = [...gnnInitFeat]; gnnLayer = 0; draw(); };
+    canvas.onclick = e => {
+      const r = canvas.getBoundingClientRect();
+      const mx = (e.clientX - r.left) / W, my = (e.clientY - r.top) / H;
+      GNN_NODES.forEach((nd, i) => {
+        if (Math.hypot(mx - nd.x, my - nd.y) < 0.08) {
+          gnnInitFeat[i] *= -1; gnnFeat = [...gnnInitFeat]; gnnLayer = 0; draw();
+        }
+      });
+    };
+    draw();
+  }
+
+  // LAB 5: GAN JS-DIVERGENCE vs WASSERSTEIN-1
+  else {
+    const pdf = (x, m, s) => (1 / (s * Math.sqrt(2 * Math.PI))) * Math.exp(-0.5 * Math.pow((x - m) / s, 2));
+    const computeJS = (th, sig) => {
+      let js = 0, dx = 0.08;
+      for (let x = -7; x <= 7; x += dx) {
+        const p = pdf(x, 0, sig) + 1e-12, q = pdf(x, th, sig) + 1e-12, m = 0.5 * (p + q);
+        js += 0.5 * (p * Math.log(p / m) + q * Math.log(q / m)) * dx;
+      }
+      return Math.min(Math.LN2, js);
+    };
+    const draw = () => {
+      const th = +sl_wth.value, sig = +sl_wsig.value;
+      v_wth.textContent = th.toFixed(1); v_wsig.textContent = sig.toFixed(2);
+      const jsVal = computeJS(th, sig);
+      const jsGrad = (computeJS(th + 0.05, sig) - computeJS(th - 0.05, sig)) / 0.1;
+      const w1Val = Math.abs(th);
+
+      ctx.clearRect(0, 0, W, H);
+      const midY = H * 0.46, padL = 32, pw = W - 64;
+      const tx = x => padL + ((x + 5) / 10) * pw;
+
+      // Top: Distributions p_data (0) & p_g (theta)
+      ctx.strokeStyle = '#334155'; ctx.beginPath(); ctx.moveTo(padL, midY); ctx.lineTo(W - padL, midY); ctx.stroke();
+      const plotD = (m, col) => {
+        ctx.strokeStyle = col; ctx.lineWidth = 2.5; ctx.beginPath();
+        for (let x = -5; x <= 5; x += 0.08) {
+          const y = midY - Math.min(midY - 18, pdf(x, m, sig) * 58);
+          x === -5 ? ctx.moveTo(tx(x), y) : ctx.lineTo(tx(x), y);
+        }
+        ctx.stroke();
+      };
+      plotD(0, '#10b981');
+      plotD(th, '#e879f9');
+
+      // Bottom: Loss landscapes JS(theta) vs W1(theta)
+      const botY = H - 24, bh = H - midY - 46;
+      ctx.strokeStyle = '#334155'; ctx.beginPath(); ctx.moveTo(padL, botY); ctx.lineTo(W - padL, botY); ctx.stroke();
+      // JS curve (rose — flat plateau!)
+      ctx.strokeStyle = '#f43f5e'; ctx.lineWidth = 2.4; ctx.beginPath();
+      for (let x = -4.2; x <= 4.2; x += 0.14) {
+        const y = botY - (computeJS(x, sig) / Math.LN2) * bh * 0.85;
+        x === -4.2 ? ctx.moveTo(tx(x), y) : ctx.lineTo(tx(x), y);
+      }
+      ctx.stroke();
+      // W1 curve (cyan — crisp V shape!)
+      ctx.strokeStyle = '#22d3ee'; ctx.lineWidth = 2.4; ctx.beginPath();
+      ctx.moveTo(tx(-4.2), botY - bh * 0.95); ctx.lineTo(tx(0), botY); ctx.lineTo(tx(4.2), botY - bh * 0.95); ctx.stroke();
+
+      // Current theta vertical indicator
+      ctx.strokeStyle = '#fbbf24'; ctx.setLineDash([4,3]); ctx.beginPath();
+      ctx.moveTo(tx(th), 14); ctx.lineTo(tx(th), botY); ctx.stroke(); ctx.setLineDash([]);
+
+      const dead = Math.abs(jsGrad) < 0.01 && Math.abs(th) > 0.3;
+      labReadout.innerHTML = `<b style="color:var(--rose);">● JS-Diverjans:</b> ${jsVal.toFixed(4)} | <b>|∇ JS|:</b> ${Math.abs(jsGrad).toFixed(4)} ${dead ? '<span class="badge b-rose">GRADYAN ÖLDÜ!</span>' : ''}<br>
+        <b style="color:var(--cyan);">● Wasserstein-1:</b> ${w1Val.toFixed(2)} | <b>|∇ W₁|:</b> <b>${th === 0 ? '0.00' : '1.00'}</b> <span class="badge b-emerald">Temiz Sabit Gradyan ✓</span>`;
+    };
+    sl_wth.oninput = draw; sl_wsig.oninput = draw;
+    draw();
+  }
+}
+
+// --- TAB 3: PEDAGOGICALLY ORDERED QUESTION BANK ---
+function startQuiz(mode, unitIdx = 0) {
+  stopTimer();
+  let qs = [], timer = 0;
+
+  if (mode === 'missed') {
+    qs = [...state.missed];
+    if (!qs.length) { showToast('Yanlışlarım defterin boş — harikasın!'); return; }
+  } else if (mode === 'unit') {
+    const plan = ['Kolay','Kolay','Kolay','Kolay','Orta','Orta','Orta','Zor','Zor','Zor'];
+    qs = plan.map(d => generateQuestion(unitIdx, d));
+  } else if (mode === 'midterm') {
+    timer = 40 * 60;
+    for (let u = 0; u < 4; u++) ['Kolay','Kolay','Orta','Orta','Zor','Zor'].forEach(d => qs.push(generateQuestion(u, d)));
+  } else {
+    timer = 60 * 60;
+    for (let u = 0; u < 7; u++) ['Kolay','Kolay','Orta','Orta','Zor'].forEach(d => qs.push(generateQuestion(u, d)));
+  }
+
+  quiz = { active: true, mode, unitIdx, questions: qs, idx: 0, correct: 0, answered: false, chosen: -1, showHint: false, finished: false, timerSec: timer, timerId: null };
+  if (timer > 0) {
+    quiz.timerId = setInterval(() => {
+      quiz.timerSec--;
+      const el = document.getElementById('qTimer');
+      if (el) el.textContent = fmtClock(quiz.timerSec);
+      if (quiz.timerSec <= 0) { stopTimer(); quiz.finished = true; renderWorkspace(); }
+    }, 1000);
+  }
+  renderWorkspace();
+}
+function fmtClock(s) { return `${String(Math.floor(s/60)).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`; }
+
+function answerQuiz(i) {
+  if (quiz.answered) return;
+  const q = quiz.questions[quiz.idx];
+  quiz.answered = true; quiz.chosen = i;
+  const ok = i === q.ansIdx;
+  state.solved++;
+  if (ok) {
+    quiz.correct++; state.correct++; state.streak++; state.xp += 15;
+    state.missed = state.missed.filter(m => m.q !== q.q);
+    showToast('Doğru! +15 XP');
+  } else {
+    state.streak = 0; state.xp += 3;
+    if (!state.missed.some(m => m.q === q.q)) state.missed.push(q);
+    showToast('Yanlış — Yanlışlarım Defterine eklendi (+3 XP)');
+  }
+  saveState(); updateHUD(); renderWorkspace();
+}
+function nextQuizQ() {
+  if (quiz.idx + 1 >= quiz.questions.length) { stopTimer(); quiz.finished = true; }
+  else { quiz.idx++; quiz.answered = false; quiz.chosen = -1; quiz.showHint = false; }
+  renderWorkspace();
+}
+function getGrade(pct) {
+  if (pct >= 90) return 'AA'; if (pct >= 85) return 'BA'; if (pct >= 80) return 'BB';
+  if (pct >= 75) return 'CB'; if (pct >= 70) return 'CC'; if (pct >= 60) return 'DC';
+  if (pct >= 50) return 'DD'; return 'FF';
+}
+
+function renderQuiz() {
+  const header = `
+    <div class="card" style="margin-bottom:16px;">
+      <div class="sec-label" style="color:var(--fuchsia-hi);">1. Ünite Bazlı Testler (10 Soru: 4 Kolay → 3 Orta → 3 Zor)</div>
+      <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px;">
+        ${UNITS.map((u, i) => `<button class="btn btn-sm ${quiz.mode==='unit'&&quiz.unitIdx===i?'btn-fuchsia':''}" onclick="startQuiz('unit',${i})">${u}</button>`).join('')}
+      </div>
+      <div class="sec-label" style="color:var(--teal);">2. Süreli İTÜ YZVM 404 / Stanford CS236 &amp; CS224W Sınav Simülasyonları</div>
+      <div style="display:flex;flex-wrap:wrap;gap:7px;">
+        <button class="btn btn-sm ${quiz.mode==='midterm'?'btn-amber':''}" onclick="startQuiz('midterm')">Vize Simülasyonu (Ünite 1-4 • 24 Soru • 40dk)</button>
+        <button class="btn btn-sm ${quiz.mode==='final'?'btn-emerald':''}" onclick="startQuiz('final')">Final Simülasyonu (Ünite 1-7 • 35 Soru • 60dk)</button>
+        <button class="btn btn-sm btn-rose" onclick="startQuiz('missed')">Yanlışlarım Defteri (${state.missed.length})</button>
+      </div>
+    </div>`;
+
+  if (quiz.finished) {
+    const pct = Math.round((quiz.correct / quiz.questions.length) * 100);
+    return header + `
+      <div class="card" style="text-align:center;padding:34px;">
+        <div style="font-size:44px;margin-bottom:8px;">${pct >= 75 ? '🏆' : '🧬'}</div>
+        <h2 style="font-size:22px;color:#fff;margin-bottom:6px;">Sınav Tamamlandı!</h2>
+        <p style="font-size:16px;margin-bottom:18px;">Doğru: <b style="color:var(--emerald);">${quiz.correct} / ${quiz.questions.length}</b> (%${pct}) • Harf Notu: <b style="color:var(--fuchsia-hi);">${getGrade(pct)}</b></p>
+        <button class="btn btn-fuchsia" onclick="startQuiz('${quiz.mode}', ${quiz.unitIdx})">Yeni Sayılarla Tekrar Çöz</button>
+      </div>`;
+  }
+
+  const q = quiz.questions[quiz.idx];
+  if (!q) return header;
+  const dCls = q.diff === 'Kolay' ? 'b-emerald' : q.diff === 'Orta' ? 'b-amber' : 'b-rose';
+
+  return header + `
+    <div class="card">
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:14px;">
+        <div style="display:flex;gap:8px;align-items:center;">
+          <span class="badge ${dCls}">${q.diff}</span>
+          <span class="badge b-fuchsia">${q.unitName}</span>
+        </div>
+        <div class="mono" style="font-size:12.5px;display:flex;gap:12px;">
+          ${quiz.timerSec > 0 ? `<span style="color:var(--amber);">⏱ <b id="qTimer">${fmtClock(quiz.timerSec)}</b></span>` : ''}
+          <span>Soru ${quiz.idx + 1} / ${quiz.questions.length} • Doğru: <b style="color:var(--emerald);">${quiz.correct}</b></span>
+        </div>
+      </div>
+
+      <div class="card-sub" style="font-size:15.5px;font-weight:600;color:#fff;margin-bottom:15px;">${q.q}</div>
+
+      <div class="grid-2" style="margin-bottom:14px;">
+        ${q.opts.map((o, i) => {
+          let cls = '';
+          if (quiz.answered) {
+            if (i === q.ansIdx) cls = 'correct';
+            else if (i === quiz.chosen) cls = 'wrong';
+          }
+          return `<button class="opt-btn ${cls}" ${quiz.answered ? 'disabled' : ''} onclick="answerQuiz(${i})">
+            <span class="mono" style="color:var(--muted);">${['A','B','C','D'][i]})</span><span>${o}</span>
+          </button>`;
+        }).join('')}
+      </div>
+
+      ${!quiz.answered ? `
+        <button class="btn btn-sm" onclick="quiz.showHint=!quiz.showHint;renderWorkspace();">💡 İpucu ${quiz.showHint ? 'Gizle' : 'Göster'}</button>
+        ${quiz.showHint ? `<div class="box-trap" style="margin-top:10px;font-size:13.5px;">${q.hint}</div>` : ''}
+      ` : `
+        <div class="box-def" style="margin-bottom:14px;">
+          <div class="sec-label" style="color:var(--fuchsia-hi);">Adım Adım Çözüm</div>
+          <div style="font-size:14.5px;">${q.steps}</div>
+        </div>
+        <button class="btn btn-fuchsia" onclick="nextQuizQ()">${quiz.idx + 1 >= quiz.questions.length ? 'Sonucu Gör →' : 'Sonraki Soru →'}</button>
+      `}
+    </div>`;
+}
+
+// --- TAB 4: 14 CLASSIC WRITTEN EXAMS ---
+function renderClassic() {
+  return `
+    <div style="display:flex;flex-direction:column;gap:14px;">
+      <div class="card-sub" style="font-size:13.5px;color:var(--muted);">
+        Gerçek İTÜ YZVM 404, Stanford CS236 (Deep Generative Models) ve CS224W (Machine Learning with Graphs) standartlarında hazırlanmış 14 klasik ispat ve hesaplama sorusu. Önce kağıt-kalemle çözmeyi dene, ardından ipucu ve tam çözümü aç.
+      </div>
+      ${CLASSIC_EXAMS.map((ex, i) => `
+        <div class="card">
+          <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
+            <span class="badge b-fuchsia">Soru ${i + 1}</span>
+            <span class="badge b-teal">Ünite ${ex.unit}</span>
+            <span class="badge b-amber">${ex.tag}</span>
+          </div>
+          <div style="font-size:15px;font-weight:600;color:#fff;margin-bottom:12px;">${ex.q}</div>
+          <details style="margin-bottom:8px;">
+            <summary style="cursor:pointer;font-size:13px;font-weight:600;color:var(--amber);">💡 İpucu Aç</summary>
+            <div class="box-trap" style="margin-top:8px;font-size:14px;">${ex.hint}</div>
+          </details>
+          <details>
+            <summary style="cursor:pointer;font-size:13px;font-weight:600;color:var(--emerald);">✅ Tam Yazılı Çözümü Göster</summary>
+            <div class="box-ex" style="margin-top:8px;font-size:14px;line-height:1.75;">${ex.sol}</div>
+          </details>
+        </div>
+      `).join('')}
+    </div>`;
+}
+
+// --- TAB 5: PRINTABLE A4 SUMMARY ---
+function renderCheat() {
+  return `
+    <div class="card">
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:16px;padding-bottom:12px;border-bottom:1px solid var(--border);">
+        <div>
+          <h2 style="font-size:20px;font-weight:800;color:#fff;">📄 Üretken YZ (VAE, Flow, GAN, Diffusion) &amp; GNN — A4 Özeti</h2>
+          <p style="font-size:12.5px;color:var(--muted);">Vize ve final öncesi tek sayfalık yazdırılabilir başvuru kartı.</p>
+        </div>
+        <button class="btn btn-fuchsia no-print" onclick="window.print()">🖨️ A4 Yazdır / PDF</button>
+      </div>
+
+      <div class="grid-2" style="margin-bottom:16px;">
+        <div class="box-def" style="margin:0;">
+          <div class="sec-label" style="color:var(--fuchsia-hi);">1. VAE, VQ-VAE &amp; Normalizing Flows</div>
+          <div style="font-size:13.5px;line-height:1.85;">
+            • ${M('\\ln p(x) = \\ELBO + D_{KL}(q_\\phi(z|x)\\|p_\\theta(z|x))')}<br>
+            • Reparam: ${M('z = \\mu + \\sigma\\odot\\epsilon')}; VQ-VAE: STE + Commitment Loss<br>
+            • Flow: ${M('\\ln p_X(x) = \\ln p_Z(f^{-1}(x)) + \\ln|\\det J_{f^{-1}}|')}<br>
+            • RealNVP: ${M('y_2 = x_2 e^{s(x_1)} + t(x_1) \\implies \\ln|\\det J| = \\sum s(x_1)')}
+          </div>
+        </div>
+        <div class="box-def" style="margin:0;">
+          <div class="sec-label" style="color:var(--fuchsia-hi);">2. GAN, WGAN-GP, Diffusion &amp; Flow Matching</div>
+          <div style="font-size:13.5px;line-height:1.85;">
+            • GAN: ${M('D^* = \\frac{p_r}{p_r+p_g}')} (JS-Diverjans); WGAN: 1-Lipschitz (${M('W_1')})<br>
+            • DDPM: ${M('x_t = \\sqrt{\\bar{\\alpha}_t}x_0 + \\sqrt{1-\\bar{\\alpha}_t}\\epsilon')}, ${M('||\\epsilon - \\epsilon_\\theta||^2')}<br>
+            • Score: ${M('\\nabla_{x_t}\\ln p(x_t) = -\\frac{1}{\\sqrt{1-\\bar{\\alpha}_t}}\\epsilon_\\theta')}<br>
+            • CFG: ${M('\\epsilon_\\emptyset + w(\\epsilon_c - \\epsilon_\\emptyset)')}; Flow Matching: ${M('v_\\theta \\approx x_1 - x_0')}
+          </div>
+        </div>
+        <div class="box-def" style="margin:0;">
+          <div class="sec-label" style="color:var(--fuchsia-hi);">3. Spektral &amp; Uzamsal GNN (GCN, SAGE, GAT)</div>
+          <div style="font-size:13.5px;line-height:1.85;">
+            • Laplasyen: ${M('L = D - A')} (${M('x^T L x = \\frac{1}{2}\\sum(x_i-x_j)^2 \\ge 0')})<br>
+            • GCN: ${M('H\' = \\sigma(\\tilde{D}^{-1/2}\\tilde{A}\\tilde{D}^{-1/2} H W)')} (${M('\\tilde{A} = A + I')})<br>
+            • GraphSAGE: Komşu örnekleme + Concat (İndüktif &amp; Ölçeklenebilir!)<br>
+            • GATv2: ${M('e_{ij} = \\mathbf{a}^T\\LeakyReLU(W[h_i\\Vert h_j])')} (Dinamik Attention!)
+          </div>
+        </div>
+        <div class="box-def" style="margin:0;">
+          <div class="sec-label" style="color:var(--fuchsia-hi);">4. WL İfade Gücü, Over-Smoothing &amp; EGNN</div>
+          <div style="font-size:13.5px;line-height:1.85;">
+            • GIN (1-WL maksimum güç): <strong>SUM</strong> + MLP (Mean/Max yetersiz!)<br>
+            • Over-Smoothing: ${M('E(H^{(L)}) \\to 0')} (Çözüm: Skip / APPNP / DropEdge)<br>
+            • EGNN: ${M('\\mathbf{x}_i\' = \\mathbf{x}_i + \\sum_j (\\mathbf{x}_i-\\mathbf{x}_j)\\phi_x(m_{ij})')} (E(3)-Eşdeğerli!)<br>
+            • AlphaFold 3: Pairformer + Doğrudan 3D Atomik Diffusion!
+          </div>
+        </div>
+      </div>
+
+      <div class="box-trap" style="margin:0;">
+        <div class="sec-label" style="color:var(--amber);">⚠️ En Sık Düşülen 8 GenAI &amp; GNN Tuzağı</div>
+        <ol style="padding-left:18px;font-size:13.5px;line-height:1.8;">
+          <li>VAE Encoder çıktısında ${M('\\sigma')} yerine <strong>${M('\\ln(\\sigma^2)')}</strong> üret (pozitiflik ve kararlılık için)!</li>
+          <li>WGAN-GP Critic ağında <strong>BatchNorm KULLANMA</strong> (Gradient Penalty'yi bozar; LayerNorm kullan!).</li>
+          <li>DDPM örneklemesinin en son adımında (${M('t = 1 \\to 0')}) ekstra gürültü ${M('\\sigma_1 z')} EKLEME!</li>
+          <li>CFG çıkarımda her adım için <strong>2 ileri geçiş</strong> (${M('\\emptyset')} ve ${M('c')}) gerektirir!</li>
+          <li>GCN'de self-loop (${M('A + I')}) eklenmezse düğüm kendi özelliklerini kaybeder!</li>
+          <li>Link Prediction eğitiminde test kenarlarını ${M('A')} matrisinden silmeyi unutmak <strong>Data Leakage</strong>'dir!</li>
+          <li>Laplasyen Pozisyon Kodlamasında (LapPE) özvektörlerin <strong>işaret belirsizliğini (${M('\\pm u_k')})</strong> unutma!</li>
+          <li>İlaç kimyasında kiraliteyi (sağ-el / sol-el) ayırt etmek için ${M('E(3)')} değil <strong>${M('SE(3)')}</strong> gerekir!</li>
+        </ol>
+      </div>
+    </div>`;
+}
+
+// ============================================================================
+// 8. MODULE MANAGER MODAL
+// ============================================================================
+function openModuleModal() { document.getElementById('moduleModal').classList.add('open'); }
+function closeModuleModal() { document.getElementById('moduleModal').classList.remove('open'); }
+function importModuleJSON() {
+  const txt = document.getElementById('jsonImportArea').value.trim();
+  if (!txt) { showToast('Lütfen geçerli bir JSON modül paketi yapıştır.'); return; }
+  try {
+    const parsed = JSON.parse(txt);
+    if (!parsed.title) throw new Error('title alanı eksik');
+    localStorage.setItem('omega_custom_module_' + Date.now(), txt);
+    showToast(`"${parsed.title}" modülü doğrulandı ve yerel depoya kaydedildi!`);
+    closeModuleModal();
+  } catch (err) {
+    showToast('Geçersiz JSON formatı: ' + err.message);
+  }
+}
+function exportCurrentSummary() {
+  const el = document.createElement('textarea');
+  el.value = JSON.stringify(state, null, 2);
+  document.body.appendChild(el);
+  el.select();
+  try { document.execCommand('copy'); showToast('Modül 13 ilerleme JSON verisi panoya kopyalandı!'); }
+  catch (e) { showToast('Kopyalama desteklenmedi.'); }
+  document.body.removeChild(el);
+}
+
+// ============================================================================
+// 9. BOOT
+// ============================================================================
+window.onload = function () {
+  updateHUD();
+  renderWorkspace();
+  window.addEventListener('resize', () => {
+    if (activeTab === 'labs') initActiveLab();
+  });
+};
+</script>
+</body>
+</html>

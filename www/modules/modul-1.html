@@ -1,0 +1,1939 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OMEGA Akademi — Modül 1: Lineer Cebir (İTÜ MAT 261E / MIT 18.06)</title>
+<style>
+  :root {
+    --bg: #080c16;
+    --bg2: #0d1322;
+    --card: #121a2e;
+    --elev: #18233d;
+    --border: #233152;
+    --border-hi: #344873;
+    --text: #e2e8f0;
+    --muted: #94a3b8;
+    --cyan: #38bdf8;
+    --emerald: #10b981;
+    --violet: #a78bfa;
+    --amber: #f59e0b;
+    --rose: #f43f5e;
+    --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    --font-mono: 'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Consolas, monospace;
+    --font-math: 'Cambria Math', 'STIX Two Math', Georgia, 'Times New Roman', serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    min-height: 100%;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-sans);
+    line-height: 1.6;
+    overflow-x: hidden;
+  }
+  body {
+    background-image:
+      radial-gradient(circle at 12% 6%, rgba(56,189,248,0.09) 0%, transparent 36%),
+      radial-gradient(circle at 88% 12%, rgba(167,139,250,0.09) 0%, transparent 38%),
+      radial-gradient(circle at 50% 94%, rgba(16,185,129,0.06) 0%, transparent 40%);
+  }
+
+  ::-webkit-scrollbar { width: 7px; height: 7px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: #1e293b; border-radius: 99px; }
+  ::-webkit-scrollbar-thumb:hover { background: #334155; }
+
+  /* Offline Crisp Math Rendering */
+  .m { font-family: var(--font-math); font-style: italic; color: #f8fafc; font-size: 1.05em; }
+  .m .op { font-style: normal; font-family: var(--font-math); }
+  .m sub, .m sup { font-size: 0.72em; line-height: 0; position: relative; vertical-align: baseline; font-style: normal; }
+  .m sup { top: -0.48em; }
+  .m sub { bottom: -0.24em; }
+  .m .sqrt { display: inline-flex; align-items: baseline; margin: 0 2px; }
+  .m .sqrt-rad { font-style: normal; font-size: 1.12em; line-height: 1; margin-right: 1px; }
+  .m .sqrt-in { border-top: 1.4px solid #cbd5e1; padding: 0 3px; line-height: 1.25; }
+  .mb { font-family: var(--font-math); font-weight: 700; font-style: normal; color: #f8fafc; }
+  .mono { font-family: var(--font-mono); }
+
+  .frac {
+    display: inline-flex; flex-direction: column; align-items: center;
+    vertical-align: middle; margin: 0 3px; font-size: 0.92em; line-height: 1.15;
+    font-family: var(--font-math); font-style: italic;
+  }
+  .frac > span:first-child { border-bottom: 1.4px solid #cbd5e1; padding: 0 4px 1px; }
+  .frac > span:last-child { padding: 1px 4px 0; }
+
+  .vec {
+    display: inline-flex; flex-direction: column; align-items: center;
+    vertical-align: middle; padding: 2px 6px; margin: 0 3px;
+    border-left: 1.8px solid #94a3b8; border-right: 1.8px solid #94a3b8;
+    border-radius: 5px; font-family: var(--font-math); font-size: 0.92em; line-height: 1.25;
+    color: #f8fafc;
+  }
+  .mat {
+    display: inline-grid; gap: 2px 10px; align-items: center; justify-items: center;
+    vertical-align: middle; padding: 4px 8px; margin: 2px 4px;
+    border-left: 2px solid #94a3b8; border-right: 2px solid #94a3b8;
+    border-radius: 6px; font-family: var(--font-math); font-size: 0.93em; line-height: 1.25;
+    color: #f8fafc; background: rgba(15, 23, 42, 0.45);
+  }
+
+  /* Top Navigation HUD */
+  .topbar {
+    position: sticky; top: 0; z-index: 40;
+    background: rgba(8, 12, 22, 0.92); backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+  }
+  .topbar-inner {
+    max-width: 1360px; margin: 0 auto; padding: 10px 18px;
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+  }
+  .brand { display: flex; align-items: center; gap: 11px; }
+  .logo {
+    width: 38px; height: 38px; border-radius: 11px; display: grid; place-items: center;
+    font-weight: 900; font-size: 19px; color: #06101c;
+    background: linear-gradient(135deg, var(--cyan), var(--violet), var(--emerald));
+    box-shadow: 0 4px 16px rgba(56,189,248,0.28);
+  }
+  .hud-group { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .pill {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 5px 10px; border-radius: 9px; font-size: 12px; font-weight: 600;
+    background: var(--card); border: 1px solid var(--border);
+  }
+
+  /* Buttons */
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    padding: 8px 14px; border-radius: 10px; border: 1px solid var(--border-hi);
+    background: var(--elev); color: var(--text); font-size: 12.5px; font-weight: 600;
+    cursor: pointer; transition: all 0.16s ease; font-family: inherit;
+  }
+  .btn:hover:not(:disabled) { border-color: var(--cyan); background: #203052; transform: translateY(-1px); }
+  .btn:disabled { opacity: 0.42; cursor: not-allowed; }
+  .btn-sm { padding: 5px 10px; font-size: 11.5px; border-radius: 8px; }
+  .btn-cyan { background: linear-gradient(135deg, #38bdf8, #0284c7); border-color: transparent; color: #04131f; font-weight: 700; }
+  .btn-emerald { background: linear-gradient(135deg, #10b981, #059669); border-color: transparent; color: #03170f; font-weight: 700; }
+  .btn-violet { background: linear-gradient(135deg, #a78bfa, #7c3aed); border-color: transparent; color: #fff; font-weight: 700; }
+  .btn-amber { background: linear-gradient(135deg, #f59e0b, #d97706); border-color: transparent; color: #190f02; font-weight: 700; }
+  .btn-rose { background: rgba(244,63,94,0.14); border-color: rgba(244,63,94,0.45); color: #fda4af; }
+
+  /* Workspace & Tabs */
+  .container { max-width: 1360px; margin: 0 auto; padding: 18px; }
+  .nav-tabs {
+    display: flex; flex-wrap: wrap; gap: 7px;
+    margin-bottom: 18px; padding-bottom: 12px; border-bottom: 1px solid var(--border);
+  }
+  .nav-tab {
+    padding: 9px 15px; border-radius: 11px; border: 1px solid var(--border);
+    background: var(--card); color: var(--muted); font-size: 13px; font-weight: 600;
+    cursor: pointer; transition: all 0.15s;
+  }
+  .nav-tab:hover { color: #fff; border-color: var(--border-hi); }
+  .nav-tab.active {
+    background: linear-gradient(135deg, rgba(56,189,248,0.18), rgba(167,139,250,0.14));
+    border-color: var(--cyan); color: #fff; box-shadow: 0 4px 16px rgba(56,189,248,0.12);
+  }
+
+  /* Cards & Grids */
+  .card {
+    background: rgba(18, 26, 46, 0.92); border: 1px solid var(--border);
+    border-radius: 16px; padding: 20px;
+  }
+  .card-sub {
+    background: var(--bg2); border: 1px solid var(--border);
+    border-radius: 12px; padding: 15px;
+  }
+  .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+
+  /* Textbook Layout */
+  .book-layout { display: grid; grid-template-columns: 280px minmax(0, 1fr); gap: 18px; align-items: start; }
+  .toc-panel { position: sticky; top: 74px; max-height: calc(100vh - 96px); overflow-y: auto; padding: 14px; }
+  .toc-unit {
+    font-size: 11px; font-weight: 800; color: var(--cyan); text-transform: uppercase;
+    letter-spacing: 0.04em; margin: 12px 0 5px; padding: 0 6px;
+  }
+  .toc-unit:first-of-type { margin-top: 4px; }
+  .toc-btn {
+    width: 100%; text-align: left; display: flex; align-items: center; justify-content: space-between; gap: 6px;
+    padding: 6px 9px; border-radius: 8px; border: 1px solid transparent;
+    background: transparent; color: var(--muted); font-size: 12px; cursor: pointer;
+    margin-bottom: 2px; transition: all 0.14s; font-family: inherit;
+  }
+  .toc-btn:hover { background: var(--elev); color: var(--text); }
+  .toc-btn.active {
+    background: rgba(56,189,248,0.16); border-color: rgba(56,189,248,0.45);
+    color: #fff; font-weight: 600;
+  }
+
+  /* Pedagogical Callout Boxes */
+  .sec-label {
+    font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em;
+    margin-bottom: 6px; display: flex; align-items: center; gap: 6px;
+  }
+  .box-def {
+    background: #070b14; border: 1px solid rgba(56,189,248,0.3); border-left: 4px solid var(--cyan);
+    border-radius: 12px; padding: 15px 17px; margin: 14px 0;
+  }
+  .box-proof {
+    background: rgba(167,139,250,0.07); border: 1px solid rgba(167,139,250,0.3); border-left: 4px solid var(--violet);
+    border-radius: 12px; padding: 15px 17px; margin: 14px 0;
+  }
+  .box-ex {
+    background: rgba(16,185,129,0.07); border: 1px solid rgba(16,185,129,0.3); border-left: 4px solid var(--emerald);
+    border-radius: 12px; padding: 15px 17px; margin: 14px 0;
+  }
+  .box-trap {
+    background: rgba(245,158,11,0.08); border: 1px solid rgba(245,158,11,0.38); border-left: 4px solid var(--amber);
+    border-radius: 12px; padding: 15px 17px; margin: 14px 0;
+  }
+  .svg-frame {
+    background: #060a13; border: 1px solid var(--border); border-radius: 14px;
+    padding: 14px; margin: 14px 0; text-align: center;
+  }
+  .svg-frame figcaption { font-size: 11.5px; color: var(--muted); margin-top: 8px; }
+
+  /* Badges */
+  .badge {
+    display: inline-flex; align-items: center; padding: 2px 9px;
+    border-radius: 99px; font-size: 11px; font-weight: 700;
+  }
+  .b-cyan { background: rgba(56,189,248,0.16); color: #7dd3fc; border: 1px solid rgba(56,189,248,0.35); }
+  .b-emerald { background: rgba(16,185,129,0.16); color: #6ee7b7; border: 1px solid rgba(16,185,129,0.35); }
+  .b-amber { background: rgba(245,158,11,0.16); color: #fcd34d; border: 1px solid rgba(245,158,11,0.35); }
+  .b-rose { background: rgba(244,63,94,0.16); color: #fda4af; border: 1px solid rgba(244,63,94,0.35); }
+  .b-violet { background: rgba(167,139,250,0.16); color: #ddd6fe; border: 1px solid rgba(167,139,250,0.35); }
+
+  /* Quiz Options */
+  .opt-btn {
+    width: 100%; text-align: left; padding: 13px 15px; border-radius: 11px;
+    border: 1px solid var(--border-hi); background: var(--bg2); color: var(--text);
+    font-size: 14px; cursor: pointer; transition: all 0.15s;
+    display: flex; align-items: center; gap: 10px; font-family: inherit;
+  }
+  .opt-btn:hover:not(:disabled) { border-color: var(--cyan); background: var(--elev); }
+  .opt-btn.correct { border-color: var(--emerald); background: rgba(16,185,129,0.18); color: #d1fae5; font-weight: 700; }
+  .opt-btn.wrong { border-color: var(--rose); background: rgba(244,63,94,0.18); color: #ffe4e6; }
+
+  /* Canvas & Controls */
+  .lab-canvas {
+    width: 100%; height: 340px; background: #050811; border: 1px solid var(--border-hi);
+    border-radius: 14px; display: block; touch-action: none;
+  }
+  .slider-row { margin-bottom: 11px; font-size: 12.5px; }
+  .slider-row label { display: flex; justify-content: space-between; color: var(--muted); margin-bottom: 3px; }
+  .slider-row b { color: #fff; font-family: var(--font-mono); }
+  input[type="range"] { width: 100%; accent-color: var(--cyan); cursor: pointer; }
+  input[type="number"], input[type="text"], textarea, select {
+    background: var(--bg); border: 1px solid var(--border-hi); color: #fff;
+    border-radius: 8px; padding: 6px 9px; font-family: var(--font-mono); font-size: 13px; outline: none;
+  }
+  input[type="number"]:focus, input[type="text"]:focus, textarea:focus, select:focus { border-color: var(--cyan); }
+
+  /* Modal & Toast */
+  .modal-bg {
+    position: fixed; inset: 0; z-index: 60; background: rgba(4,7,14,0.82); backdrop-filter: blur(6px);
+    display: none; align-items: center; justify-content: center; padding: 16px;
+  }
+  .modal-bg.open { display: flex; }
+  .modal-box {
+    width: 100%; max-width: 760px; max-height: 88vh; overflow-y: auto;
+    background: var(--card); border: 1px solid var(--border-hi); border-radius: 16px; padding: 22px;
+  }
+  .toast {
+    position: fixed; bottom: 20px; right: 20px; z-index: 90;
+    background: #0f172a; border: 1px solid var(--cyan); color: #fff;
+    padding: 11px 16px; border-radius: 12px; font-size: 13px; font-weight: 600;
+    box-shadow: 0 12px 30px rgba(0,0,0,0.55); transform: translateY(100px); opacity: 0;
+    transition: all 0.25s; pointer-events: none;
+  }
+  .toast.show { transform: translateY(0); opacity: 1; }
+
+  @media (max-width: 980px) {
+    .book-layout { grid-template-columns: 1fr; }
+    .toc-panel { position: static; max-height: 230px; }
+    .grid-2, .grid-3 { grid-template-columns: 1fr; }
+  }
+  @media print {
+    body { background: #fff !important; color: #000 !important; }
+    .topbar, .nav-tabs, .no-print { display: none !important; }
+    .card, .card-sub, .box-def, .box-trap, .box-ex {
+      background: #fff !important; color: #000 !important;
+      border-color: #999 !important; box-shadow: none !important;
+    }
+    .m, .mb, .vec, .mat { color: #000 !important; border-color: #000 !important; background: transparent !important; }
+    .m .sqrt-in, .frac > span:first-child { border-color: #000 !important; }
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <div class="logo">Ω</div>
+      <div>
+        <div style="font-weight:800;font-size:15px;color:#fff;letter-spacing:-0.01em;">
+          OMEGA Akademi <span style="color:var(--cyan);">• Modül 1: Lineer Cebir</span>
+        </div>
+        <div style="font-size:11px;color:var(--muted);">Sıfırdan İTÜ MAT 261E &amp; MIT 18.06 Seviyesine • %100 Çevrimdışı</div>
+      </div>
+    </div>
+    <div class="hud-group">
+      <button class="btn btn-sm btn-violet" onclick="openModuleModal()">📦 Modül Yöneticisi</button>
+      <div class="pill"><span style="color:var(--amber);">⚡</span><span class="mono" id="hudXP">0 XP</span><span style="color:var(--muted);">|</span><span id="hudLvl" style="color:var(--violet);">Lv. 1</span></div>
+      <div class="pill" title="Doğru Serisi">🔥 <span class="mono" id="hudStreak" style="color:var(--amber);">0</span></div>
+      <div class="pill"><span style="color:var(--muted);">Çözülen:</span> <span class="mono" id="hudSolved">0</span> (<span class="mono" id="hudAcc" style="color:var(--emerald);">0%</span>)</div>
+      <button class="btn btn-sm btn-rose" id="resetBtn" onclick="confirmReset()">Sıfırla</button>
+    </div>
+  </div>
+</header>
+
+<main class="container">
+  <nav class="nav-tabs">
+    <button class="nav-tab active" data-tab="book" onclick="switchTab('book')">📖 1. Ders Kitabı (7 Ünite • 28 Sayfa)</button>
+    <button class="nav-tab" data-tab="labs" onclick="switchTab('labs')">🔬 2. İnteraktif Lablar (5 Simülasyon)</button>
+    <button class="nav-tab" data-tab="quiz" onclick="switchTab('quiz')">🎯 3. Sıralı Soru Bankası (Kolay → Zor)</button>
+    <button class="nav-tab" data-tab="classic" onclick="switchTab('classic')">✍️ 4. Klasik Vize/Final Arşivi (14 Soru)</button>
+    <button class="nav-tab" data-tab="cheat" onclick="switchTab('cheat')">📄 5. A4 Teorem &amp; Tuzak Özeti</button>
+  </nav>
+
+  <section id="workspace"></section>
+</main>
+
+<!-- MODULE MANAGER MODAL -->
+<div id="moduleModal" class="modal-bg" onclick="if(event.target===this) closeModuleModal()">
+  <div class="modal-box">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;padding-bottom:10px;border-bottom:1px solid var(--border);">
+      <h2 style="font-size:18px;font-weight:800;color:#fff;">📦 OMEGA Modüler Ders Motoru</h2>
+      <button class="btn btn-sm" onclick="closeModuleModal()">✕ Kapat</button>
+    </div>
+    <p style="font-size:13.5px;color:var(--muted);margin-bottom:14px;">
+      Her dersi tek bir yüzeysel dosyaya sıkıştırmak yerine, tüm derinliği tek derse ayıran modüler mimari kullanıyoruz. İleride üreteceğimiz diğer ders paketlerini (JSON) buraya aktarabilir veya ayrı modüller olarak açabilirsin.
+    </p>
+    <div class="grid-2" style="margin-bottom:16px;">
+      <div class="card-sub" style="border-color:var(--emerald);">
+        <span class="badge b-emerald" style="margin-bottom:6px;">✓ AKTİF MODÜL</span>
+        <div style="font-weight:700;color:#fff;">Modül 1: Lineer Cebir</div>
+        <div style="font-size:12px;color:var(--muted);">28 Özgün Sayfa • 5 Canvas Labı • 14 Klasik Soru</div>
+      </div>
+      <div class="card-sub">
+        <span class="badge b-violet" style="margin-bottom:6px;">SIRADAKİ MODÜLLER</span>
+        <div style="font-size:12.5px;color:var(--text);">• Modül 2: Kuantum Fiziği<br>• Modül 3: Diferansiyel Denklemler<br>• Modül 4: Soyut Cebir &amp; Tensör Analizi</div>
+      </div>
+    </div>
+    <div class="card-sub">
+      <div class="sec-label" style="color:var(--cyan);">JSON Modül İçe Aktar (İleri Kullanım)</div>
+      <textarea id="jsonImportArea" rows="4" style="width:100%;margin-bottom:10px;" placeholder='{"title":"Yeni Ders Modülü","units":[...]}'></textarea>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="btn btn-cyan btn-sm" onclick="importModuleJSON()">Modülü Doğrula &amp; Kaydet</button>
+        <button class="btn btn-sm" onclick="exportCurrentSummary()">Aktif İlerlemeyi Kopyala</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script>
+// ============================================================================
+// 1. OFFLINE LATEX-TO-HTML MATH ENGINE (ZERO RAW LATEX LEAKS)
+// ============================================================================
+const TEX_SYMS = {
+  '\\alpha':'α','\\beta':'β','\\gamma':'γ','\\delta':'δ','\\epsilon':'ε','\\varepsilon':'ε',
+  '\\zeta':'ζ','\\eta':'η','\\theta':'θ','\\iota':'ι','\\kappa':'κ','\\lambda':'λ',
+  '\\mu':'μ','\\nu':'ν','\\xi':'ξ','\\pi':'π','\\rho':'ρ','\\sigma':'σ',
+  '\\tau':'τ','\\upsilon':'υ','\\phi':'φ','\\varphi':'φ','\\chi':'χ','\\psi':'ψ','\\omega':'ω',
+  '\\Gamma':'Γ','\\Delta':'Δ','\\Theta':'Θ','\\Lambda':'Λ','\\Xi':'Ξ','\\Pi':'Π',
+  '\\Sigma':'Σ','\\Phi':'Φ','\\Psi':'Ψ','\\Omega':'Ω','\\hbar':'ℏ',
+  '\\iff':' ⇔ ','\\implies':' ⇒ ','\\to':' → ','\\rightarrow':' → ','\\leftarrow':' ← ','\\leftrightarrow':' ↔ ',
+  '\\le':' ≤ ','\\leq':' ≤ ','\\ge':' ≥ ','\\geq':' ≥ ','\\neq':' ≠ ','\\approx':' ≈ ','\\equiv':' ≡ ',
+  '\\perp':' ⊥ ','\\pm':' ± ','\\mp':' ∓ ','\\infty':'∞','\\partial':'∂','\\nabla':'∇',
+  '\\in':' ∈ ','\\notin':' ∉ ','\\subset':' ⊂ ','\\subseteq':' ⊆ ','\\cup':' ∪ ','\\cap':' ∩ ',
+  '\\setminus':' ∖ ','\\emptyset':'∅','\\forall':'∀','\\exists':'∃',
+  '\\cdot':'·','\\times':'×','\\dots':'…','\\cdots':'⋯','\\ldots':'…','\\mid':' ∣ ',
+  '\\sum':'∑','\\prod':'∏','\\int':'∫',
+  '\\quad':'&emsp;','\\qquad':'&emsp;&emsp;',
+  '\\det':'<span class="op">det</span>','\\dim':'<span class="op">dim</span>',
+  '\\rank':'<span class="op">rank</span>','\\tr':'<span class="op">tr</span>',
+  '\\cos':'<span class="op">cos</span>','\\sin':'<span class="op">sin</span>','\\tan':'<span class="op">tan</span>',
+  '\\log':'<span class="op">log</span>','\\ln':'<span class="op">ln</span>','\\exp':'<span class="op">exp</span>',
+  '\\lim':'<span class="op">lim</span>','\\max':'<span class="op">max</span>','\\min':'<span class="op">min</span>',
+  '\\arg':'<span class="op">arg</span>'
+};
+const BB_MAP = { R:'ℝ', C:'ℂ', Z:'ℤ', N:'ℕ', Q:'ℚ', F:'𝔽' };
+
+function readBraceGroup(str, openIdx) {
+  if (str[openIdx] !== '{') return null;
+  let depth = 0;
+  for (let i = openIdx; i < str.length; i++) {
+    if (str[i] === '{') depth++;
+    else if (str[i] === '}') {
+      depth--;
+      if (depth === 0) return { content: str.slice(openIdx + 1, i), end: i + 1 };
+    }
+  }
+  return null;
+}
+function replaceTex1(str, cmd, renderFn) {
+  let out = str, idx;
+  while ((idx = out.indexOf(cmd + '{')) !== -1) {
+    const g = readBraceGroup(out, idx + cmd.length);
+    if (!g) break;
+    out = out.slice(0, idx) + renderFn(g.content) + out.slice(g.end);
+  }
+  return out;
+}
+function replaceTex2(str, cmd, renderFn) {
+  let out = str, idx;
+  while ((idx = out.indexOf(cmd + '{')) !== -1) {
+    const g1 = readBraceGroup(out, idx + cmd.length);
+    if (!g1) break;
+    let next = g1.end;
+    while (out[next] === ' ') next++;
+    const g2 = readBraceGroup(out, next);
+    if (!g2) break;
+    out = out.slice(0, idx) + renderFn(g1.content, g2.content) + out.slice(g2.end);
+  }
+  return out;
+}
+function replaceScriptGroup(str, sym, tag) {
+  let out = str, idx;
+  while ((idx = out.indexOf(sym + '{')) !== -1) {
+    const g = readBraceGroup(out, idx + 1);
+    if (!g) break;
+    out = out.slice(0, idx) + `<${tag}>${renderMathTex(g.content)}</${tag}>` + out.slice(g.end);
+  }
+  return out;
+}
+function renderMathTex(raw) {
+  let s = String(raw == null ? '' : raw);
+  s = s.replace(/\\\{/g, '&#123;').replace(/\\\}/g, '&#125;');
+  s = s.replace(/\bSpan\b/g, '<span class="op">Span</span>');
+  s = s.replace(/\bProj\b/g, '<span class="op">Proj</span>');
+  s = s.replace(/\bNull\b/g, '<span class="op">Null</span>');
+  s = s.replace(/\bCol\b/g, '<span class="op">Col</span>');
+  s = replaceTex2(s, '\\frac', (a, b) => `<span class="frac"><span>${renderMathTex(a)}</span><span>${renderMathTex(b)}</span></span>`);
+  s = replaceTex1(s, '\\sqrt', a => `<span class="sqrt"><span class="sqrt-rad">√</span><span class="sqrt-in">${renderMathTex(a)}</span></span>`);
+  s = replaceTex1(s, '\\text', a => `<span class="op">${a}</span>`);
+  s = replaceTex1(s, '\\mathbb', a => `<span class="op">${BB_MAP[a.trim()] || a}</span>`);
+  s = replaceTex1(s, '\\hat', a => `${renderMathTex(a)}&#770;`);
+  s = replaceTex1(s, '\\bar', a => `${renderMathTex(a)}&#772;`);
+  s = replaceTex1(s, '\\vec', a => `${renderMathTex(a)}&#8407;`);
+  s = replaceTex1(s, '\\tilde', a => `${renderMathTex(a)}&#771;`);
+  s = replaceScriptGroup(s, '^', 'sup');
+  s = replaceScriptGroup(s, '_', 'sub');
+  s = s.replace(/\\[a-zA-Z]+/g, m => (Object.prototype.hasOwnProperty.call(TEX_SYMS, m) ? TEX_SYMS[m] : m.slice(1)));
+  s = s.replace(/\\,/g, '&thinsp;').replace(/\\;/g, '&nbsp;').replace(/\\ /g, '&nbsp;').replace(/\\!/g, '');
+  s = s.replace(/\|\|/g, '‖');
+  s = s.replace(/\^([A-Za-z0-9α-ωΑ-Ω∞±\*+])/g, '<sup>$1</sup>');
+  s = s.replace(/_([A-Za-z0-9α-ωΑ-Ω])/g, '<sub>$1</sub>');
+  return s;
+}
+const M = s => `<span class="m">${renderMathTex(s)}</span>`;
+const FR = (a, b) => `<span class="frac"><span>${renderMathTex(a)}</span><span>${renderMathTex(b)}</span></span>`;
+const VEC = arr => `<span class="vec">${arr.map(x => `<span>${renderMathTex(x)}</span>`).join('')}</span>`;
+const MAT = rows => `<span class="mat" style="grid-template-columns:repeat(${rows[0].length},auto)">${rows.flat().map(x => `<span>${renderMathTex(x)}</span>`).join('')}</span>`;
+
+// ============================================================================
+// 2. STATE, STORAGE & UTILITIES
+// ============================================================================
+const STORE_KEY = 'omega_la_module1_v4';
+let state = loadState();
+let activeTab = 'book';
+let currentPage = 0; // 0..27
+let activeLab = 'transform';
+let resetArmed = false;
+
+let quiz = {
+  active: false, mode: 'unit', unitIdx: 0, questions: [], idx: 0,
+  correct: 0, answered: false, chosen: -1, showHint: false, finished: false,
+  timerSec: 0, timerId: null
+};
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORE_KEY);
+    if (raw) return JSON.parse(raw);
+  } catch (e) {}
+  return { xp: 0, streak: 0, solved: 0, correct: 0, readPages: {}, microDone: {}, missed: [] };
+}
+function saveState() {
+  try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (e) {}
+}
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(window._tId);
+  window._tId = setTimeout(() => t.classList.remove('show'), 2500);
+}
+function updateHUD() {
+  const lvl = Math.floor(state.xp / 250) + 1;
+  const acc = state.solved > 0 ? Math.round((state.correct / state.solved) * 100) : 0;
+  document.getElementById('hudXP').textContent = state.xp + ' XP';
+  document.getElementById('hudLvl').textContent = 'Lv. ' + lvl;
+  document.getElementById('hudStreak').textContent = state.streak;
+  document.getElementById('hudSolved').textContent = state.solved;
+  document.getElementById('hudAcc').textContent = acc + '%';
+}
+function confirmReset() {
+  const btn = document.getElementById('resetBtn');
+  if (!resetArmed) {
+    resetArmed = true;
+    btn.textContent = 'Emin misin? (Tıkla)';
+    setTimeout(() => { resetArmed = false; btn.textContent = 'Sıfırla'; }, 3500);
+    return;
+  }
+  resetArmed = false;
+  btn.textContent = 'Sıfırla';
+  stopTimer();
+  state = { xp: 0, streak: 0, solved: 0, correct: 0, readPages: {}, microDone: {}, missed: [] };
+  saveState(); updateHUD(); renderWorkspace();
+  showToast('Tüm ilerleme ve istatistikler sıfırlandı.');
+}
+function stopTimer() {
+  if (quiz.timerId) { clearInterval(quiz.timerId); quiz.timerId = null; }
+}
+const rInt = (a, b) => Math.floor(Math.random() * (b - a + 1)) + a;
+const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+const shuffle = arr => {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+};
+
+// ============================================================================
+// 3. SVG DIAGRAMS FOR TEXTBOOK
+// ============================================================================
+function getSVG(kind) {
+  const wrap = (inner, cap) => `<figure class="svg-frame"><svg viewBox="0 0 420 175" style="width:100%;max-width:460px;height:auto;">${inner}</svg><figcaption>${cap}</figcaption></figure>`;
+  switch (kind) {
+    case 'vec_comb':
+      return wrap(`
+        <defs>
+          <marker id="aC" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L6,3 z" fill="#38bdf8"/></marker>
+          <marker id="aV" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L6,3 z" fill="#a78bfa"/></marker>
+          <marker id="aE" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L6,3 z" fill="#10b981"/></marker>
+        </defs>
+        <line x1="30" y1="145" x2="395" y2="145" stroke="#334155" stroke-width="1.5"/>
+        <line x1="65" y1="15" x2="65" y2="160" stroke="#334155" stroke-width="1.5"/>
+        <polygon points="65,145 205,125 325,40 185,60" fill="rgba(56,189,248,0.11)" stroke="#475569" stroke-dasharray="4,3"/>
+        <line x1="65" y1="145" x2="205" y2="125" stroke="#38bdf8" stroke-width="3" marker-end="url(#aC)"/>
+        <line x1="65" y1="145" x2="185" y2="60" stroke="#a78bfa" stroke-width="3" marker-end="url(#aV)"/>
+        <line x1="65" y1="145" x2="325" y2="40" stroke="#10b981" stroke-width="3" marker-end="url(#aE)"/>
+        <text x="155" y="142" fill="#38bdf8" font-size="12" font-family="Georgia">c·v</text>
+        <text x="108" y="88" fill="#a78bfa" font-size="12" font-family="Georgia">d·w</text>
+        <text x="278" y="34" fill="#10b981" font-size="13" font-family="Georgia" font-weight="bold">c·v + d·w</text>
+      `, 'Şekil 1: Paralelkenar kuralı ile lineer kombinasyon (c·v + d·w).');
+    case 'dot_angle':
+      return wrap(`
+        <line x1="40" y1="145" x2="380" y2="145" stroke="#334155" stroke-width="1.5"/>
+        <line x1="70" y1="20" x2="70" y2="160" stroke="#334155" stroke-width="1.5"/>
+        <line x1="70" y1="145" x2="290" y2="125" stroke="#38bdf8" stroke-width="3"/>
+        <line x1="70" y1="145" x2="220" y2="38" stroke="#a78bfa" stroke-width="3"/>
+        <line x1="220" y1="38" x2="211" y2="132" stroke="#f59e0b" stroke-width="2" stroke-dasharray="4,3"/>
+        <path d="M 122 140 A 52 52 0 0 0 112 115" fill="none" stroke="#10b981" stroke-width="2"/>
+        <text x="132" y="128" fill="#10b981" font-size="13" font-family="Georgia">θ</text>
+        <text x="230" y="42" fill="#a78bfa" font-size="13" font-family="Georgia">u</text>
+        <text x="298" y="128" fill="#38bdf8" font-size="13" font-family="Georgia">v</text>
+        <text x="225" y="90" fill="#f59e0b" font-size="11" font-family="Inter">Dik İzdüşüm</text>
+      `, 'Şekil 2: İç çarpım (u·v = ‖u‖‖v‖cos θ) ve dik izdüşüm geometrisi.');
+    case 'four_subspaces':
+      return wrap(`
+        <rect x="20" y="18" width="155" height="62" rx="10" fill="rgba(56,189,248,0.16)" stroke="#38bdf8" stroke-width="2"/>
+        <text x="42" y="44" fill="#fff" font-size="12" font-weight="bold">Satır Uzayı C(Aᵀ)</text>
+        <text x="58" y="64" fill="#7dd3fc" font-size="11" font-family="monospace">boyut = r</text>
+        <rect x="20" y="92" width="155" height="62" rx="10" fill="rgba(245,158,11,0.14)" stroke="#f59e0b" stroke-width="2"/>
+        <text x="44" y="118" fill="#fff" font-size="12" font-weight="bold">Sıfır Uzayı N(A)</text>
+        <text x="50" y="138" fill="#fcd34d" font-size="11" font-family="monospace">boyut = n - r</text>
+        <text x="90" y="90" fill="#10b981" font-size="12" font-weight="bold">⊥</text>
+        <rect x="245" y="18" width="155" height="62" rx="10" fill="rgba(16,185,129,0.16)" stroke="#10b981" stroke-width="2"/>
+        <text x="266" y="44" fill="#fff" font-size="12" font-weight="bold">Sütun Uzayı C(A)</text>
+        <text x="284" y="64" fill="#6ee7b7" font-size="11" font-family="monospace">boyut = r</text>
+        <rect x="245" y="92" width="155" height="62" rx="10" fill="rgba(167,139,250,0.16)" stroke="#a78bfa" stroke-width="2"/>
+        <text x="260" y="118" fill="#fff" font-size="12" font-weight="bold">Sol Sıfır N(Aᵀ)</text>
+        <text x="275" y="138" fill="#ddd6fe" font-size="11" font-family="monospace">boyut = m - r</text>
+        <text x="315" y="90" fill="#10b981" font-size="12" font-weight="bold">⊥</text>
+        <line x1="175" y1="49" x2="245" y2="49" stroke="#38bdf8" stroke-width="2.5"/>
+        <text x="193" y="42" fill="#38bdf8" font-size="11" font-family="Georgia">A (1-1)</text>
+        <line x1="175" y1="123" x2="245" y2="75" stroke="#f59e0b" stroke-width="1.8" stroke-dasharray="4,3"/>
+        <text x="188" y="118" fill="#f59e0b" font-size="11" font-family="Georgia">Ax = 0</text>
+      `, 'Şekil 3: Gilbert Strang’ın 4 Temel Alt Uzay Büyük Resmi (ℝⁿ → ℝᵐ).');
+    case 'proj_ls':
+      return wrap(`
+        <polygon points="40,145 310,145 375,95 105,95" fill="rgba(56,189,248,0.14)" stroke="#38bdf8" stroke-width="1.8"/>
+        <text x="295" y="136" fill="#7dd3fc" font-size="12" font-family="Georgia">C(A)</text>
+        <line x1="130" y1="128" x2="255" y2="30" stroke="#a78bfa" stroke-width="3"/>
+        <line x1="130" y1="128" x2="255" y2="118" stroke="#10b981" stroke-width="3"/>
+        <line x1="255" y1="118" x2="255" y2="30" stroke="#f43f5e" stroke-width="2.5" stroke-dasharray="5,3"/>
+        <rect x="243" y="106" width="12" height="12" fill="none" stroke="#f43f5e" stroke-width="1.5"/>
+        <text x="175" y="70" fill="#a78bfa" font-size="13" font-family="Georgia">b</text>
+        <text x="188" y="138" fill="#10b981" font-size="12" font-family="Georgia">p = Ax̂</text>
+        <text x="264" y="74" fill="#f43f5e" font-size="12" font-family="Georgia">e = b - Ax̂ ⊥ C(A)</text>
+      `, 'Şekil 4: En Küçük Kareler — hata vektörü e, sütun uzayı C(A)’ya diktir.');
+    case 'det_area':
+      return wrap(`
+        <rect x="35" y="45" width="85" height="85" fill="rgba(56,189,248,0.15)" stroke="#38bdf8" stroke-width="2"/>
+        <text x="53" y="92" fill="#e2e8f0" font-size="12" font-family="monospace">Alan = 1</text>
+        <text x="148" y="94" fill="#94a3b8" font-size="22">→ A →</text>
+        <polygon points="225,138 320,122 365,36 270,52" fill="rgba(167,139,250,0.22)" stroke="#a78bfa" stroke-width="2.2"/>
+        <text x="255" y="94" fill="#fff" font-size="12" font-family="monospace">Alan = |det(A)|</text>
+      `, 'Şekil 5: Determinant, doğrusal dönüşümün alan/hacim ölçekleme katsayısıdır.');
+    case 'eigen_svd':
+      return wrap(`
+        <circle cx="95" cy="88" r="52" fill="rgba(56,189,248,0.1)" stroke="#38bdf8" stroke-width="2"/>
+        <line x1="95" y1="88" x2="147" y2="88" stroke="#10b981" stroke-width="2.5"/>
+        <line x1="95" y1="88" x2="95" y2="36" stroke="#f59e0b" stroke-width="2.5"/>
+        <text x="122" y="102" fill="#10b981" font-size="11">v₁</text>
+        <text x="78" y="54" fill="#f59e0b" font-size="11">v₂</text>
+        <text x="172" y="92" fill="#94a3b8" font-size="18">A = UΣVᵀ →</text>
+        <g transform="translate(325,88) rotate(-22)">
+          <ellipse cx="0" cy="0" rx="72" ry="30" fill="rgba(167,139,250,0.16)" stroke="#a78bfa" stroke-width="2.2"/>
+          <line x1="0" y1="0" x2="72" y2="0" stroke="#10b981" stroke-width="2.5"/>
+          <line x1="0" y1="0" x2="0" y2="-30" stroke="#f59e0b" stroke-width="2.5"/>
+        </g>
+        <text x="355" y="64" fill="#10b981" font-size="11">σ₁u₁</text>
+        <text x="302" y="52" fill="#f59e0b" font-size="11">σ₂u₂</text>
+      `, 'Şekil 6: SVD Geometrisi — dik v₁,v₂ vektörleri dik σ₁u₁, σ₂u₂ elips eksenlerine dönüşür.');
+    default:
+      return '';
+  }
+}
+
+// ============================================================================
+// 4. TEXTBOOK DATA: 7 UNITS x 4 PAGES = 28 ORIGINAL PAGES
+// ============================================================================
+const UNITS = [
+  'Ünite 1: Vektörler & İç Çarpım',
+  'Ünite 2: Gauss Eliminasyonu & LU',
+  'Ünite 3: Vektör Uzayları & 4 Alt Uzay',
+  'Ünite 4: Diklik, İzdüşüm & Least Squares',
+  'Ünite 5: Determinantlar & Hacim',
+  'Ünite 6: Özdeğerler & Spektral Teorem',
+  'Ünite 7: SVD & Yapay Zeka Köprüsü'
+];
+
+const PAGES = [
+  // UNIT 1 (0..3)
+  {
+    u:0, title:'1. Vektörler, Lineer Kombinasyon ve Span', svg:'vec_comb',
+    intuition:`Lisede vektörü yalnızca "yönlü doğru parçası" olarak gördün. İTÜ ve MIT mühendisliğinde bir vektör ${M('v \\in \\mathbb{R}^n')}, n adet sayıdan oluşan bir veri kaydıdır (bir piksel sütunu, bir hisse senedi serisi ya da bir LLM kelime embedding'i). Lineer cebirin tüm binası sadece <strong>iki temel işlem</strong> üzerine kuruludur: vektör toplama (${M('v + w')}) ve skalerle çarpma (${M('c \\cdot v')}). Bu ikisinin birleşimi olan ${M('c v + d w')} ifadesine <strong>lineer kombinasyon</strong> denir.`,
+    def:`${M('v, w \\in \\mathbb{R}^n')} ve ${M('c, d \\in \\mathbb{R}')} için lineer kombinasyon: ${M('c v + d w')}.<br>Tüm olası ${M('c, d')} seçimleriyle ulaşılabilen noktalar kümesine <strong>germe (Span)</strong> denir: ${M('Span\\{v, w\\} = \\{ c v + d w \\mid c, d \\in \\mathbb{R} \\}')}.`,
+    proof:`Eğer ${M('v')} ve ${M('w')} aynı doğru üzerinde değilse (biri diğerinin katı değilse), ${M('Span\\{v, w\\} = \\mathbb{R}^2')} tüm düzlemi doldurur. Aynı doğru üzerindeyseler (ör. ${M('w = 2v')}), kombinasyonlar yalnızca o doğru üzerinde sıkışıp kalır.`,
+    example:`${M('v = ')} ${VEC([1, 2])} ve ${M('w = ')} ${VEC([3, -1])} olsun. ${M('2v - w = ')} ${VEC([2, 4])} − ${VEC([3, -1])} = ${VEC([-1, 5])}.`,
+    trap:`${M('Span\\{v, w\\}')} kümesi her zaman sıfır vektörünü (${M('0 = 0\\cdot v + 0\\cdot w')}) içerir! Bir altküme orijinden geçmiyorsa asla bir Span olamaz.`,
+    microQ:`${M('v = (1, 2)')} ve ${M('w = (2, 4)')} vektörlerinin ${M('Span\\{v, w\\}')} kümesi geometrik olarak nedir?`,
+    microOpts:['Tüm ℝ² düzlemi','Orijinden geçen bir doğru','Yalnızca tek bir nokta','ℝ³ uzayı'], microAns:1
+  },
+  {
+    u:0, title:'2. Norm (Uzunluk), Birim Vektör ve Cauchy-Schwarz', svg:'dot_angle',
+    intuition:`Bir vektörün büyüklüğünü (Öklid uzunluğunu) Pisagor teoreminin n-boyutlu genellemesi olan <strong>L₂ normu</strong> ile ölçeriz. Vektörü kendi uzunluğuna böldüğümüzde sadece yönünü koruyan, boyu 1 olan <strong>birim vektör</strong> (${M('\\hat{u}')}) elde ederiz.`,
+    def:`Öklid Normu: ${M('||v|| = \\sqrt{v_1^2 + v_2^2 + \\dots + v_n^2} = \\sqrt{v \\cdot v}')}.<br>Birim Vektör: ${M('\\hat{u} = \\frac{v}{||v||}')} (${M('v \\neq 0')}).<br><strong>Cauchy-Schwarz Eşitsizliği:</strong> ${M('|u \\cdot v| \\le ||u|| \\, ||v||')}.`,
+    proof:`Her ${M('t \\in \\mathbb{R}')} için ${M('0 \\le ||u - t v||^2 = ||u||^2 - 2t(u\\cdot v) + t^2||v||^2')}. Bu t'ye bağlı ikinci derece polinom asla negatif olamayacağından diskriminantı ${M('\\Delta \\le 0')} olmalıdır: ${M('4(u\\cdot v)^2 - 4||u||^2||v||^2 \\le 0 \\implies |u\\cdot v| \\le ||u||\\,||v||')}.`,
+    example:`${M('v = (3, -4, 0)')} için ${M('||v|| = \\sqrt{9 + 16 + 0} = 5')}. Birim vektör: ${M('\\hat{u} = (\\frac{3}{5}, -\\frac{4}{5}, 0)')}.`,
+    trap:`Cauchy-Schwarz'da eşitlik (${M('|u\\cdot v| = ||u||\\,||v||')}) yalnızca biri diğerinin skaler katı olduğunda (veya biri sıfır vektör olduğunda) sağlanır!`,
+    microQ:`${M('||u|| = 3')} ve ${M('||v|| = 4')} ise ${M('u \\cdot v')} iç çarpımının alabileceği EN BÜYÜK değer kaçtır?`,
+    microOpts:['7','12','25','5'], microAns:1
+  },
+  {
+    u:0, title:'3. İç Çarpım (Dot Product), Açı ve Diklik', svg:'dot_angle',
+    intuition:`İç çarpım iki vektörden tek bir <strong>skaler sayı</strong> üretir ve bu sayı iki vektörün birbirine ne kadar "aynı yönde" olduğunu söyler. NLP'deki Cosine Similarity (anlamsal benzerlik) doğrudan bu açı formülüdür.`,
+    def:`${M('u \\cdot v = u^T v = \\sum_{i=1}^n u_i v_i = ||u||\\,||v||\\cos\\theta')}.<br>Açı Formülü: ${M('\\cos\\theta = \\frac{u \\cdot v}{||u||\\,||v||}')}.<br><strong>Diklik (Orthogonality):</strong> ${M('u \\perp v \\iff u \\cdot v = 0')}.`,
+    proof:`Üçgenin kenarları ${M('u, v')} ve ${M('u - v')} olsun. Kosinüs teoremi: ${M('||u-v||^2 = ||u||^2 + ||v||^2 - 2||u||\\,||v||\\cos\\theta')}. Sol tarafı ${M('(u-v)\\cdot(u-v) = ||u||^2 - 2(u\\cdot v) + ||v||^2')} şeklinde açıp karşılaştırınca ${M('u\\cdot v = ||u||\\,||v||\\cos\\theta')} bulunur.`,
+    example:`${M('u = (2, -3, 1)')} ve ${M('v = (3, 2, 0)')} için ${M('u\\cdot v = 6 - 6 + 0 = 0 \\implies u \\perp v')}.`,
+    trap:`Reel sayılarda ${M('ab = 0 \\implies a=0')} veya ${M('b=0')} iken, vektörlerde ${M('u\\cdot v = 0')} olması ikisinin de sıfır olmadığı ama birbirine <strong>dik</strong> olduğu durumlarda gerçekleşir!`,
+    microQ:`İki sıfırdan farklı vektör için ${M('u \\cdot v < 0')} ise aralarındaki açı ${M('\\theta')} nasıldır?`,
+    microOpts:['Dar açı (< 90°)','Dik açı (= 90°)','Geniş açı (> 90°)','0°'], microAns:2
+  },
+  {
+    u:0, title:'4. Ax Çarpımı: Satır Resmi ve Sütun Resmi', svg:'vec_comb',
+    intuition:`MIT 18.06'nın en kritik bakış açısı şudur: ${M('A x')} matris-vektör çarpımını sadece "satır×sütun" diye mekanik ezberleme. <strong>Sütun yorumu:</strong> ${M('Ax')}, A matrisinin sütunlarının x bileşenleriyle ağırlıklandırılmış <strong>lineer kombinasyonudur</strong>!`,
+    def:`${M('A = [a_1 \\; a_2 \\; \\dots \\; a_n]')} ve ${M('x = (x_1, \\dots, x_n)^T')} ise:<br>${M('A x = x_1 a_1 + x_2 a_2 + \\dots + x_n a_n')}.`,
+    proof:`${M('A \\in \\mathbb{R}^{m\\times n}')} ve ${M('x \\in \\mathbb{R}^n')} çarpımı ${M('Ax \\in \\mathbb{R}^m')} verir. Bu çarpımın tanımlı olması için A'nın <strong>sütun sayısı</strong>, x'in <strong>satır sayısına</strong> eşit olmalıdır.`,
+    example:`${MAT([[1, 2],[3, 4]])} ${VEC([5, -1])} = ${M('5')} ${VEC([1, 3])} + ${M('(-1)')} ${VEC([2, 4])} = ${VEC([3, 11])}.`,
+    trap:`Matris çarpımı değişmeli değildir: genelde ${M('AB \\neq BA')}. Hatta ${M('AB')} tanımlıyken ${M('BA')} boyut uyuşmazlığından tanımsız bile olabilir!`,
+    microQ:`${M('A \\in \\mathbb{R}^{3\\times 5}')} ve ${M('B \\in \\mathbb{R}^{5\\times 2}')} ise ${M('AB')} matrisinin boyutu nedir?`,
+    microOpts:['3 × 2','5 × 5','2 × 3','Tanımsız'], microAns:0
+  },
+
+  // UNIT 2 (4..7)
+  {
+    u:1, title:'5. Satır Resmi vs Sütun Resmi (Ax = b)', svg:'vec_comb',
+    intuition:`${M('Ax = b')} sistemini iki farklı gözlükle görebilirsin. <strong>Satır resmi:</strong> her denklem bir doğru (2D) veya düzlemdir (3D); çözüm bu düzlemlerin kesişim noktasıdır. <strong>Sütun resmi:</strong> A'nın sütunlarını hangi katsayılarla (${M('x_1, x_2')}) birleştirirsek hedef vektör ${M('b')}'ye ulaşırız?`,
+    def:`${M('2x - y = 0')} ve ${M('-x + 2y = 3')} sistemi sütun formunda:<br>${M('x')} ${VEC([2, -1])} + ${M('y')} ${VEC([-1, 2])} = ${VEC([0, 3])}.`,
+    proof:`Sütun resmi bize derhal derin bir gerçeği gösterir: ${M('Ax = b')} sisteminin çözümü vardır ${M('\\iff b')} vektörü A'nın sütunlarının oluşturduğu ${M('Span')} (Sütun Uzayı) içindedir.`,
+    example:`Yukarıdaki sistemde ${M('x = 1, y = 2')} koyarsak: ${M('1')}${VEC([2,-1])} + ${M('2')}${VEC([-1,2])} = ${VEC([0,3])} ✓.`,
+    trap:`İki düzlem paralel olabilir veya 3 düzlem bir prizma gibi kesişmeyebilir — bu durumda sütunlar lineer bağımlıdır ve tekil (singular) durum oluşur.`,
+    microQ:`${M('Ax = b')} sisteminin her ${M('b \\in \\mathbb{R}^n')} için tek çözümü olması ne anlama gelir?`,
+    microOpts:['A’nın sütunları ℝⁿ uzayını bağımsız olarak gerer','det(A) = 0’dır','Satırlar birbirinin katıdır','b = 0 olmak zorundadır'], microAns:0
+  },
+  {
+    u:1, title:'6. Gauss Eliminasyonu, Pivotlar ve Eleme Matrisleri', svg:'det_area',
+    intuition:`Büyük bir doğrusal sistemi çözmek için sistematik olarak bilinmeyenleri eler, matrisi <strong>üst üçgensel (U)</strong> hale getiririz. Her satır işlemini bir <strong>Eleme Matrisi (E)</strong> ile soldan çarpmak olarak yazmak, teorik ispatların anahtarıdır.`,
+    def:`Satır ${M('i')}'den Satır ${M('j')}'nin ${M('\\ell_{ij}')} katını çıkarmak için ${M('E_{ij}')} birim matrisin ${M('(i,j)')} konumuna ${M('-\\ell_{ij}')} yazılarak oluşturulur: ${M('E_{21} A')} işlemi 2. satırı günceller.`,
+    proof:`${M('E_{21}')} matrisinin tersi ${M('E_{21}^{-1}')}, yalnızca ${M('-\\ell_{21}')} işaretini ${M('+\\ell_{21}')} yapmaktır! Çünkü çıkarma işlemini geri almak ekleme yapmaktır.`,
+    example:`${M('E_{21} = ')} ${MAT([[1,0],[-3,1]])} soldan çarpıldığında Satır 2 ← Satır 2 − 3·Satır 1 yapar. Tersi: ${M('E_{21}^{-1} = ')} ${MAT([[1,0],[3,1]])}.`,
+    trap:`Pivot konumunda 0 çıkarsa eliminasyon durmaz — altında sıfırdan farklı bir eleman varsa <strong>satır değişimi (Permütasyon P)</strong> yapılır. Altında da hep 0 varsa matris tekildir!`,
+    microQ:`3×3 bir matriste Satır 3'ten Satır 1'in 4 katını çıkaran ${M('E_{31}')} matrisinin tersi ${M('E_{31}^{-1}')} hangi elemana sahiptir?`,
+    microOpts:['(3,1) konumunda +4','(3,1) konumunda -4','(1,3) konumunda +4','(3,1) konumunda 1/4'], microAns:0
+  },
+  {
+    u:1, title:'7. Ters Matris (A⁻¹) ve Gauss-Jordan Yöntemi', svg:'det_area',
+    intuition:`Bir sayı için ${M('a \\cdot a^{-1} = 1')} neyse, kare bir matris için ${M('A A^{-1} = A^{-1} A = I')} odur. Ancak her sıfır olmayan matrisin tersi yoktur! Bir matris uzayı ezmişse (${M('Ax = 0')} için ${M('x \\neq 0')} varsa) geri dönüş (ters matris) imkansızdır.`,
+    def:`2×2 Ters Formülü: ${M('A = ')} ${MAT([['a','b'],['c','d']])} için ${M('A^{-1} = \\frac{1}{ad-bc}')} ${MAT([['d','-b'],['-c','a']])}.<br>Çarpımın Tersi (Çorap-Ayakkabı Kuralı): ${M('(AB)^{-1} = B^{-1} A^{-1}')}.`,
+    proof:`Gauss-Jordan yönteminde ${M('[A \\mid I]')} genişletilmiş matrisine satır işlemleri uygulayarak sol tarafı ${M('I')} yaparsak, tüm işlemler soldan ${M('A^{-1}')} çarpmaya denk olduğundan sağ taraf otomatik olarak ${M('A^{-1}')} olur: ${M('A^{-1}[A \\mid I] = [I \\mid A^{-1}]')}.`,
+    example:`${M('A = ')} ${MAT([[4, 7],[2, 6]])} için ${M('\\det(A) = 24 - 14 = 10')}. ${M('A^{-1} = \\frac{1}{10}')} ${MAT([[6, -7],[-2, 4]])}.`,
+    trap:`EN SIK SINAV HATASI: ${M('(AB)^{-1} = A^{-1} B^{-1}')} YANLIŞTIR! Sıra ters döner: ${M('(AB)^{-1} = B^{-1} A^{-1}')}. Ayrıca ${M('(A^T)^{-1} = (A^{-1})^T')}.`,
+    microQ:`${M('A')} ve ${M('B')} tersinir kare matrisler ise ${M('(AB)^{-1}')} aşağıdakilerden hangisine eşittir?`,
+    microOpts:['B⁻¹ A⁻¹','A⁻¹ B⁻¹','(BA)⁻¹','Aᵀ Bᵀ'], microAns:0
+  },
+  {
+    u:1, title:'8. A = LU ve PA = LU Ayrışımı', svg:'det_area',
+    intuition:`Aynı ${M('A')} matrisiyle 1000 farklı sağ taraf vektörü (${M('b_1, b_2, \\dots')}) için ${M('Ax = b')} çözeceksen, Gauss eliminasyonunu 1000 kez tekrar etmek büyük israftır. Çarpanları ${M('L')} matrisine kaydedip ${M('A = LU')} ayırırsak her yeni ${M('b')} sadece ${M('O(n^2)')} sürede çözülür!`,
+    def:`${M('E_{32} E_{31} E_{21} A = U \\implies A = E_{21}^{-1} E_{31}^{-1} E_{32}^{-1} U = L U')}.<br>Satır değişimi (pivoting) gerekirse: ${M('P A = L U')} (P: Permütasyon matrisi).`,
+    proof:`${M('L')} matrisinin mucizesi: Eleme çarpanları ${M('\\ell_{ij}')} doğrudan ${M('L')}'nin alt üçgenine hiç karışmadan (çakışmadan) yerleşir ve köşegeni tamamen 1'lerden oluşur!`,
+    example:`${MAT([[2,1],[6,8]])} için Satır 2 − 3·Satır 1 ⇒ ${M('L = ')} ${MAT([[1,0],[3,1]])}, ${M('U = ')} ${MAT([[2,1],[0,5]])}. Çarpım kontrolü: ${M('LU = A')} ✓.`,
+    trap:`Bilgisayarlarda (MATLAB/NumPy) sıfıra çok yakın pivotlar yuvarlama hatasını patlatır; bu yüzden pratikte daima kısmi pivotlama ile ${M('PA = LU')} kullanılır.`,
+    microQ:`${M('A = LU')} ayrışımı yapılmışsa ${M('Ax = b')} sistemi hangi iki üçgensel sistemle çözülür?`,
+    microOpts:['Önce Ly = b, sonra Ux = y','Önce Ux = b, sonra Ly = x','Önce Lx = y, sonra Uy = b','A⁻¹b hesaplanır'], microAns:0
+  },
+
+  // UNIT 3 (8..11)
+  {
+    u:2, title:'9. Vektör Uzayları ve Alt Uzay (Subspace) Testi', svg:'four_subspaces',
+    intuition:`Bir kümenin "alt uzay" olması için içindeki vektörleri toplayıp skalerle çarptığında kümenin dışına <strong>asla taşmaman</strong> gerekir. Geometrik olarak ℝ³'teki tüm alt uzaylar şunlardır: orijin {0}, orijinden geçen doğrular, orijinden geçen düzlemler ve ℝ³'ün kendisi.`,
+    def:`${M('S \\subseteq V')} altkümesi bir <strong>alt uzaydır</strong> ${M('\\iff')} üç şart sağlanır:<br>1) ${M('0 \\in S')}, 2) ${M('u,v \\in S \\implies u+v \\in S')}, 3) ${M('u \\in S, c \\in \\mathbb{R} \\implies cu \\in S')}.`,
+    proof:`Tek adımda özet şart: Her ${M('u, v \\in S')} ve her ${M('c, d \\in \\mathbb{R}')} için ${M('cu + dv \\in S')} ise S bir alt uzaydır.`,
+    example:`ℝ²'nin birinci çeyreği (${M('x \\ge 0, y \\ge 0')}) alt uzay DEĞİLDİR! Çünkü ${M('v = (1, 1)')} içindedir ama ${M('-1\\cdot v = (-1, -1)')} dışarı taşar.`,
+    trap:`İki alt uzayın kesişimi (${M('S \\cap T')}) DAİMA alt uzaydır; fakat birleşimi (${M('S \\cup T')}) genelde alt uzay DEĞİLDİR (ör. x-ekseni ile y-ekseninin birleşimi (1,0)+(0,1)=(1,1)'i içermez)!`,
+    microQ:`Aşağıdakilerden hangisi ℝ²'nin bir alt uzayı DEĞİLDİR?`,
+    microOpts:['{(x, y) | y = 3x}','{(0, 0)}','{(x, y) | x + y = 1}','Tüm ℝ²'], microAns:2
+  },
+  {
+    u:2, title:'10. Sütun Uzayı C(A) ve Sıfır Uzayı N(A)', svg:'four_subspaces',
+    intuition:`Her ${M('m \\times n')} matrisin iki temel dünyası vardır: <strong>Sütun Uzayı C(A)</strong> (çözülebilir b vektörlerinin ℝᵐ içindeki kümesi) ve <strong>Sıfır Uzayı N(A)</strong> (${M('Ax = 0')} homojen sisteminin ℝⁿ içindeki tüm çözümleri).`,
+    def:`${M('C(A) = \\{Ax \\mid x \\in \\mathbb{R}^n\\} \\subseteq \\mathbb{R}^m')}.<br>${M('N(A) = \\{x \\in \\mathbb{R}^n \\mid Ax = 0\\} \\subseteq \\mathbb{R}^n')}.`,
+    proof:`${M('Ax = 0')} ve ${M('Ay = 0')} ise ${M('A(cx + dy) = cAx + dAy = 0')}; yani ${M('N(A)')} her zaman bir alt uzaydır. ${M('Ax = b')} (${M('b \\neq 0')}) çözümleri ise 0'ı içermediğinden alt uzay değildir!`,
+    example:`${M('A = ')} ${MAT([[1, 2, 3],[2, 4, 6]])} ⇒ 1 pivot sütun (1. sütun), 2 serbest sütun (${M('x_2, x_3')}). Özel çözümler: ${VEC([-2,1,0])} ve ${VEC([-3,0,1])}.`,
+    trap:`Önemli! Satır işlemleri ${M('N(A)')}'yı DEĞİŞTİRMEZ, fakat ${M('C(A)')}'yı DEĞİŞTİRİR! Sütun uzayına baz seçerken pivot sütunlarını RREF'ten değil, <strong>orijinal A matrisinden</strong> almalısın!`,
+    microQ:`Satır işlemleri uygulandığında aşağıdakilerden hangisi DEĞİŞEBİLİR?`,
+    microOpts:['Sıfır Uzayı N(A)','Satır Uzayı C(Aᵀ)','Sütun Uzayı C(A)','Matrisin Rankı'], microAns:2
+  },
+  {
+    u:2, title:'11. RREF, Rank ve Tam Çözüm (x = x_p + x_n)', svg:'four_subspaces',
+    intuition:`Matrisi <strong>İndirgenmiş Satır Basamak Formuna (RREF = R)</strong> getirdiğimizde her pivot 1 olur ve pivot sütununun altı da üstü de 0 yapılır. Böylece hem özel çözüm (${M('x_p')}) hem de sıfır uzayı (${M('x_n')}) matristen doğrudan okunur!`,
+    def:`Rank ${M('r')}: pivot sayısı. Serbest değişken sayısı: ${M('n - r')}.<br>Tam Çözüm: ${M('x_{\\text{tam}} = x_p + x_n')} (${M('Ax_p = b')} ve ${M('Ax_n = 0')}).`,
+    proof:`${M('A(x_p + x_n) = Ax_p + Ax_n = b + 0 = b')}. Herhangi iki çözümün farkı ${M('x_1 - x_2')} daima ${M('N(A)')} içindedir.`,
+    example:`${M('r = m < n')} (tam satır rankı): Her b için sonsuz çözüm vardır. ${M('r = n < m')} (tam sütun rankı): En fazla 1 çözüm (0 veya 1 çözüm) vardır.`,
+    trap:`${M('x_p')} tek bir noktadır; tüm çözümleri bulmak için serbest değişkenleri tek tek (1,0), (0,1) yaparak elde edilen tüm ${M('N(A)')} baz vektörlerinin lineer kombinasyonunu eklemelisin.`,
+    microQ:`${M('A \\in \\mathbb{R}^{3\\times 5}')} matrisinin rankı ${M('r = 3')} ise ${M('Ax = b')} sisteminin çözüm durumu nedir?`,
+    microOpts:['Her b için sonsuz çözüm vardır','Her b için tek çözüm vardır','Hiçbir b için çözüm yoktur','Yalnızca b=0 için çözüm vardır'], microAns:0
+  },
+  {
+    u:2, title:'12. Baz, Boyut ve 4 Temel Alt Uzay (Rank-Nullity)', svg:'four_subspaces',
+    intuition:`Gilbert Strang'ın "Lineer Cebirin Temel Teoremi" tüm dersi tek bir diyagrama sığdırır: Her ${M('m \\times n')} matris, ℝⁿ ve ℝᵐ uzaylarında ikişer tane olmak üzere toplam <strong>4 Temel Alt Uzay</strong> tanımlar.`,
+    def:`1) ${M('\\dim C(A) = r')}, 2) ${M('\\dim N(A) = n - r')},<br>3) ${M('\\dim C(A^T) = r')}, 4) ${M('\\dim N(A^T) = m - r')}.<br><strong>Rank-Nullity Teoremi:</strong> ${M('\\rank(A) + \\dim N(A) = n')}.`,
+    proof:`Bir uzayın <strong>bazı (basis)</strong> hem lineer bağımsız hem de uzayı geren (spanning) vektör kümesidir. Aynı uzayın tüm bazları aynı sayıda vektör içerir; bu sayıya <strong>boyut (dimension)</strong> denir.`,
+    example:`${M('A \\in \\mathbb{R}^{4\\times 7}')} ve ${M('\\rank(A) = 3')} ise: ${M('\\dim C(A)=3')}, ${M('\\dim N(A)=4')}, ${M('\\dim C(A^T)=3')}, ${M('\\dim N(A^T)=1')}.`,
+    trap:`Rank-Nullity formülünde toplam SATIR sayısı (m) değil, her zaman <strong>SÜTUN sayısı (n)</strong>'dir! Sol sıfır uzayında ise ${M('r + \\dim N(A^T) = m')}.`,
+    microQ:`${M('A \\in \\mathbb{R}^{5\\times 8}')} matrisinin rankı 3 ise ${M('\\dim N(A)')} ve ${M('\\dim N(A^T)')} sırasıyla kaçtır?`,
+    microOpts:['5 ve 2','2 ve 5','3 ve 5','8 ve 3'], microAns:0
+  },
+
+  // UNIT 4 (12..15)
+  {
+    u:3, title:'13. 4 Temel Alt Uzayın Dikliği (Orthogonal Complements)', svg:'four_subspaces',
+    intuition:`4 temel alt uzay sadece boyutlarıyla değil, <strong>birbirine 90° dik</strong> olmalarıyla da büyüleyicidir. ℝⁿ içindeki Satır Uzayı ve Sıfır Uzayı birbirinin dik tümleyenidir; ℝᵐ içindeki Sütun Uzayı ve Sol Sıfır Uzayı da birbirine diktir.`,
+    def:`${M('C(A^T) \\perp N(A)')} (ℝⁿ içinde) ve ${M('C(A) \\perp N(A^T)')} (ℝᵐ içinde).<br>Her ${M('x \\in \\mathbb{R}^n')} tek türlü olarak ${M('x = x_r + x_n')} (${M('x_r \\in C(A^T), x_n \\in N(A)')}) ayrışır.`,
+    proof:`${M('Ax = 0')} denklemi, A'nın her satırının x ile iç çarpımının 0 olması demektir! Dolayısıyla x satırların her lineer kombinasyonuna, yani tüm ${M('C(A^T)')}'ye diktir.`,
+    example:`A'nın satırı ${M('(1, 2, 3)')} ise ${M('N(A)')}, ${M('x + 2y + 3z = 0')} düzlemidir; normal vektörü tam olarak satır vektörüdür!`,
+    trap:`İki alt uzay sadece dik olmakla kalmaz, boyutları toplamı tüm uzayı verdiği için <strong>dik tümleyendir (orthogonal complement)</strong>: ${M('N(A) = C(A^T)^\\perp')}.`,
+    microQ:`Sütun uzayı ${M('C(A)')}'nın dik tümleyeni (${M('C(A)^\\perp')}) hangi temel alt uzaydır?`,
+    microOpts:['N(Aᵀ)','N(A)','C(Aᵀ)','ℝⁿ'], microAns:0
+  },
+  {
+    u:3, title:'14. Doğruya ve Alt Uzaya Dik İzdüşüm (Projection)', svg:'proj_ls',
+    intuition:`Bir ${M('b')} vektörünün bir doğru (veya düzlem) üzerindeki gölgesini (en yakın noktasını) bulmak istiyoruz. Hata vektörü ${M('e = b - p')}, gölgenin düştüğü alt uzaya <strong>dik</strong> olmalıdır.`,
+    def:`Tek vektör ${M('a')} üzerine izdüşüm: ${M('p = \\frac{a^T b}{a^T a} a')}, İzdüşüm Matrisi: ${M('P = \\frac{a a^T}{a^T a}')}.<br>Alt uzay ${M('C(A)')} üzerine izdüşüm: ${M('P = A(A^T A)^{-1} A^T')}.`,
+    proof:`Her izdüşüm matrisi iki altın kuralı sağlar: 1) Simetriktir (${M('P^T = P')}), 2) İdempotenttir (${M('P^2 = P')} — gölgenin gölgesi yine kendisidir!).`,
+    example:`${M('a = (1, 1)^T')} üzerine ${M('b = (2, 0)^T')} izdüşümü: ${M('p = \\frac{2}{2}(1,1)^T = (1,1)^T')}, hata ${M('e = (1,-1)^T')}. Kontrol: ${M('a\\cdot e = 0')} ✓.`,
+    trap:`${M('(A^T A)^{-1}')} ifadesini sakın ${M('A^{-1} (A^T)^{-1}')} diye açma! Çünkü A dikdörtgen (${M('m > n')}) bir matris olduğundan ${M('A^{-1}')} YOKTUR!`,
+    microQ:`Bir izdüşüm matrisi ${M('P')} için aşağıdakilerden hangisi DAİMA doğrudur?`,
+    microOpts:['P² = P ve Pᵀ = P','P⁻¹ = P','det(P) = 1','P = I'], microAns:0
+  },
+  {
+    u:3, title:'15. En Küçük Kareler (Least Squares): Normal Denklemler', svg:'proj_ls',
+    intuition:`Gerçek dünyada (Sensör verisi, Lineer Regresyon) bilinmeyen sayısından çok daha fazla denklem (${M('m \\gg n')}) vardır ve ${M('Ax = b')} sisteminin tam çözümü YOKTUR. O halde ${M('||Ax - b||^2')} hatasını en aza indiren en iyi yaklaşımı (${M('\\hat{x}')}) buluruz.`,
+    def:`<strong>Normal Denklemler:</strong> ${M('A^T A \\hat{x} = A^T b')}.<br>A'nın sütunları bağımsızsa ${M('A^T A')} tersinirdir ve: ${M('\\hat{x} = (A^T A)^{-1} A^T b')}.`,
+    proof:`Hata ${M('e = b - A\\hat{x}')}, sütun uzayı ${M('C(A)')}'ya dik olmalıdır. Yani ${M('e \\in N(A^T) \\implies A^T(b - A\\hat{x}) = 0 \\implies A^T A \\hat{x} = A^T b')}.`,
+    example:`(0,1), (1,2), (2,2) noktalarına ${M('y = C + Dt')} doğrusu uydurmak için ${M('A = ')} ${MAT([[1,0],[1,1],[1,2]])}, ${M('b = ')} ${VEC([1,2,2])}. ${M('A^T A = ')} ${MAT([[3,3],[3,5]])}, ${M('A^T b = ')} ${VEC([5,6])} ⇒ ${M('C = 7/6, D = 1/2')}.`,
+    trap:`Eğer ${M('b')} zaten ${M('C(A)')} içindeyse ${M('e = 0')} çıkar ve En Küçük Kareler tam çözümü verir.`,
+    microQ:`${M('Ax = b')} sisteminin En Küçük Kareler çözümü ${M('\\hat{x}')} hangi denklemi sağlar?`,
+    microOpts:['Aᵀ A x̂ = Aᵀ b','A Aᵀ x̂ = b','A x̂ = b','Aᵀ x̂ = A b'], microAns:0
+  },
+  {
+    u:3, title:'16. Gram-Schmidt Dikleştirme ve A = QR Ayrışımı', svg:'proj_ls',
+    intuition:`Ortonormal (birbirine dik ve birim boylu) sütunlu bir ${M('Q')} matrisiyle çalışmak cennettir: ${M('Q^T Q = I')} olur, yani izdüşüm ve en küçük kareler matris tersi almadan tek çarpımla çözülür! Gram-Schmidt, herhangi bir bağımsız bazı ${M('Q')}'ya dönüştürür.`,
+    def:`1) ${M('q_1 = \\frac{a_1}{||a_1||}')}, 2) ${M('B = a_2 - (q_1^T a_2) q_1')}, ${M('q_2 = \\frac{B}{||B||}')}.<br>Matris formu: ${M('A = Q R')} (${M('R = Q^T A')} üst üçgenseldir).`,
+    proof:`${M('A = QR')} yerine konduğunda Normal Denklemler: ${M('R^T Q^T Q R \\hat{x} = R^T Q^T b \\implies R \\hat{x} = Q^T b')}. Sayısal olarak ${M('A^T A')} hesaplamaktan çok daha kararlıdır!`,
+    example:`${M('a_1 = (1, 0)^T, a_2 = (1, 1)^T')} ⇒ ${M('q_1 = (1,0)^T')}, ${M('B = (1,1)^T - 1(1,0)^T = (0,1)^T = q_2')}. ${M('R = ')} ${MAT([[1,1],[0,1]])}.`,
+    trap:`Dikkat: Dikdörtgen ${M('Q')} (${M('m > n')}) için ${M('Q^T Q = I')} doğrudur, ama ${M('Q Q^T')} birim matris DEĞİLDİR (izdüşüm matrisidir)! Sadece kare ortogonal matrislerde ${M('Q^{-1} = Q^T')}.`,
+    microQ:`Ortonormal sütunlu kare bir ${M('Q')} matrisinin tersi ${M('Q^{-1}')} nedir?`,
+    microOpts:['Qᵀ','Q','I','-Q'], microAns:0
+  },
+
+  // UNIT 5 (16..19)
+  {
+    u:4, title:'17. Determinantın 3 Temel Özelliği', svg:'det_area',
+    intuition:`Determinant her kare matrise tek bir sayı atar. Geometrik olarak uzayın hacmini kaç katına çıkardığını ve yönelimi ters çevirip çevirmediğini (+/-) söyler. Tüm determinant kuralları sadece <strong>3 temel aksiyomdan</strong> türetilir.`,
+    def:`1) ${M('\\det(I) = 1')}.<br>2) İki satır yer değiştirirse işaret değişir: ${M('\\det \\to -\\det')}.<br>3) Determinant her bir satıra göre ayrı ayrı doğrusaldır (lineerdir).`,
+    proof:`Bu 3 kuraldan diğer tüm özellikler çıkar: İki eşit satır varsa ${M('\\det = 0')}; bir satırın katını başka satıra eklemek ${M('\\det')}'i DEĞİŞTİRMEZ; üçgensel matrisin ${M('\\det')}'i köşegen çarpımıdır.`,
+    example:`${M('A')} 4×4 matris ve ${M('\\det(A) = 3')} ise: ${M('\\det(2A) = 2^4 \\cdot 3 = 48')}, ${M('\\det(A^{-1}) = \\frac{1}{3}')}, ${M('\\det(A^T) = 3')}.`,
+    trap:`KLASİK VİZE TUZAĞI: ${M('\\det(A + B) \\neq \\det(A) + \\det(B)')}! Örneğin ${M('\\det(I + I) = \\det(2I) = 2^n \\neq 1 + 1 = 2')} (${M('n > 1')}).`,
+    microQ:`3×3 bir matriste ${M('\\det(A) = 5')} ise ${M('\\det(-2A)')} kaçtır?`,
+    microOpts:['-40','-10','40','20'], microAns:0
+  },
+  {
+    u:4, title:'18. Kofaktör Açılımı ve Üçgensel Matrisler', svg:'det_area',
+    intuition:`Büyük bir matrisin determinantını daha küçük alt-matrislerin determinantlarına indirgeyerek hesaplamaya <strong>Kofaktör (Laplace) Açılımı</strong> denir. Ancak bilgisayarlarda ${M('O(n!)')} yavaş olduğu için eliminasyonla (${M('O(n^3)')}) pivotları çarparak buluruz.`,
+    def:`${M('C_{ij} = (-1)^{i+j} \\det(M_{ij})')} (dama tahtası işareti).<br>i. satır boyunca açılım: ${M('\\det(A) = a_{i1}C_{i1} + a_{i2}C_{i2} + \\dots + a_{in}C_{in}')}.`,
+    proof:`Hangi satır veya sütundan açarsan aç aynı sonucu verir. Bu yüzden sınavda en çok <strong>sıfır (0) içeren</strong> satır veya sütunu seçmek işlemi 5 kat hızlandırır!`,
+    example:`${MAT([[2, 0, 0],[5, 3, 0],[7, 9, 4]])} alt üçgensel olduğundan kofaktöre gerek yok: ${M('\\det = 2 \\cdot 3 \\cdot 4 = 24')}.`,
+    trap:`Dama tahtası işaretlerini (${M('(-1)^{i+j}')}) unutmak en yaygın işlem hatasıdır: 1. satır 2. sütun (${M('1+2=3')}) DAİMA eksi (-) alır!`,
+    microQ:`4×4 üst üçgensel bir matrisin köşegen elemanları 2, -1, 3, 5 ise determinantı kaçtır?`,
+    microOpts:['-30','30','9','0'], microAns:0
+  },
+  {
+    u:4, title:'19. Cramer Kuralı, Ek Matris ve Hacim', svg:'det_area',
+    intuition:`Determinant sadece tekillik testi değil; teorik olarak ${M('Ax = b')} sisteminin kapalı form çözümünü (Cramer) ve bir paralelkenar/paralelyüzün tam alan/hacmini verir.`,
+    def:`Cramer Kuralı: ${M('x_j = \\frac{\\det(B_j)}{\\det(A)}')} (${M('B_j')}: j. sütun yerine b yazılmış A).<br>Ek Matris ile Ters: ${M('A^{-1} = \\frac{1}{\\det(A)} C^T')}.<br>Alan / Hacim = ${M('|\\det(A)|')}.`,
+    proof:`${M('A C^T = (\\det A) I')} özdeşliğinin köşegen dışı terimleri, bir satırın başka bir satırın kofaktörleriyle çarpımı olduğundan (iki eşit satırlı matrisin determinantı) 0 çıkar!`,
+    example:`Köşeleri (0,0), (3,1) ve (1,4) olan paralelkenarın alanı: ${M('|\\det')} ${MAT([[3,1],[1,4]])}${M('| = |12 - 1| = 11')}. Üçgen alanı bunun yarısıdır: 5.5.`,
+    trap:`${M('A^{-1} = \\frac{1}{\\det A} C^T')} formülünde kofaktör matrisinin <strong>transpozunu (${M('C^T')})</strong> almayı asla unutma!`,
+    microQ:`A'nın sütunları 3D uzayda bir kutu (paralelyüz) oluşturuyorsa, bu kutunun hacmi nedir?`,
+    microOpts:['|det(A)|','tr(A)','det(A)²','‖A‖'], microAns:0
+  },
+  {
+    u:4, title:'20. Tekillik (Singularity) Eşdeğerlik Zinciri', svg:'det_area',
+    intuition:`İTÜ ve MIT vize/finallerinde kavramsal "Hangisi doğrudur?" sorularının %80'i bu tek eşdeğerlik zincirinden gelir. ${M('n \\times n')} kare bir matris için bu ifadelerin HEPSİ ya aynı anda doğrudur ya da aynı anda yanlıştır!`,
+    def:`Kare ${M('A')} <strong>tersinirdir (invertible)</strong> ${M('\\iff \\det(A) \\neq 0 \\iff \\rank(A) = n \\iff N(A) = \\{0\\} \\iff')} tüm sütunlar bağımsızdır ${M('\\iff \\lambda = 0')} bir özdeğer DEĞİLDİR.`,
+    proof:`Bu zincir Ünite 1'den Ünite 6'ya kadar öğrendiğimiz tüm kavramları tek bir çelik halatla birbirine bağlar.`,
+    example:`"A'nın 3. satırı, 1. ve 2. satırın toplamıysa ${M('\\det(A)')} nedir?" → Satırlar bağımlı ⇒ Rank < n ⇒ ${M('\\det(A) = 0')}! Hiç hesap yapmadan 1 saniyede çözülür.`,
+    trap:`Bu zincir yalnızca <strong>kare (${M('n \\times n')})</strong> matrisler için geçerlidir!`,
+    microQ:`Kare bir A matrisi için ${M('\\det(A) = 0')} ise aşağıdakilerden hangisi KESİNLİKLE doğrudur?`,
+    microOpts:['Ax = 0 sisteminin sıfır olmayan bir çözümü vardır','A tersinirdir','Rank(A) = n’dir','Tüm özdeğerler sıfırdan farklıdır'], microAns:0
+  },
+
+  // UNIT 6 (20..23)
+  {
+    u:5, title:'21. Özdeğerler (λ), Özvektörler (v) ve Trace/Det Kontrolü', svg:'eigen_svd',
+    intuition:`Bir matrisi uzaydaki vektörlere uyguladığında çoğu vektör yön değiştirir. Fakat çok özel bazı vektörler aynı doğrultuda kalır, sadece boyları ${M('\\lambda')} katına esner (veya ters döner). Dinamik sistemlerin geleceğini ve PCA eksenlerini bu vektörler yönetir.`,
+    def:`${M('A v = \\lambda v \\iff (A - \\lambda I) v = 0')} (${M('v \\neq 0')}).<br>Karakteristik Denklem: ${M('\\det(A - \\lambda I) = 0')}.<br>Altın Kontroller: ${M('\\sum \\lambda_i = \\tr(A)')} ve ${M('\\prod \\lambda_i = \\det(A)')}.`,
+    proof:`${M('(A - \\lambda I)v = 0')} sisteminin sıfırdan farklı çözümü olması için ${M('A - \\lambda I')} matrisinin tekil olması, yani determinantının 0 olması şarttır.`,
+    example:`${M('A = ')} ${MAT([[4,1],[2,3]])} ⇒ ${M('(4-\\lambda)(3-\\lambda)-2 = \\lambda^2 - 7\\lambda + 10 = 0 \\implies \\lambda_1=5, \\lambda_2=2')}. Kontrol: 5+2=7 (Trace ✓), 5·2=10 (Det ✓).`,
+    trap:`Sıfır vektörü ${M('v = 0')} asla özvektör olamaz; fakat ${M('\\lambda = 0')} pekala bir özdeğer olabilir (matris tekilse ${M('\\lambda = 0')} kesin özdeğerdir)!`,
+    microQ:`${M('A = ')} ${MAT([[6,2],[0,3]])} üst üçgensel matrisinin özdeğerleri nelerdir?`,
+    microOpts:['6 ve 3','6 ve 2','0 ve 3','9 ve 18'], microAns:0
+  },
+  {
+    u:5, title:'22. Köşegenleştirme (A = SΛS⁻¹) ve Aᵏ Kuvvetleri', svg:'eigen_svd',
+    intuition:`Bir matrisin ${M('n')} adet lineer bağımsız özvektörü varsa, bunları ${M('S')} matrisinin sütunlarına koyarak ${M('A')}'yı köşegen ${M('\\Lambda')} matrisine dönüştürebiliriz. Böylece ${M('A^{100}')} gibi korkunç matris çarpımlarını saniyeler içinde hesaplarız!`,
+    def:`${M('A S = S \\Lambda \\implies A = S \\Lambda S^{-1}')}.<br>Matris Kuvveti: ${M('A^k = S \\Lambda^k S^{-1}')}.`,
+    proof:`${M('A^2 = (S \\Lambda S^{-1})(S \\Lambda S^{-1}) = S \\Lambda I \\Lambda S^{-1} = S \\Lambda^2 S^{-1}')}. İndüksiyonla tüm ${M('k')} için geçerlidir. Fibonacci ve Markov zincirlerinin kapalı formülü buradan gelir.`,
+    example:`Özdeğerleri 1 ve 0.5 olan bir Markov matrisinde ${M('k \\to \\infty')} iken ${M('(0.5)^k \\to 0')} olur ve sistem ${M('\\lambda = 1')} özvektörüne (kararlı duruma) yakınsar!`,
+    trap:`Her matris köşegenleştirilemez! Tekrarlı özdeğer (ör. ${MAT([[2,1],[0,2]])}) yeterli sayıda bağımsız özvektör üretmiyorsa (geometrik katlılık < cebirsel katlılık) A köşegenleştirilemez.`,
+    microQ:`${M('n \\times n')} bir matrisin n adet FARKLI özdeğeri varsa köşegenleştirilebilirliği hakkında ne söylenebilir?`,
+    microOpts:['Kesinlikle köşegenleştirilebilir','Asla köşegenleştirilemez','Yalnızca simetrikse köşegenleştirilebilir','Determinantı 0 olmalıdır'], microAns:0
+  },
+  {
+    u:5, title:'23. Simetrik Matrisler ve Spektral Teorem (A = QΛQᵀ)', svg:'eigen_svd',
+    intuition:`Lineer cebirdeki en güzel matrisler <strong>reel simetrik (${M('A^T = A')})</strong> matrislerdir. Fizikte atalet tensörleri, istatistikte kovaryans matrisleri, derin öğrenmede Hessian matrisleri hep simetriktir.`,
+    def:`<strong>Spektral Teorem:</strong> Her reel simetrik matrisin:<br>1) Tüm özdeğerleri <strong>reeldir</strong>.<br>2) Farklı özdeğerlere ait özvektörleri <strong>birbirine diktir</strong>.<br>3) Her zaman ortogonal köşegenleştirilebilir: ${M('A = Q \\Lambda Q^T')}.`,
+    proof:`${M('Av_1 = \\lambda_1 v_1')} ve ${M('Av_2 = \\lambda_2 v_2')} olsun. ${M('\\lambda_1 (v_1^T v_2) = (Av_1)^T v_2 = v_1^T A^T v_2 = v_1^T A v_2 = \\lambda_2 (v_1^T v_2)')}. ${M('\\lambda_1 \\neq \\lambda_2')} olduğundan ${M('v_1^T v_2 = 0')} (${M('v_1 \\perp v_2')})!`,
+    example:`${M('A = Q \\Lambda Q^T = \\lambda_1 q_1 q_1^T + \\dots + \\lambda_n q_n q_n^T')} (Rank-1 izdüşüm matrislerinin toplamı!).`,
+    trap:`Simetrik olmayan matrisler (ör. 90° döndürme ${MAT([[0,-1],[1,0]])}) karmaşık özdeğerlere (${M('\\pm i')}) sahip olabilir; reel simetrik matrislerde asla karmaşık özdeğer çıkmaz!`,
+    microQ:`Reel simetrik bir matrisin farklı özdeğerlerine karşılık gelen iki özvektör arasındaki açı kaç derecedir?`,
+    microOpts:['90° (Dik)','0°','45°','180°'], microAns:0
+  },
+  {
+    u:5, title:'24. Pozitif Tanımlı Matrisler ve Optimizasyon', svg:'eigen_svd',
+    intuition:`Calculus'ta bir noktanın yerel minimum olması için 2. türev ${M('f\'\'(x) > 0')} olmalıydı. Çok değişkenli yapay zeka optimizasyonunda bunun karşılığı, Hessian matrisinin <strong>Pozitif Tanımlı (Positive Definite)</strong> olmasıdır (her yönde yukarı bakan bir çanak!).`,
+    def:`Simetrik ${M('A')} <strong>Pozitif Tanımlıdır</strong> ${M('\\iff')} tüm ${M('x \\neq 0')} için ${M('x^T A x > 0')}.<br>Eşdeğer testler: Tüm özdeğerler ${M('\\lambda_i > 0')} ${M('\\iff')} tüm öncül determinantlar (Sylvester) > 0 ${M('\\iff')} tüm pivotlar > 0.`,
+    proof:`${M('A = Q\\Lambda Q^T')} olduğundan ${M('x^T A x = y^T \\Lambda y = \\sum \\lambda_i y_i^2')}. Tüm ${M('\\lambda_i > 0')} ise bu kareler toplamı her ${M('y \\neq 0')} için kesin pozitif olur!`,
+    example:`${M('A = ')} ${MAT([[2, -1],[-1, 2]])}: 1×1 köşe = 2 > 0, 2×2 det = 4−1 = 3 > 0 ⇒ Pozitif Tanımlı! Enerji: ${M('2x^2 - 2xy + 2y^2 = (x-y)^2 + x^2 + y^2 > 0')}.`,
+    trap:`Sadece ${M('\\det(A) > 0')} yetmez! ${MAT([[-2,0],[0,-3]])} matrisinin determinantı +6'dır ama özdeğerleri negatif olduğundan Negatif Tanımlıdır (tepe noktası!).`,
+    microQ:`Simetrik ${M('A = ')} ${MAT([[3, 2],[2, 'c']])} matrisinin Pozitif Tanımlı olması için ${M('c')} ne olmalıdır?`,
+    microOpts:['c > 4/3','c > 0','c < 4/3','c = 4/3'], microAns:0
+  },
+
+  // UNIT 7 (24..27)
+  {
+    u:6, title:'25. SVD (Tekil Değer Ayrışımı): A = UΣVᵀ', svg:'eigen_svd',
+    intuition:`Özdeğer ayrışımı (${M('S\\Lambda S^{-1}')}) yalnızca kare ve köşegenleştirilebilir matrislerde çalışır. Peki elimizde 1000×500'lük bir veri/görüntü matrisi varsa? <strong>SVD</strong>, boyutu ne olursa olsun <strong>HER</strong> matris için geçerli olan nihai ayrışımdır!`,
+    def:`Her ${M('A \\in \\mathbb{R}^{m\\times n}')} için: ${M('A = U \\Sigma V^T')}.<br>• ${M('V')} (${M('n\\times n')}): dik sağ tekil vektörler (${M('v_i')}).<br>• ${M('U')} (${M('m\\times m')}): dik sol tekil vektörler (${M('u_i')}).<br>• ${M('\\Sigma')} (${M('m\\times n')}): köşegeninde tekil değerler ${M('\\sigma_1 \\ge \\sigma_2 \\ge \\dots \\ge \\sigma_r > 0')}.`,
+    proof:`Geometrik mucize: A matrisi, girdi uzayındaki dik birim vektörleri (${M('v_i')}), çıktı uzayındaki dik birim vektörlere (${M('u_i')}) dönüştürür ve boylarını ${M('\\sigma_i')} katına esnetir: ${M('A v_i = \\sigma_i u_i')}.`,
+    example:`Birim çember (${M('||x|| = 1')}), herhangi bir 2×2 A matrisi altında yarı eksen uzunlukları ${M('\\sigma_1')} ve ${M('\\sigma_2')} olan bir elipse dönüşür! (Lab 5'te canlı oyna).`,
+    trap:`Tekil değerler ${M('\\sigma_i')} DAİMA sıfırdan büyük veya eşittir (${M('\\sigma_i \\ge 0')}); özdeğerler gibi negatif veya karmaşık olamazlar!`,
+    microQ:`SVD ayrışımında (${M('A = U\\Sigma V^T')}) sıfırdan büyük tekil değerlerin (${M('\\sigma_i > 0')}) sayısı neye eşittir?`,
+    microOpts:['Rank(A)','det(A)','m + n','Nullity(A)'], microAns:0
+  },
+  {
+    u:6, title:'26. SVD Nasıl Hesaplanır? (AᵀA ve AAᵀ)', svg:'eigen_svd',
+    intuition:`SVD'yi elle hesaplamanın sırrı, dikdörtgen ${M('A')} matrisini kendisinin transpozuyla çarpıp simetrik kare matrisler (${M('A^T A')} ve ${M('A A^T')}) elde etmektir!`,
+    def:`${M('A^T A = V (\\Sigma^T \\Sigma) V^T')} ⇒ ${M('v_i')} vektörleri ${M('A^T A')}'nın özvektörleridir ve ${M('\\sigma_i = \\sqrt{\\lambda_i(A^T A)}')}.<br>Sol vektörler: ${M('u_i = \\frac{1}{\\sigma_i} A v_i')}.`,
+    proof:`${M('A^T A')} her zaman simetrik ve pozitif yarı-tanımlıdır (${M('x^T A^T A x = ||Ax||^2 \\ge 0')}). Dolayısıyla özdeğerleri daima ${M('\\lambda_i \\ge 0')} reel sayılardır ve karekökleri ${M('\\sigma_i')} tanımlıdır!`,
+    example:`${M('A = ')} ${MAT([[3, 0],[0, -2]])} için ${M('A^T A = ')} ${MAT([[9,0],[0,4]])} ⇒ ${M('\\sigma_1 = 3, \\sigma_2 = 2')}. Dikkat: Özdeğer -2 iken tekil değer +2'dir; eksi işareti ${M('u_2 = (0,-1)^T')} içine gider!`,
+    trap:`${M('u_i')} vektörlerini ${M('A A^T')}'den bağımsız hesaplayıp işaretini tutturamamak klasik sınav hatasıdır! İşaret uyumu için daima ${M('u_i = \\frac{1}{\\sigma_i} A v_i')} formülünü kullan.`,
+    microQ:`${M('A^T A')} matrisinin özdeğerleri 25 ve 9 ise A'nın tekil değerleri (${M('\\sigma_1, \\sigma_2')}) nedir?`,
+    microOpts:['5 ve 3','25 ve 9','625 ve 81','16 ve 4'], microAns:0
+  },
+  {
+    u:6, title:'27. Düşük-Ranklı Yaklaşım, Görüntü Sıkıştırma ve LoRA', svg:'eigen_svd',
+    intuition:`${M('A = \\sigma_1 u_1 v_1^T + \\sigma_2 u_2 v_2^T + \\dots + \\sigma_r u_r v_r^T')} toplamında tekil değerler büyükten küçüğe sıralıdır. İlk ${M('k')} terimi tutup küçük ${M('\\sigma')}'ları atarsak, verinin %95 bilgisini çok daha az bellekte saklarız!`,
+    def:`<strong>Eckart-Young Teoremi:</strong> A matrisine en yakın rank-k matris ${M('A_k = \\sum_{i=1}^k \\sigma_i u_i v_i^T')} toplamıdır.`,
+    proof:`Frobenius normu hatası tam olarak atılan tekil değerlerin kareleri toplamının kareköküdür: ${M('||A - A_k||_F = \\sqrt{\\sigma_{k+1}^2 + \\dots + \\sigma_r^2}')}.`,
+    example:`LLM'lerde <strong>LoRA (Low-Rank Adaptation)</strong>, dev ağırlık güncellemelerini ${M('\\Delta W = B A')} (${M('r \\ll d')}) düşük ranklı matrislerle temsil ederek 70B modelleri tek GPU'da eğitmeyi mümkün kılar.`,
+    trap:`Rank-k yaklaşımının depolama maliyeti ${M('m \\times n')} yerine sadece ${M('k(m + n + 1)')} sayıdır!`,
+    microQ:`A'nın tekil değerleri 10, 4, 0.1 ise Rank-2 yaklaşımla yapılan Frobenius hatası kaçtır?`,
+    microOpts:['0.1','0.01','4','10'], microAns:0
+  },
+  {
+    u:6, title:'28. PCA, Pseudoinverse (A⁺) ve İTÜ/MIT Final Haritası', svg:'eigen_svd',
+    intuition:`Yapay Zeka ve Veri Mühendisliğinde öğrendiğin tüm lineer cebir burada birleşir: <strong>PCA</strong>, ortalaması sıfırlanmış veri matrisi ${M('X')}'in SVD'sidir; <strong>Moore-Penrose Pseudoinverse (${M('A^+')})</strong> ise tersi olmayan matrislerin en iyi genelleştirilmiş tersidir.`,
+    def:`PCA: Veri ${M('X')} merkezlenir → ${M('X = U\\Sigma V^T')} → En yüksek varyanslı yönler ${M('v_1, v_2, \\dots, v_k')}.<br>Pseudoinverse: ${M('A^+ = V \\Sigma^+ U^T')} (sıfır olmayan ${M('\\sigma_i')} yerine ${M('1/\\sigma_i')} yaz).`,
+    proof:`${M('X^T X / (n-1)')} kovaryans matrisinin özvektörleri tam olarak ${M('X')}'in sağ tekil vektörleri ${M('V')}'dir. Bu yüzden modern kütüphaneler (scikit-learn) kovaryans matrisini hiç kurmadan doğrudan SVD ile PCA yapar!`,
+    example:`Sınav hazırlık stratejisi: 1) Her soruda önce boyutları (${M('m\\times n')}) yaz, 2) Rank/Pivot kontrolü yap, 3) Özdeğerde Trace & Det sağlamasını asla atlama!`,
+    trap:`PCA uygulamadan önce her özelliğin ortalamasını 0 yapmayı (centering) unutursan ilk bileşen varyans yönünü değil, veri bulutunun merkezini gösterir!`,
+    microQ:`Moore-Penrose Pseudoinverse ${M('A^+ = V \\Sigma^+ U^T')} oluşturulurken ${M('\\Sigma')} içindeki sıfır olmayan ${M('\\sigma_i')} yerine ne yazılır?`,
+    microOpts:['1 / σᵢ','σᵢ²','-σᵢ','0'], microAns:0
+  }
+];
+
+// ============================================================================
+// 5. SEQUENTIAL QUESTION BANK (UNIT 1..7, EASY -> MEDIUM -> HARD)
+// ============================================================================
+function buildMCQ(unitIdx, diff, q, correct, distractors, hint, steps) {
+  const cStr = String(correct);
+  const set = new Set([cStr]);
+  for (const d of distractors) {
+    if (set.size >= 4) break;
+    const s = String(d);
+    if (s !== cStr && s !== 'NaN') set.add(s);
+  }
+  let k = 1;
+  while (set.size < 4) set.add(String(k++));
+  const opts = shuffle([...set]);
+  return { unitIdx, unitName: UNITS[unitIdx], diff, q, opts, ansIdx: opts.indexOf(cStr), hint, steps };
+}
+
+function generateQuestion(unitIdx, diff) {
+  // UNIT 1: Vectors & Dot Product
+  if (unitIdx === 0) {
+    if (diff === 'Kolay') {
+      const a=rInt(1,5), b=rInt(-4,5), c=rInt(1,5), d=rInt(-3,5), dot=a*c+b*d;
+      return buildMCQ(0, diff,
+        `${M(`u = (${a}, ${b})`)} ve ${M(`v = (${c}, ${d})`)} vektörlerinin iç çarpımı ${M('u \\cdot v')} kaçtır?`,
+        dot, [dot+2, dot-3, a*d+b*c],
+        `İç çarpım formülü: ${M('u \\cdot v = u_1 v_1 + u_2 v_2')}.`,
+        `${M(`u \\cdot v = (${a})(${c}) + (${b})(${d}) = ${a*c} + (${b*d}) = ${dot}`)}.`);
+    }
+    if (diff === 'Orta') {
+      const k = pick([1, 2, 3]);
+      const x = 3*k, y = 4*k, norm = 5*k;
+      return buildMCQ(0, diff,
+        `${M(`v = (${x}, -${y}, 0)`)} vektörünün Öklid normu ${M('||v||_2')} kaçtır?`,
+        norm, [x+y, norm+k, x*y],
+        `${M('||v|| = \\sqrt{v_1^2 + v_2^2 + v_3^2}')} formülünü kullan.`,
+        `${M(`||v|| = \\sqrt{${x}^2 + (-${y})^2 + 0} = \\sqrt{${x*x + y*y}} = ${norm}`)}.`);
+    }
+    const k = rInt(2, 6);
+    return buildMCQ(0, diff,
+      `${M(`u = (${k}, 2, -1)`)} ve ${M('v = (-4, x, 2)')} vektörlerinin birbirine dik (${M('u \\perp v')}) olması için ${M('x')} kaç olmalıdır?`,
+      2*k + 1, [2*k, -2*k, 2*k - 1],
+      `Diklik şartı: ${M('u \\cdot v = 0')}.`,
+      `${M(`${k}(-4) + 2x + (-1)(2) = 0 \\implies 2x = ${4*k+2} \\implies x = ${2*k+1}`)}.`);
+  }
+
+  // UNIT 2: Gauss, Inverse, LU
+  if (unitIdx === 1) {
+    if (diff === 'Kolay') {
+      const k = rInt(2, 6);
+      return buildMCQ(1, diff,
+        `Satır 2'den Satır 1'in ${k} katını çıkaran ${M('E_{21}')} eleme matrisinin tersi ${M('E_{21}^{-1}')} hangisidir?`,
+        MAT([[1,0],[k,1]]), [MAT([[1,0],[-k,1]]), MAT([[1,k],[0,1]]), MAT([[k,0],[0,1]])],
+        `Çıkarma işlemini geri almak için aynı katı eklemelisin.`,
+        `${M('E_{21}')} (2,1) konumunda -${k} içerir. Tersi işlemi geri alır: (2,1) konumunda +${k} olur.`);
+    }
+    if (diff === 'Orta') {
+      const a=rInt(2,5), b=rInt(1,4), c=rInt(2,4), d=a*b + 1;
+      const p = c*b + rInt(1,5);
+      return buildMCQ(1, diff,
+        `${M('A = ')} ${MAT([[a, b],[a*c, p]])} matrisinin ${M('A = LU')} ayrışımında ${M('L')} matrisinin ${M('\\ell_{21}')} elemanı kaçtır?`,
+        c, [-c, a*c, b],
+        `${M('\\ell_{21} = a_{21} / a_{11}')} (Satır 2'den Satır 1'in kaç katı çıkarıldı?).`,
+        `1. pivot ${a}, altındaki eleman ${a*c}. Çarpan ${M(`\\ell_{21} = ${a*c}/${a} = ${c}`)}.`);
+    }
+    return buildMCQ(1, diff,
+      `Tersinir kare ${M('A, B, C')} matrisleri için ${M('(ABC)^{-1}')} ifadesi hangisine eşittir?`,
+      M('C^{-1} B^{-1} A^{-1}'), [M('A^{-1} B^{-1} C^{-1}'), M('B^{-1} A^{-1} C^{-1}'), M('C^T B^T A^T')],
+      `Çorap-Ayakkabı Kuralı: en dıştan içe doğru ters alınır.`,
+      `${M('(ABC)(C^{-1}B^{-1}A^{-1}) = AB I B^{-1}A^{-1} = I')} olduğundan sıra tamamen ters döner.`);
+  }
+
+  // UNIT 3: Vector Spaces & 4 Subspaces
+  if (unitIdx === 2) {
+    if (diff === 'Kolay') {
+      const m=rInt(3,5), n=rInt(6,9), r=rInt(2,m);
+      return buildMCQ(2, diff,
+        `${M(`A \\in \\mathbb{R}^{${m}\\times ${n}}`)} matrisinin rankı ${M(`r = ${r}`)} ise Sıfır Uzayı boyutu ${M('\\dim N(A)')} kaçtır?`,
+        n - r, [m - r, n + r, r],
+        `Rank-Nullity: ${M('\\rank(A) + \\dim N(A) = n')} (sütun sayısı!).`,
+        `${M(`${r} + \\dim N(A) = ${n} \\implies \\dim N(A) = ${n - r}`)}.`);
+    }
+    if (diff === 'Orta') {
+      const m=rInt(5,8), n=rInt(4,7), r=rInt(2, Math.min(m,n)-1);
+      return buildMCQ(2, diff,
+        `${M(`A \\in \\mathbb{R}^{${m}\\times ${n}}`)} ve ${M(`\\rank(A) = ${r}`)} ise Sol Sıfır Uzayı boyutu ${M('\\dim N(A^T)')} kaçtır?`,
+        m - r, [n - r, r, m + n - r],
+        `Sol sıfır uzayı ℝᵐ içindedir: ${M('\\dim N(A^T) = m - r')}.`,
+        `${M(`\\dim N(A^T) = ${m} - ${r} = ${m - r}`)}.`);
+    }
+    return buildMCQ(2, diff,
+      `Bir A matrisine satır işlemleri uygulayıp RREF (${M('R')}) elde ettiğimizde, aşağıdaki ifadelerden hangisi KESİNLİKLE doğrudur?`,
+      M('N(A) = N(R) \\text{ ve } C(A^T) = C(R^T)'),
+      [M('C(A) = C(R)'), M('N(A^T) = N(R^T)'), M('A = R')],
+      `Satır işlemleri satırların lineer kombinasyonunu korur ama sütun uzayını değiştirir.`,
+      `Satır işlemleri ${M('Ax=0')} çözümlerini (${M('N(A)')}) ve satır uzayını (${M('C(A^T)')}) değiştirmez; ancak ${M('C(A)')} değişebilir.`);
+  }
+
+  // UNIT 4: Orthogonality, Projection, Least Squares
+  if (unitIdx === 3) {
+    if (diff === 'Kolay') {
+      const k = rInt(1, 4);
+      const b1 = 2*k, b2 = 0;
+      return buildMCQ(3, diff,
+        `${M(`b = (${b1}, ${b2})^T`)} vektörünün ${M('a = (1, 1)^T')} doğrusu üzerindeki dik izdüşümü ${M('p')} nedir?`,
+        VEC([k, k]), [VEC([2*k, 2*k]), VEC([k, -k]), VEC([0, k])],
+        `${M('p = \\frac{a^T b}{a^T a} a')}.`,
+        `${M(`a^T b = ${b1}`)}, ${M('a^T a = 2')} ⇒ ${M(`p = \\frac{${b1}}{2}(1,1)^T = (${k}, ${k})^T`)}.`);
+    }
+    if (diff === 'Orta') {
+      return buildMCQ(3, diff,
+        `En Küçük Kareler çözümünde hata vektörü ${M('e = b - A\\hat{x}')} hangi temel alt uzayın elemanıdır?`,
+        M('N(A^T)'), [M('C(A)'), M('N(A)'), M('C(A^T)')],
+        `${M('e \\perp C(A)')} şartı hangi matris çarpımını 0 yapar?`,
+        `${M('e \\perp C(A) \\iff A^T e = 0 \\iff e \\in N(A^T)')}.`);
+    }
+    return buildMCQ(3, diff,
+      `${M('A = Q R')} ayrışımı (${M('Q^T Q = I')}) verildiğinde En Küçük Kareler Normal Denklemleri hangi basit forma indirgenir?`,
+      M('R \\hat{x} = Q^T b'), [M('Q \\hat{x} = R^T b'), M('R^T R \\hat{x} = b'), M('Q^T Q \\hat{x} = b')],
+      `${M('A^T A \\hat{x} = A^T b')} içinde ${M('A = QR')} yazıp ${M('Q^T Q = I')} sadeleştirmesi yap.`,
+      `${M('R^T Q^T Q R \\hat{x} = R^T Q^T b \\implies R^T R \\hat{x} = R^T Q^T b \\implies R \\hat{x} = Q^T b')}.`);
+  }
+
+  // UNIT 5: Determinants
+  if (unitIdx === 4) {
+    if (diff === 'Kolay') {
+      const a=rInt(2,7), b=rInt(1,5), c=rInt(1,5), d=rInt(2,7), det=a*d-b*c;
+      return buildMCQ(4, diff,
+        `${M('A = ')} ${MAT([[a,b],[c,d]])} matrisinin determinantı ${M('\\det(A)')} kaçtır?`,
+        det, [a*d+b*c, det+2, a*c-b*d],
+        `2×2 determinant: ${M('ad - bc')}.`,
+        `${M(`\\det(A) = (${a})(${d}) - (${b})(${c}) = ${a*d} - ${b*c} = ${det}`)}.`);
+    }
+    if (diff === 'Orta') {
+      const n=pick([3,4]), dA=rInt(2,5), k=2, ans=Math.pow(k,n)*dA;
+      return buildMCQ(4, diff,
+        `${n}×${n} boyutunda bir A matrisi için ${M(`\\det(A) = ${dA}`)} ise ${M(`\\det(${k}A)`)} kaçtır?`,
+        ans, [k*dA, Math.pow(k,n)+dA, dA*dA],
+        `${M('n\\times n')} matriste her satırdan bir ${k} çarpanı çıkar: ${M('\\det(kA) = k^n \\det(A)')}.`,
+        `${M(`\\det(${k}A) = ${k}^${n} \\cdot ${dA} = ${Math.pow(k,n)} \\cdot ${dA} = ${ans}`)}.`);
+    }
+    const a=rInt(2,5), b=rInt(1,4);
+    return buildMCQ(4, diff,
+      `${M('A = ')} ${MAT([[a, b],[2*a, 'x']])} matrisinin tekil (tersi olmayan) olması için ${M('x')} kaç olmalıdır?`,
+      2*b, [b, 2*a, 2*b+1],
+      `Tekillik şartı: ${M('\\det(A) = 0')}.`,
+      `${M(`${a}x - (${b})(${2*a}) = 0 \\implies x = ${2*b}`)}.`);
+  }
+
+  // UNIT 6: Eigenvalues & Spectral Theorem
+  if (unitIdx === 5) {
+    if (diff === 'Kolay') {
+      const l1=rInt(1,6), l2=rInt(l1+1,9);
+      return buildMCQ(5, diff,
+        `Özdeğerleri ${M(`\\lambda_1 = ${l1}`)} ve ${M(`\\lambda_2 = ${l2}`)} olan 2×2 matrisin izi (${M('\\tr(A)')}) ve determinantı sırasıyla kaçtır?`,
+        `${l1+l2} ve ${l1*l2}`, [`${l1*l2} ve ${l1+l2}`, `${l2-l1} ve ${l1*l2}`, `${l1+l2} ve ${l2-l1}`],
+        `${M('\\tr(A) = \\lambda_1 + \\lambda_2')} ve ${M('\\det(A) = \\lambda_1 \\lambda_2')}.`,
+        `Toplam = ${l1}+${l2} = ${l1+l2}, Çarpım = ${l1}·${l2} = ${l1*l2}.`);
+    }
+    if (diff === 'Orta') {
+      const l1=rInt(2,4), l2=rInt(-2,1);
+      return buildMCQ(5, diff,
+        `Özdeğerleri ${M(`\\lambda_1 = ${l1}`)} ve ${M(`\\lambda_2 = ${l2}`)} olan köşegenleştirilebilir bir ${M('A')} matrisi için ${M('A^3')} matrisinin özdeğerleri nedir?`,
+        `${l1**3} ve ${l2**3}`, [`${l1*3} ve ${l2*3}`, `${l1**2} ve ${l2**2}`, `${l1+3} ve ${l2+3}`],
+        `${M('Av = \\lambda v \\implies A^k v = \\lambda^k v')}.`,
+        `Özdeğerlerin 3. kuvveti alınır: ${M(`${l1}^3 = ${l1**3}`)} ve ${M(`${l2}^3 = ${l2**3}`)}.`);
+    }
+    const a = rInt(2, 5), b = rInt(1, 3);
+    const crit = `${b*b}/${a}`;
+    return buildMCQ(5, diff,
+      `Simetrik ${M('A = ')} ${MAT([[a, b],[b, 'c']])} matrisinin Pozitif Tanımlı olması için ${M('c')} hangi koşulu sağlamalıdır?`,
+      M(`c > \\frac{${b*b}}{${a}}`), [M(`c > \\frac{${b}}{${a}}`), M('c > 0'), M(`c < \\frac{${b*b}}{${a}}`)],
+      `Sylvester kriteri: ${M('a_{11} > 0')} ve ${M('\\det(A) > 0')}.`,
+      `${M(`${a} > 0`)} ✓ ve ${M(`${a}c - ${b*b} > 0 \\implies c > \\frac{${b*b}}{${a}}`)}.`);
+  }
+
+  // UNIT 7: SVD & AI Bridge
+  if (diff === 'Kolay') {
+    const s1=rInt(4,8), s2=rInt(1,3);
+    return buildMCQ(6, diff,
+      `${M('A^T A')} matrisinin sıfır olmayan özdeğerleri ${s1*s1} ve ${s2*s2} ise A'nın tekil değerleri (${M('\\sigma_1, \\sigma_2')}) nedir?`,
+      `${s1} ve ${s2}`, [`${s1*s1} ve ${s2*s2}`, `${s1+s2} ve ${s1-s2}`, `${s1*2} ve ${s2*2}`],
+      `Tekil değerler ${M('\\sigma_i = \\sqrt{\\lambda_i(A^T A)}')}.`,
+      `${M(`\\sigma_1 = \\sqrt{${s1*s1}} = ${s1}`)}, ${M(`\\sigma_2 = \\sqrt{${s2*s2}} = ${s2}`)}.`);
+  }
+  if (diff === 'Orta') {
+    const s3 = pick([0.2, 0.3, 0.5]);
+    return buildMCQ(6, diff,
+      `Tekil değerleri 12, 5 ve ${s3} olan bir matrise en iyi Rank-2 yaklaşım (${M('A_2')}) yapıldığında Frobenius hatası ${M('||A - A_2||_F')} kaçtır?`,
+      s3, [s3*s3, 5, 12],
+      `Eckart-Young Teoremi: Hata, atılan tekil değerlerin kareleri toplamının kareköküdür.`,
+      `Sadece 3. tekil değer (${s3}) atıldığı için hata ${M(`\\sqrt{${s3}^2} = ${s3}`)}.`);
+  }
+  return buildMCQ(6, diff,
+    `SVD (${M('A = U\\Sigma V^T')}) ile 4 Temel Alt Uzay arasındaki ilişkide, ${M('V')} matrisinin ilk ${M('r')} sütunu hangi alt uzayın ortonormal bazıdır?`,
+    M('C(A^T) \\text{ (Satır Uzayı)}'), [M('C(A) \\text{ (Sütun Uzayı)}'), M('N(A) \\text{ (Sıfır Uzayı)}'), M('N(A^T) \\text{ (Sol Sıfır)}')],
+    `${M('v_1, \\dots, v_r')} girdi uzayı ℝⁿ içinde yaşar ve ${M('Av_i = \\sigma_i u_i \\neq 0')} sağlar.`,
+    `İlk r sağ tekil vektör ${M('C(A^T)')}'nin, son n−r vektör ${M('N(A)')}'nın, ilk r sol tekil vektör ${M('C(A)')}'nın ortonormal bazıdır!`);
+}
+
+// ============================================================================
+// 6. 14 CLASSIC WRITTEN EXAM ARCHIVE (İTÜ MAT 261E / MIT 18.06)
+// ============================================================================
+const CLASSIC_EXAMS = [
+  { id:'c1', unit:1, tag:'Vize • 10 Puan', q:`${M('u = (1, -2, 2)')} ve ${M('v = (2, 1, -2)')} vektörleri arasındaki açının kosinüsünü ve ${M('u')}'nun ${M('v')} üzerindeki dik izdüşümünü bulun.`, hint:`Önce ${M('u\\cdot v')}, ${M('||u||')} ve ${M('||v||')} hesapla.`, sol:`1) ${M('u\\cdot v = 2 - 2 - 4 = -4')}.<br>2) ${M('||u|| = \\sqrt{1+4+4}=3')}, ${M('||v|| = \\sqrt{4+1+4}=3')}.<br>3) ${M('\\cos\\theta = -\\frac{4}{9}')}.<br>4) İzdüşüm: ${M('p = \\frac{u\\cdot v}{v\\cdot v} v = -\\frac{4}{9}(2, 1, -2)')}.` },
+  { id:'c2', unit:2, tag:'Vize • 15 Puan', q:`${M('A = ')} ${MAT([[2, 1, 1],[4, 5, 2],[2, -2, 3]])} matrisini ${M('A = LU')} şeklinde ayrıştırın.`, hint:`1. sütundaki 4 ve 2'yi sıfırlamak için Satır 2 − 2·Satır 1 ve Satır 3 − 1·Satır 1 uygula.`, sol:`1) ${M('\\ell_{21} = 2, \\ell_{31} = 1')} ⇒ 2. satır (0, 3, 0), 3. satır (0, -3, 2).<br>2) Satır 3 + 1·Satır 2 (${M('\\ell_{32} = -1')}) ⇒ 3. satır (0, 0, 2).<br>3) ${M('L = ')} ${MAT([[1,0,0],[2,1,0],[1,-1,1]])}, ${M('U = ')} ${MAT([[2,1,1],[0,3,0],[0,0,2]])}.` },
+  { id:'c3', unit:2, tag:'Vize • 12 Puan', q:`${M('A = ')} ${MAT([[1, 2, 0],[0, 1, 3],[0, 0, 1]])} matrisinin tersini Gauss-Jordan ile bulun.`, hint:`Üst üçgensel matrisin tersi de üst üçgenseldir; sağa ${M('I')} yazıp yukarı doğru sıfırla.`, sol:`1) Satır 2 − 3·Satır 3 ⇒ sağda (0, 1, -3).<br>2) Satır 1 − 2·Satır 2 ⇒ sağda (1, -2, 6).<br>3) ${M('A^{-1} = ')} ${MAT([[1,-2,6],[0,1,-3],[0,0,1]])}.` },
+  { id:'c4', unit:3, tag:'Vize • 15 Puan', q:`${M('A = ')} ${MAT([[1, 2, 3],[2, 4, 6],[1, 2, 'k']])} matrisinin rankını ${M('k')} parametresine göre inceleyin.`, hint:`Satır 2 − 2·Satır 1 ve Satır 3 − Satır 1 uygulayarak ${M('k - 3')} ifadesini gör.`, sol:`Eliminasyon sonrası: ${MAT([[1,2,3],[0,0,0],[0,0,'k-3']])}.<br>• ${M('k = 3')} ise yalnızca 1 pivot vardır ⇒ ${M('\\rank(A) = 1')}.<br>• ${M('k \\neq 3')} ise 2 pivot vardır ⇒ ${M('\\rank(A) = 2')}. (Rank asla 3 olamaz!)` },
+  { id:'c5', unit:3, tag:'Vize • 15 Puan', q:`${M('A = ')} ${MAT([[1, 2, 2, 2],[2, 4, 6, 8],[3, 6, 8, 10]])} için 4 temel alt uzayın bazlarını ve boyutlarını yazın.`, hint:`RREF formunu bul: 1. ve 3. sütun pivot, 2. ve 4. sütun serbest çıkacak.`, sol:`${M('R = ')} ${MAT([[1,2,0,-2],[0,0,1,2],[0,0,0,0]])} (${M('r = 2')}).<br>• ${M('C(A)')} bazı (orijinal A'dan 1. ve 3. sütun): ${VEC([1,2,3])}, ${VEC([2,6,8])}.<br>• ${M('N(A)')} bazı: ${VEC([-2,1,0,0])}, ${VEC([2,0,-2,1])}.<br>• ${M('C(A^T)')} bazı: (1,2,0,-2), (0,0,1,2).<br>• ${M('N(A^T)')} bazı: ${VEC([-1,-1,1])}.` },
+  { id:'c6', unit:4, tag:'Vize • 15 Puan', q:`(0, 6), (1, 0), (2, 0) noktalarına en iyi uyan ${M('y = C + Dt')} doğrusunu En Küçük Kareler ile bulun.`, hint:`${M('A = ')} ${MAT([[1,0],[1,1],[1,2]])}, ${M('b = ')} ${VEC([6,0,0])} kurup ${M('A^T A \\hat{x} = A^T b')} çöz.`, sol:`${M('A^T A = ')} ${MAT([[3,3],[3,5]])}, ${M('A^T b = ')} ${VEC([6,0])}.<br>${M('3C + 3D = 6')} ve ${M('3C + 5D = 0 \\implies 2D = -6 \\implies D = -3, C = 5')}.<br>En iyi doğru: ${M('y = 5 - 3t')}.` },
+  { id:'c7', unit:4, tag:'Vize • 12 Puan', q:`${M('a_1 = (1, 1, 0)^T')} ve ${M('a_2 = (1, 0, 1)^T')} vektörlerine Gram-Schmidt uygulayarak ortonormal ${M('q_1, q_2')} bulun.`, hint:`Önce ${M('q_1 = a_1/\\sqrt{2}')}, sonra ${M('a_2')}'den ${M('(q_1^T a_2)q_1')} çıkar.`, sol:`1) ${M('q_1 = \\frac{1}{\\sqrt{2}}(1, 1, 0)^T')}.<br>2) ${M('q_1^T a_2 = \\frac{1}{\\sqrt{2}}')} ⇒ ${M('B = (1,0,1)^T - \\frac{1}{2}(1,1,0)^T = (\\frac{1}{2}, -\\frac{1}{2}, 1)^T')}.<br>3) ${M('||B|| = \\sqrt{\\frac{1}{4}+\\frac{1}{4}+1} = \\sqrt{\\frac{3}{2}}')} ⇒ ${M('q_2 = \\frac{1}{\\sqrt{6}}(1, -1, 2)^T')}.` },
+  { id:'c8', unit:5, tag:'Final • 10 Puan', q:`${M('A = ')} ${MAT([[2,-1,0,0],[-1,2,-1,0],[0,-1,2,-1],[0,0,-1,2]])} 4×4 üç-köşegenli matrisinin determinantını bulun.`, hint:`1. satırdan kofaktör açılımı ile ${M('d_n = 2d_{n-1} - d_{n-2}')} özyinelemesini gör!`, sol:`${M('d_1 = 2, d_2 = 3, d_3 = 4, d_4 = 5')}. Genel kural: ${M('d_n = n + 1')}. Cevap: 5.` },
+  { id:'c9', unit:5, tag:'Final • 10 Puan', q:`${M('A')} 3×3 tersinir bir matris ve ${M('\\det(A) = 4')} ise ${M('\\det(2 A^T A^{-1})')} kaçtır?`, hint:`${M('\\det(kM) = k^3 \\det(M)')} ve çarpımda determinant ayrılır.`, sol:`${M('\\det(2 A^T A^{-1}) = 2^3 \\cdot \\det(A^T) \\cdot \\det(A^{-1}) = 8 \\cdot 4 \\cdot \\frac{1}{4} = 8')}.` },
+  { id:'c10', unit:6, tag:'Final • 15 Puan', q:`${M('A = ')} ${MAT([[4, 2],[1, 3]])} matrisini köşegenleştirin (${M('A = S \\Lambda S^{-1}')}) ve ${M('A^k')} formülünü yazın.`, hint:`Trace = 7, Det = 10 ⇒ kökler 5 ve 2.`, sol:`1) ${M('\\lambda_1 = 5')} için ${M('v_1 = (2, 1)^T')}; ${M('\\lambda_2 = 2')} için ${M('v_2 = (-1, 1)^T')}.<br>2) ${M('S = ')} ${MAT([[2,-1],[1,1]])}, ${M('\\Lambda = ')} ${MAT([[5,0],[0,2]])}, ${M('S^{-1} = \\frac{1}{3}')} ${MAT([[1,1],[-1,2]])}.<br>3) ${M('A^k = S')} ${MAT([['5^k',0],[0,'2^k']])} ${M('S^{-1}')}.` },
+  { id:'c11', unit:6, tag:'Final • 12 Puan', q:`${M('A = ')} ${MAT([[1, 2],[2, 1]])} simetrik matrisi için Spektral Ayrışım (${M('A = Q\\Lambda Q^T')}) yapın.`, hint:`Özvektörleri birim boylu (${M('1/\\sqrt{2}')}) yapmayı unutma!`, sol:`${M('\\lambda_1 = 3, q_1 = \\frac{1}{\\sqrt{2}}(1,1)^T')}; ${M('\\lambda_2 = -1, q_2 = \\frac{1}{\\sqrt{2}}(1,-1)^T')}.<br>${M('Q = \\frac{1}{\\sqrt{2}}')} ${MAT([[1,1],[1,-1]])}, ${M('\\Lambda = ')} ${MAT([[3,0],[0,-1]])}.` },
+  { id:'c12', unit:6, tag:'Final • 12 Puan', q:`${M('f(x, y, z) = 2x^2 + 2y^2 + 3z^2 - 2xy - 2yz')} kuadratik formunun simetrik matrisini yazıp Pozitif Tanımlı olup olmadığını test edin.`, hint:`Çapraz terimler (-2xy) matrise yarısı (-1) olarak simetrik yerleşir.`, sol:`${M('A = ')} ${MAT([[2,-1,0],[-1,2,-1],[0,-1,3]])}.<br>Sylvester: ${M('D_1 = 2 > 0')}, ${M('D_2 = 4-1 = 3 > 0')}, ${M('D_3 = 2(6-1) + 1(-3) = 7 > 0')} ⇒ Pozitif Tanımlı ✓.` },
+  { id:'c13', unit:7, tag:'Final • 18 Puan', q:`${M('A = ')} ${MAT([[3, 0],[4, 5]])} değil, daha temiz el hesabı için ${M('A = ')} ${MAT([[2, 2],[-1, 1]])} matrisinin SVD'sini (${M('U\\Sigma V^T')}) bulun.`, hint:`Önce ${M('A^T A')} hesapla; köşegen dışı terimleri kontrol et.`, sol:`1) ${M('A^T A = ')} ${MAT([[5,3],[3,5]])} ⇒ ${M('\\lambda_1 = 8, \\lambda_2 = 2')} ⇒ ${M('\\sigma_1 = 2\\sqrt{2}, \\sigma_2 = \\sqrt{2}')}.<br>2) ${M('v_1 = \\frac{1}{\\sqrt{2}}(1,1)^T, v_2 = \\frac{1}{\\sqrt{2}}(1,-1)^T')}.<br>3) ${M('u_1 = \\frac{1}{2\\sqrt{2}}Av_1 = (1, 0)^T')}, ${M('u_2 = \\frac{1}{\\sqrt{2}}Av_2 = (0, -1)^T')}.` },
+  { id:'c14', unit:7, tag:'Final • 12 Puan', q:`Tekil değerleri ${M('\\sigma_1 = 6, \\sigma_2 = 2')} olan bir A matrisinin 2-normu (${M('||A||_2')}), Frobenius normu (${M('||A||_F')}) ve koşul sayısı (${M('\\kappa(A)')}) kaçtır?`, hint:`${M('||A||_2 = \\sigma_{\\max}')}, ${M('||A||_F = \\sqrt{\\sum \\sigma_i^2}')}, ${M('\\kappa = \\sigma_{\\max}/\\sigma_{\\min}')}.`, sol:`• ${M('||A||_2 = 6')}.<br>• ${M('||A||_F = \\sqrt{36 + 4} = \\sqrt{40} = 2\\sqrt{10}')}.<br>• ${M('\\kappa(A) = 6 / 2 = 3')}.` }
+];
+
+// ============================================================================
+// 7. MAIN TAB ROUTER & RENDERERS
+// ============================================================================
+function switchTab(t) {
+  stopTimer();
+  activeTab = t;
+  document.querySelectorAll('.nav-tab').forEach(b => b.classList.toggle('active', b.dataset.tab === t));
+  if (t === 'quiz' && !quiz.active) startQuiz('unit', 0);
+  else renderWorkspace();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function renderWorkspace() {
+  const ws = document.getElementById('workspace');
+  if (activeTab === 'book') ws.innerHTML = renderBook();
+  else if (activeTab === 'labs') { ws.innerHTML = renderLabs(); setTimeout(() => initActiveLab(), 30); }
+  else if (activeTab === 'quiz') ws.innerHTML = renderQuiz();
+  else if (activeTab === 'classic') ws.innerHTML = renderClassic();
+  else if (activeTab === 'cheat') ws.innerHTML = renderCheat();
+}
+
+// --- TAB 1: 28-PAGE TEXTBOOK ---
+function renderBook() {
+  const p = PAGES[currentPage];
+  const isRead = !!state.readPages[currentPage];
+  const readCount = Object.keys(state.readPages).length;
+  const pct = Math.round((readCount / PAGES.length) * 100);
+  const mDone = !!state.microDone[currentPage];
+
+  return `
+    <div class="book-layout">
+      <aside class="card toc-panel">
+        <div style="display:flex;justify-content:space-between;font-size:11.5px;color:var(--muted);margin-bottom:6px;">
+          <span>Kitap İlerlemesi</span><b style="color:var(--emerald);">${readCount}/28 (%${pct})</b>
+        </div>
+        <div style="height:6px;background:var(--bg);border-radius:99px;overflow:hidden;margin-bottom:12px;">
+          <div style="height:100%;width:${pct}%;background:linear-gradient(90deg,var(--cyan),var(--emerald));transition:width 0.3s;"></div>
+        </div>
+        ${UNITS.map((uName, ui) => `
+          <div class="toc-unit">${uName}</div>
+          ${PAGES.map((pg, idx) => pg.u !== ui ? '' : `
+            <button class="toc-btn ${idx === currentPage ? 'active' : ''}" onclick="goPage(${idx})">
+              <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${pg.title}</span>
+              ${state.readPages[idx] ? '<span style="color:var(--emerald);font-weight:800;">✓</span>' : ''}
+            </button>
+          `).join('')}
+        `).join('')}
+      </aside>
+
+      <article class="card">
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;padding-bottom:12px;margin-bottom:16px;border-bottom:1px solid var(--border);">
+          <span class="badge b-cyan">${UNITS[p.u]}</span>
+          <span class="mono" style="font-size:12px;color:var(--muted);">Sayfa ${currentPage + 1} / 28</span>
+        </div>
+
+        <h1 style="font-size:23px;font-weight:800;color:#fff;margin-bottom:12px;">${p.title}</h1>
+
+        <div class="sec-label" style="color:var(--cyan);">1. Sezgisel &amp; Görsel Mantık</div>
+        <p style="font-size:15px;color:var(--text);margin-bottom:10px;">${p.intuition}</p>
+        ${getSVG(p.svg)}
+
+        <div class="box-def">
+          <div class="sec-label" style="color:var(--cyan);">2. Matematiksel Tanım &amp; Kilit Formüller</div>
+          <div style="font-size:15px;line-height:1.8;">${p.def}</div>
+        </div>
+
+        <div class="box-proof">
+          <div class="sec-label" style="color:var(--violet);">3. İspat / Türetme Mantığı</div>
+          <div style="font-size:14.5px;">${p.proof}</div>
+        </div>
+
+        <div class="box-ex">
+          <div class="sec-label" style="color:var(--emerald);">4. Sayısal Örnek</div>
+          <div style="font-size:14.5px;">${p.example}</div>
+        </div>
+
+        <div class="box-trap">
+          <div class="sec-label" style="color:var(--amber);">⚠️ Vize / Final Tuzağı</div>
+          <div style="font-size:14.5px;">${p.trap}</div>
+        </div>
+
+        <div class="card-sub" style="margin-top:18px;">
+          <div class="sec-label" style="color:var(--cyan);">🎯 Anladım mı? Mikro Kontrol (+15 XP)</div>
+          <p style="font-size:14.5px;font-weight:600;color:#fff;margin-bottom:12px;">${p.microQ}</p>
+          <div class="grid-2">
+            ${p.microOpts.map((opt, oi) => `
+              <button class="opt-btn ${mDone && oi === p.microAns ? 'correct' : ''}" onclick="checkMicro(${currentPage}, ${oi}, this)">
+                <span style="color:var(--muted);font-family:var(--font-mono);">${['A','B','C','D'][oi]})</span>
+                <span>${opt}</span>
+              </button>
+            `).join('')}
+          </div>
+        </div>
+
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-top:22px;padding-top:16px;border-top:1px solid var(--border);">
+          <button class="btn" ${currentPage === 0 ? 'disabled' : ''} onclick="goPage(${currentPage - 1})">← Önceki Sayfa</button>
+          <button class="btn ${isRead ? 'btn-emerald' : 'btn-violet'}" onclick="markRead(${currentPage})">${isRead ? '✓ Sayfa Tamamlandı' : 'Sayfayı Okudum (+10 XP)'}</button>
+          <button class="btn btn-cyan" ${currentPage === PAGES.length - 1 ? 'disabled' : ''} onclick="goPage(${currentPage + 1})">Sonraki Sayfa →</button>
+        </div>
+      </article>
+    </div>
+  `;
+}
+function goPage(i) { currentPage = Math.max(0, Math.min(PAGES.length - 1, i)); renderWorkspace(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+function markRead(i) {
+  if (!state.readPages[i]) { state.readPages[i] = true; state.xp += 10; saveState(); updateHUD(); showToast('Sayfa tamamlandı! +10 XP'); }
+  renderWorkspace();
+}
+function checkMicro(pageIdx, chosen, btn) {
+  const p = PAGES[pageIdx];
+  if (chosen === p.microAns) {
+    btn.classList.add('correct');
+    if (!state.microDone[pageIdx]) {
+      state.microDone[pageIdx] = true; state.xp += 15; saveState(); updateHUD();
+      showToast('Harika! Mikro Kontrol doğru (+15 XP)');
+    }
+  } else {
+    btn.classList.add('wrong');
+    setTimeout(() => btn.classList.remove('wrong'), 700);
+  }
+}
+
+// --- TAB 2: 5 INTERACTIVE CANVAS LABS ---
+function renderLabs() {
+  const labButtons = [
+    ['transform', '1. 2D Dönüşüm & Özvektör Avcısı'],
+    ['gauss', '2. Adım Adım Gauss / RREF / LU'],
+    ['leastsq', '3. En Küçük Kareler & İzdüşüm'],
+    ['gs', '4. Gram-Schmidt & QR Görselleştirici'],
+    ['svd', '5. SVD Elips & Güç Yöntemi']
+  ];
+  let content = '';
+  if (activeLab === 'transform') {
+    content = `
+      <div class="grid-2">
+        <div>
+          <canvas id="labCanvas" class="lab-canvas"></canvas>
+          <p style="font-size:11.5px;color:var(--muted);margin-top:6px;">💡 İpucu: Yeşil (<b style="color:var(--emerald);">î</b>) veya Mavi (<b style="color:var(--cyan);">ĵ</b>) ok uçlarını fare/dokunmatik ile doğrudan sürükleyebilirsin!</p>
+        </div>
+        <div class="card-sub">
+          <h3 style="font-size:15px;color:#fff;margin-bottom:10px;">Matris Parametreleri &amp; Özvektörler</h3>
+          <div class="slider-row"><label>a (î_x) <b id="v_a">1.5</b></label><input id="sl_a" type="range" min="-2.5" max="2.5" step="0.1" value="1.5"></div>
+          <div class="slider-row"><label>b (ĵ_x) <b id="v_b">0.5</b></label><input id="sl_b" type="range" min="-2.5" max="2.5" step="0.1" value="0.5"></div>
+          <div class="slider-row"><label>c (î_y) <b id="v_c">0.0</b></label><input id="sl_c" type="range" min="-2.5" max="2.5" step="0.1" value="0.0"></div>
+          <div class="slider-row"><label>d (ĵ_y) <b id="v_d">1.0</b></label><input id="sl_d" type="range" min="-2.5" max="2.5" step="0.1" value="1.0"></div>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0;">
+            <button class="btn btn-sm" onclick="setTMat(1,0,0,1)">Birim</button>
+            <button class="btn btn-sm" onclick="setTMat(0,-1,1,0)">90° Döndür</button>
+            <button class="btn btn-sm" onclick="setTMat(1,1,0,1)">Shear</button>
+            <button class="btn btn-sm" onclick="setTMat(2,1,1,2)">Simetrik</button>
+            <button class="btn btn-sm" onclick="setTMat(1,2,0.5,1)">Tekil (det=0)</button>
+          </div>
+          <div id="labReadout" class="box-def" style="margin:10px 0 0;font-size:13.5px;"></div>
+        </div>
+      </div>`;
+  } else if (activeLab === 'gauss') {
+    content = `
+      <div class="grid-2">
+        <div class="card-sub">
+          <h3 style="font-size:15px;color:#fff;margin-bottom:10px;">3×3 Artırılmış Matris [ A | b ]</h3>
+          <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;max-width:340px;margin-bottom:12px;">
+            <input id="g00" type="number" value="2"><input id="g01" type="number" value="1"><input id="g02" type="number" value="1"><input id="g03" type="number" value="5" style="border-color:var(--cyan);">
+            <input id="g10" type="number" value="4"><input id="g11" type="number" value="5"><input id="g12" type="number" value="2"><input id="g13" type="number" value="14" style="border-color:var(--cyan);">
+            <input id="g20" type="number" value="2"><input id="g21" type="number" value="-2"><input id="g22" type="number" value="3"><input id="g23" type="number" value="5" style="border-color:var(--cyan);">
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;">
+            <button class="btn btn-cyan btn-sm" onclick="runGaussSolver()">Adım Adım Çöz &amp; LU Göster</button>
+            <button class="btn btn-sm" onclick="loadGaussPreset(1)">Örnek 1 (Tek Çözüm)</button>
+            <button class="btn btn-sm" onclick="loadGaussPreset(2)">Örnek 2 (Tekil / Rank 2)</button>
+          </div>
+        </div>
+        <div class="card-sub" id="gaussSteps" style="max-height:380px;overflow-y:auto;"></div>
+      </div>`;
+  } else if (activeLab === 'leastsq') {
+    content = `
+      <div class="grid-2">
+        <div>
+          <canvas id="labCanvas" class="lab-canvas" style="cursor:crosshair;"></canvas>
+          <p style="font-size:11.5px;color:var(--muted);margin-top:6px;">💡 Canvas üzerine tıklayarak yeni veri noktası ekle; Normal Denklemler (${M('A^T A \\hat{x} = A^T b')}) anında yeniden çözülür!</p>
+        </div>
+        <div class="card-sub">
+          <h3 style="font-size:15px;color:#fff;margin-bottom:10px;">En Küçük Kareler (Least Squares)</h3>
+          <div style="display:flex;gap:8px;margin-bottom:12px;">
+            <button class="btn btn-sm btn-cyan" onclick="lsReset(false)">Varsayılan Noktalar</button>
+            <button class="btn btn-sm btn-rose" onclick="lsReset(true)">Temizle</button>
+          </div>
+          <div id="labReadout" class="box-def" style="margin:0;font-size:13.5px;"></div>
+        </div>
+      </div>`;
+  } else if (activeLab === 'gs') {
+    content = `
+      <div class="grid-2">
+        <div><canvas id="labCanvas" class="lab-canvas"></canvas></div>
+        <div class="card-sub">
+          <h3 style="font-size:15px;color:#fff;margin-bottom:10px;">Adım Adım Gram-Schmidt &amp; QR</h3>
+          <div class="slider-row"><label>a₁ açısı <b id="v_gs1">20°</b></label><input id="sl_gs1" type="range" min="-180" max="180" value="20"></div>
+          <div class="slider-row"><label>a₂ açısı <b id="v_gs2">65°</b></label><input id="sl_gs2" type="range" min="-180" max="180" value="65"></div>
+          <div class="slider-row"><label>a₂ uzunluğu <b id="v_gsL">2.2</b></label><input id="sl_gsL" type="range" min="0.8" max="2.8" step="0.1" value="2.2"></div>
+          <div id="labReadout" class="box-def" style="margin:10px 0 0;font-size:13.5px;"></div>
+        </div>
+      </div>`;
+  } else {
+    content = `
+      <div class="grid-2">
+        <div><canvas id="labCanvas" class="lab-canvas"></canvas></div>
+        <div class="card-sub">
+          <h3 style="font-size:15px;color:#fff;margin-bottom:10px;">SVD Elips &amp; Güç Yöntemi (Power Iteration)</h3>
+          <div class="slider-row"><label>a <b id="v_sa">1.8</b></label><input id="sl_sa" type="range" min="-2.5" max="2.5" step="0.1" value="1.8"></div>
+          <div class="slider-row"><label>b <b id="v_sb">0.6</b></label><input id="sl_sb" type="range" min="-2.5" max="2.5" step="0.1" value="0.6"></div>
+          <div class="slider-row"><label>c <b id="v_sc">0.4</b></label><input id="sl_sc" type="range" min="-2.5" max="2.5" step="0.1" value="0.4"></div>
+          <div class="slider-row"><label>d <b id="v_sd">1.1</b></label><input id="sl_sd" type="range" min="-2.5" max="2.5" step="0.1" value="1.1"></div>
+          <div style="display:flex;gap:8px;margin:10px 0;">
+            <button class="btn btn-sm btn-emerald" onclick="powerIterStep()">Güç Yöntemi (+1 Adım)</button>
+            <button class="btn btn-sm" onclick="powerIterReset()">Vektörü Sıfırla</button>
+          </div>
+          <div id="labReadout" class="box-def" style="margin:10px 0 0;font-size:13.5px;"></div>
+        </div>
+      </div>`;
+  }
+
+  return `
+    <div class="card">
+      <div style="display:flex;flex-wrap:wrap;gap:7px;margin-bottom:16px;padding-bottom:12px;border-bottom:1px solid var(--border);">
+        ${labButtons.map(([id, lbl]) => `<button class="btn btn-sm ${activeLab === id ? 'btn-cyan' : ''}" onclick="activeLab='${id}';renderWorkspace();">${lbl}</button>`).join('')}
+      </div>
+      ${content}
+    </div>
+  `;
+}
+
+function getCanvasCtx() {
+  const c = document.getElementById('labCanvas');
+  if (!c) return null;
+  const dpr = window.devicePixelRatio || 1;
+  const rect = c.getBoundingClientRect();
+  c.width = Math.max(300, rect.width) * dpr;
+  c.height = Math.max(240, rect.height) * dpr;
+  const ctx = c.getContext('2d');
+  ctx.scale(dpr, dpr);
+  return { canvas: c, ctx, W: rect.width, H: rect.height };
+}
+
+function drawArrow(ctx, x1, y1, x2, y2, color, lw = 3) {
+  const ang = Math.atan2(y2 - y1, x2 - x1);
+  ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = lw;
+  ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(x2, y2);
+  ctx.lineTo(x2 - 10 * Math.cos(ang - 0.35), y2 - 10 * Math.sin(ang - 0.35));
+  ctx.lineTo(x2 - 10 * Math.cos(ang + 0.35), y2 - 10 * Math.sin(ang + 0.35));
+  ctx.closePath(); ctx.fill();
+}
+
+// Persistent state for interactive labs
+let lsPoints = [[-2.5, -1.2], [-1.0, 0.2], [0.5, 0.8], [1.8, 2.0], [2.8, 2.4]];
+let piVec = { x: 0.2, y: 0.98, steps: 0 };
+
+function initActiveLab() {
+  if (activeLab === 'gauss') { runGaussSolver(); return; }
+  const g = getCanvasCtx();
+  if (!g) return;
+  const { canvas, ctx, W, H } = g;
+  const ox = W / 2, oy = H / 2, sc = Math.min(W, H) / 6.2;
+
+  if (activeLab === 'transform') {
+    let dragTarget = null;
+    const draw = () => {
+      const a = +sl_a.value, b = +sl_b.value, c = +sl_c.value, d = +sl_d.value;
+      v_a.textContent = a.toFixed(1); v_b.textContent = b.toFixed(1);
+      v_c.textContent = c.toFixed(1); v_d.textContent = d.toFixed(1);
+      const tx = (x, y) => ox + (a*x + b*y)*sc, ty = (x, y) => oy - (c*x + d*y)*sc;
+      ctx.clearRect(0, 0, W, H);
+
+      // Background fixed grid
+      ctx.strokeStyle = 'rgba(148,163,184,0.12)'; ctx.lineWidth = 1;
+      for (let i = -4; i <= 4; i++) {
+        ctx.beginPath(); ctx.moveTo(ox+i*sc, 0); ctx.lineTo(ox+i*sc, H); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(0, oy+i*sc); ctx.lineTo(W, oy+i*sc); ctx.stroke();
+      }
+      // Transformed grid
+      ctx.strokeStyle = 'rgba(167,139,250,0.28)'; ctx.lineWidth = 1.2;
+      for (let i = -4; i <= 4; i++) {
+        ctx.beginPath(); ctx.moveTo(tx(i,-4), ty(i,-4)); ctx.lineTo(tx(i,4), ty(i,4)); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(tx(-4,i), ty(-4,i)); ctx.lineTo(tx(4,i), ty(4,i)); ctx.stroke();
+      }
+      // Unit square -> parallelogram
+      const det = a*d - b*c;
+      ctx.fillStyle = det >= 0 ? 'rgba(56,189,248,0.2)' : 'rgba(244,63,94,0.22)';
+      ctx.beginPath(); ctx.moveTo(tx(0,0),ty(0,0)); ctx.lineTo(tx(1,0),ty(1,0)); ctx.lineTo(tx(1,1),ty(1,1)); ctx.lineTo(tx(0,1),ty(0,1)); ctx.closePath(); ctx.fill();
+
+      // Real Eigenlines
+      const tr = a + d, disc = tr*tr - 4*det;
+      let eigHTML = '';
+      if (disc >= 0) {
+        const l1 = (tr + Math.sqrt(disc))/2, l2 = (tr - Math.sqrt(disc))/2;
+        eigHTML = `${M(`\\lambda_1 = ${l1.toFixed(2)}, \\; \\lambda_2 = ${l2.toFixed(2)}`)}`;
+        [l1, l2].forEach(lam => {
+          let vx = b, vy = lam - a;
+          if (Math.hypot(vx, vy) < 1e-4) { vx = lam - d; vy = c; }
+          if (Math.hypot(vx, vy) < 1e-4) { vx = 1; vy = 0; }
+          const len = Math.hypot(vx, vy); vx /= len; vy /= len;
+          ctx.strokeStyle = 'rgba(245,158,11,0.65)'; ctx.lineWidth = 1.8; ctx.setLineDash([6,4]);
+          ctx.beginPath(); ctx.moveTo(ox - vx*sc*4, oy + vy*sc*4); ctx.lineTo(ox + vx*sc*4, oy - vy*sc*4); ctx.stroke();
+          ctx.setLineDash([]);
+        });
+      } else {
+        eigHTML = `Kompleks (${(tr/2).toFixed(2)} ± ${(Math.sqrt(-disc)/2).toFixed(2)}i) — dönme var`;
+      }
+
+      // Basis vectors i, j
+      drawArrow(ctx, ox, oy, tx(1,0), ty(1,0), '#10b981', 3);
+      drawArrow(ctx, ox, oy, tx(0,1), ty(0,1), '#38bdf8', 3);
+      ctx.fillStyle = '#10b981'; ctx.beginPath(); ctx.arc(tx(1,0), ty(1,0), 6, 0, Math.PI*2); ctx.fill();
+      ctx.fillStyle = '#38bdf8'; ctx.beginPath(); ctx.arc(tx(0,1), ty(0,1), 6, 0, Math.PI*2); ctx.fill();
+
+      labReadout.innerHTML = `${M('A = ')} ${MAT([[a.toFixed(1),b.toFixed(1)],[c.toFixed(1),d.toFixed(1)]])}<br>
+        <b>Determinant:</b> ${M(`\\det(A) = ${det.toFixed(2)}`)} ${Math.abs(det) < 0.05 ? '<span class="badge b-rose">TEKİL (Alan=0)</span>' : ''}<br>
+        <b>İz:</b> ${M(`\\tr(A) = ${tr.toFixed(2)}`)}<br>
+        <b>Özdeğerler (sarı çizgiler):</b> ${eigHTML}`;
+    };
+
+    const getPos = e => {
+      const r = canvas.getBoundingClientRect();
+      const pt = e.touches ? e.touches[0] : e;
+      return { x: pt.clientX - r.left, y: pt.clientY - r.top };
+    };
+    const onDown = e => {
+      const p = getPos(e);
+      const ix = ox + (+sl_a.value)*sc, iy = oy - (+sl_c.value)*sc;
+      const jx = ox + (+sl_b.value)*sc, jy = oy - (+sl_d.value)*sc;
+      if (Math.hypot(p.x-ix, p.y-iy) < 22) dragTarget = 'i';
+      else if (Math.hypot(p.x-jx, p.y-jy) < 22) dragTarget = 'j';
+    };
+    const onMove = e => {
+      if (!dragTarget) return;
+      e.preventDefault();
+      const p = getPos(e);
+      const vx = Math.max(-2.5, Math.min(2.5, (p.x - ox) / sc));
+      const vy = Math.max(-2.5, Math.min(2.5, (oy - p.y) / sc));
+      if (dragTarget === 'i') { sl_a.value = vx.toFixed(1); sl_c.value = vy.toFixed(1); }
+      else { sl_b.value = vx.toFixed(1); sl_d.value = vy.toFixed(1); }
+      draw();
+    };
+    const onUp = () => { dragTarget = null; };
+    canvas.onmousedown = onDown; window.onmousemove = onMove; window.onmouseup = onUp;
+    canvas.ontouchstart = onDown; canvas.ontouchmove = onMove; canvas.ontouchend = onUp;
+    window.setTMat = (a,b,c,d) => { sl_a.value=a; sl_b.value=b; sl_c.value=c; sl_d.value=d; draw(); };
+    [sl_a, sl_b, sl_c, sl_d].forEach(el => el.oninput = draw);
+    draw();
+  }
+  else if (activeLab === 'leastsq') {
+    const draw = () => {
+      ctx.clearRect(0, 0, W, H);
+      ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(0, oy); ctx.lineTo(W, oy); ctx.moveTo(ox, 0); ctx.lineTo(ox, H); ctx.stroke();
+
+      const n = lsPoints.length;
+      if (n >= 2) {
+        let sx = 0, sy = 0, sxx = 0, sxy = 0;
+        lsPoints.forEach(([x, y]) => { sx += x; sy += y; sxx += x*x; sxy += x*y; });
+        const det = n*sxx - sx*sx;
+        if (Math.abs(det) > 1e-6) {
+          const C = (sxx*sy - sx*sxy)/det, D = (n*sxy - sx*sy)/det;
+          // Draw line y = C + D*x
+          ctx.strokeStyle = '#10b981'; ctx.lineWidth = 2.6;
+          ctx.beginPath(); ctx.moveTo(ox - 4*sc, oy - (C - 4*D)*sc); ctx.lineTo(ox + 4*sc, oy - (C + 4*D)*sc); ctx.stroke();
+          // Error verticals
+          let sse = 0;
+          lsPoints.forEach(([x, y]) => {
+            const yhat = C + D*x; sse += (y - yhat)**2;
+            ctx.strokeStyle = '#f43f5e'; ctx.lineWidth = 1.8; ctx.setLineDash([4,3]);
+            ctx.beginPath(); ctx.moveTo(ox + x*sc, oy - y*sc); ctx.lineTo(ox + x*sc, oy - yhat*sc); ctx.stroke();
+            ctx.setLineDash([]);
+          });
+          labReadout.innerHTML = `<b>Nokta Sayısı:</b> ${n}<br>
+            <b>Normal Denklem:</b> ${MAT([[n, sx.toFixed(1)],[sx.toFixed(1), sxx.toFixed(1)]])} ${VEC(['C','D'])} = ${VEC([sy.toFixed(1), sxy.toFixed(1)])}<br>
+            <b>En İyi Doğru:</b> ${M(`\\hat{y} = ${C.toFixed(2)} + (${D.toFixed(2)})x`)}<br>
+            <b>Hata Kareler Toplamı ${M('||e||^2')}:</b> ${sse.toFixed(3)} | <b>MSE:</b> ${(sse/n).toFixed(3)}`;
+        }
+      } else {
+        labReadout.innerHTML = 'En az 2 nokta eklemek için Canvas üzerine tıkla.';
+      }
+      lsPoints.forEach(([x, y]) => {
+        ctx.fillStyle = '#38bdf8'; ctx.beginPath(); ctx.arc(ox + x*sc, oy - y*sc, 6, 0, Math.PI*2); ctx.fill();
+        ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5; ctx.stroke();
+      });
+    };
+    canvas.onclick = e => {
+      const r = canvas.getBoundingClientRect();
+      lsPoints.push([((e.clientX - r.left) - ox)/sc, (oy - (e.clientY - r.top))/sc]);
+      draw();
+    };
+    window.lsReset = clear => { lsPoints = clear ? [] : [[-2.5,-1.2],[-1.0,0.2],[0.5,0.8],[1.8,2.0],[2.8,2.4]]; draw(); };
+    draw();
+  }
+  else if (activeLab === 'gs') {
+    const draw = () => {
+      const th1 = (+sl_gs1.value)*Math.PI/180, th2 = (+sl_gs2.value)*Math.PI/180, len2 = +sl_gsL.value;
+      v_gs1.textContent = sl_gs1.value + '°'; v_gs2.textContent = sl_gs2.value + '°'; v_gsL.textContent = len2.toFixed(1);
+      const a1 = [1.8*Math.cos(th1), 1.8*Math.sin(th1)];
+      const a2 = [len2*Math.cos(th2), len2*Math.sin(th2)];
+      const n1 = Math.hypot(a1[0], a1[1]);
+      const q1 = [a1[0]/n1, a1[1]/n1];
+      const r12 = q1[0]*a2[0] + q1[1]*a2[1];
+      const proj = [r12*q1[0], r12*q1[1]];
+      const B = [a2[0] - proj[0], a2[1] - proj[1]];
+      const r22 = Math.hypot(B[0], B[1]);
+      const q2 = r22 > 1e-4 ? [B[0]/r22, B[1]/r22] : [0, 0];
+
+      ctx.clearRect(0, 0, W, H);
+      ctx.strokeStyle = '#1e293b'; ctx.beginPath(); ctx.moveTo(0,oy); ctx.lineTo(W,oy); ctx.moveTo(ox,0); ctx.lineTo(ox,H); ctx.stroke();
+      // Projection dashed line
+      ctx.strokeStyle = '#f59e0b'; ctx.setLineDash([4,3]); ctx.beginPath();
+      ctx.moveTo(ox+a2[0]*sc, oy-a2[1]*sc); ctx.lineTo(ox+proj[0]*sc, oy-proj[1]*sc); ctx.stroke(); ctx.setLineDash([]);
+      drawArrow(ctx, ox, oy, ox+a1[0]*sc, oy-a1[1]*sc, 'rgba(56,189,248,0.45)', 2);
+      drawArrow(ctx, ox, oy, ox+a2[0]*sc, oy-a2[1]*sc, 'rgba(167,139,250,0.65)', 2.5);
+      drawArrow(ctx, ox, oy, ox+q1[0]*sc, oy-q1[1]*sc, '#10b981', 3.2);
+      if (r22 > 1e-4) drawArrow(ctx, ox, oy, ox+q2[0]*sc, oy-q2[1]*sc, '#f43f5e', 3.2);
+
+      labReadout.innerHTML = `<b style="color:var(--emerald);">q₁:</b> ${VEC([q1[0].toFixed(2), q1[1].toFixed(2)])} &nbsp; <b style="color:var(--rose);">q₂:</b> ${VEC([q2[0].toFixed(2), q2[1].toFixed(2)])}<br>
+        <b>Diklik Kontrolü:</b> ${M(`q_1 \\cdot q_2 = ${(q1[0]*q2[0]+q1[1]*q2[1]).toFixed(3)}`)}<br>
+        <b>Üst Üçgensel R:</b> ${MAT([[n1.toFixed(2), r12.toFixed(2)],['0.00', r22.toFixed(2)]])}`;
+    };
+    [sl_gs1, sl_gs2, sl_gsL].forEach(el => el.oninput = draw);
+    draw();
+  }
+  else if (activeLab === 'svd') {
+    const draw = () => {
+      const a=+sl_sa.value, b=+sl_sb.value, c=+sl_sc.value, d=+sl_sd.value;
+      v_sa.textContent=a.toFixed(1); v_sb.textContent=b.toFixed(1); v_sc.textContent=c.toFixed(1); v_sd.textContent=d.toFixed(1);
+      ctx.clearRect(0, 0, W, H);
+      ctx.strokeStyle='#1e293b'; ctx.beginPath(); ctx.moveTo(0,oy); ctx.lineTo(W,oy); ctx.moveTo(ox,0); ctx.lineTo(ox,H); ctx.stroke();
+
+      // Unit circle
+      ctx.strokeStyle='rgba(56,189,248,0.45)'; ctx.lineWidth=1.8; ctx.setLineDash([4,4]);
+      ctx.beginPath(); ctx.arc(ox, oy, sc, 0, Math.PI*2); ctx.stroke(); ctx.setLineDash([]);
+
+      // Transformed ellipse A(cos t, sin t)
+      ctx.strokeStyle='#a78bfa'; ctx.lineWidth=2.6; ctx.beginPath();
+      for (let t = 0; t <= Math.PI*2 + 0.05; t += 0.05) {
+        const cx = Math.cos(t), cy = Math.sin(t);
+        const px = ox + (a*cx + b*cy)*sc, py = oy - (c*cx + d*cy)*sc;
+        t === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+
+      // Singular values from A^T A
+      const p11 = a*a + c*c, p12 = a*b + c*d, p22 = b*b + d*d;
+      const tr = p11 + p22, det = p11*p22 - p12*p12;
+      const disc = Math.max(0, tr*tr - 4*det);
+      const s1 = Math.sqrt(Math.max(0, (tr + Math.sqrt(disc))/2));
+      const s2 = Math.sqrt(Math.max(0, (tr - Math.sqrt(disc))/2));
+
+      // Power iteration vector
+      drawArrow(ctx, ox, oy, ox + piVec.x*sc*1.4, oy - piVec.y*sc*1.4, '#f59e0b', 3);
+
+      labReadout.innerHTML = `<b>Tekil Değerler:</b> ${M(`\\sigma_1 = ${s1.toFixed(2)}, \\; \\sigma_2 = ${s2.toFixed(2)}`)}<br>
+        <b>Koşul Sayısı ${M('\\kappa(A)')}:</b> ${s2 > 0.01 ? (s1/s2).toFixed(2) : '∞'}<br>
+        <b>Güç Yöntemi (${piVec.steps}. adım):</b> ${VEC([piVec.x.toFixed(2), piVec.y.toFixed(2)])} (Sarı ok en büyük özvektöre yakınsar)`;
+    };
+    window.powerIterStep = () => {
+      const a=+sl_sa.value, b=+sl_sb.value, c=+sl_sc.value, d=+sl_sd.value;
+      const nx = a*piVec.x + b*piVec.y, ny = c*piVec.x + d*piVec.y;
+      const len = Math.hypot(nx, ny) || 1;
+      piVec = { x: nx/len, y: ny/len, steps: piVec.steps + 1 };
+      draw();
+    };
+    window.powerIterReset = () => { piVec = { x: 0.2, y: 0.98, steps: 0 }; draw(); };
+    [sl_sa, sl_sb, sl_sc, sl_sd].forEach(el => el.oninput = draw);
+    draw();
+  }
+}
+
+function loadGaussPreset(n) {
+  const vals = n === 1 ? [2,1,1,5, 4,5,2,14, 2,-2,3,5] : [1,2,3,6, 2,4,6,12, 1,2,5,8];
+  for (let r = 0; r < 3; r++) for (let c = 0; c < 4; c++) document.getElementById(`g${r}${c}`).value = vals[r*4+c];
+  runGaussSolver();
+}
+function runGaussSolver() {
+  const M_aug = [];
+  for (let r = 0; r < 3; r++) {
+    const row = [];
+    for (let c = 0; c < 4; c++) row.push(parseFloat(document.getElementById(`g${r}${c}`).value) || 0);
+    M_aug.push(row);
+  }
+  const L = [[1,0,0],[0,1,0],[0,0,1]];
+  const fmt = x => Math.abs(x) < 1e-8 ? '0' : Number(x.toFixed(2));
+  const showMat = mat => MAT(mat.map(row => row.map(fmt)));
+  let html = `<div class="sec-label" style="color:var(--cyan);">Adım Adım Gauss Eliminasyonu</div>`;
+  html += `<div style="margin-bottom:10px;"><b>Başlangıç:</b> ${showMat(M_aug)}</div>`;
+
+  let rank = 0;
+  for (let col = 0; col < 3 && rank < 3; col++) {
+    let piv = rank;
+    for (let r = rank + 1; r < 3; r++) if (Math.abs(M_aug[r][col]) > Math.abs(M_aug[piv][col])) piv = r;
+    if (Math.abs(M_aug[piv][col]) < 1e-8) continue;
+    if (piv !== rank) {
+      [M_aug[rank], M_aug[piv]] = [M_aug[piv], M_aug[rank]];
+      html += `<div style="margin-bottom:8px;font-size:13px;">• Satır ${rank+1} ↔ Satır ${piv+1} değiştirildi.</div>`;
+    }
+    for (let r = rank + 1; r < 3; r++) {
+      const f = M_aug[r][col] / M_aug[rank][col];
+      if (Math.abs(f) > 1e-8) {
+        L[r][rank] = f;
+        for (let c = col; c < 4; c++) M_aug[r][c] -= f * M_aug[rank][c];
+        html += `<div style="margin-bottom:8px;font-size:13px;">• Satır ${r+1} ← Satır ${r+1} − (${fmt(f)})·Satır ${rank+1}<br>${showMat(M_aug)}</div>`;
+      }
+    }
+    rank++;
+  }
+  const U = M_aug.map(r => r.slice(0, 3));
+  html += `<div class="box-ex" style="margin:10px 0 0;font-size:13px;">
+    <b>Sonuç:</b> ${M(`\\rank(A) = ${rank}`)}<br>
+    ${M('L = ')} ${showMat(L)} &nbsp; ${M('U = ')} ${showMat(U)}<br>`;
+  if (rank === 3) {
+    const x = [0, 0, 0];
+    for (let i = 2; i >= 0; i--) {
+      let s = M_aug[i][3];
+      for (let j = i + 1; j < 3; j++) s -= M_aug[i][j] * x[j];
+      x[i] = s / M_aug[i][i];
+    }
+    html += `<div style="margin-top:8px;"><b>Tek Çözüm:</b> ${M('x = ')} ${VEC(x.map(fmt))}</div>`;
+  } else {
+    html += `<div style="margin-top:8px;color:var(--amber);"><b>Tekil Matris!</b> Serbest değişken (${3 - rank} adet) mevcut; tek çözüm yoktur.</div>`;
+  }
+  html += `</div>`;
+  const box = document.getElementById('gaussSteps');
+  if (box) box.innerHTML = html;
+}
+
+// --- TAB 3: PEDAGOGICALLY ORDERED QUESTION BANK ---
+function startQuiz(mode, unitIdx = 0) {
+  stopTimer();
+  let qs = [];
+  let timer = 0;
+
+  if (mode === 'missed') {
+    qs = [...state.missed];
+    if (!qs.length) { showToast('Yanlışlarım defterin boş — harika gidiyorsun!'); return; }
+  } else if (mode === 'unit') {
+    const plan = ['Kolay','Kolay','Kolay','Kolay','Orta','Orta','Orta','Zor','Zor','Zor'];
+    qs = plan.map(d => generateQuestion(unitIdx, d));
+  } else if (mode === 'midterm') {
+    timer = 40 * 60;
+    for (let u = 0; u < 4; u++) {
+      ['Kolay','Kolay','Orta','Orta','Zor','Zor'].forEach(d => qs.push(generateQuestion(u, d)));
+    }
+  } else {
+    timer = 60 * 60;
+    for (let u = 0; u < 7; u++) {
+      ['Kolay','Kolay','Orta','Orta','Zor'].forEach(d => qs.push(generateQuestion(u, d)));
+    }
+  }
+
+  quiz = { active: true, mode, unitIdx, questions: qs, idx: 0, correct: 0, answered: false, chosen: -1, showHint: false, finished: false, timerSec: timer, timerId: null };
+  if (timer > 0) {
+    quiz.timerId = setInterval(() => {
+      quiz.timerSec--;
+      const el = document.getElementById('qTimer');
+      if (el) el.textContent = fmtClock(quiz.timerSec);
+      if (quiz.timerSec <= 0) { stopTimer(); quiz.finished = true; renderWorkspace(); }
+    }, 1000);
+  }
+  renderWorkspace();
+}
+function fmtClock(s) { return `${String(Math.floor(s/60)).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`; }
+
+function answerQuiz(i) {
+  if (quiz.answered) return;
+  const q = quiz.questions[quiz.idx];
+  quiz.answered = true; quiz.chosen = i;
+  const ok = i === q.ansIdx;
+  state.solved++;
+  if (ok) {
+    quiz.correct++; state.correct++; state.streak++; state.xp += 15;
+    state.missed = state.missed.filter(m => m.q !== q.q);
+    showToast('Doğru! +15 XP');
+  } else {
+    state.streak = 0; state.xp += 3;
+    if (!state.missed.some(m => m.q === q.q)) state.missed.push(q);
+    showToast('Yanlış — Yanlışlarım Defterine eklendi (+3 XP)');
+  }
+  saveState(); updateHUD(); renderWorkspace();
+}
+function nextQuizQ() {
+  if (quiz.idx + 1 >= quiz.questions.length) { stopTimer(); quiz.finished = true; }
+  else { quiz.idx++; quiz.answered = false; quiz.chosen = -1; quiz.showHint = false; }
+  renderWorkspace();
+}
+function getGrade(pct) {
+  if (pct >= 90) return 'AA'; if (pct >= 85) return 'BA'; if (pct >= 80) return 'BB';
+  if (pct >= 75) return 'CB'; if (pct >= 70) return 'CC'; if (pct >= 60) return 'DC';
+  if (pct >= 50) return 'DD'; return 'FF';
+}
+
+function renderQuiz() {
+  const header = `
+    <div class="card" style="margin-bottom:16px;">
+      <div class="sec-label" style="color:var(--cyan);">1. Ünite Bazlı Testler (10 Soru: 4 Kolay → 3 Orta → 3 Zor)</div>
+      <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px;">
+        ${UNITS.map((u, i) => `<button class="btn btn-sm ${quiz.mode==='unit'&&quiz.unitIdx===i?'btn-cyan':''}" onclick="startQuiz('unit',${i})">${u}</button>`).join('')}
+      </div>
+      <div class="sec-label" style="color:var(--violet);">2. Süreli İTÜ / MIT Sınav Simülasyonları (Sıralı)</div>
+      <div style="display:flex;flex-wrap:wrap;gap:7px;">
+        <button class="btn btn-sm ${quiz.mode==='midterm'?'btn-amber':''}" onclick="startQuiz('midterm')">Vize Simülasyonu (Ünite 1-4 • 24 Soru • 40dk)</button>
+        <button class="btn btn-sm ${quiz.mode==='final'?'btn-emerald':''}" onclick="startQuiz('final')">Final Simülasyonu (Ünite 1-7 • 35 Soru • 60dk)</button>
+        <button class="btn btn-sm btn-rose" onclick="startQuiz('missed')">Yanlışlarım Defteri (${state.missed.length})</button>
+      </div>
+    </div>`;
+
+  if (quiz.finished) {
+    const pct = Math.round((quiz.correct / quiz.questions.length) * 100);
+    return header + `
+      <div class="card" style="text-align:center;padding:34px;">
+        <div style="font-size:44px;margin-bottom:8px;">${pct >= 75 ? '🏆' : '💪'}</div>
+        <h2 style="font-size:22px;color:#fff;margin-bottom:6px;">Sınav Tamamlandı!</h2>
+        <p style="font-size:16px;margin-bottom:18px;">Doğru: <b style="color:var(--emerald);">${quiz.correct} / ${quiz.questions.length}</b> (%${pct}) • Harf Notu: <b style="color:var(--cyan);">${getGrade(pct)}</b></p>
+        <button class="btn btn-cyan" onclick="startQuiz('${quiz.mode}', ${quiz.unitIdx})">Yeni Sayılarla Tekrar Çöz</button>
+      </div>`;
+  }
+
+  const q = quiz.questions[quiz.idx];
+  if (!q) return header;
+  const dCls = q.diff === 'Kolay' ? 'b-emerald' : q.diff === 'Orta' ? 'b-amber' : 'b-rose';
+
+  return header + `
+    <div class="card">
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:14px;">
+        <div style="display:flex;gap:8px;align-items:center;">
+          <span class="badge ${dCls}">${q.diff}</span>
+          <span class="badge b-cyan">${q.unitName}</span>
+        </div>
+        <div class="mono" style="font-size:12.5px;display:flex;gap:12px;">
+          ${quiz.timerSec > 0 ? `<span style="color:var(--amber);">⏱ <b id="qTimer">${fmtClock(quiz.timerSec)}</b></span>` : ''}
+          <span>Soru ${quiz.idx + 1} / ${quiz.questions.length} • Doğru: <b style="color:var(--emerald);">${quiz.correct}</b></span>
+        </div>
+      </div>
+
+      <div class="card-sub" style="font-size:15.5px;font-weight:600;color:#fff;margin-bottom:15px;">${q.q}</div>
+
+      <div class="grid-2" style="margin-bottom:14px;">
+        ${q.opts.map((o, i) => {
+          let cls = '';
+          if (quiz.answered) {
+            if (i === q.ansIdx) cls = 'correct';
+            else if (i === quiz.chosen) cls = 'wrong';
+          }
+          return `<button class="opt-btn ${cls}" ${quiz.answered ? 'disabled' : ''} onclick="answerQuiz(${i})">
+            <span class="mono" style="color:var(--muted);">${['A','B','C','D'][i]})</span><span>${o}</span>
+          </button>`;
+        }).join('')}
+      </div>
+
+      ${!quiz.answered ? `
+        <button class="btn btn-sm" onclick="quiz.showHint=!quiz.showHint;renderWorkspace();">💡 İpucu ${quiz.showHint ? 'Gizle' : 'Göster'}</button>
+        ${quiz.showHint ? `<div class="box-trap" style="margin-top:10px;font-size:13.5px;">${q.hint}</div>` : ''}
+      ` : `
+        <div class="box-def" style="margin-bottom:14px;">
+          <div class="sec-label" style="color:var(--cyan);">Adım Adım Çözüm</div>
+          <div style="font-size:14.5px;">${q.steps}</div>
+        </div>
+        <button class="btn btn-cyan" onclick="nextQuizQ()">${quiz.idx + 1 >= quiz.questions.length ? 'Sonucu Gör →' : 'Sonraki Soru →'}</button>
+      `}
+    </div>`;
+}
+
+// --- TAB 4: 14 CLASSIC WRITTEN EXAMS ---
+function renderClassic() {
+  return `
+    <div style="display:flex;flex-direction:column;gap:14px;">
+      <div class="card-sub" style="font-size:13.5px;color:var(--muted);">
+        Gerçek İTÜ MAT 261E ve MIT 18.06 yazılı sınav formatında hazırlanmış 14 klasik soru. Önce kağıt-kalemle çözmeye çalış, takılırsan ipucu aç, ardından tam çözümle karşılaştır.
+      </div>
+      ${CLASSIC_EXAMS.map((ex, i) => `
+        <div class="card">
+          <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
+            <span class="badge b-violet">Soru ${i + 1}</span>
+            <span class="badge b-cyan">Ünite ${ex.unit}</span>
+            <span class="badge b-amber">${ex.tag}</span>
+          </div>
+          <div style="font-size:15px;font-weight:600;color:#fff;margin-bottom:12px;">${ex.q}</div>
+          <details style="margin-bottom:8px;">
+            <summary style="cursor:pointer;font-size:13px;font-weight:600;color:var(--amber);">💡 İpucu Aç</summary>
+            <div class="box-trap" style="margin-top:8px;font-size:14px;">${ex.hint}</div>
+          </details>
+          <details>
+            <summary style="cursor:pointer;font-size:13px;font-weight:600;color:var(--emerald);">✅ Tam Yazılı Çözümü Göster</summary>
+            <div class="box-ex" style="margin-top:8px;font-size:14px;line-height:1.75;">${ex.sol}</div>
+          </details>
+        </div>
+      `).join('')}
+    </div>`;
+}
+
+// --- TAB 5: PRINTABLE A4 SUMMARY ---
+function renderCheat() {
+  return `
+    <div class="card">
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:16px;padding-bottom:12px;border-bottom:1px solid var(--border);">
+        <div>
+          <h2 style="font-size:20px;font-weight:800;color:#fff;">📄 Lineer Cebir — A4 Sınav Öncesi Teorem &amp; Tuzak Özeti</h2>
+          <p style="font-size:12.5px;color:var(--muted);">Tek tuşla yazdırabilir veya PDF olarak kaydedebilirsin.</p>
+        </div>
+        <button class="btn btn-cyan no-print" onclick="window.print()">🖨️ A4 Yazdır / PDF</button>
+      </div>
+
+      <div class="grid-2" style="margin-bottom:16px;">
+        <div class="box-def" style="margin:0;">
+          <div class="sec-label" style="color:var(--cyan);">1. Vektörler, İç Çarpım &amp; İzdüşüm</div>
+          <div style="font-size:13.5px;line-height:1.8;">
+            • ${M('u\\cdot v = ||u||\\,||v||\\cos\\theta')}, ${M('|u\\cdot v| \\le ||u||\\,||v||')}<br>
+            • Doğruya izdüşüm: ${M('P = \\frac{aa^T}{a^T a}')}<br>
+            • Alt uzaya izdüşüm: ${M('P = A(A^T A)^{-1} A^T')} (${M('P^2=P, P^T=P')})<br>
+            • En Küçük Kareler: ${M('A^T A \\hat{x} = A^T b')} (QR ile: ${M('R\\hat{x} = Q^T b')})
+          </div>
+        </div>
+        <div class="box-def" style="margin:0;">
+          <div class="sec-label" style="color:var(--cyan);">2. 4 Temel Alt Uzay (A ∈ ℝᵐˣⁿ, rank r)</div>
+          <div style="font-size:13.5px;line-height:1.8;">
+            • ${M('\\dim C(A) = r')}, &nbsp; ${M('\\dim N(A) = n - r')}<br>
+            • ${M('\\dim C(A^T) = r')}, &nbsp; ${M('\\dim N(A^T) = m - r')}<br>
+            • Diklik: ${M('C(A^T) \\perp N(A)')} ve ${M('C(A) \\perp N(A^T)')}<br>
+            • Tam Çözüm: ${M('x = x_p + x_n')}
+          </div>
+        </div>
+        <div class="box-def" style="margin:0;">
+          <div class="sec-label" style="color:var(--cyan);">3. Determinant &amp; Özdeğerler</div>
+          <div style="font-size:13.5px;line-height:1.8;">
+            • ${M('\\det(AB) = \\det(A)\\det(B)')}, ${M('\\det(kA) = k^n \\det(A)')}<br>
+            • ${M('\\det(A - \\lambda I) = 0')}<br>
+            • ${M('\\sum \\lambda_i = \\tr(A)')}, &nbsp; ${M('\\prod \\lambda_i = \\det(A)')}<br>
+            • Köşegenleştirme: ${M('A = S\\Lambda S^{-1} \\implies A^k = S\\Lambda^k S^{-1}')}
+          </div>
+        </div>
+        <div class="box-def" style="margin:0;">
+          <div class="sec-label" style="color:var(--cyan);">4. Spektral Teorem &amp; SVD</div>
+          <div style="font-size:13.5px;line-height:1.8;">
+            • Simetrik (${M('A=A^T')}): Reel ${M('\\lambda')}, dik özvektörler, ${M('A = Q\\Lambda Q^T')}<br>
+            • Pozitif Tanımlı: Tüm ${M('\\lambda_i > 0')} / Sylvester det > 0<br>
+            • SVD: ${M('A = U\\Sigma V^T')}, ${M('\\sigma_i = \\sqrt{\\lambda_i(A^T A)}')}<br>
+            • Pseudoinverse: ${M('A^+ = V\\Sigma^+ U^T')}
+          </div>
+        </div>
+      </div>
+
+      <div class="box-trap" style="margin:0;">
+        <div class="sec-label" style="color:var(--amber);">⚠️ En Sık Düşülen 8 Vize / Final Tuzağı</div>
+        <ol style="padding-left:18px;font-size:13.5px;line-height:1.8;">
+          <li>${M('(AB)^{-1} = B^{-1}A^{-1}')} (sıra ters döner!).</li>
+          <li>${M('\\det(A+B) \\neq \\det(A)+\\det(B)')} ve ${M('\\det(kA) = k^n \\det(A)')}.</li>
+          <li>Rank-Nullity teoreminde toplam satır değil daima <strong>sütun sayısı n</strong>'dir.</li>
+          <li>Sütun uzayına baz seçerken RREF sütunlarını değil <strong>orijinal A'nın</strong> pivot sütunlarını al!</li>
+          <li>${M('v = 0')} asla özvektör olamaz; ama ${M('\\lambda = 0')} tekil matrislerde özdeğerdir.</li>
+          <li>Dikdörtgen ${M('Q')} için ${M('Q^T Q = I')} doğrudur ama ${M('Q Q^T \\neq I')}!</li>
+          <li>${M('\\det(A) > 0')} tek başına Pozitif Tanımlılık için yetmez (tüm öncül determinantlar > 0 olmalı).</li>
+          <li>SVD'de ${M('u_i = \\frac{1}{\\sigma_i} Av_i')} ile işaret uyumunu koru.</li>
+        </ol>
+      </div>
+    </div>`;
+}
+
+// ============================================================================
+// 8. MODULE MANAGER MODAL
+// ============================================================================
+function openModuleModal() { document.getElementById('moduleModal').classList.add('open'); }
+function closeModuleModal() { document.getElementById('moduleModal').classList.remove('open'); }
+function importModuleJSON() {
+  const txt = document.getElementById('jsonImportArea').value.trim();
+  if (!txt) { showToast('Lütfen geçerli bir JSON modül paketi yapıştır.'); return; }
+  try {
+    const parsed = JSON.parse(txt);
+    if (!parsed.title) throw new Error('title alanı eksik');
+    localStorage.setItem('omega_custom_module_' + Date.now(), txt);
+    showToast(`"${parsed.title}" modülü doğrulandı ve yerel depoya kaydedildi!`);
+    closeModuleModal();
+  } catch (err) {
+    showToast('Geçersiz JSON formatı: ' + err.message);
+  }
+}
+function exportCurrentSummary() {
+  const el = document.createElement('textarea');
+  el.value = JSON.stringify(state, null, 2);
+  document.body.appendChild(el);
+  el.select();
+  try { document.execCommand('copy'); showToast('İlerleme JSON verisi panoya kopyalandı!'); }
+  catch (e) { showToast('Kopyalama desteklenmedi.'); }
+  document.body.removeChild(el);
+}
+
+// ============================================================================
+// 9. BOOT
+// ============================================================================
+window.onload = function () {
+  updateHUD();
+  renderWorkspace();
+  window.addEventListener('resize', () => {
+    if (activeTab === 'labs' && activeLab !== 'gauss') initActiveLab();
+  });
+};
+</script>
+</body>
+</html>
