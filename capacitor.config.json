@@ -1,0 +1,6 @@
+{
+  "appId": "com.kuzey.ders",
+  "appName": "Ders",
+  "webDir": "www",
+  "bundledWebRuntime": false
+}
